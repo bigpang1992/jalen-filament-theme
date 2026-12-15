@@ -18,13 +18,13 @@ globs: "resources/views/front/**,public/css/front.css,routes/web.php"
 
 ## 约定
 
-- 品牌名用 `config('app.name')`；后台入口用 `config('jalen-foundation.admin_path')`，**不要**写死抢占 `ADMIN_PATH`。
+- 品牌名用 `config('app.name')`；后台入口用 `config('jalen-foundation.admin_path')`，**不要**写死 `/admin`。
 - 含中文的 Blade/CSS/Markdown 用编辑器写入，保证 UTF-8。
-- **最小 diff**：不借机重构后台、不拷贝业务仓电商/名表页面。
+- **最小 diff**：不借机重构后台、不拷贝业务仓电商页面。
 - 样式用 `jf-` 前缀，避免与 Filament / Jalen 后台类名冲突。
 
 ## 验收
 
 1. `http://127.0.0.1:8002/`、`/about`、`/docs` 返回 HTTP 200
-2. 浏览器打开首页可见顶栏、介绍与「进入后台」CTA
+2. 首页可见顶栏、介绍与「进入后台」CTA（路径来自 `ADMIN_PATH`）
 3. `/{ADMIN_PATH}/login` 仍为 Filament 登录（样式由 `filament:assets` + `jalen-assets` 提供）

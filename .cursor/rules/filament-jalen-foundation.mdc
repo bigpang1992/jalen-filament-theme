@@ -1,7 +1,7 @@
 ---
-description: Filament 5 + Jalen 主题与 Foundation 接入约定
+description: Filament 5 + Jalen 主题、Foundation、登录/上传/文档约定
 alwaysApply: false
-globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/**"
+globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/**,config/jalen-foundation.php,config/security.php,config/captcha.php"
 ---
 
 # Filament / Jalen / Foundation
@@ -9,32 +9,57 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 ## 版本与依赖
 
 - PHP **^8.3**、Laravel **12**、Filament **5**。
-- 树表菜单/权限：`alareqi/filament-tree`（由 `jalen/filament-theme` 声明）。
+- 树表：`alareqi/filament-tree`；验证码：`mews/captcha`；图片：`intervention/image`。
 
 ## 主题插件 `JalenStyleTheme`
 
 - 注册于 `AdminPanelProvider::plugin()`。
-- 常用链式：`brandName()`、`brandTagline()`、`dcatTheme('indigo')`、`filtersDisplay()`、`formLayout()`、`withFoundation()`。
-- 静态资源**必须**发布：`php artisan vendor:publish --tag=jalen-assets` → `public/css/filament/jalen-style.css` 等。
+- 常用：`brandTagline()`、`dcatTheme('indigo')`、`filtersDisplay()`、`formLayout()`、`withFoundation()`。
+- 登录品牌名可留空，回退 `Panel::brandName()`（站点设置优先）。
+- 静态资源：`EnsuresPublicAssets::sync()` 或 `vendor:publish --tag=jalen-assets`。
+
+## Panel 壳（`AdminPanelProvider`）
+
+- `path` ← `config('jalen-foundation.admin_path')` / `ADMIN_PATH`（默认 `j7p3w8`）。
+- `login(Login::class)`；`profile(EditProfile::class, isSimple: false)`（资料页用侧栏布局，勿 simple）。
+- `brandName` / `brandLogo` 接 `SiteSetting::current()`；未设 Logo 回退 `images/jalen-logo.svg`。
+- **不要**调用不存在的 `Panel::defaultLocale()` / `Panel::locale()`。
 
 ## Foundation
 
-- 配置合并：`config/jalen-foundation.php`（可 publish）；`ADMIN_PATH` 对齐 `Panel::path()`。
-- 开箱管理员：`AdminCredentials::USERNAME` / `INITIAL_PASSWORD`；可用 `JALEN_FOUNDATION_ADMIN_*` 覆盖（仅新建用户时）。默认口令不含 `#`，避免 `.env` 注释截断。
-- `FoundationConfig::$guard` 须在 Panel 注册前设为 `admin`。
-- 权限 slug 约定：`module.action`；基线定义见 `AdminPermissions::definitions()`。
+- 配置：`config/jalen-foundation.php`、`config/security.php`、`config/captcha.php`。
+- 开箱管理员：`AdminCredentials::USERNAME` / `INITIAL_PASSWORD`（**不含 `#`**，避免 Dotenv 截断）。
+- `FoundationConfig::$guard = 'admin'` 须在 Panel 注册前设置。
+- 权限 slug：`module.action`；基线见 `AdminPermissions::definitions()`。
 
-## 登录
+## 登录与资料
 
-- Starter 使用 **username + password**（`app/Filament/Pages/Auth/Login.php`），非 email。
-- 首次密码失败后显示图形验证码（`Jalen\FilamentTheme\Auth\Pages\UsernameLogin` + `mews/captcha`）；`CAPTCHA_DISABLE=true` 可关闭。
-- 勿引入业务品牌专属文案。
+- Username 登录：`app/Filament/Pages/Auth/Login` → `UsernameLogin`。
+- 登录皮肤：`admin-login-jalen.css` + `login-brand` + `admin-login-screensaver.js`（仅登录 scope）。
+- 资料页：`EditProfile`（头像走 `AdminUpload::applyImageLimits`）。
+- 验证码：失败后出现；`CAPTCHA_DISABLE=true` 可关。
 
-## 按钮与表单（主题契约）
+## 图片上传（必接压缩）
 
-- 优先使用 `Jalen\FilamentTheme\Buttons`、`FormActions`、`ButtonRole` 统一操作按钮语义。
+新的后台图片 `FileUpload` 应包一层：
+
+```php
+AdminUpload::applyImageLimits(
+    FileUpload::make('…')->image()->disk('public')->directory('…'),
+    2048 // 期望上限 KB
+);
+```
+
+- ≤约 200KB 原样；更大缩边转 webp。
+- 落盘 `public` disk → 需 `php artisan storage:link`。
+- UI 壳可用 `ImageUpload::style()`，**压缩仍靠 AdminUpload**。
+
+## 按钮与表单
+
+- 优先 `Buttons`、`FormActions`、`ButtonRole`。
 - 大改样式先查 `packages/.../resources/css/jalen-style.css`。
 
 ## Filament 文档页
 
-- `FilamentDocs` 读取宿主 `docs/filament/5.x`；未安装时显示提示，非错误。
+- `FilamentDocs` 读 `docs/filament/5.x`；样式 `filament-docs.css`。
+- 空桩可预览；完整：`php artisan filament:docs:sync`。
