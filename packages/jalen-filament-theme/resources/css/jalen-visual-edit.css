@@ -1,0 +1,184 @@
+/* Jalen Visual Edit — 前台可视化编辑（CSP 友好，本地静态资源） */
+.jalen-ve-btn {
+  border: none;
+  border-radius: 999px;
+  padding: 6px 13px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.jalen-ve-btn:hover { opacity: 0.92; }
+.jalen-ve-btn:active { transform: scale(0.98); }
+.jalen-ve-btn--primary { background: #d97706; color: #fff; }
+.jalen-ve-btn--save { background: #16a34a; color: #fff; }
+.jalen-ve-btn--save:disabled { background: #4b5563; color: #d1d5db; cursor: not-allowed; }
+.jalen-ve-btn--ghost { background: rgba(255, 255, 255, 0.12); color: #f3f4f6; }
+.jalen-ve-btn--danger { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+.jalen-ve-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 9995;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 18px;
+  background: rgba(17, 24, 39, 0.96);
+  color: #f9fafb;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(10px);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 13px;
+}
+body.jalen-ve-active { padding-top: 56px; }
+body.jalen-ve-active .jalen-ve-bar { display: flex; }
+
+.jalen-ve-bar__left,
+.jalen-ve-bar__right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.jalen-ve-pill {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(217, 119, 6, 0.22);
+  color: #fcd34d;
+  font-weight: 600;
+  font-size: 12px;
+}
+.jalen-ve-count {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  color: #e5e7eb;
+  font-size: 12px;
+}
+.jalen-ve-count.has-dirty {
+  background: rgba(22, 163, 74, 0.25);
+  color: #86efac;
+  font-weight: 600;
+}
+
+body.jalen-ve-active [data-ve-edit] {
+  position: relative;
+  outline: 1.5px dashed rgba(217, 119, 6, 0.65);
+  outline-offset: 3px;
+  border-radius: 4px;
+  cursor: text !important;
+  transition: outline-color 0.15s ease, background-color 0.15s ease;
+}
+body.jalen-ve-active [data-ve-edit]:hover {
+  outline: 2px solid #d97706;
+  background-color: rgba(254, 243, 199, 0.28);
+}
+body.jalen-ve-active [data-ve-edit]:focus {
+  outline: 2px solid #2563eb;
+  background-color: rgba(219, 234, 254, 0.35);
+}
+body.jalen-ve-active [data-ve-edit].jalen-ve-dirty {
+  outline: 2px solid #16a34a;
+  background-color: rgba(220, 252, 231, 0.32);
+}
+
+.jalen-ve-tooltip {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: #111827;
+  color: #fcd34d;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
+  display: none;
+  white-space: nowrap;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+.jalen-ve-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: rgba(15, 23, 42, 0.55);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.jalen-ve-modal-backdrop.is-open { display: flex; }
+.jalen-ve-modal {
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  color: #111827;
+  border-radius: 14px;
+  padding: 18px 20px;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.jalen-ve-modal h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+  font-weight: 700;
+}
+.jalen-ve-field { margin-bottom: 12px; }
+.jalen-ve-field label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #374151;
+}
+.jalen-ve-field input,
+.jalen-ve-field textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 13px;
+  font-family: inherit;
+  color: #111827;
+}
+.jalen-ve-field textarea { min-height: 110px; resize: vertical; }
+.jalen-ve-modal__foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.jalen-ve-modal__foot .jalen-ve-btn--ghost {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.jalen-ve-toast {
+  position: fixed;
+  top: 66px;
+  right: 20px;
+  z-index: 10001;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: #111827;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+  display: none;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+.jalen-ve-toast.is-success { background: #15803d; }
+.jalen-ve-toast.is-error { background: #b91c1c; }

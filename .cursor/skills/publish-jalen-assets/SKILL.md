@@ -31,6 +31,7 @@ php artisan storage:link
 | 仪表盘 | `css/filament/admin-dashboard-jalen.css` |
 | Logo / 插画 | `images/jalen-logo.svg`、`images/admin-login/login_left.png` |
 | Metrics | `js/filament/jalen-metrics.js`、`apexcharts.min.js` |
+| 前台可视化编辑 | `css/filament/jalen-visual-edit.css`、`js/filament/jalen-visual-edit.js` |
 
 ## 验收
 

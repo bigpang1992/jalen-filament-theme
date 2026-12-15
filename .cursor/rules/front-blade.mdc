@@ -38,6 +38,20 @@ globs: "resources/views/front/**,public/css/front.css,public/js/**,routes/web.ph
 4. 需要第三方域名时：**先改** `config/security.php` 的 CSP（并说明安全影响），再引用；禁止「先挂 CDN、不管 CSP」。
 5. 业务仓从静态 HTML（常含 Tailwind CDN）迁移时，必须改成自包含 CSS，**不要**原样拷贝 CDN `<script>`。
 
+## 前台可视化编辑（Visual Edit）
+
+主题包通用组件（供业务仓复用）：
+
+| 项 | 说明 |
+|----|------|
+| 门禁 | `Jalen\FilamentTheme\VisualEdit\VisualEdit::enabled($permission)` |
+| 壳 | `@include('jalen-filament-theme::visual-edit.shell', ['saveUrl'=>..., 'hubUrl'=>..., 'seo'=>...])` |
+| DOM | `data-ve-edit` / `data-ve-label` / `data-ve-html="1"` |
+| 保存 | 继承 `VisualEdit\Http\SavesVisualEditPatches` + 实现 `VisualEditStore` |
+| 资源 | `public/css|js/filament/jalen-visual-edit.*`（CSP 本地，勿 CDN） |
+
+业务页负责：权限 slug、字段埋点、Store 白名单与落库/落 JSON。
+
 ## 约定
 
 - 品牌名与 Logo 由 `front.*` 视图共享：`SiteSetting::current()` 的 `brandName()` / `brandLogoUrl()`；名称为空回退 `config('app.name')`，无 Logo 回退 `images/jalen-logo.svg`。后台入口用 `config('jalen-foundation.admin_path')`，**不要**写死 `/admin`。
