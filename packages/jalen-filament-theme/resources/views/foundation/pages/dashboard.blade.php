@@ -59,7 +59,7 @@
                 @endif
                 <span class="dash-kpi-label">{{ $kpi['label'] }}</span>
                 <span class="dash-kpi-value">{{ $kpi['value'] }}</span>
-                <span class="dash-kpi-meta">{{ $kpi['meta'] ?? __('jalen-filament-theme::foundation.dash.placeholder_hint') }}</span>
+                <span class="dash-kpi-meta">{{ $kpi['meta'] ?? '' }}</span>
             </{{ $tag }}>
         @endforeach
     </section>

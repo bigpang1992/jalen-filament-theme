@@ -25,6 +25,7 @@ use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
 use Jalen\FilamentTheme\Foundation\Pages\Dashboard as FoundationDashboard;
 use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
+use Jalen\FilamentTheme\Http\Middleware\RequireInitialPasswordChange;
 
 /**
  * Jalen Style：可复用 Filament 主题插件。
@@ -351,6 +352,11 @@ class JalenStyleTheme implements Plugin
         // Filament Panel 不走 web 组；挂到面板栈以纠正 Windows 下 inter\index.css
         $panel->middleware([
             NormalizeFilamentAssetPaths::class,
+        ]);
+
+        // 生产且口令仍为开箱初始值时，只放行资料页与登出。插件 register 早于 Panel::authMiddleware，此处为追加。
+        $panel->authMiddleware([
+            RequireInitialPasswordChange::class,
         ]);
 
         $this->registerThemeStylesRenderHook($panel);

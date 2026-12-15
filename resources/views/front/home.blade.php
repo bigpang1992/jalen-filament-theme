@@ -1,9 +1,6 @@
 @extends('front.layouts.app')
 
 @section('content')
-@php
-    $siteName = config('app.name', 'Jalen Admin');
-@endphp
 <section class="jf-hero">
     <div class="jf-container">
         <p class="jf-eyebrow">Laravel 12 · Filament 5</p>

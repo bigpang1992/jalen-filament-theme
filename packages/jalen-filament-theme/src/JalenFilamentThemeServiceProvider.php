@@ -7,6 +7,7 @@ use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Jalen\FilamentTheme\Foundation\Commands\CheckPublicAssetsCommand;
 use Jalen\FilamentTheme\Foundation\Commands\SyncFilamentDocsCommand;
 use Jalen\FilamentTheme\Security\AuditLogger;
 use Jalen\FilamentTheme\Security\ConfigureRateLimiting;
@@ -43,8 +44,11 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'jalen-filament-theme');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
-        // 启动时同步包内 CSS/JS 到 public，避免「未 publish 就无样式」
-        EnsuresPublicAssets::sync();
+        // 启动时同步包内 CSS/JS 到 public，避免「未 publish 就无样式」。
+        // 校验命令必须看到同步前的 public，否则 boot 里的 sync 会先抹平差异。
+        if (! $this->runningAssetCheck()) {
+            EnsuresPublicAssets::sync();
+        }
 
         $this->publishes([
             __DIR__.'/../config/jalen-foundation.php' => config_path('jalen-foundation.php'),
@@ -59,27 +63,11 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
 
         if ($this->app->runningInConsole()) {
             $this->commands([
+                CheckPublicAssetsCommand::class,
                 SyncFilamentDocsCommand::class,
             ]);
 
-            $this->publishes([
-                __DIR__.'/../resources/css/jalen-style.css' => public_path('css/filament/jalen-style.css'),
-                __DIR__.'/../resources/css/jalen-catalog.css' => public_path('css/filament/jalen-catalog.css'),
-                __DIR__.'/../resources/css/admin-login-jalen.css' => public_path('css/filament/admin-login-jalen.css'),
-                __DIR__.'/../resources/css/admin-dashboard-jalen.css' => public_path('css/filament/admin-dashboard-jalen.css'),
-                __DIR__.'/../resources/css/admin-layout-jalen.css' => public_path('css/filament/admin-layout-jalen.css'),
-                __DIR__.'/../resources/css/filament-docs.css' => public_path('css/filament/filament-docs.css'),
-                __DIR__.'/../resources/js/jalen-metrics.js' => public_path('js/filament/jalen-metrics.js'),
-                __DIR__.'/../resources/js/admin-login-screensaver.js' => public_path('js/filament/admin-login-screensaver.js'),
-                __DIR__.'/../resources/images/jalen-logo.svg' => public_path('images/jalen-logo.svg'),
-                __DIR__.'/../resources/images/admin-login/login_left.png' => public_path('images/admin-login/login_left.png'),
-            ], 'jalen-assets');
-
-            if (is_file(__DIR__.'/../resources/js/apexcharts.min.js')) {
-                $this->publishes([
-                    __DIR__.'/../resources/js/apexcharts.min.js' => public_path('js/filament/apexcharts.min.js'),
-                ], 'jalen-assets');
-            }
+            $this->publishes(EnsuresPublicAssets::absoluteMap(), 'jalen-assets');
 
             $this->publishes([
                 __DIR__.'/../resources/views' => resource_path('views/vendor/jalen-filament-theme'),
@@ -89,5 +77,14 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
                 __DIR__.'/../resources/lang' => lang_path('vendor/jalen-filament-theme'),
             ], 'jalen-lang');
         }
+    }
+
+    private function runningAssetCheck(): bool
+    {
+        if (! $this->app->runningInConsole()) {
+            return false;
+        }
+
+        return in_array('jalen:assets:check', $_SERVER['argv'] ?? [], true);
     }
 }

@@ -8,36 +8,63 @@ namespace Jalen\FilamentTheme\Support;
 final class EnsuresPublicAssets
 {
     /**
-     * @return list<string> 本次实际复制的目标路径
+     * 包内 resources 相对路径 => public 相对路径。
+     * apexcharts 源文件可以不存在，校验时跳过。
+     *
+     * @return array<string, string>
      */
-    public static function sync(): array
+    public static function relativeMap(): array
     {
-        $root = dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'resources';
-        $map = [
-            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'jalen-style.css' => public_path('css/filament/jalen-style.css'),
-            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'jalen-catalog.css' => public_path('css/filament/jalen-catalog.css'),
-            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'admin-login-jalen.css' => public_path('css/filament/admin-login-jalen.css'),
-            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'admin-dashboard-jalen.css' => public_path('css/filament/admin-dashboard-jalen.css'),
-            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'admin-layout-jalen.css' => public_path('css/filament/admin-layout-jalen.css'),
-            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'filament-docs.css' => public_path('css/filament/filament-docs.css'),
-            $root.DIRECTORY_SEPARATOR.'js'.DIRECTORY_SEPARATOR.'jalen-metrics.js' => public_path('js/filament/jalen-metrics.js'),
-            $root.DIRECTORY_SEPARATOR.'js'.DIRECTORY_SEPARATOR.'admin-login-screensaver.js' => public_path('js/filament/admin-login-screensaver.js'),
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'jalen-logo.svg' => public_path('images/jalen-logo.svg'),
-            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'admin-login'.DIRECTORY_SEPARATOR.'login_left.png' => public_path('images/admin-login/login_left.png'),
+        return [
+            'css/jalen-style.css' => 'css/filament/jalen-style.css',
+            'css/jalen-catalog.css' => 'css/filament/jalen-catalog.css',
+            'css/admin-login-jalen.css' => 'css/filament/admin-login-jalen.css',
+            'css/admin-dashboard-jalen.css' => 'css/filament/admin-dashboard-jalen.css',
+            'css/admin-layout-jalen.css' => 'css/filament/admin-layout-jalen.css',
+            'css/filament-docs.css' => 'css/filament/filament-docs.css',
+            'js/jalen-metrics.js' => 'js/filament/jalen-metrics.js',
+            'js/admin-login-screensaver.js' => 'js/filament/admin-login-screensaver.js',
+            'js/apexcharts.min.js' => 'js/filament/apexcharts.min.js',
+            'images/jalen-logo.svg' => 'images/jalen-logo.svg',
+            'images/admin-login/login_left.png' => 'images/admin-login/login_left.png',
         ];
+    }
 
-        $apex = $root.DIRECTORY_SEPARATOR.'js'.DIRECTORY_SEPARATOR.'apexcharts.min.js';
-        if (is_file($apex)) {
-            $map[$apex] = public_path('js/filament/apexcharts.min.js');
-        }
+    public static function resourcesDirectory(): string
+    {
+        return dirname(__DIR__, 2).DIRECTORY_SEPARATOR.'resources';
+    }
 
-        $copied = [];
+    /**
+     * 绝对源路径 => 绝对 public 路径。源文件不存在的项（如可选 apexcharts）不进入映射。
+     *
+     * @return array<string, string>
+     */
+    public static function absoluteMap(?string $publicDirectory = null): array
+    {
+        $publicDirectory ??= public_path();
+        $map = [];
 
-        foreach ($map as $from => $to) {
+        foreach (self::relativeMap() as $relFrom => $relTo) {
+            $from = self::join(self::resourcesDirectory(), $relFrom);
             if (! is_file($from)) {
                 continue;
             }
 
+            $map[$from] = self::join($publicDirectory, $relTo);
+        }
+
+        return $map;
+    }
+
+    /**
+     * @return list<string> 本次实际复制的目标路径
+     */
+    public static function sync(): array
+    {
+        $copied = [];
+
+        foreach (self::absoluteMap() as $from => $to) {
             $dir = dirname($to);
             if (! is_dir($dir) && ! mkdir($dir, 0755, true) && ! is_dir($dir)) {
                 continue;
@@ -53,5 +80,58 @@ final class EnsuresPublicAssets
         }
 
         return $copied;
+    }
+
+    /**
+     * 对比映射两侧内容（sha256）。缺失或不一致各记一条。
+     *
+     * @return list<string>
+     */
+    public static function mismatches(?string $resourcesDirectory = null, ?string $publicDirectory = null): array
+    {
+        $resourcesDirectory ??= self::resourcesDirectory();
+        if ($publicDirectory === null) {
+            $publicDirectory = public_path();
+        }
+
+        $issues = [];
+
+        foreach (self::relativeMap() as $relFrom => $relTo) {
+            $from = self::join($resourcesDirectory, $relFrom);
+            $to = self::join($publicDirectory, $relTo);
+            $optional = $relFrom === 'js/apexcharts.min.js';
+
+            if (! is_file($from)) {
+                if (! $optional) {
+                    $issues[] = '缺少源文件：'.$relFrom;
+                }
+
+                continue;
+            }
+
+            if (! is_file($to)) {
+                $issues[] = 'public 缺失：'.$relTo;
+
+                continue;
+            }
+
+            if (hash_file('sha256', $from) !== hash_file('sha256', $to)) {
+                $issues[] = sprintf(
+                    '内容不一致：%s（源 %d 字节 / mtime %d，public %d 字节 / mtime %d）',
+                    $relTo,
+                    (int) filesize($from),
+                    (int) filemtime($from),
+                    (int) filesize($to),
+                    (int) filemtime($to),
+                );
+            }
+        }
+
+        return $issues;
+    }
+
+    private static function join(string $base, string $relative): string
+    {
+        return rtrim($base, '/\\').DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relative);
     }
 }

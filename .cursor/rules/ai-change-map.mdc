@@ -17,7 +17,7 @@ alwaysApply: true
 | 图片压缩 / 上传上限 | `Support/AdminUpload.php`、`Support/Image/*`；外层必须 `applyImageLimits` |
 | RBAC / 菜单 / 权限 | `packages/.../Foundation/` |
 | 仪表盘 | `Foundation/Pages/Dashboard.php` + `admin-dashboard-jalen.css` |
-| 离线 Filament 文档 | `docs/filament/5.x/`、`FilamentDocs*`、`filament-docs.css`；同步命令 `filament:docs:sync` |
+| 离线 Filament 文档 | `docs/filament/5.x/` 默认是桩；全文 `filament:docs:sync`。后台 `FilamentDocs`；前台 `/docs` 是入口页 |
 | 安全头 / IP 白名单 / 限流 | `config/security.php`、`Http/Middleware/*`、`bootstrap/app.php` |
 | 登录验证码 | `Auth/Pages/UsernameLogin.php`、`config/captcha.php`、`CAPTCHA_DISABLE` |
 | 公共前台 | `resources/views/front/`、`public/css/front.css`、`routes/web.php` |

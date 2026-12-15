@@ -18,7 +18,7 @@ globs: "resources/views/front/**,public/css/front.css,routes/web.php"
 
 ## 约定
 
-- 品牌名用 `config('app.name')`；后台入口用 `config('jalen-foundation.admin_path')`，**不要**写死 `/admin`。
+- 品牌名与 Logo 由 `front.*` 视图共享：`SiteSetting::current()` 的 `brandName()` / `brandLogoUrl()`；名称为空回退 `config('app.name')`，无 Logo 回退 `images/jalen-logo.svg`。后台入口用 `config('jalen-foundation.admin_path')`，**不要**写死 `/admin`。
 - 含中文的 Blade/CSS/Markdown 用编辑器写入，保证 UTF-8。
 - **最小 diff**：不借机重构后台、不拷贝业务仓电商页面。
 - 样式用 `jf-` 前缀，避免与 Filament / Jalen 后台类名冲突。

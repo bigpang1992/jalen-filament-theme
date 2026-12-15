@@ -51,9 +51,10 @@
                     @php
                         $eager = $this->isEagerDemo($item);
                         $ready = $eager || ! empty($loadedDemos[$item['id']]);
+                        $wide = in_array((string) ($item['demo'] ?? ''), ['field-upload', 'field-upload-gallery'], true);
                     @endphp
 
-                    <article class="jalen-catalog-item" id="{{ $item['id'] }}">
+                    <article class="jalen-catalog-item{{ $wide ? ' jalen-catalog-item--wide' : '' }}" id="{{ $item['id'] }}">
                         <div class="jalen-catalog-meta">
                             <button
                                 type="button"

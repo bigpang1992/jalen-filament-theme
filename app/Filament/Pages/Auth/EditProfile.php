@@ -11,9 +11,13 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
+use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
+use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
 use Jalen\FilamentTheme\ImageUpload;
+use Jalen\FilamentTheme\Security\InitialPasswordGate;
 use Jalen\FilamentTheme\Support\AdminUpload;
+use Closure;
 use SensitiveParameter;
 
 /**
@@ -58,7 +62,9 @@ class EditProfile extends BaseEditProfile
                     ]),
                 Section::make('修改密码')
                     ->compact()
-                    ->description('留空则不修改密码')
+                    ->description(fn (): string => $this->mustReplaceInitialPassword()
+                        ? '当前仍是开箱初始口令。请设置新密码并保存，之后才能访问其他页面。'
+                        : '留空则不修改密码')
                     ->schema([
                         $this->getPasswordFormComponent(),
                         $this->getPasswordConfirmationFormComponent(),
@@ -111,6 +117,16 @@ class EditProfile extends BaseEditProfile
             ->password()
             ->revealable(filament()->arePasswordsRevealable())
             ->rule(new StrongPassword())
+            ->rule(function (string $attribute, mixed $value, Closure $fail): void {
+                if (! is_string($value) || $value === '') {
+                    return;
+                }
+
+                if (hash_equals(AdminCredentials::INITIAL_PASSWORD, $value)) {
+                    $fail('不能继续使用开箱初始口令，请设置新密码。');
+                }
+            })
+            ->required(fn (): bool => $this->mustReplaceInitialPassword())
             ->autocomplete('new-password')
             ->dehydrated(fn (#[SensitiveParameter] $state): bool => filled($state))
             ->live(debounce: 500)
@@ -141,5 +157,16 @@ class EditProfile extends BaseEditProfile
             ->visible(fn (Get $get): bool => filled($get('password'))
                 || ($get('username') !== $this->getUser()->getAttributeValue('username')))
             ->dehydrated(false);
+    }
+
+    private function mustReplaceInitialPassword(): bool
+    {
+        if (! InitialPasswordGate::enforced()) {
+            return false;
+        }
+
+        $user = $this->getUser();
+
+        return $user instanceof AdminUser && InitialPasswordGate::pending($user);
     }
 }

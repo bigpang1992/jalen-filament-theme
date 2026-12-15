@@ -19,6 +19,7 @@ final class AdminMenuNavigation
     'admin-permissions' => 'permissions',
     'admin-menus' => 'menus',
     'settings' => 'settings',
+    'security-overview' => 'security_overview',
     'component-library' => 'components',
     'filament-docs' => 'filament_docs',
   ];

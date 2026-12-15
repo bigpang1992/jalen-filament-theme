@@ -89,7 +89,9 @@ php artisan key:generate
 | `JALEN_FOUNDATION_ADMIN_USERNAME` | 默认 `admin` |
 | `JALEN_FOUNDATION_ADMIN_PASSWORD` | 演示口令 `Jl@9kW!4nPx7mQr`（不含 `#`，避免 Dotenv 注释截断） |
 
-登录用户名：`admin`；密码与上项一致（上线后请在后台或数据库中立即修改）。
+登录用户名：`admin`；密码与上项一致（上线后请在后台个人资料页立即修改）。
+
+本地与演示（`APP_ENV` 不是 `production`，且未设置 `SECURITY_FORCE_INITIAL_PASSWORD_CHANGE`）**不会**因为仍使用该初始口令而拦截登录，文档中的账号可直接进后台。`APP_ENV=production` 时默认开启强制改密：若当前管理员口令仍等于开箱初始值，登录后只能停留在个人资料页，直到改成其他密码；登出始终可用。非生产可显式 `SECURITY_FORCE_INITIAL_PASSWORD_CHANGE=true` 打开，生产确认已改口令后可设 `false` 关闭。检测使用 `Hash::check` 对照 `AdminCredentials::INITIAL_PASSWORD`，结果缓存在会话中，不新增数据库字段。
 
 ### 安全与验证码（可选调参）
 
@@ -102,7 +104,8 @@ php artisan key:generate
 | `SECURITY_LIMIT_*` | 登录 / 上传 / API 限流阈值（见 `.env.example`） |
 | `SECURITY_HEADERS_ENABLED` / `SECURITY_HSTS_ENABLED` | 安全响应头；生产启用 HTTPS 后可考虑 `SECURITY_HSTS_ENABLED=true` |
 | `SECURITY_BLOCK_SUSPICIOUS` | 可疑请求拦截（中间件已接入） |
-| `TRUSTED_PROXIES` | 反代可信 IP：`*` 或逗号分隔；本地一般留空 |
+| `TRUSTED_PROXIES` | 反代可信 IP：`*` 或逗号分隔；本地一般留空。生产只填真实反代，不要随意 `*` |
+| `SECURITY_FORCE_INITIAL_PASSWORD_CHANGE` | 未设置时，仅 `APP_ENV=production` 强制改掉开箱初始口令；`true` / `false` 可覆盖 |
 
 **登录行为**：首次密码错误后，登录页会出现 **mews/captcha** 图形验证码。审计写入 `storage/logs/security.log`（`logging.channels.security`）。
 
@@ -127,6 +130,8 @@ composer run setup
 
 分步执行时，按上表顺序运行相同命令即可。
 
+头像与站点 Logo 走 `public` disk，初始化后另执行 `php artisan storage:link`（`composer run setup` 不含这一步）。
+
 ---
 
 ## 本地启动与访问
@@ -141,13 +146,14 @@ php artisan serve --host=127.0.0.1 --port=8002
 |----|-------------|
 | 前台首页 | `http://127.0.0.1:8002/` |
 | 关于 | `http://127.0.0.1:8002/about` |
-| 文档入口 | `http://127.0.0.1:8002/docs` |
+| 前台文档入口 | `http://127.0.0.1:8002/docs`（Starter 说明：启动、后台路径、组件库） |
+| 后台 Filament 文档 | `http://127.0.0.1:8002/j7p3w8/filament-docs`（登录后；正文目录默认是桩，见下文） |
 | 后台（默认路径） | `http://127.0.0.1:8002/j7p3w8`（登录页一般为 `.../j7p3w8/login`，以实际路由为准） |
 | 后台路径 | 由 `ADMIN_PATH` 决定，默认 **`j7p3w8`** |
 | 用户名 | `admin` |
 | 密码 | `Jl@9kW!4nPx7mQr`（**上线必改**） |
 
-首次 `migrate` 后会创建管理员并同步 Foundation 权限与菜单。侧栏典型包括：仪表盘、会员、权限管理（管理员/角色/权限点/菜单）、系统（站点设置/组件库/Filament 文档）。
+首次 `migrate` 后会创建管理员并同步 Foundation 权限与菜单。侧栏典型包括：仪表盘、会员、权限管理（管理员/角色/权限点/菜单）、系统（站点设置 / 安全概览 / 组件库 / Filament 文档）。安全概览为只读页（`/{ADMIN_PATH}/security-overview`），需权限 `settings.manage`，展示限流摘要、IP 白名单是否启用、验证码开关和安全日志尾部。「会员」是可点开的骨架演示（昵称 / 邮箱 / 密码），字段边界见下文 Foundation 能力表。
 
 轻量自检（服务已启动时）：
 
@@ -181,74 +187,31 @@ php artisan vendor:publish --tag=jalen-assets --force
 
 ## 生产 / 服务器部署
 
-### 1. 代码与依赖
+完整手册（Nginx、宝塔、检查清单、排障）：**[docs/deployment.md](docs/deployment.md)**。
 
-在服务器上拉取代码，安装 **不带 dev** 的依赖（按需）：
-
-```bash
-composer install --no-dev --optimize-autoloader
-```
-
-确保 PHP 8.3+ 与 MySQL 可用，并完成上文 **建库** 与 **`.env` 生产项**（`APP_DEBUG=false`、`APP_URL=https://...`、真实 `DB_*`、修改 `ADMIN_PATH` 与管理员相关变量）。
-
-### 2. 初始化（与本地相同）
+日常更新脚本（从 TimeVip 适配）：仓库根 **[update.sh](update.sh)**。上线前改脚本顶部的 `APP_DIR` / `PHP` / `SITE_URL` 等；服务器可用薄包装：
 
 ```bash
-# 生产环境勿使用仓库内演示 .env；从 .env.example 复制后填生产值
-php artisan key:generate   # 若 APP_KEY 为空
-composer run setup
-# 或等价分步：migrate → filament:assets → jalen-assets → jalen-foundation-config
+#!/usr/bin/env bash
+exec /www/wwwroot/jalen-filament/update.sh "$@"
 ```
-
-### 3. Web 服务器
-
-- **站点根目录（document root）必须指向 `public/`**，不要指向仓库根。
-- 典型：Nginx `root /path/to/jalen-filament-theme/public;`，PHP-FPM 处理 `index.php`；Apache 使用 `public/.htaccess`。
-
-### 4. 目录权限
-
-运行 PHP 的用户需可写：
-
-- `storage/`
-- `bootstrap/cache/`
-
-示例（Linux，用户按实际调整，如 `www-data`）：
 
 ```bash
-chown -R www-data:www-data storage bootstrap/cache
-chmod -R ug+rwx storage bootstrap/cache
+bash /update.sh
 ```
 
-### 5. Laravel 优化（生产推荐）
+脚本会：`git fetch` + `reset --hard` → `composer install --no-dev` → 权限 → `migrate` → `filament:assets` + `jalen-assets` → 缓存优化 → 重载 PHP-FPM/Nginx → HTTP 冒烟。
 
-```bash
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
-```
+### 要点摘要
 
-更新 `.env` 或配置后，需重新执行上述缓存命令。
+- **站点根必须指向 `public/`**
+- PHP **8.3+** + MySQL；生产 `.env` 勿沿用演示 `APP_KEY` / 口令 / `ADMIN_PATH`
+- 首次：`composer install --no-dev` → 填 `.env` → `migrate` → `filament:assets` → `jalen-assets` → `storage:link` → `config/route/view:cache` + `filament:optimize`
+- 可写：`storage/`、`bootstrap/cache/`；`.env` 建议 `640`
+- HTTPS 后可开 `SECURITY_HSTS_ENABLED`；验证码需 **php-gd**
+- 队列按需：`QUEUE_CONNECTION=database` 时再挂 `queue:work`；无 schedule 则不必 cron
 
-### 6. HTTPS 与安全习惯
-
-- 全程 HTTPS；配合 `APP_URL` 与反向代理信任头（按需配置 `TrustProxies`）。
-- **修改**默认管理员口令、`APP_KEY`、`DB_PASSWORD`、**非默认 `ADMIN_PATH`**。
-- 可选：设置 `ADMIN_ALLOWED_IPS` 限制后台来源 IP。
-- 登录失败会触发验证码与限流；确保 **php-gd** 已安装。
-
-### 7. 队列与计划任务（按需）
-
-`.env` 默认 `QUEUE_CONNECTION=database`。若使用需异步处理的邮件/队列任务，可运行：
-
-```bash
-php artisan queue:work
-```
-
-并使用进程管理（systemd、Supervisor 等）守护。本 Starter **未强制**自定义 `schedule` 任务；无定时需求则不必配置 cron。
-
-### 8. 错误页
-
-自定义 HTTP 错误视图位于 `resources/views/errors/`（404、403、419、429、500 等），部署后可通过故意访问不存在路由等方式抽检。
+错误页：`resources/views/errors/`（404、403、419、429、500 等）。
 
 ---
 
@@ -278,17 +241,35 @@ php artisan queue:work
 | `resources/views/errors/` | HTTP 错误页 |
 | `public/css/filament/` | Filament + Jalen 已发布样式 |
 | `packages/jalen-filament-theme/` | 主题、Foundation、包内迁移与资源 |
-| `docs/filament/5.x/` | Filament 文档离线最小桩 |
+| `docs/filament/5.x/` | Filament 离线文档目录。仓库默认是桩；全文用 `php artisan filament:docs:sync` |
 
 认证：Filament 使用 `admin` guard 与 Foundation `AdminUser`；前台页默认不鉴权。
 
-### 组件库与 Filament 文档
+### Filament 离线文档
 
-| 内容 | 路径 / 命令 |
-|------|-------------|
-| 主题 / Foundation / 组件实现 | `packages/jalen-filament-theme/` |
-| 离线文档最小桩 | `docs/filament/5.x/` |
-| 从官方同步完整文档 | `php artisan filament:docs:sync` |
+`docs/filament/5.x/` **默认是桩**：`introduction/overview.md` 加一行 `llms.txt`，用来打开后台「Filament 文档」页。完整正文要等下面的同步命令写入该目录。
+
+全文在项目根执行（写入并覆盖该目录）：
+
+```bash
+php artisan filament:docs:sync
+```
+
+| 入口 | 内容 |
+|------|------|
+| 后台 `/{ADMIN_PATH}/filament-docs` | 登录后的离线浏览器（`FilamentDocs`，权限 `filament_docs.view`）。读 `docs/filament/5.x`。仓库自带的桩含 `llms.txt`，目录里只有 Overview 一篇，正文写明同步命令。执行 sync 后按完整目录浏览。缺少 `llms.txt` 时页面显示「尚未同步」。样式为 `public/css/filament/filament-docs.css`（随 `jalen-assets` 发布）。 |
+| 前台 `/docs` | Starter 说明页：`routes/web.php` → `resources/views/front/docs.blade.php`。内容是启动方式、后台路径、组件库入口。 |
+
+主题与 Foundation 实现仍在 `packages/jalen-filament-theme/`。
+
+### Foundation 能力（`withFoundation()`）
+
+| 能力 | 边界 |
+|------|------|
+| 仪表盘、站点设置、组件库 | 随插件注册 |
+| RBAC | 管理员 / 角色 / 权限点 / 菜单，含基线菜单与权限 |
+| Filament 文档页 | 读 `docs/filament/5.x`；默认是桩 |
+| 会员 `UserResource` | **骨架 / 可演示**。只覆盖前台用户的昵称、邮箱、密码。模型默认 `App\Models\User`（`users` 表），可用 `jalen-foundation.front_user_model` 或 `FoundationConfig::$frontUserModel` 替换；类不存在则不注册。侧栏「会员」来自菜单基线，便于点开演示，不含电商、等级、品牌等业务字段 |
 
 ### 给 AI / Agent
 
@@ -296,17 +277,131 @@ Clone 后 Cursor 会加载 [`.cursor/rules/`](.cursor/rules/) 与 [`.cursor/skil
 
 ### 作为库接入已有 Laravel 项目
 
+宿主需要 **Laravel 12 + 已有 Filament 5 Panel**、PHP **8.3+**、扩展 `gd`（验证码）与 `fileinfo`。`composer require jalen/filament-theme` 会带上 `filament/filament` ^5、`intervention/image`、`mews/captcha`、`alareqi/filament-tree`。
+
 ```bash
 composer require jalen/filament-theme
-php artisan vendor:publish --tag=jalen-assets
-php artisan vendor:publish --tag=jalen-foundation-config
+php artisan vendor:publish --tag=jalen-assets --force
 php artisan filament:assets
+php artisan storage:link
+```
+
+只要主题、不要 Foundation 时，到此即可，并在 Panel 上注册插件（**不要**调用 `withFoundation()`）。需要仪表盘 / RBAC / 系统页时再发布配置并迁移：
+
+```bash
+php artisan vendor:publish --tag=jalen-foundation-config --force
 php artisan migrate
 ```
 
-仅覆盖安全/验证码配置时可使用：`php artisan vendor:publish --tag=jalen-security-config`。
+只覆盖安全与验证码配置：`php artisan vendor:publish --tag=jalen-security-config`。服务启动时 `EnsuresPublicAssets::sync()` 也会尝试同步 CSS/JS；新环境、CI、生产仍要显式 `jalen-assets` 与 `filament:assets`。
 
-Panel 注册示例见 [`packages/jalen-filament-theme/stubs/panel-provider.stub.php`](packages/jalen-filament-theme/stubs/panel-provider.stub.php)。
+片段见 [`packages/jalen-filament-theme/stubs/panel-provider.stub.php`](packages/jalen-filament-theme/stubs/panel-provider.stub.php)（stub 不含 `withFoundation()`）。
+
+#### 1. `JalenStyleTheme`
+
+在 `PanelProvider` 里挂上主题插件：
+
+```php
+use Jalen\FilamentTheme\FormLayout;
+use Jalen\FilamentTheme\JalenStyleTheme;
+use Jalen\FilamentTheme\TableFiltersDisplay;
+
+$panel->plugin(
+    JalenStyleTheme::make()
+        ->brandTagline('管理后台')
+        ->dcatTheme('indigo')
+        ->filtersDisplay(TableFiltersDisplay::RightSide)
+        ->formLayout(FormLayout::Block),
+);
+```
+
+`image-lightbox`（缩略图卡与大图预览）由该插件注册到 `PanelsRenderHook::BODY_END`，布局里不用再引一次。未注册插件时，`ImageUpload` 缩略图会空白。
+
+#### 2. `withFoundation()`
+
+要 Foundation 时，在 `panel()` 里、`->plugin()` 之前设置 guard，并链式打开：
+
+```php
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
+
+FoundationConfig::$guard = 'admin';
+
+$panel
+    ->authGuard('admin')
+    ->path((string) config('jalen-foundation.admin_path', 'j7p3w8'))
+    ->plugin(
+        JalenStyleTheme::make()
+            ->brandTagline('管理后台')
+            ->filtersDisplay(TableFiltersDisplay::RightSide)
+            ->formLayout(FormLayout::Block)
+            ->withFoundation(),
+    );
+```
+
+`config/auth.php` 增加 `admin` guard，provider 指向 `Jalen\FilamentTheme\Foundation\Models\AdminUser`。后台路径用环境变量 `ADMIN_PATH`（默认 `j7p3w8`）。
+
+#### 3. 必须有的中间件（`bootstrap/app.php`）
+
+包不会改宿主的 `bootstrap/app.php`。与本仓库一致，在 `withMiddleware` 中挂上：
+
+```php
+use Jalen\FilamentTheme\Http\Middleware\BlockSuspiciousRequests;
+use Jalen\FilamentTheme\Http\Middleware\ClarifyLivewireUploadErrors;
+use Jalen\FilamentTheme\Http\Middleware\GuardAdminAccess;
+use Jalen\FilamentTheme\Http\Middleware\SecurityHeaders;
+
+$middleware->append(SecurityHeaders::class);
+$middleware->append(GuardAdminAccess::class);
+$middleware->prependToGroup('web', BlockSuspiciousRequests::class);
+$middleware->prependToGroup('web', ClarifyLivewireUploadErrors::class);
+```
+
+| 中间件 | 作用 |
+|--------|------|
+| `SecurityHeaders` | 安全响应头（全局） |
+| `GuardAdminAccess` | `ADMIN_ALLOWED_IPS` 为空则放行；有白名单时拦后台与对应 Livewire 请求（全局） |
+| `BlockSuspiciousRequests` | 可疑路径拦截（`web` 组） |
+| `ClarifyLivewireUploadErrors` | 把 PHP 上传错误转成可读 422（`web` 组，覆盖 Livewire 上传路由） |
+
+Panel 仍使用 Filament 自己的中间件栈（`EncryptCookies`、`StartSession`、`VerifyCsrfToken`、`Authenticate` 等）。主题会往面板栈追加 `NormalizeFilamentAssetPaths`，宿主不用再注册。Filament Panel 走面板栈；上表里挂在 `web` 组的两条作用在 `web` 路由（含 Livewire 上传）。
+
+#### 4. `AdminUpload` + `ImageUpload`
+
+```php
+use Filament\Forms\Components\FileUpload;
+use Jalen\FilamentTheme\ImageUpload;
+use Jalen\FilamentTheme\Support\AdminUpload;
+
+AdminUpload::applyImageLimits(
+    ImageUpload::style(
+        FileUpload::make('avatar')->disk('public')->directory('avatars')->nullable(),
+        ImageUpload::VARIANT_SQUARE // 封面用 VARIANT_COVER
+    ),
+    2048 // 期望上限 KB
+);
+```
+
+`ImageUpload::style()` 负责上传 UI；外层 `AdminUpload::applyImageLimits()` 负责体积上限与压缩。不要再叠 `->avatar()`。文件在 `public` disk 上，必须先 `php artisan storage:link`，头像和站点 Logo 的 URL 才能打开。
+
+#### 5. 发布 `jalen-assets` 与 `storage:link`
+
+```bash
+php artisan vendor:publish --tag=jalen-assets --force
+php artisan filament:assets
+php artisan storage:link
+```
+
+`jalen-assets` 包含 `jalen-style.css`、登录/仪表盘/布局/文档样式、屏保脚本、默认 Logo。改包内 CSS/JS/图后要重新发布，否则浏览器仍用 `public/` 里的旧文件。
+
+### 测试
+
+```bash
+vendor/bin/phpunit
+```
+
+`phpunit.xml` 把测试库固定为 **sqlite `:memory:`**（`DB_CONNECTION` / `DB_DATABASE` 使用 `force`，覆盖已入库演示 `.env` 里的 MySQL）。迁移使用 Laravel Schema Builder，没有 MySQL 专有 SQL；表/列 `comment` 和 `after()` 在 SQLite 语法层会被忽略，所以 PHPUnit 不必另起 MySQL。覆盖率 source 包含 `app/` 与 `packages/jalen-filament-theme/src`。本地与生产默认连接仍是 MySQL。
+
+GitHub Actions（`.github/workflows/ci.yml`）使用 PHP 8.3：`composer install`、`vendor/bin/pint --test tests`、`php -l`、`vendor/bin/phpunit`。
 
 ### 可选：SQLite（非默认）
 

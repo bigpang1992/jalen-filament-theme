@@ -1,5 +1,4 @@
 @php
-    $siteName = config('app.name', 'Jalen Admin');
     $pageTitle = trim(($title ?? '').' · '.$siteName, ' ·');
 @endphp
 <!DOCTYPE html>
@@ -16,7 +15,10 @@
 
 <header class="jf-header">
     <div class="jf-container jf-header__inner">
-        <a class="jf-brand" href="{{ route('front.home') }}">{{ $siteName }}</a>
+        <a class="jf-brand" href="{{ route('front.home') }}">
+            <img class="jf-brand__mark" src="{{ $siteLogo }}" alt="" width="32" height="32">
+            <span class="jf-brand__name">{{ $siteName }}</span>
+        </a>
         <nav class="jf-nav" aria-label="主导航">
             <a class="jf-nav__link {{ request()->routeIs('front.home') ? 'is-active' : '' }}" href="{{ route('front.home') }}">首页</a>
             <a class="jf-nav__link {{ request()->routeIs('front.about') ? 'is-active' : '' }}" href="{{ route('front.about') }}">关于</a>

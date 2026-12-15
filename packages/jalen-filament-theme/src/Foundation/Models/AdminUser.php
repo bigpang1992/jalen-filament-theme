@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Storage;
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
+use Jalen\FilamentTheme\Security\InitialPasswordGate;
 
 /**
  * 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
@@ -44,6 +46,18 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasN
   {
     static::deleting(function (AdminUser $user): void {
       $user->roles()->detach();
+    });
+
+    static::updated(function (AdminUser $user): void {
+      if (! $user->wasChanged('password') || ! session()->isStarted()) {
+        return;
+      }
+
+      $auth = auth(FoundationConfig::$guard)->user();
+
+      if ($auth instanceof self && (int) $auth->getKey() === (int) $user->getKey()) {
+        InitialPasswordGate::forget();
+      }
     });
   }
 

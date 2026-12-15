@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          extensions: bcmath, curl, fileinfo, gd, mbstring, pdo_mysql, pdo_sqlite, sqlite, tokenizer, xml, zip
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: composer install --no-interaction --prefer-dist --no-progress
+        env:
+          DB_CONNECTION: sqlite
+          DB_DATABASE: ":memory:"
+
+      # 全库 pint --test 未作为门禁：现有包内源码缩进不统一，整库检查会失败。
+      # laravel/pint 已在 require-dev；这里只检查 tests/。语法另用 php -l。
+      - name: Pint (tests)
+        run: vendor/bin/pint --test tests
+
+      - name: PHP syntax
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do
+            php -l "$file" >/dev/null
+          done < <(find app packages/jalen-filament-theme/src packages/jalen-filament-theme/database tests routes database bootstrap -name '*.php' -print0)
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit

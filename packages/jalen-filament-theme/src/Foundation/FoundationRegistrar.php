@@ -7,6 +7,7 @@ use Filament\Panel;
 use Jalen\FilamentTheme\Foundation\Pages\ComponentLibrary;
 use Jalen\FilamentTheme\Foundation\Pages\Dashboard;
 use Jalen\FilamentTheme\Foundation\Pages\FilamentDocs;
+use Jalen\FilamentTheme\Foundation\Pages\SecurityOverview;
 use Jalen\FilamentTheme\Foundation\Pages\SiteSettings;
 use Jalen\FilamentTheme\Foundation\Resources\AdminMenus\AdminMenuResource;
 use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
@@ -40,6 +41,7 @@ final class FoundationRegistrar
     return [
       Dashboard::class,
       SiteSettings::class,
+      SecurityOverview::class,
       ComponentLibrary::class,
       FilamentDocs::class,
     ];

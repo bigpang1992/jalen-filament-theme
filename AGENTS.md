@@ -52,7 +52,8 @@ php artisan serve --host=127.0.0.1 --port=8002
 
 - 应用根：`app/`、`routes/`、`public/`、`resources/views/front/`
 - 主题包：`packages/jalen-filament-theme/`（组件库、Foundation、上传压缩、文档浏览、会员 Resource）
-- 离线文档桩：`docs/filament/5.x/`；完整同步：`php artisan filament:docs:sync`
+- 部署：`update.sh`（生产更新真源）、`docs/deployment.md`（手册含宝塔）
+- 离线文档桩：`docs/filament/5.x/` 默认只有桩；完整同步：`php artisan filament:docs:sync`。后台 `filament-docs` 读该目录；前台 `/docs` 是 Starter 入口页。
 
 ## 易踩坑（给 AI）
 

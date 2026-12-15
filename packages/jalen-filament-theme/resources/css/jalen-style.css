@@ -3047,6 +3047,14 @@ a.fi-breadcrumbs-item-label:focus-visible {
     border-color: var(--jalen-dark-line);
 }
 
+.jalen-catalog-item--wide {
+    grid-column: 1 / -1;
+}
+
+.jalen-upload-demo .jalen-ui-toolbar__hint {
+    margin: 0.55rem 0 0;
+}
+
 .jalen-catalog-meta {
     display: flex;
     flex-direction: column;
@@ -3854,6 +3862,17 @@ a.fi-breadcrumbs-item-label:focus-visible {
 
 .jalen-image-upload--cover .filepond--root:has(.filepond--item) .filepond--list {
     width: 184px !important; /* 168 + border */
+}
+
+/* 图集：多张 120×160 卡横排换行。单图列表宽 136px 会把后续卡裁掉。 */
+.jalen-image-upload--gallery .filepond--root:has(.filepond--item) .filepond--list {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
 }
 
 .jalen-image-upload .filepond--item {

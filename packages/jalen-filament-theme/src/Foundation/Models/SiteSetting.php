@@ -3,6 +3,7 @@
 namespace Jalen\FilamentTheme\Foundation\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 
@@ -26,6 +27,10 @@ class SiteSetting extends Model
 
   public static function current(): self
   {
+    if (! Schema::hasTable((new static())->getTable())) {
+      return new static();
+    }
+
     return static::query()->first() ?? new static();
   }
 

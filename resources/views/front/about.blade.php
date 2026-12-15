@@ -10,7 +10,7 @@
     <div class="jf-container jf-prose">
         <h1>关于本 Starter</h1>
         <p>
-            <strong>{{ config('app.name', 'Jalen Admin') }}</strong> 是面向开发者的开源后台起点：
+            <strong>{{ $siteName }}</strong> 是面向开发者的开源后台起点：
             Laravel 12 应用壳 + Composer 包 <code>jalen/filament-theme</code>（主题与 Foundation）。
         </p>
         <p>

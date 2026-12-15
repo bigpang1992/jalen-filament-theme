@@ -18,7 +18,7 @@ php artisan filament:assets
 php artisan storage:link
 ```
 
-`EnsuresPublicAssets::sync()` 在包 ServiceProvider boot 时也会自动拷贝；手工 publish 用于强制覆盖。
+`EnsuresPublicAssets::sync()` 在包 ServiceProvider boot 时也会自动拷贝；手工 publish 用于强制覆盖。同步后校验：`php scripts/check-jalen-assets.php` 或 `php artisan jalen:assets:check`（内容 sha256 不一致时退出码为 1）。
 
 ## 常见资源对照
 

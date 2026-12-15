@@ -68,4 +68,4 @@ AdminUpload::applyImageLimits(
 ## Filament 文档页
 
 - `FilamentDocs` 读 `docs/filament/5.x`；样式 `filament-docs.css`。
-- 空桩可预览；完整：`php artisan filament:docs:sync`。
+- 该目录默认是桩，可预览；全文：`php artisan filament:docs:sync`。前台 `/docs` 是 Starter 入口页（`front.docs`）。

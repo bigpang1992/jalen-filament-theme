@@ -1,5 +1,8 @@
 <?php
 
+// 未设置时仅 production 强制；本地/演示默认放行，避免开箱口令无法进后台。
+$forceInitialPasswordChange = env('SECURITY_FORCE_INITIAL_PASSWORD_CHANGE');
+
 return [
 
     /*
@@ -19,6 +22,20 @@ return [
             explode(',', (string) env('ADMIN_ALLOWED_IPS', ''))
         ))),
     ],
+
+    /*
+    | 未设置 SECURITY_FORCE_INITIAL_PASSWORD_CHANGE 时，仅 APP_ENV=production 为 true。
+    | 为 true 且当前口令仍等于 AdminCredentials::INITIAL_PASSWORD 时，登录后只能进资料页改密。
+    */
+    'force_initial_password_change' => ($forceInitialPasswordChange === null || $forceInitialPasswordChange === '')
+        ? env('APP_ENV') === 'production'
+        : (bool) filter_var($forceInitialPasswordChange, FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    | bootstrap/app.php 读取本项，config:cache 之后仍然有效。
+    | * 或逗号分隔 IP；留空则不调用 trustProxies。
+    */
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
 
     /*
     |--------------------------------------------------------------------------

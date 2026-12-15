@@ -1,0 +1,20 @@
+name: check-jalen-assets
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.3"
+          coverage: none
+
+      - name: 校验包内资源与 public 一致
+        run: php scripts/check-jalen-assets.php
