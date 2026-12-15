@@ -26,8 +26,8 @@ class CreateAdminMenu extends CreateRecord
                 ->label('取消')
                 ->icon(Heroicon::OutlinedXMark),
             $this->getCreateFormAction()
-                ->label('创建')
-                ->icon(Heroicon::OutlinedPlus),
+                ->label('保存')
+                ->icon(Heroicon::OutlinedCheck),
         );
     }
 

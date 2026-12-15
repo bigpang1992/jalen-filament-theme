@@ -27,7 +27,7 @@ alwaysApply: true
 ## 硬性禁止
 
 - 禁止把**真实生产** DB/邮件/OSS 密钥写入仓库、规则或回复。
-- 本 Starter **刻意提交演示 `.env`**（sqlite + 演示 APP_KEY + 默认管理员）；勿再从 git 删除；上线必改口令与密钥。
+- 本 Starter **刻意提交演示 `.env`**（MySQL + 演示 APP_KEY + 默认管理员）；勿再从 git 删除；上线必改口令与密钥。
 - 禁止拷贝 TimeVip 等业务仓专属模块、隐蔽后台路径、生产运维脚本。
 - PowerShell 不要用重定向写入含中文的 PHP/Blade。
 
@@ -40,6 +40,6 @@ alwaysApply: true
 | Panel | curl 登录页 200；其引用的 `filament/app.css`、`jalen-style.css`、`admin-login-jalen.css` 均为 200 |
 | 迁移 | `php artisan migrate --graceful` |
 
-本地默认端口 **8002**（与其它本机项目错开）；后台路径见 `ADMIN_PATH`（默认 `admin`）。
+本地默认端口 **8002**（与其它本机项目错开）；后台路径见 `ADMIN_PATH`（默认 `j7p3w8`）。
 
 汇报附收工清单：`[x]` + 命令输出摘要一行。

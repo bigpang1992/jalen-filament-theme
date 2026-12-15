@@ -3,6 +3,7 @@
 namespace Jalen\FilamentTheme\Foundation\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Storage;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 
 /**
@@ -26,5 +27,31 @@ class SiteSetting extends Model
   public static function current(): self
   {
     return static::query()->first() ?? new static();
+  }
+
+  /** 后台品牌名：优先站点设置，否则回退应用名。 */
+  public function brandName(string $fallback = 'Jalen Admin'): string
+  {
+    return filled($this->site_name) ? (string) $this->site_name : $fallback;
+  }
+
+  /** 后台左上角 Logo URL；未设置时返回 null，由调用方决定默认图。 */
+  public function brandLogoUrl(): ?string
+  {
+    if (blank($this->site_logo)) {
+      return null;
+    }
+
+    $logo = (string) $this->site_logo;
+
+    if (str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://')) {
+      return $logo;
+    }
+
+    if (Storage::disk('public')->exists($logo)) {
+      return Storage::disk('public')->url($logo);
+    }
+
+    return asset(ltrim($logo, '/'));
   }
 }

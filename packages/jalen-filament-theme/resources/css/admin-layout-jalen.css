@@ -1,0 +1,124 @@
+/*
+ * 后台主内容区边距：配合 Panel maxContentWidth=Full。
+ * 仅作用于有导航的后台页；登录页不受影响。
+ */
+
+.fi-body-has-navigation .fi-main {
+    padding-inline: 1rem;
+}
+
+@media (min-width: 1024px) {
+    .fi-body-has-navigation .fi-main {
+        padding-inline: 1.25rem;
+    }
+}
+
+/*
+ * 粘贴 HTML 编辑器（PasteHtmlEditor）
+ * 尽量少覆盖内容内联样式，让 Word/网页粘贴结果接近原文。
+ */
+.jalen-paste-html {
+    border: 1px solid #d3d7de;
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.jalen-paste-html__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 10px;
+    border-bottom: 1px solid #ebeff2;
+    background: #f7f8fb;
+}
+
+.jalen-paste-html__btn {
+    appearance: none;
+    border: 1px solid #d3d7de;
+    border-radius: 8px;
+    background: #fff;
+    color: #252d37;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+    min-height: 30px;
+    padding: 0 10px;
+    cursor: pointer;
+}
+
+.jalen-paste-html__btn:hover {
+    border-color: #5c6bc6;
+}
+
+.jalen-paste-html__btn--muted {
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.jalen-paste-html__hint {
+    margin-left: auto;
+    font-size: 11px;
+    color: #9ca3af;
+}
+
+.jalen-paste-html__editor {
+    min-height: 280px;
+    max-height: 560px;
+    overflow: auto;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.55;
+    color: #252d37;
+    outline: none;
+}
+
+.jalen-paste-html__editor:focus {
+    box-shadow: inset 0 0 0 1px rgba(92, 107, 198, 0.35);
+}
+
+.jalen-paste-html__editor table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.jalen-paste-html__editor th,
+.jalen-paste-html__editor td {
+    padding: 8px 10px;
+    vertical-align: top;
+    border: 1px solid #d3d7de;
+}
+
+.jalen-paste-html__editor p {
+    margin: 0 0 0.5em;
+}
+
+.jalen-paste-html__editor p:last-child {
+    margin-bottom: 0;
+}
+
+.dark .jalen-paste-html {
+    border-color: #2f3144;
+    background: #222233;
+}
+
+.dark .jalen-paste-html__bar {
+    border-bottom-color: #2f3144;
+    background: #1e1e2d;
+}
+
+.dark .jalen-paste-html__btn {
+    border-color: #2f3144;
+    background: #222233;
+    color: #a8a9bb;
+}
+
+.dark .jalen-paste-html__editor {
+    color: #a8a9bb;
+}
+
+.dark .jalen-paste-html__editor th,
+.dark .jalen-paste-html__editor td {
+    border-color: #2f3144;
+}

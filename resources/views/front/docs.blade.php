@@ -15,7 +15,7 @@
         <pre class="jf-code">composer install
 composer run setup
 php artisan serve --host=127.0.0.1 --port=8002</pre>
-        <p>仓库已带演示 <code>.env</code>（sqlite + APP_KEY + 默认管理员）。上线务必改口令与密钥。样式缺失时再跑 <code>composer run setup</code>（含 <code>filament:assets</code> 与 <code>jalen-assets</code>）。</p>
+        <p>仓库已带演示 <code>.env</code>（MySQL + APP_KEY + 默认管理员）。上线务必改口令与密钥。样式缺失时再跑 <code>composer run setup</code>（含 <code>filament:assets</code> 与 <code>jalen-assets</code>）。</p>
 
         <h2>2. 访问地址</h2>
         <ul>

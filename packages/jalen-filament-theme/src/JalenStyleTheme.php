@@ -3,6 +3,7 @@
 namespace Jalen\FilamentTheme;
 
 use Filament\Actions\Action;
+use Filament\Auth\Pages\Login as FilamentLogin;
 use Filament\Contracts\Plugin;
 use Filament\Facades\Filament;
 use Filament\Panel;
@@ -22,6 +23,7 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
+use Jalen\FilamentTheme\Foundation\Pages\Dashboard as FoundationDashboard;
 use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
 
 /**
@@ -352,7 +354,11 @@ class JalenStyleTheme implements Plugin
         ]);
 
         $this->registerThemeStylesRenderHook($panel);
+        $this->registerLayoutStylesRenderHook($panel);
+        $this->registerLoginStylesRenderHook($panel);
+        $this->registerDashboardStylesRenderHook($panel);
         $this->registerMetricsScriptRenderHook($panel);
+        $this->registerLoginScreensaverRenderHook($panel);
         $this->registerAuthBrandRenderHook($panel);
         $this->registerTokenStyleRenderHook($panel);
     }
@@ -369,23 +375,94 @@ class JalenStyleTheme implements Plugin
                     return '';
                 }
 
-                $tags = [];
-
-                foreach ([
-                    'jalen-style.css' => 'sheet',
-                    'admin-login-jalen.css' => 'login',
-                ] as $file => $mark) {
-                    $absolute = public_path('css/filament/'.$file);
-                    if (! is_file($absolute)) {
-                        continue;
-                    }
-
-                    $href = asset('css/filament/'.$file).'?v='.filemtime($absolute);
-                    $tags[] = '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="'.$mark.'">';
+                $absolute = public_path('css/filament/jalen-style.css');
+                if (! is_file($absolute)) {
+                    return '';
                 }
 
-                return implode('', $tags);
+                $href = asset('css/filament/jalen-style.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="sheet">';
             }
+        );
+    }
+
+    /**
+     * 后台主布局边距 + PasteHtml 编辑器样式。
+     */
+    protected function registerLayoutStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/admin-layout-jalen.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/admin-layout-jalen.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="layout">';
+            }
+        );
+    }
+
+    /**
+     * 登录页专用样式（勿挂到已登录后台页）。
+     */
+    protected function registerLoginStylesRenderHook(Panel $panel): void
+    {
+        $loginScope = $panel->getLoginRouteAction();
+        if (! is_string($loginScope)) {
+            $loginScope = FilamentLogin::class;
+        }
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/admin-login-jalen.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/admin-login-jalen.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="login">';
+            },
+            scopes: $loginScope,
+        );
+    }
+
+    /**
+     * 仪表盘专用样式（KPI 卡片 / 问候条）。
+     */
+    protected function registerDashboardStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/admin-dashboard-jalen.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/admin-dashboard-jalen.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="dashboard">';
+            },
+            scopes: FoundationDashboard::class,
         );
     }
 
@@ -428,10 +505,45 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
-     * 登录等 simple layout：卡片上方渲染 Jalen 品牌块。
+     * 登录页动态背景：Windows 屏保式撞边反弹；脚本内自检 .admin-login-jalen。
+     */
+    protected function registerLoginScreensaverRenderHook(Panel $panel): void
+    {
+        $loginScope = $panel->getLoginRouteAction();
+        if (! is_string($loginScope)) {
+            $loginScope = FilamentLogin::class;
+        }
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('js/filament/admin-login-screensaver.js');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $src = asset('js/filament/admin-login-screensaver.js').'?v='.filemtime($absolute);
+
+                return '<script src="'.e($src).'" defer data-jalen-style="login-screensaver"></script>';
+            },
+            scopes: $loginScope,
+        );
+    }
+
+    /**
+     * 仅登录页 simple layout：卡片上方渲染 Jalen 品牌块（勿挂到资料页等其它 simple 页）。
      */
     protected function registerAuthBrandRenderHook(Panel $panel): void
     {
+        $loginScope = $panel->getLoginRouteAction();
+        if (! is_string($loginScope)) {
+            $loginScope = FilamentLogin::class;
+        }
+
         FilamentView::registerRenderHook(
             PanelsRenderHook::SIMPLE_LAYOUT_START,
             function () use ($panel): string {
@@ -454,7 +566,8 @@ class JalenStyleTheme implements Plugin
                     'brandLogo' => $panel->getBrandLogo(),
                     'brandLogoHeight' => $panel->getBrandLogoHeight(),
                 ])->render();
-            }
+            },
+            scopes: $loginScope,
         );
     }
 

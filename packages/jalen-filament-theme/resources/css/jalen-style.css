@@ -415,17 +415,29 @@
     box-sizing: border-box;
     display: inline-flex !important;
     align-items: center !important;
+    justify-content: flex-start !important;
+    width: 2.75rem !important;
+    min-width: 2.75rem !important;
+    height: 1.5rem !important;
     padding: 0 !important;
     overflow: hidden;
-    background-color: #c9ced8 !important;
     border-color: transparent !important;
-    box-shadow: inset 0 0 0 1px color-mix(in oklab, #1a1d26 10%, transparent);
     transition: background-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* off 轨道色（勿在 button 通用规则里写背景，否则会压过 fi-toggle-on） */
+.fi-body-has-navigation .fi-toggle.fi-toggle-off:not(.fi-hidden),
+.fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-off:not(.fi-hidden) {
+    background-color: #c9ced8 !important;
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, #1a1d26 10%, transparent);
 }
 
 .fi-body-has-navigation .fi-toggle:not(.fi-hidden) > :first-child,
 .fi-body-has-navigation button.fi-fo-toggle.fi-toggle:not(.fi-hidden) > :first-child {
     flex-shrink: 0;
+    display: inline-block !important;
+    width: 1.25rem !important;
+    height: 1.25rem !important;
     margin: 0 !important;
     background-color: #fff !important;
     box-shadow:
@@ -434,23 +446,28 @@
 }
 
 /* 显式对齐 Tailwind v4 位移变量，防止主题其它规则干扰 */
-.fi-body-has-navigation .fi-toggle.fi-toggle-off > :first-child {
+.fi-body-has-navigation .fi-toggle.fi-toggle-off > :first-child,
+.fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-off > :first-child {
     --tw-translate-x: 0px !important;
     translate: 0 0 !important;
 }
 
-.fi-body-has-navigation .fi-toggle.fi-toggle-on > :first-child {
+.fi-body-has-navigation .fi-toggle.fi-toggle-on > :first-child,
+.fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-on > :first-child {
     --tw-translate-x: 1.25rem !important;
     translate: 1.25rem 0 !important;
 }
 
-[dir='rtl'] .fi-body-has-navigation .fi-toggle.fi-toggle-on > :first-child {
+[dir='rtl'] .fi-body-has-navigation .fi-toggle.fi-toggle-on > :first-child,
+[dir='rtl'] .fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-on > :first-child {
     --tw-translate-x: -1.25rem !important;
     translate: -1.25rem 0 !important;
 }
 
-.fi-body-has-navigation .fi-toggle.fi-toggle-on,
-.fi-body-has-navigation .fi-toggle.fi-color {
+.fi-body-has-navigation .fi-toggle.fi-toggle-on:not(.fi-hidden),
+.fi-body-has-navigation .fi-toggle.fi-color:not(.fi-hidden),
+.fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-on:not(.fi-hidden),
+.fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-color:not(.fi-hidden) {
     background-color: var(--jalen-teal-500) !important;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--jalen-teal-700, #4152b7) 22%, transparent);
 }
@@ -460,13 +477,16 @@
     outline-offset: 2px;
 }
 
-.dark .fi-body-has-navigation .fi-toggle.fi-toggle-off {
+.dark .fi-body-has-navigation .fi-toggle.fi-toggle-off:not(.fi-hidden),
+.dark .fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-off:not(.fi-hidden) {
     background-color: #2a3140 !important;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, #fff 12%, transparent);
 }
 
-.dark .fi-body-has-navigation .fi-toggle.fi-toggle-on,
-.dark .fi-body-has-navigation .fi-toggle.fi-color {
+.dark .fi-body-has-navigation .fi-toggle.fi-toggle-on:not(.fi-hidden),
+.dark .fi-body-has-navigation .fi-toggle.fi-color:not(.fi-hidden),
+.dark .fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-toggle-on:not(.fi-hidden),
+.dark .fi-body-has-navigation button.fi-fo-toggle.fi-toggle.fi-color:not(.fi-hidden) {
     background-color: var(--jalen-teal-500) !important;
     box-shadow: inset 0 0 0 1px color-mix(in oklab, #fff 14%, transparent);
 }
@@ -986,7 +1006,8 @@ a.fi-breadcrumbs-item-label:focus-visible {
     min-height: 2rem !important;
     height: 2rem !important;
     border-radius: 3px !important;
-    border-color: #d3d7de !important;
+    /* 完整 border：Filament 默认常只靠极浅 ring，白底上几乎看不见 */
+    border: 1px solid #c2c7d0 !important;
     box-shadow: none !important;
     background: #fff !important;
 }
@@ -1053,7 +1074,33 @@ a.fi-breadcrumbs-item-label:focus-visible {
 }
 
 .dark .fi-ta-search-field .fi-input-wrp {
-    border-color: var(--jalen-dark-line) !important;
+    border: 1px solid #4a4d63 !important;
+    background: var(--jalen-dark-input) !important;
+}
+
+/* 列表筛选面板 / 上方筛选区：输入框边框同样提高对比度 */
+:root:not(.dark) .fi-ta-filters-above-content-ctn .fi-input-wrp,
+:root:not(.dark) .fi-ta-filters-modal .fi-input-wrp,
+:root:not(.dark) .fi-dropdown-panel.fi-ta-filters-dropdown-panel .fi-input-wrp,
+:root:not(.dark) .fi-ta-filters > .fi-dropdown-panel .fi-input-wrp {
+    border: 1px solid #c2c7d0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+}
+
+:root:not(.dark) .fi-ta-filters-above-content-ctn .fi-input-wrp:focus-within,
+:root:not(.dark) .fi-ta-filters-modal .fi-input-wrp:focus-within,
+:root:not(.dark) .fi-dropdown-panel.fi-ta-filters-dropdown-panel .fi-input-wrp:focus-within,
+:root:not(.dark) .fi-ta-filters > .fi-dropdown-panel .fi-input-wrp:focus-within {
+    border-color: var(--jalen-teal-500) !important;
+    box-shadow: 0 0 0 2px rgba(var(--jalen-teal-rgb), 0.16) !important;
+}
+
+.dark .fi-ta-filters-above-content-ctn .fi-input-wrp,
+.dark .fi-ta-filters-modal .fi-input-wrp,
+.dark .fi-dropdown-panel.fi-ta-filters-dropdown-panel .fi-input-wrp,
+.dark .fi-ta-filters > .fi-dropdown-panel .fi-input-wrp {
+    border: 1px solid #4a4d63 !important;
     background: var(--jalen-dark-input) !important;
 }
 

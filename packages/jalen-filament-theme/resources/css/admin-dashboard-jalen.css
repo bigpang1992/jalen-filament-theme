@@ -1,0 +1,608 @@
+/*
+ * 后台仪表盘 · Jalen Style（色板对齐 Dcat Admin）
+ * 作用域：.admin-dashboard-jalen
+ */
+
+.admin-dashboard-jalen {
+    --dash-radius: 0.45rem;
+    --dash-card: var(--jalen-paper, #ffffff);
+    --dash-border: var(--jalen-line, #ebeff2);
+    --dash-border-hover: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.36);
+    --dash-fg: var(--jalen-graphite, #414750);
+    --dash-muted: var(--jalen-muted, #7c858e);
+    --dash-faint: var(--jalen-dark-faint, #6f7084);
+    --dash-accent: var(--jalen-teal-600, #495abf);
+    --dash-accent-soft: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.14);
+    --dash-ink: var(--jalen-ink, #252d37);
+    --dash-track: rgba(37, 45, 55, 0.08);
+    --dash-shadow: var(--jalen-shadow, 0 2px 4px 0 rgba(0, 0, 0, 0.05));
+    --dash-alert: var(--jalen-status-warn, #dda451);
+    color: var(--dash-fg);
+}
+
+/* 欢迎条已含标题语境，收起 Filament 页头避免双标题 */
+.admin-dashboard-jalen .fi-header,
+.admin-dashboard-jalen .fi-page-header {
+    display: none !important;
+}
+
+.admin-dashboard-jalen .fi-page-content {
+    row-gap: 1rem;
+}
+
+/* 欢迎区：去掉色块底，直接跟页面背景 */
+
+.admin-dashboard-jalen .dash-hero {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+    padding: 0.15rem 0 0.35rem;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--dash-fg);
+    box-shadow: none;
+    overflow: visible;
+}
+
+.admin-dashboard-jalen .dash-hero-title {
+    margin: 0;
+    font-size: clamp(1.35rem, 2vw, 1.65rem);
+    line-height: 1.25;
+    font-weight: 750;
+    letter-spacing: -0.025em;
+    color: var(--dash-ink);
+}
+
+.admin-dashboard-jalen .dash-hero-sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.45rem 0 0;
+    font-size: 0.8125rem;
+    color: var(--dash-muted);
+}
+
+.admin-dashboard-jalen .dash-em {
+    color: var(--dash-accent);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard-jalen .dash-dot {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.45;
+}
+
+.admin-dashboard-jalen .dash-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.admin-dashboard-jalen .dash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.5rem 0.9rem;
+    border-radius: 9px;
+    border: 1px solid var(--dash-border);
+    background: var(--dash-card);
+    color: var(--dash-fg);
+    font-size: 0.8125rem;
+    font-weight: 650;
+    text-decoration: none;
+    box-shadow: var(--dash-shadow);
+    transition: background 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.admin-dashboard-jalen .dash-btn:hover {
+    border-color: var(--dash-border-hover);
+    color: var(--dash-accent);
+}
+
+.admin-dashboard-jalen .dash-btn-primary {
+    background: var(--jalen-teal-500, #5c6bc6);
+    border-color: transparent;
+    color: var(--jalen-on-teal, #ffffff);
+    box-shadow: none;
+}
+
+.admin-dashboard-jalen .dash-btn-primary:hover {
+    background: var(--jalen-teal-700, #4152b7);
+    color: #ffffff;
+}
+
+.admin-dashboard-jalen .dash-btn-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 1.25rem;
+    height: 1.25rem;
+    padding: 0 0.3rem;
+    border-radius: 999px;
+    background: var(--dash-accent-soft);
+    color: var(--dash-accent);
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard-jalen .dash-btn-primary .dash-btn-count {
+    background: rgba(255, 255, 255, 0.22);
+    color: #ffffff;
+}
+
+/* Jalen Metrics 真实数据卡片行 */
+.admin-dashboard-jalen .dash-metrics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.75rem;
+    align-items: stretch;
+}
+
+@media (max-width: 1280px) {
+    .admin-dashboard-jalen .dash-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 720px) {
+    .admin-dashboard-jalen .dash-metrics {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-dashboard-jalen .dash-metric {
+    min-width: 0;
+}
+
+.admin-dashboard-jalen .dash-metric .jalen-metric-card {
+    height: 100%;
+    box-shadow: var(--dash-shadow);
+}
+
+/* KPI · Dcat 风格：右上角图标 + 大数字 + 分色调 */
+
+/* Foundation 简化版默认 3 个占位 KPI；业务页可自行加列 */
+.admin-dashboard-jalen .dash-kpis {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (max-width: 900px) {
+    .admin-dashboard-jalen .dash-kpis {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-dashboard-jalen .dash-kpis {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-dashboard-jalen .dash-kpi {
+    --kpi-accent: var(--dash-accent);
+    --kpi-soft: var(--dash-accent-soft);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-height: 7.25rem;
+    padding: 1rem 1.1rem 0.95rem;
+    border-radius: var(--dash-radius);
+    border: 1px solid var(--dash-border);
+    background:
+        linear-gradient(180deg, color-mix(in oklab, var(--kpi-soft) 55%, transparent), transparent 42%),
+        var(--dash-card);
+    box-shadow: var(--dash-shadow);
+    text-decoration: none;
+    color: inherit;
+    overflow: hidden;
+    transition: border-color 160ms ease, transform 160ms ease, box-shadow 160ms ease;
+}
+
+.admin-dashboard-jalen .dash-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 3px;
+    background: var(--kpi-accent);
+    opacity: 0.85;
+}
+
+.admin-dashboard-jalen .dash-kpi:hover {
+    border-color: color-mix(in oklab, var(--kpi-accent) 42%, var(--dash-border));
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px -18px color-mix(in oklab, var(--kpi-accent) 55%, transparent);
+}
+
+.admin-dashboard-jalen .dash-kpi.is-alert {
+    --kpi-accent: var(--dash-alert);
+    --kpi-soft: color-mix(in oklab, var(--dash-alert) 16%, transparent);
+    border-color: color-mix(in oklab, var(--dash-alert) 40%, transparent);
+}
+
+.admin-dashboard-jalen .dash-kpi--brand { --kpi-accent: #5c6bc6; --kpi-soft: rgba(92, 107, 198, 0.14); }
+.admin-dashboard-jalen .dash-kpi--goods { --kpi-accent: #26a69a; --kpi-soft: rgba(38, 166, 154, 0.14); }
+.admin-dashboard-jalen .dash-kpi--users { --kpi-accent: #42a5f5; --kpi-soft: rgba(66, 165, 245, 0.14); }
+.admin-dashboard-jalen .dash-kpi--blogs { --kpi-accent: #7e57c2; --kpi-soft: rgba(126, 87, 194, 0.14); }
+.admin-dashboard-jalen .dash-kpi--faqs { --kpi-accent: #78909c; --kpi-soft: rgba(120, 144, 156, 0.14); }
+.admin-dashboard-jalen .dash-kpi--pending { --kpi-accent: #dda451; --kpi-soft: rgba(221, 164, 81, 0.16); }
+
+.admin-dashboard-jalen .dash-kpi-icon {
+    position: absolute;
+    top: 0.85rem;
+    right: 0.85rem;
+    display: grid;
+    place-items: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 0.55rem;
+    background: var(--kpi-soft);
+    color: var(--kpi-accent);
+}
+
+.admin-dashboard-jalen .dash-kpi-icon svg {
+    width: 1.1rem;
+    height: 1.1rem;
+}
+
+.admin-dashboard-jalen .dash-kpi-label {
+    padding-right: 2.4rem;
+    font-size: 0.78rem;
+    font-weight: 650;
+    color: var(--dash-muted);
+    letter-spacing: 0.01em;
+}
+
+.admin-dashboard-jalen .dash-kpi-value {
+    margin-top: 0.35rem;
+    font-size: clamp(1.55rem, 1.8vw, 1.9rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.05;
+    color: var(--dash-ink);
+}
+
+.admin-dashboard-jalen .dash-kpi-meta {
+    margin-top: auto;
+    padding-top: 0.35rem;
+    font-size: 0.72rem;
+    color: var(--dash-faint);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+}
+
+/* columns / cards */
+
+.admin-dashboard-jalen .dash-columns {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(280px, 0.95fr);
+    gap: 0.85rem;
+    align-items: start;
+}
+
+@media (max-width: 1100px) {
+    .admin-dashboard-jalen .dash-columns {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-dashboard-jalen .dash-col-main,
+.admin-dashboard-jalen .dash-col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.admin-dashboard-jalen .dash-card {
+    border-radius: var(--dash-radius);
+    border: 1px solid var(--dash-border);
+    background: var(--dash-card);
+    box-shadow: var(--dash-shadow);
+    padding: 1rem 1.05rem 0.55rem;
+}
+
+.admin-dashboard-jalen .dash-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.35rem;
+}
+
+.admin-dashboard-jalen .dash-card-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.admin-dashboard-jalen .dash-card-sub {
+    margin: 0.15rem 0 0;
+    font-size: 0.75rem;
+    color: var(--dash-muted);
+}
+
+.admin-dashboard-jalen .dash-more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--dash-accent);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.admin-dashboard-jalen .dash-row {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.7rem 0.15rem;
+    border-top: 1px solid var(--dash-border);
+    text-decoration: none;
+    color: inherit;
+}
+
+.admin-dashboard-jalen .dash-row:hover .dash-row-title {
+    color: var(--dash-accent);
+}
+
+.admin-dashboard-jalen .dash-avatar {
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 0.55rem;
+    background: var(--dash-accent-soft);
+    color: var(--dash-accent);
+    font-size: 0.75rem;
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.admin-dashboard-jalen .dash-row-body {
+    min-width: 0;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.admin-dashboard-jalen .dash-row-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-dashboard-jalen .dash-row-meta {
+    font-size: 0.75rem;
+    color: var(--dash-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard-jalen .dash-row-go {
+    color: var(--dash-faint);
+    font-size: 1.1rem;
+}
+
+.admin-dashboard-jalen .dash-empty {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1.1rem 0.25rem 1rem;
+    color: var(--dash-muted);
+    font-size: 0.8125rem;
+}
+
+.admin-dashboard-jalen .dash-empty svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--dash-accent);
+}
+
+.admin-dashboard-jalen .dash-meter {
+    padding: 0.65rem 0.1rem 0.85rem;
+}
+
+.admin-dashboard-jalen .dash-meter + .dash-meter {
+    border-top: 1px solid var(--dash-border);
+}
+
+.admin-dashboard-jalen .dash-meter-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    margin-bottom: 0.4rem;
+}
+
+.admin-dashboard-jalen .dash-meter-head strong {
+    font-variant-numeric: tabular-nums;
+    color: var(--dash-accent);
+}
+
+.admin-dashboard-jalen .dash-bar {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--dash-track);
+    overflow: hidden;
+}
+
+.admin-dashboard-jalen .dash-bar > i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--jalen-teal-400, #6877ce), var(--jalen-teal-600, #495abf));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--jalen-teal-500, #5c6bc6) 20%, transparent);
+}
+
+.admin-dashboard-jalen .dash-meter-foot {
+    margin-top: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--dash-faint);
+    font-variant-numeric: tabular-nums;
+}
+
+.admin-dashboard-jalen .dash-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.45rem;
+    padding: 0.35rem 0 0.75rem;
+}
+
+@media (max-width: 420px) {
+    .admin-dashboard-jalen .dash-links {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-dashboard-jalen .dash-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+    padding: 0.58rem 0.7rem;
+    border: 1px solid var(--dash-border);
+    border-radius: 0.45rem;
+    background: color-mix(in oklab, var(--dash-accent-soft) 35%, var(--dash-card));
+    text-decoration: none;
+    color: var(--dash-fg);
+    font-size: 0.78rem;
+    font-weight: 650;
+    transition: border-color 140ms ease, background 140ms ease, color 140ms ease;
+}
+
+.admin-dashboard-jalen .dash-link:hover {
+    color: var(--dash-accent);
+    border-color: color-mix(in oklab, var(--dash-accent) 35%, var(--dash-border));
+    background: color-mix(in oklab, var(--dash-accent-soft) 70%, var(--dash-card));
+}
+
+.admin-dashboard-jalen .dash-link-arrow {
+    color: var(--dash-faint);
+    flex-shrink: 0;
+}
+
+.admin-dashboard-jalen .dash-footnote {
+    margin: 0.25rem 0 0;
+    font-size: 0.75rem;
+    color: var(--dash-faint);
+    line-height: 1.5;
+}
+
+/* 去掉旧 eyebrow（craft-floor ban） */
+.admin-dashboard-jalen .dash-hero-eyebrow {
+    display: none !important;
+}
+
+/* ---------- 深色模式 ---------- */
+
+.dark .admin-dashboard-jalen {
+    --dash-card: var(--jalen-dark-card, #222233);
+    --dash-border: var(--jalen-dark-line, #2f3144);
+    --dash-border-hover: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.4);
+    --dash-fg: var(--jalen-dark-text, #a8a9bb);
+    --dash-muted: var(--jalen-dark-muted, #8b8c9e);
+    --dash-faint: var(--jalen-dark-faint, #6f7084);
+    --dash-accent: var(--jalen-teal-400, #6877ce);
+    --dash-accent-soft: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.18);
+    --dash-ink: var(--jalen-dark-elevated, #1e1e2d);
+    --dash-track: rgba(255, 255, 255, 0.06);
+    --dash-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.35);
+    --dash-alert: var(--jalen-status-warn, #e3b05d);
+}
+
+.dark .admin-dashboard-jalen .dash-kpi,
+.dark .admin-dashboard-jalen .dash-card {
+    background: var(--dash-card);
+    border-color: var(--dash-border);
+}
+
+.dark .admin-dashboard-jalen .dash-kpi.is-alert {
+    border-color: rgba(221, 164, 81, 0.4);
+    background: rgba(221, 164, 81, 0.08);
+}
+
+.dark .admin-dashboard-jalen .dash-row {
+    border-top-color: var(--dash-border);
+}
+
+.dark .admin-dashboard-jalen .dash-link {
+    border-color: var(--dash-border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--dash-fg);
+}
+
+.dark .admin-dashboard-jalen .dash-link:hover {
+    background: rgba(92, 107, 198, 0.12);
+}
+
+.dark .admin-dashboard-jalen .dash-meter + .dash-meter {
+    border-top-color: var(--dash-border);
+}
+
+.dark .admin-dashboard-jalen .dash-hero {
+    background: transparent;
+    color: var(--dash-fg);
+}
+
+.dark .admin-dashboard-jalen .dash-hero-title {
+    color: #f3f4f8;
+    font-weight: 700;
+}
+
+.dark .admin-dashboard-jalen .dash-hero-sub {
+    color: var(--dash-muted);
+}
+
+.dark .admin-dashboard-jalen .dash-em {
+    color: var(--jalen-teal-300, #9fa8da);
+}
+
+.dark .admin-dashboard-jalen .dash-btn:not(.dash-btn-primary) {
+    border-color: var(--dash-border);
+    background: var(--dash-card);
+    color: var(--dash-fg);
+}
+
+.dark .admin-dashboard-jalen .dash-btn-primary {
+    background: var(--jalen-teal-500, #5c6bc6);
+    color: #ffffff;
+}
+
+.dark .admin-dashboard-jalen .dash-btn-primary:hover {
+    background: var(--jalen-teal-700, #4152b7);
+    color: #ffffff;
+}
+
+.dark .admin-dashboard-jalen .dash-kpi-value {
+    color: #e8eaf6;
+    font-weight: 700;
+}
+
+.dark .admin-dashboard-jalen .dash-kpi {
+    background:
+        linear-gradient(180deg, color-mix(in oklab, var(--kpi-soft) 70%, transparent), transparent 48%),
+        var(--dash-card);
+}
+
+.dark .admin-dashboard-jalen .dash-btn:not(.dash-btn-primary) .dash-btn-count {
+    background: var(--dash-accent-soft);
+    color: var(--dash-accent);
+}

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
@@ -33,15 +34,32 @@ return new class extends Migration
       $username = (string) config('jalen-foundation.admin_username', AdminCredentials::USERNAME);
       $admin = AdminUser::query()->where('username', $username)->first();
 
+      $configuredPassword = (string) config(
+        'jalen-foundation.admin_password',
+        AdminCredentials::INITIAL_PASSWORD,
+      );
+
       if (! $admin) {
         $admin = new AdminUser();
         $admin->username = $username;
-        $admin->password = (string) config(
-          'jalen-foundation.admin_password',
-          AdminCredentials::INITIAL_PASSWORD,
-        );
+        $admin->password = $configuredPassword;
         $admin->name = 'Administrator';
         $admin->save();
+      } else {
+        $storedHash = (string) $admin->getAuthPassword();
+
+        if ($configuredPassword !== '' && ! Hash::check($configuredPassword, $storedHash)) {
+          $legacyDemo = AdminCredentials::LEGACY_DEMO_PASSWORD;
+          $truncatedFromUnquotedEnv = strtok($legacyDemo, '#') ?: '';
+          $shouldHeal = Hash::check(AdminCredentials::LEGACY_PASSWORD, $storedHash)
+            || Hash::check($legacyDemo, $storedHash)
+            || ($truncatedFromUnquotedEnv !== '' && Hash::check($truncatedFromUnquotedEnv, $storedHash));
+
+          if ($shouldHeal) {
+            $admin->password = $configuredPassword;
+            $admin->save();
+          }
+        }
       }
 
       $bound = DB::table('admin_role_users')

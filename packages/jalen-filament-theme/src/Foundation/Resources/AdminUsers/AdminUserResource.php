@@ -13,6 +13,7 @@ use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -20,8 +21,10 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Jalen\FilamentTheme\Support\AdminUpload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
@@ -66,6 +69,19 @@ class AdminUserResource extends Resource
                     'xl' => 3,
                 ])
                 ->schema([
+                    AdminUpload::applyImageLimits(
+                        FileUpload::make('avatar')
+                            ->label('头像')
+                            ->image()
+                            ->avatar()
+                            ->disk('public')
+                            ->directory('avatars/admin')
+                            ->visibility('public')
+                            ->imagePreviewHeight('120')
+                            ->nullable()
+                            ->columnSpanFull(),
+                        2048
+                    ),
                     TextInput::make('username')
                         ->label('用户名')
                         ->required()
@@ -111,6 +127,11 @@ class AdminUserResource extends Resource
             ->defaultSort('id')
             ->columns([
                 TextColumn::make('id')->label('ID')->sortable(),
+                ImageColumn::make('avatar')
+                    ->label('头像')
+                    ->disk('public')
+                    ->circular()
+                    ->height(36),
                 TextColumn::make('username')->label('用户名')->searchable(),
                 TextColumn::make('name')->label('姓名')->searchable(),
                 TextColumn::make('roles.name')

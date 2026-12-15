@@ -20,14 +20,15 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 ## Foundation
 
 - 配置合并：`config/jalen-foundation.php`（可 publish）；`ADMIN_PATH` 对齐 `Panel::path()`。
-- 开箱管理员：`AdminCredentials::USERNAME` / `INITIAL_PASSWORD`；可用 `JALEN_FOUNDATION_ADMIN_*` 覆盖（仅新建用户时）。
+- 开箱管理员：`AdminCredentials::USERNAME` / `INITIAL_PASSWORD`；可用 `JALEN_FOUNDATION_ADMIN_*` 覆盖（仅新建用户时）。默认口令不含 `#`，避免 `.env` 注释截断。
 - `FoundationConfig::$guard` 须在 Panel 注册前设为 `admin`。
 - 权限 slug 约定：`module.action`；基线定义见 `AdminPermissions::definitions()`。
 
 ## 登录
 
 - Starter 使用 **username + password**（`app/Filament/Pages/Auth/Login.php`），非 email。
-- 勿引入 captcha、业务品牌文案。
+- 首次密码失败后显示图形验证码（`Jalen\FilamentTheme\Auth\Pages\UsernameLogin` + `mews/captcha`）；`CAPTCHA_DISABLE=true` 可关闭。
+- 勿引入业务品牌专属文案。
 
 ## 按钮与表单（主题契约）
 

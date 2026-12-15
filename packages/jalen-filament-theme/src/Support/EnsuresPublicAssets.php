@@ -17,7 +17,13 @@ final class EnsuresPublicAssets
             $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'jalen-style.css' => public_path('css/filament/jalen-style.css'),
             $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'jalen-catalog.css' => public_path('css/filament/jalen-catalog.css'),
             $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'admin-login-jalen.css' => public_path('css/filament/admin-login-jalen.css'),
+            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'admin-dashboard-jalen.css' => public_path('css/filament/admin-dashboard-jalen.css'),
+            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'admin-layout-jalen.css' => public_path('css/filament/admin-layout-jalen.css'),
+            $root.DIRECTORY_SEPARATOR.'css'.DIRECTORY_SEPARATOR.'filament-docs.css' => public_path('css/filament/filament-docs.css'),
             $root.DIRECTORY_SEPARATOR.'js'.DIRECTORY_SEPARATOR.'jalen-metrics.js' => public_path('js/filament/jalen-metrics.js'),
+            $root.DIRECTORY_SEPARATOR.'js'.DIRECTORY_SEPARATOR.'admin-login-screensaver.js' => public_path('js/filament/admin-login-screensaver.js'),
+            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'jalen-logo.svg' => public_path('images/jalen-logo.svg'),
+            $root.DIRECTORY_SEPARATOR.'images'.DIRECTORY_SEPARATOR.'admin-login'.DIRECTORY_SEPARATOR.'login_left.png' => public_path('images/admin-login/login_left.png'),
         ];
 
         $apex = $root.DIRECTORY_SEPARATOR.'js'.DIRECTORY_SEPARATOR.'apexcharts.min.js';

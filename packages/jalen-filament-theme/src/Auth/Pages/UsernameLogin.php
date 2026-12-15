@@ -1,0 +1,194 @@
+<?php
+
+namespace Jalen\FilamentTheme\Auth\Pages;
+
+use Filament\Auth\Pages\Login as BaseLogin;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Schemas\Components\Component;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\HtmlString;
+use Illuminate\Validation\ValidationException;
+use Jalen\FilamentTheme\Security\AuditLogger;
+use Jalen\FilamentTheme\Support\FilamentValidation;
+use Jalen\FilamentTheme\Support\Security;
+use SensitiveParameter;
+
+/**
+ * 后台 username 登录 + 首次密码失败后图形验证码（mews/captcha）。
+ */
+abstract class UsernameLogin extends BaseLogin
+{
+    private const SESSION_CAPTCHA_REQUIRED = 'admin_login.captcha_required';
+
+    public bool $captchaRequired = false;
+
+    public string $captchaSrc = '';
+
+    public function mount(): void
+    {
+        parent::mount();
+
+        if (config('captcha.disable', false)) {
+            return;
+        }
+
+        $this->captchaRequired = (bool) session()->get(self::SESSION_CAPTCHA_REQUIRED, false);
+
+        if ($this->captchaRequired) {
+            $this->refreshCaptcha();
+        }
+    }
+
+    public function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            $this->getUsernameFormComponent(),
+            $this->getPasswordFormComponent(),
+            $this->getCaptchaFormComponent(),
+            $this->getRememberFormComponent(),
+        ]);
+    }
+
+    public function authenticate(): ?\Filament\Auth\Http\Responses\Contracts\LoginResponse
+    {
+        $request = request();
+        $username = strtolower(trim((string) ($this->data['username'] ?? '')));
+        $ip = Security::clientIp($request);
+
+        // 每分钟双维度（对齐 RateLimiter::for('admin-login')）
+        $ipLimit = max(1, (int) config('security.limits.admin_login_ip_per_minute', 5));
+        $userLimit = max(1, (int) config('security.limits.admin_login_user_per_minute', 10));
+        $ipKey = 'admin-login-ip:'.$ip;
+        $userKey = 'admin-login-user:'.sha1($username);
+
+        if (RateLimiter::tooManyAttempts($ipKey, $ipLimit) || RateLimiter::tooManyAttempts($userKey, $userLimit)) {
+            app(AuditLogger::class)->throttled($request, 'admin-login');
+            $seconds = max(
+                RateLimiter::availableIn($ipKey),
+                RateLimiter::availableIn($userKey),
+            );
+
+            Notification::make()
+                ->title('尝试次数过多')
+                ->body("请在 {$seconds} 秒后重试。")
+                ->danger()
+                ->send();
+
+            return null;
+        }
+
+        RateLimiter::hit($ipKey, 60);
+        RateLimiter::hit($userKey, 60);
+
+        // 5 分钟累计失败（触发验证码 / 长锁）
+        $key = 'admin-login-attempt:'.sha1($ip.'|'.$username);
+        $max = max(1, (int) config('security.limits.login', 6));
+
+        if (RateLimiter::tooManyAttempts($key, $max)) {
+            app(AuditLogger::class)->throttled($request, 'admin-login-attempt');
+            $seconds = RateLimiter::availableIn($key);
+
+            Notification::make()
+                ->title('尝试次数过多')
+                ->body("请在 {$seconds} 秒后重试。")
+                ->danger()
+                ->send();
+
+            return null;
+        }
+
+        RateLimiter::hit($key, 300);
+
+        if ($this->captchaRequired && ! $this->validateCaptcha()) {
+            return null;
+        }
+
+        try {
+            $response = parent::authenticate();
+        } catch (ValidationException $exception) {
+            if (! config('captcha.disable', false)) {
+                $this->markCaptchaRequired();
+            }
+
+            throw $exception;
+        }
+
+        if ($response !== null) {
+            RateLimiter::clear($key);
+            session()->forget(self::SESSION_CAPTCHA_REQUIRED);
+            $this->captchaRequired = false;
+        }
+
+        return $response;
+    }
+
+    public function refreshCaptcha(): void
+    {
+        $this->captchaSrc = captcha_src('admin');
+    }
+
+    private function validateCaptcha(): bool
+    {
+        $value = trim((string) ($this->data['captcha'] ?? ''));
+
+        if ($value !== '' && captcha_check($value)) {
+            return true;
+        }
+
+        $this->refreshCaptcha();
+
+        FilamentValidation::failField('captcha', '验证码不正确或已过期，请点击图片更换后重试。');
+    }
+
+    private function markCaptchaRequired(): void
+    {
+        session()->put(self::SESSION_CAPTCHA_REQUIRED, true);
+        $this->captchaRequired = true;
+        $this->refreshCaptcha();
+    }
+
+    protected function getUsernameFormComponent(): Component
+    {
+        return TextInput::make('username')
+            ->label('用户名')
+            ->required()
+            ->autocomplete('username')
+            ->autofocus();
+    }
+
+    protected function getCaptchaFormComponent(): Component
+    {
+        return TextInput::make('captcha')
+            ->label('图形验证码')
+            ->required(fn (): bool => $this->captchaRequired)
+            ->visible(fn (): bool => $this->captchaRequired)
+            ->autocomplete('off')
+            ->maxLength(8)
+            ->extraInputAttributes(['inputmode' => 'text'])
+            ->hint(fn (): HtmlString => new HtmlString(
+                '<img src="'.e($this->captchaSrc).'" alt="图形验证码，点击更换" class="auth-captcha-img" wire:click="refreshCaptcha" title="点击更换一张">'
+            ));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function getCredentialsFromFormData(#[SensitiveParameter] array $data): array
+    {
+        return [
+            'username' => $data['username'],
+            'password' => $data['password'],
+        ];
+    }
+
+    protected function throwFailureValidationException(): never
+    {
+        FilamentValidation::failField(
+            'username',
+            __('filament-panels::auth/pages/login.messages.failed'),
+        );
+    }
+}

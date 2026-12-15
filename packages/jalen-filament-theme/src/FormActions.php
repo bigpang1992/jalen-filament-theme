@@ -9,7 +9,7 @@ use Filament\Actions\Action;
  *
  * 三颗都有底色，只靠色相区分角色：
  * - Edit：[危险实心靠左] … [灰底取消] [主色保存]
- * - Create：[灰底取消] [主色创建]
+ * - Create：[灰底取消] [主色保存]
  * - 主色实心只允许一颗（primary）
  */
 final class FormActions
@@ -33,7 +33,7 @@ final class FormActions
     }
 
     /**
-     * 新建页底栏：取消 + 创建。
+     * 新建页底栏：取消 + 保存（文案与 Filament zh_CN create-record 一致）。
      *
      * @return list<Action>
      */

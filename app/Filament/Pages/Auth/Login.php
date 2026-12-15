@@ -2,51 +2,20 @@
 
 namespace App\Filament\Pages\Auth;
 
-use Filament\Auth\Pages\Login as BaseLogin;
-use Filament\Forms\Components\TextInput;
-use Filament\Schemas\Components\Component;
-use Filament\Schemas\Schema;
-use Illuminate\Validation\ValidationException;
-use SensitiveParameter;
+use Illuminate\Contracts\Support\Htmlable;
+use Jalen\FilamentTheme\Auth\Pages\UsernameLogin;
 
-class Login extends BaseLogin
+class Login extends UsernameLogin
 {
     protected string $view = 'filament.pages.auth.login';
 
-    public function form(Schema $schema): Schema
+    public function getHeading(): string|Htmlable
     {
-        return $schema->components([
-            $this->getUsernameFormComponent(),
-            $this->getPasswordFormComponent(),
-            $this->getRememberFormComponent(),
-        ]);
+        return 'Jalen Admin';
     }
 
-    protected function getUsernameFormComponent(): Component
+    public function getSubheading(): string|Htmlable|null
     {
-        return TextInput::make('username')
-            ->label('用户名')
-            ->required()
-            ->autocomplete('username')
-            ->autofocus();
-    }
-
-    /**
-     * @param  array<string, mixed>  $data
-     * @return array<string, mixed>
-     */
-    protected function getCredentialsFromFormData(#[SensitiveParameter] array $data): array
-    {
-        return [
-            'username' => $data['username'],
-            'password' => $data['password'],
-        ];
-    }
-
-    protected function throwFailureValidationException(): never
-    {
-        throw ValidationException::withMessages([
-            'data.username' => __('filament-panels::auth/pages/login.messages.failed'),
-        ]);
+        return '管理后台';
     }
 }

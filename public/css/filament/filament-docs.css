@@ -1,0 +1,291 @@
+/* Filament 离线文档浏览页 */
+
+.fi-docs-page .fi-page-header {
+    display: none;
+}
+
+.fi-docs-empty {
+    max-width: 40rem;
+    margin: 2rem auto;
+    padding: 1.5rem 1.75rem;
+    border: 1px solid color-mix(in oklab, var(--gray-300) 80%, transparent);
+    border-radius: 0.75rem;
+    background: color-mix(in oklab, var(--gray-50) 90%, white);
+}
+
+.fi-docs-empty h2 {
+    margin: 0 0 0.75rem;
+    font-size: 1.15rem;
+    font-weight: 650;
+}
+
+.fi-docs-empty pre {
+    margin: 0.75rem 0;
+    padding: 0.75rem 1rem;
+    border-radius: 0.5rem;
+    background: #111827;
+    color: #e5e7eb;
+    overflow-x: auto;
+}
+
+.fi-docs-shell {
+    display: grid;
+    grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+    gap: 0;
+    min-height: calc(100vh - 8rem);
+    border: 1px solid color-mix(in oklab, var(--gray-300) 75%, transparent);
+    border-radius: 0.85rem;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--gray-50) 55%, white);
+}
+
+.fi-docs-sidebar {
+    border-inline-end: 1px solid color-mix(in oklab, var(--gray-300) 75%, transparent);
+    background: color-mix(in oklab, var(--gray-100) 40%, white);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.fi-docs-sidebar__head {
+    padding: 1rem 1rem 0.75rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--gray-300) 70%, transparent);
+}
+
+.fi-docs-kicker {
+    margin: 0;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gray-500);
+    font-weight: 650;
+}
+
+.fi-docs-count {
+    margin: 0.2rem 0 0.75rem;
+    font-size: 0.8rem;
+    color: var(--gray-500);
+}
+
+.fi-docs-search {
+    width: 100%;
+    border: 1px solid color-mix(in oklab, var(--gray-300) 90%, transparent);
+    border-radius: 0.5rem;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.85rem;
+    background: white;
+    color: inherit;
+}
+
+.fi-docs-search:focus {
+    outline: 2px solid color-mix(in oklab, var(--primary-500) 55%, transparent);
+    outline-offset: 1px;
+}
+
+.fi-docs-nav {
+    overflow: auto;
+    padding: 0.5rem 0.65rem 1.25rem;
+    flex: 1;
+}
+
+.fi-docs-section {
+    margin: 0.35rem 0;
+}
+
+.fi-docs-section > summary {
+    cursor: pointer;
+    list-style: none;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--gray-600);
+    padding: 0.4rem 0.45rem;
+    border-radius: 0.4rem;
+    user-select: none;
+}
+
+.fi-docs-section > summary::-webkit-details-marker {
+    display: none;
+}
+
+.fi-docs-section > summary:hover {
+    background: color-mix(in oklab, var(--gray-200) 55%, transparent);
+}
+
+.fi-docs-section ul {
+    list-style: none;
+    margin: 0.15rem 0 0.4rem;
+    padding: 0;
+}
+
+.fi-docs-section a {
+    display: block;
+    padding: 0.35rem 0.55rem;
+    border-radius: 0.4rem;
+    font-size: 0.84rem;
+    color: var(--gray-700);
+    text-decoration: none;
+    line-height: 1.35;
+}
+
+.fi-docs-section a:hover {
+    background: color-mix(in oklab, var(--primary-500) 8%, white);
+    color: var(--primary-700);
+}
+
+.fi-docs-section a.is-active {
+    background: color-mix(in oklab, var(--primary-500) 14%, white);
+    color: var(--primary-700);
+    font-weight: 600;
+}
+
+.fi-docs-nav-empty {
+    margin: 1rem 0.5rem;
+    font-size: 0.85rem;
+    color: var(--gray-500);
+}
+
+.fi-docs-article {
+    min-width: 0;
+    background: white;
+    display: flex;
+    flex-direction: column;
+}
+
+.fi-docs-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--gray-200) 90%, transparent);
+    background: color-mix(in oklab, var(--gray-50) 70%, white);
+}
+
+.fi-docs-toolbar a {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--primary-600);
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.fi-docs-toolbar a:hover {
+    text-decoration: underline;
+}
+
+.fi-docs-toolbar code {
+    font-size: 0.75rem;
+    color: var(--gray-500);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.fi-docs-prose {
+    padding: 1.25rem 1.5rem 2.5rem;
+    max-width: 52rem;
+    line-height: 1.65;
+    color: var(--gray-800);
+    font-size: 0.95rem;
+}
+
+.fi-docs-prose > :first-child {
+    margin-top: 0;
+}
+
+.fi-docs-prose h1,
+.fi-docs-prose h2,
+.fi-docs-prose h3,
+.fi-docs-prose h4 {
+    line-height: 1.25;
+    font-weight: 700;
+    color: var(--gray-950);
+    margin: 1.6rem 0 0.7rem;
+}
+
+.fi-docs-prose h1 { font-size: 1.7rem; }
+.fi-docs-prose h2 { font-size: 1.35rem; border-bottom: 1px solid color-mix(in oklab, var(--gray-200) 90%, transparent); padding-bottom: 0.35rem; }
+.fi-docs-prose h3 { font-size: 1.12rem; }
+
+.fi-docs-prose p,
+.fi-docs-prose ul,
+.fi-docs-prose ol {
+    margin: 0.7rem 0;
+}
+
+.fi-docs-prose ul,
+.fi-docs-prose ol {
+    padding-inline-start: 1.35rem;
+}
+
+.fi-docs-prose a {
+    color: var(--primary-600);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.fi-docs-prose code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.86em;
+    background: color-mix(in oklab, var(--gray-100) 90%, white);
+    border-radius: 0.3rem;
+    padding: 0.1rem 0.35rem;
+}
+
+.fi-docs-prose pre {
+    margin: 1rem 0;
+    padding: 0.9rem 1rem;
+    overflow-x: auto;
+    border-radius: 0.6rem;
+    background: #0f172a;
+    color: #e2e8f0;
+    font-size: 0.84rem;
+    line-height: 1.55;
+}
+
+.fi-docs-prose pre code {
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    font-size: inherit;
+}
+
+.fi-docs-prose blockquote {
+    margin: 1rem 0;
+    padding: 0.65rem 0.9rem;
+    border-inline-start: 3px solid color-mix(in oklab, var(--primary-500) 70%, transparent);
+    background: color-mix(in oklab, var(--primary-500) 6%, white);
+    border-radius: 0 0.45rem 0.45rem 0;
+    color: var(--gray-700);
+}
+
+.fi-docs-prose table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    font-size: 0.88rem;
+}
+
+.fi-docs-prose th,
+.fi-docs-prose td {
+    border: 1px solid color-mix(in oklab, var(--gray-300) 80%, transparent);
+    padding: 0.45rem 0.6rem;
+    text-align: start;
+}
+
+.fi-docs-prose th {
+    background: color-mix(in oklab, var(--gray-100) 80%, white);
+}
+
+@media (max-width: 960px) {
+    .fi-docs-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .fi-docs-sidebar {
+        border-inline-end: 0;
+        border-bottom: 1px solid color-mix(in oklab, var(--gray-300) 75%, transparent);
+        max-height: 40vh;
+    }
+}

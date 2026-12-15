@@ -32,6 +32,17 @@ html.dark body:has(.admin-login-jalen) {
     overflow-x: hidden;
 }
 
+/* Windows 屏保式撞边反弹画布（在毛玻璃壳后方） */
+body:has(.admin-login-jalen) .jalen-login-screensaver {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    width: 100vw;
+    height: 100dvh;
+    pointer-events: none;
+    display: block;
+}
+
 /* —— 居中毛玻璃大壳（Geeker .login-box） —— */
 body:has(.admin-login-jalen) .fi-simple-layout {
     position: relative;
@@ -224,15 +235,38 @@ html.dark body:has(.admin-login-jalen) .fi-fo-field-wrp-helper-text {
     color: var(--auth-muted) !important;
 }
 
-/* 输入 */
+/* 输入：固定壳高 + flex 居中文字（避免 line-height=height 导致中文视觉偏上） */
 body:has(.admin-login-jalen) .fi-input-wrp,
 html.dark body:has(.admin-login-jalen) .fi-input-wrp {
+    display: flex !important;
+    align-items: center !important;
     border-radius: var(--auth-ctl) !important;
     border: 1px solid var(--auth-input-border) !important;
     background: var(--auth-input-bg) !important;
     box-shadow: none !important;
     min-height: 2.95rem;
+    height: 2.95rem;
+    padding-block: 0 !important;
     transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+body:has(.admin-login-jalen) .fi-input-wrp-content-ctn,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp-content-ctn {
+    display: flex !important;
+    align-items: center !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+body:has(.admin-login-jalen) .fi-input-wrp-prefix,
+body:has(.admin-login-jalen) .fi-input-wrp-suffix,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp-prefix,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp-suffix {
+    display: flex !important;
+    align-items: center !important;
+    align-self: center !important;
 }
 
 body:has(.admin-login-jalen) .fi-input-wrp:hover,
@@ -257,6 +291,12 @@ html.dark body:has(.admin-login-jalen) .fi-select-input {
     background: transparent !important;
     color: var(--auth-ink) !important;
     font-size: 0.95rem !important;
+    line-height: 1.5 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding-block: 0 !important;
+    margin-block: 0 !important;
+    box-sizing: border-box !important;
 }
 
 body:has(.admin-login-jalen) .fi-input::placeholder,

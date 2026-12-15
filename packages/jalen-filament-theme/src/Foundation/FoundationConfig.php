@@ -9,7 +9,7 @@ final class FoundationConfig
 {
   public static string $guard = 'admin';
 
-  /** config() 键：面板 URL 相对路径，默认 admin */
+  /** config() 键：面板 URL 相对路径，默认 j7p3w8 */
   public static string $panelPathConfigKey = 'jalen-foundation.admin_path';
 
   /** 站点设置单例表名 */

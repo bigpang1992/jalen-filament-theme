@@ -16,6 +16,7 @@ use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
+use Jalen\FilamentTheme\Support\AdminUpload;
 
 class SiteSettings extends Page
 {
@@ -74,13 +75,16 @@ class SiteSettings extends Page
               ->label(__('jalen-filament-theme::foundation.site.site_name'))
               ->required()
               ->maxLength(255),
-            FileUpload::make('site_logo')
-              ->label(__('jalen-filament-theme::foundation.site.site_logo'))
-              ->image()
-              ->disk('public')
-              ->directory('foundation/'.date('Ymd').'/system')
-              ->visibility('public')
-              ->imagePreviewHeight('120'),
+            AdminUpload::applyImageLimits(
+              FileUpload::make('site_logo')
+                ->label(__('jalen-filament-theme::foundation.site.site_logo'))
+                ->image()
+                ->disk('public')
+                ->directory('foundation/'.date('Ymd').'/system')
+                ->visibility('public')
+                ->imagePreviewHeight('120'),
+              2048
+            ),
           ]),
         Section::make(__('jalen-filament-theme::foundation.site.section_contact'))
           ->compact()
