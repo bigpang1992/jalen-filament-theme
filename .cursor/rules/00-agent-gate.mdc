@@ -1,15 +1,43 @@
 ---
-description: Jalen Filament Starter 智能体门禁
+description: Agent 强制门禁 — 定位、最小 diff、闭环自验（Jalen Filament Starter）
 alwaysApply: true
 ---
 
 # Agent 门禁（jalen-filament-starter）
 
-- 始终简体中文；非用户明确要求不用 emoji。
-- 默认自主决策、直接执行到底；先定验收命令 → 改代码 → 跑绿 → 才可说完成。
-- 未实际验证不得写「已完成 / 搞定了」。
-- 用户未要求不 `git commit` / `push`；提交信息用简体中文 Conventional Commits。
-- 禁止写入生产密钥、SMTP、OSS 等真实凭据；演示 `.env` 仅保留开箱默认。
-- 主题/Foundation 改动优先落在 `packages/jalen-filament-theme/`；应用壳改动落在 `app/`。
-- 本地预览默认端口 **8002**（避免与其他项目 8001 冲突）。
-- PHP 文件改完跑 `php -l`；后台改完访问 `/admin` 登录页确认 HTTP 200。
+未完成本节要求，禁止声称「已完成 / 搞定了」。
+
+## 沟通与执行
+
+- 始终**简体中文**；非用户明确要求不用 emoji。
+- 默认自主执行到底；**闭环自验**：先定验收命令 → 改代码 → 跑到绿 → 再汇报。
+- **最小 diff**：不随手重构；用户未要求不 `git commit`/`push`（提交格式见 `.cursor/skills/zh-commit`）。
+- 含中文源码用编辑器工具写入，保证 UTF-8。
+
+## 动手前定位
+
+| 任务 | 先读 |
+|------|------|
+| Laravel 壳（Panel、登录） | `app/Providers/Filament/`、`app/Filament/`、`config/auth.php` |
+| 主题 / Foundation 库 | `packages/jalen-filament-theme/src/` |
+| 本地启停 | `.cursor/skills/start-local-jalen-starter/SKILL.md` |
+| 仓库地图 | `.cursor/rules/project-structure.mdc` |
+
+## 硬性禁止
+
+- 禁止把真实生产 DB/邮件/OSS 密钥写入仓库、规则或回复。
+- **禁止**将 `.env` 提交进 Git（仅用 `.env.example` 作模板）。
+- 禁止拷贝 TimeVip 等业务仓专属模块、隐蔽后台路径、生产运维脚本。
+- PowerShell 不要用重定向写入含中文的 PHP/Blade。
+
+## 收工验收（至少一项）
+
+| 改动 | 必跑 |
+|------|------|
+| PHP | `php -l <触及文件>`（PHP 8.3+） |
+| Panel | `php artisan route:list --path=admin` 或 curl 登录页 HTTP 200 |
+| 迁移 | `php artisan migrate --graceful` |
+
+本地默认端口 **8002**（与其它本机项目错开）；后台路径见 `ADMIN_PATH`（默认 `admin`）。
+
+汇报附收工清单：`[x]` + 命令输出摘要一行。

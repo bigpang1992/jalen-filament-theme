@@ -7,43 +7,42 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 
 仓库根即 Laravel 应用（`packages/jalen-filament-theme` 为 path Composer 包）。
 
-默认端口 **8002**；后台路径由 `.env` 的 `ADMIN_PATH` 决定（默认 `admin`）。仓库已提交演示 `.env`。
+- 默认端口 **8002**
+- 后台路径：`/.env` 中 `ADMIN_PATH`（默认 `admin`）
 
 ## 前置
 
-- PHP **8.3+**（Windows 可用 `C:\phpEnv\php\php-8.3\php.exe`）
-- `composer install` 已完成
-- `.env` 存在（仓库已带演示默认；缺失则 copy `.env.example`）
+- PHP **8.3+**（Windows：`C:\phpEnv\php\php-8.3\php.exe`）
+- `composer install`
+- `.env`：从 `.env.example` 复制后 `php artisan key:generate`
 
-## 一键初始化
+## 初始化
 
 ```powershell
 cd C:\code\2026\jalen-filament-theme
 composer run setup
 ```
 
-等价于：确保 `.env`、SQLite 文件、`migrate`、发布 `jalen-assets` / `jalen-foundation-config`。
+或手动：`copy .env.example .env` → `key:generate` → 创建 `database/database.sqlite` → `migrate` → `vendor:publish --tag=jalen-assets --force`。
 
 ## 启动
 
 ```powershell
 $PHP = 'C:\phpEnv\php\php-8.3\php.exe'
-cd C:\code\2026\jalen-filament-theme
 & $PHP artisan serve --host=127.0.0.1 --port=8002
 ```
-
-Shell 常驻时用 `block_until_ms: 0`。勿占用 8001。
 
 ## 默认登录
 
 | 项 | 值 |
 |----|-----|
-| URL | http://127.0.0.1:8002/admin |
+| URL | http://127.0.0.1:8002/admin/login |
 | 用户名 | `admin` |
-| 密码 | `Jl@9kW!4nPx#7mQr` |
+| 密码 | `Jl@9kW!4nPx#7mQr`（见 `AdminCredentials`；上线必改） |
 
-验收：`curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8002/admin/login` 期望 `200`。
+## 验证
 
-## 停止
-
-查占用 8002 的 PID 后 `Stop-Process -Id <pid>`。
+```powershell
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/admin/login
+php artisan route:list --path=admin
+```

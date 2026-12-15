@@ -1,16 +1,28 @@
 ---
-description: 仓库结构与职责
+description: Monorepo 结构 — Laravel starter + jalen/filament-theme 包
 alwaysApply: true
 ---
 
 # 项目结构
 
-| 路径 | 职责 |
-|------|------|
-| `app/` | Laravel 应用壳（PanelProvider、Login） |
-| `packages/jalen-filament-theme/` | Composer 包 `jalen/filament-theme`：主题 + Foundation（RBAC/仪表盘/站点设置/组件库/文档） |
-| `docs/filament/5.x/` | Filament 离线文档（最小桩或 sync 结果） |
-| `public/css/filament/` | 发布后的 jalen-style / catalog CSS |
-| `.env` | 演示默认可提交；上线必改密码与 APP_KEY |
+仓库根 = **Laravel 12 应用**；可复用库在 `packages/jalen-filament-theme`（Composer `jalen/filament-theme`）。
 
-Panel 已挂 `JalenStyleTheme::make()->withFoundation()`。
+| 路径 | 角色 |
+|------|------|
+| `app/` | `AdminPanelProvider`、username 登录页 |
+| `config/` | Laravel 配置；`auth.php` 的 `admin` guard → Foundation `AdminUser` |
+| `database/migrations/` | Laravel 系统表（users、sessions 等） |
+| `packages/jalen-filament-theme/` | 主题 + Foundation + 包内迁移与资源 |
+| `public/css/filament/` | `vendor:publish --tag=jalen-assets` 产物 |
+| `docs/filament/5.x/` | Filament 文档离线桩；完整内容可 `php artisan filament:docs:sync` |
+| `.cursor/` | AI 规则与技能 |
+
+## 认证
+
+- Filament：`admin` guard + `admin_users`（Foundation 模型）。
+- `web` guard：默认 `App\Models\User`（骨架，Starter 未扩展前台业务）。
+
+## 定制边界
+
+- 通用主题/RBAC/系统页 → 改 `packages/jalen-filament-theme/`。
+- 项目品牌、Panel 路径、额外 Resource → 改 `app/` 与根 `config/`。

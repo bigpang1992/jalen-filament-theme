@@ -4,9 +4,7 @@
 
 主题与 Foundation 库代码在 [`packages/jalen-filament-theme/`](packages/jalen-filament-theme/)（Composer 包名 `jalen/filament-theme`）。
 
-> **演示默认已提交 `.env`**：含 `APP_KEY` 与开箱管理员口令，仅供本地预览。**上线必须修改密码与密钥。**
-
-## 快速开始（3～5 步）
+## 快速开始
 
 环境：**PHP 8.3+**、Composer、SQLite（默认）。
 
@@ -14,13 +12,13 @@
 git clone https://github.com/bigpang1992/jalen-filament-theme.git
 cd jalen-filament-theme
 composer install
-php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-php artisan migrate
-php artisan vendor:publish --tag=jalen-assets --force
+copy .env.example .env          # Windows；Linux/macOS: cp .env.example .env
+php artisan key:generate
+composer run setup
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 
-也可：`composer run setup`（migrate + 发布主题静态资源）。
+`composer run setup` 会创建 SQLite、`migrate` 并发布主题静态资源。
 
 ### 默认后台
 
@@ -41,9 +39,9 @@ php artisan serve --host=127.0.0.1 --port=8002
 | 完整同步官方文档 | `php artisan filament:docs:sync` |
 | 发布后的 CSS | `public/css/filament/jalen-*.css` |
 
-### Agent 约定
+### 给 AI / Agent
 
-见 [`AGENTS.md`](AGENTS.md)：`.cursor/rules`、`.cursor/skills`（`start-local-jalen-starter` / `zh-commit`）。
+Clone 后 Cursor 等编辑器会加载 [`.cursor/rules/`](.cursor/rules/) 与 [`.cursor/skills/`](.cursor/skills/)（`start-local-jalen-starter`、`zh-commit`）。总览见 [`AGENTS.md`](AGENTS.md)。
 
 ### MySQL（可选）
 

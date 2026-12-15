@@ -9,7 +9,7 @@
 | 语言 | 始终简体中文；非用户明确要求不用 emoji |
 | 执行 | 默认自主决策、直接做完；改完自验再报完成 |
 | Commit | 简体中文 Conventional Commits：`feat(scope): 描述`（冒号后纯中文） |
-| 密钥 | 禁止把生产/第三方真实密钥写进仓库；本仓库演示 `.env` 仅含开箱默认值 |
+| 密钥 | 禁止把生产/第三方真实密钥写进仓库；本地仅用 `.env.example` 复制，勿提交 `.env` |
 
 细则与技能：
 
@@ -20,10 +20,9 @@
 
 ```bash
 composer install
-# 仓库已含演示 .env；若缺失则 copy .env.example .env
-php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
-php artisan migrate
-php artisan vendor:publish --tag=jalen-assets --force
+copy .env.example .env   # Windows；Linux/macOS: cp
+php artisan key:generate
+composer run setup
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 
