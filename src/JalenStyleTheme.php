@@ -50,6 +50,9 @@ class JalenStyleTheme implements Plugin
     /** 表单默认布局：block（分块）；可改为 column / row / tab。 */
     protected FormLayout $formLayout = FormLayout::Block;
 
+    /** 是否同时注册 Foundation（RBAC / 系统页 / 库驱动侧栏）。 */
+    protected bool $foundationEnabled = false;
+
     public static function make(): static
     {
         return app(static::class);
@@ -106,6 +109,21 @@ class JalenStyleTheme implements Plugin
     public function getFormLayout(): FormLayout
     {
         return $this->formLayout;
+    }
+
+    /**
+     * 启用 Foundation 后台基础模块（也可单独使用 FoundationPlugin）。
+     */
+    public function withFoundation(bool $enabled = true): static
+    {
+        $this->foundationEnabled = $enabled;
+
+        return $this;
+    }
+
+    public function hasFoundation(): bool
+    {
+        return $this->foundationEnabled;
     }
 
     /**
@@ -321,6 +339,10 @@ class JalenStyleTheme implements Plugin
 
     public function register(Panel $panel): void
     {
+        if ($this->foundationEnabled) {
+            Foundation\FoundationRegistrar::registerOnPanel($panel);
+        }
+
         $panel->colors(DcatColors::filamentColors($this->dcatTheme));
 
         $this->registerThemeStylesRenderHook($panel);

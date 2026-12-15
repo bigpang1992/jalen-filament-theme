@@ -1,0 +1,61 @@
+?php
+
+namespace Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages;
+
+use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
+use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
+use Filament\Resources\Pages\CreateRecord;
+
+class CreateAdminRole extends CreateRecord
+{
+    use HasFullWidthForm;
+
+    protected static string $resource = AdminRoleResource::class;
+
+    /**
+     * @var array<int, int>
+     */
+    protected array $permissionIds = [];
+
+    /**
+     * @var array<int, int>
+     */
+    protected array $menuIds = [];
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $this->permissionIds = self::flattenPermissionGroups($data['permission_groups'] ?? []);
+        $this->menuIds = array_map('intval', $data['menu_ids'] ?? []);
+
+        unset($data['permission_groups'], $data['menu_ids']);
+
+        return $data;
+    }
+
+    protected function afterCreate(): void
+    {
+        $this->record->permissions()->sync($this->permissionIds);
+        $this->record->menus()->sync($this->menuIds);
+    }
+
+    /**
+     * @param  array<string, mixed>  $groups
+     * @return array<int, int>
+     */
+    public static function flattenPermissionGroups(array $groups): array
+    {
+        $ids = [];
+
+        foreach ($groups as $groupIds) {
+            if (! is_array($groupIds)) {
+                continue;
+            }
+
+            foreach ($groupIds as $id) {
+                $ids[] = (int) $id;
+            }
+        }
+
+        return array_values(array_unique($ids));
+    }
+}

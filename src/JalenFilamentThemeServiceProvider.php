@@ -11,13 +11,18 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->mergeConfigFrom(__DIR__.'/../config/jalen-foundation.php', 'jalen-foundation');
     }
 
     public function boot(): void
     {
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'jalen-filament-theme');
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'jalen-filament-theme');
+        $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
+
+        $this->publishes([
+            __DIR__.'/../config/jalen-foundation.php' => config_path('jalen-foundation.php'),
+        ], 'jalen-foundation-config');
 
         if ($this->app->runningInConsole()) {
             $this->publishes([

@@ -1,39 +1,40 @@
 # Jalen Filament Theme
 
-可复用的 Filament 5 后台主题基础仓库。从 TimeVip 后台主题抽取，目标是作为其它 Laravel / Filament 项目的标准主题包继续演进。
+可复用的 Filament 5 后台主题与 **Foundation** 基础后台模块。从 TimeVip 后台抽取，供其它 Laravel / Filament 项目直接接入。
 
-## 现状
+## 能力一览
+
+### 主题（Jalen Style）
 
 - 命名空间：`Jalen\FilamentTheme`
-- 插件入口：`JalenStyleTheme`（Filament `Plugin`）
-- 已含：Dcat 对齐色板、按钮契约（`Buttons` / `FormActions`）、表单布局、表格工具栏增强、Metrics 卡片、开关/图标等主题样式
-- 已剔除：TimeVip 业务耦合（如 `BrandsTableConfiguration`、仪表盘业务 Metrics）
+- 插件：`JalenStyleTheme`
+- Dcat 色板、按钮契约、表单布局、表格增强、Metrics、组件库目录 `ComponentCatalog`
 
-本仓库仍在打磨中，API 可能调整。
+### Foundation（后台基础）
 
-## 安装（开发中）
+- 命名空间：`Jalen\FilamentTheme\Foundation\...`
+- 视图 / 语言：`jalen-filament-theme::foundation.*`、`jalen-filament-theme::foundation.*` 语言键
+- **仪表盘** `Dashboard`（占位 KPI，无业务 Metrics）
+- **RBAC**：管理员、角色、权限点、菜单（Resources + 树表）
+- **系统**：站点设置（通用名称/Logo/联系）、组件库、Filament 文档浏览器
+- **导航**：`AdminMenuNavigation`（仅 Foundation URI 映射）
+- **辅助**：`HasResourcePermissions`、`AdminPermissions`（精简基线）、数据库 migrations
+
+## 安装
 
 ```bash
 composer config repositories.jalen-filament-theme vcs https://github.com/bigpang1992/jalen-filament-theme.git
 composer require jalen/filament-theme:dev-main
 php artisan vendor:publish --tag=jalen-assets
+php artisan vendor:publish --tag=jalen-foundation-config
+php artisan migrate
 ```
 
-本地 path 仓库：
-
-```json
-{
-  "repositories": [
-    {
-      "type": "path",
-      "url": "../jalen-filament-theme",
-      "options": { "symlink": true }
-    }
-  ]
-}
-```
+本地 path 仓库见下方「开发」说明。
 
 ## 接入 Panel
+
+### 仅主题
 
 ```php
 use Jalen\FilamentTheme\FormLayout;
@@ -44,35 +45,54 @@ $panel->plugin(
     JalenStyleTheme::make()
         ->brandName('Your App')
         ->filtersDisplay(TableFiltersDisplay::RightSide)
-        ->formLayout(FormLayout::Block)
+        ->formLayout(FormLayout::Block),
 );
 ```
 
-表单底栏按钮请走主题契约：
+### 主题 + Foundation（推荐）
 
 ```php
-use Jalen\FilamentTheme\FormActions;
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
+use Jalen\FilamentTheme\Foundation\FoundationPlugin;
+use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\JalenStyleTheme;
 
-return FormActions::edit($delete, $cancel, $save);
+FoundationConfig::$guard = 'admin'; // 与 Panel::authGuard() 一致
+
+$panel
+    ->authGuard('admin')
+    ->login(\App\Filament\Pages\Auth\Login::class) // 需自行实现 username 登录
+    ->plugin(
+        JalenStyleTheme::make()
+            ->brandName('Your App')
+            ->withFoundation(), // 注册 RBAC / 系统页 / admin_menu 导航
+    );
 ```
+
+或单独挂载 Foundation（不配主题也可）：
+
+```php
+$panel->plugin(FoundationPlugin::make()->guard('admin'));
+```
+
+**注意**
+
+1. `AdminUser` 模型：`Jalen\FilamentTheme\Foundation\Models\AdminUser`，配置 `auth.guards.admin` 与 `providers.users.model`。
+2. Foundation Resource/Page 使用 `shouldRegisterNavigation = false`，侧栏由 `admin_menu` + `AdminMenuNavigation` 驱动。
+3. 首次迁移会创建 `admin` / `admin123`（可用 `JALEN_FOUNDATION_ADMIN_PASSWORD` 覆盖）并同步权限与菜单基线。
+4. Filament 文档页依赖宿主项目 `docs/filament/5.x`（可选 `php artisan` 同步命令自建）；未安装时显示提示页。
+5. 组件库依赖已发布的 `jalen-catalog.css`。
 
 ## 目录
 
 ```
-src/                 PHP（插件、按钮契约、表单/表格增强、Metrics）
-resources/css        jalen-style.css / jalen-catalog.css
-resources/js         jalen-metrics.js（可选 apexcharts）
-resources/views      Blade
-resources/lang       语言包
-stubs/               Panel 接入示例
+src/                      主题 PHP + Foundation/
+src/Foundation/           Models、Resources、Pages、Support、Concerns
+database/migrations/      RBAC + foundation_site_settings
+resources/views/foundation/
+resources/lang/*/foundation.php
+config/jalen-foundation.php
 ```
-
-## 后续优化方向
-
-1. 组件目录（Component Library）与演示页一并迁入
-2. 资产改为 Filament Asset 管道，减少 publish 依赖
-3. 明确稳定 API / 语义化版本
-4. 补充最小演示应用或 Pest 冒烟
 
 ## License
 

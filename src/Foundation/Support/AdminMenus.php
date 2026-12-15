@@ -1,0 +1,109 @@
+?php
+
+namespace Jalen\FilamentTheme\Foundation\Support;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
+use Jalen\FilamentTheme\Foundation\Models\AdminRole;
+
+/**
+ * Foundation 侧栏菜单基线（仅仪表盘 / RBAC / 系统）。
+ */
+final class AdminMenus
+{
+  /** @return list<array{title: string, icon: ?string, uri: ?string, show: int, children?: list}> */
+  public static function baselineTree(): array
+  {
+    return [
+      [
+        'title' => '仪表盘',
+        'icon' => 'heroicon-o-home',
+        'uri' => '/',
+        'show' => 1,
+      ],
+      [
+        'title' => '权限管理',
+        'icon' => 'heroicon-o-shield-check',
+        'uri' => null,
+        'show' => 1,
+        'children' => [
+          ['title' => '管理员', 'icon' => 'heroicon-o-user-group', 'uri' => 'admin-users', 'show' => 1],
+          ['title' => '角色', 'icon' => 'heroicon-o-shield-check', 'uri' => 'admin-roles', 'show' => 1],
+          ['title' => '权限点', 'icon' => 'heroicon-o-key', 'uri' => 'admin-permissions', 'show' => 1],
+          ['title' => '菜单', 'icon' => 'heroicon-o-bars-3', 'uri' => 'admin-menus', 'show' => 1],
+        ],
+      ],
+      [
+        'title' => '系统',
+        'icon' => 'heroicon-o-cog-6-tooth',
+        'uri' => null,
+        'show' => 1,
+        'children' => [
+          ['title' => '站点设置', 'icon' => 'heroicon-o-cog-6-tooth', 'uri' => 'settings', 'show' => 1],
+          ['title' => '组件库', 'icon' => 'heroicon-o-squares-plus', 'uri' => 'component-library', 'show' => 1],
+          ['title' => 'Filament 文档', 'icon' => 'heroicon-o-book-open', 'uri' => 'filament-docs', 'show' => 1],
+        ],
+      ],
+    ];
+  }
+
+  public static function syncBaseline(): void
+  {
+    DB::table('admin_role_menu')->delete();
+    if (Schema::hasTable('admin_permission_menu')) {
+      DB::table('admin_permission_menu')->delete();
+    }
+    DB::table('admin_menu')->delete();
+
+    $order = 0;
+    $allIds = [];
+
+    foreach (self::baselineTree() as $node) {
+      $order += 10;
+      $parentId = self::insertNode($node, 0, $order);
+      $allIds[] = $parentId;
+
+      foreach ($node['children'] ?? [] as $child) {
+        $order += 10;
+        $allIds[] = self::insertNode($child, $parentId, $order);
+      }
+    }
+
+    $roleId = AdminRole::query()->where('slug', 'administrator')->value('id');
+
+    if (! $roleId || $allIds === []) {
+      return;
+    }
+
+    $now = now();
+    $rows = array_map(
+      fn (int $menuId): array => [
+        'role_id' => $roleId,
+        'menu_id' => $menuId,
+        'created_at' => $now,
+        'updated_at' => $now,
+      ],
+      $allIds,
+    );
+
+    DB::table('admin_role_menu')->insert($rows);
+  }
+
+  /** @param  array{title: string, icon: ?string, uri: ?string, show: int}  $node */
+  private static function insertNode(array $node, int $parentId, int $order): int
+  {
+    return (int) AdminMenu::query()->insertGetId([
+      'parent_id' => $parentId,
+      'order' => $order,
+      'title' => $node['title'],
+      'title_i18n' => null,
+      'icon' => $node['icon'] ?? null,
+      'uri' => $node['uri'] ?? null,
+      'extension' => '',
+      'show' => (int) ($node['show'] ?? 1),
+      'created_at' => now(),
+      'updated_at' => now(),
+    ]);
+  }
+}

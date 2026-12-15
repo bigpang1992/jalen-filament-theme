@@ -1,0 +1,136 @@
+?php
+
+namespace Jalen\FilamentTheme\Foundation\Models;
+
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasAvatar;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
+ */
+class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasName
+{
+  use Notifiable;
+
+  protected $table = 'admin_users';
+
+  protected $fillable = [
+    'username',
+    'password',
+    'name',
+    'avatar',
+    'locale',
+  ];
+
+  protected $hidden = [
+    'password',
+    'remember_token',
+  ];
+
+  protected $casts = [
+    'password' => 'hashed',
+  ];
+
+  /** @var array<int, string>|null */
+  protected ?array $permissionSlugsCache = null;
+
+  protected static function booted(): void
+  {
+    static::deleting(function (AdminUser $user): void {
+      $user->roles()->detach();
+    });
+  }
+
+  public function roles(): BelongsToMany
+  {
+    return $this->belongsToMany(AdminRole::class, 'admin_role_users', 'user_id', 'role_id');
+  }
+
+  /** @return array<int, string> */
+  public function permissionSlugs(): array
+  {
+    if ($this->permissionSlugsCache !== null) {
+      return $this->permissionSlugsCache;
+    }
+
+    $slugs = [];
+
+    foreach ($this->roles()->with('permissions')->get() as $role) {
+      if ($role->slug === 'administrator') {
+        return $this->permissionSlugsCache = ['*'];
+      }
+
+      foreach ($role->permissions as $permission) {
+        $slugs[] = $permission->slug;
+      }
+    }
+
+    return $this->permissionSlugsCache = array_values(array_unique($slugs));
+  }
+
+  public function isSuperAdmin(): bool
+  {
+    return in_array('*', $this->permissionSlugs(), true);
+  }
+
+  public function hasPermission(string $slug): bool
+  {
+    $slugs = $this->permissionSlugs();
+
+    return in_array('*', $slugs, true) || in_array($slug, $slugs, true);
+  }
+
+  public function hasAnyPermission(): bool
+  {
+    return $this->permissionSlugs() !== [];
+  }
+
+  /** @return array<int, int> */
+  public function menuIds(): array
+  {
+    $ids = [];
+
+    foreach ($this->roles()->with('menus')->get() as $role) {
+      foreach ($role->menus as $menu) {
+        $ids[] = (int) $menu->id;
+      }
+    }
+
+    return array_values(array_unique($ids));
+  }
+
+  public function canAccessPanel(Panel $panel): bool
+  {
+    return $this->hasAnyPermission();
+  }
+
+  public function getFilamentName(): string
+  {
+    return filled($this->name) ? (string) $this->name : (string) $this->username;
+  }
+
+  public function getFilamentAvatarUrl(): ?string
+  {
+    if (blank($this->avatar)) {
+      return null;
+    }
+
+    $avatar = (string) $this->avatar;
+
+    if (str_starts_with($avatar, 'http://') || str_starts_with($avatar, 'https://')) {
+      return $avatar;
+    }
+
+    if (Storage::disk('public')->exists($avatar)) {
+      return Storage::disk('public')->url($avatar);
+    }
+
+    return asset(ltrim($avatar, '/'));
+  }
+}
