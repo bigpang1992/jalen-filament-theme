@@ -44,6 +44,8 @@ curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/images/jalen-logo.s
 
 全部应为 **200**。头像/站点 Logo 上传还依赖 `storage:link`。
 
+JL-FIELD-UPLOAD 预览依赖主题注入的 `image-lightbox`（非本技能的静态资源 publish）；缺它则缩略图空白。
+
 ## 改包内资源后
 
 1. 改 `packages/.../resources/...`

@@ -48,6 +48,8 @@ php artisan route:list --path=j7p3w8
 
 样式缺失 → `.cursor/skills/publish-jalen-assets/SKILL.md`。
 
+上传冒烟：登录后看 `/{ADMIN_PATH}/settings` 页缩略图（`.jalen-upload-thumb`，由主题 `image-lightbox` 注入）。
+
 ## 禁止默认行为
 
 - 未要求时不跑全量 PHPUnit、不长时间 `npm build`。

@@ -9,7 +9,7 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 
 - 默认端口 **8002**
 - 后台路径：`.env` 中 `ADMIN_PATH`（默认 **`j7p3w8`**，勿用裸 `admin`）
-- 演示 `.env` 已入库；上线必改口令与 `APP_KEY`
+- 演示 `.env` **刻意 git 跟踪并入库**（MySQL + `APP_KEY` + 默认管理员 + `ADMIN_PATH`）；禁止 `git rm --cached .env`；上线必改口令与密钥
 
 ## 前置
 

@@ -21,6 +21,7 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 ## Panel 壳（`AdminPanelProvider`）
 
 - `path` ← `config('jalen-foundation.admin_path')` / `ADMIN_PATH`（默认 `j7p3w8`）。
+- 演示 `.env` 刻意 git 跟踪（含 `ADMIN_PATH`）；禁止 `git rm --cached .env`。上线必改口令与密钥。
 - `login(Login::class)`；`profile(EditProfile::class, isSimple: false)`（资料页用侧栏布局，勿 simple）。
 - `brandName` / `brandLogo` 接 `SiteSetting::current()`；未设 Logo 回退 `images/jalen-logo.svg`。
 - **不要**调用不存在的 `Panel::defaultLocale()` / `Panel::locale()`。

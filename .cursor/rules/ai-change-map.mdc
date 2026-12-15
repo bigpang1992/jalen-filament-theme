@@ -26,5 +26,5 @@ alwaysApply: true
 ## 边界口诀
 
 - **能进包的进包**（`packages/jalen-filament-theme`）：通用能力。
-- **项目壳留壳**（`app/` + `.env`）：品牌、路径、本项目独有页。
+- **项目壳留壳**（`app/` + `.env`）：品牌、路径、本项目独有页。演示 `.env` 刻意跟踪入库；禁止 `git rm --cached .env`。
 - 改包内 CSS/JS/图后：同步到 `public/`（`EnsuresPublicAssets` 或 publish 技能）。
