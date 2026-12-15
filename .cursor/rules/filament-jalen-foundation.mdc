@@ -36,23 +36,28 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 
 - Username 登录：`app/Filament/Pages/Auth/Login` → `UsernameLogin`。
 - 登录皮肤：`admin-login-jalen.css` + `login-brand` + `admin-login-screensaver.js`（仅登录 scope）。
-- 资料页：`EditProfile`（头像走 `AdminUpload::applyImageLimits`）。
+- 资料页：`EditProfile`（头像走 JL-FIELD-UPLOAD + `AdminUpload`）。
 - 验证码：失败后出现；`CAPTCHA_DISABLE=true` 可关。
 
-## 图片上传（必接压缩）
+## 图片上传（JL-FIELD-UPLOAD + 压缩）
 
-新的后台图片 `FileUpload` 应包一层：
+标准写法（站点 Logo / 头像 / 业务图统一）：
 
 ```php
 AdminUpload::applyImageLimits(
-    FileUpload::make('…')->image()->disk('public')->directory('…'),
+    ImageUpload::style(
+        FileUpload::make('…')->disk('public')->directory('…')->nullable(),
+        ImageUpload::VARIANT_COVER // 头像用 VARIANT_SQUARE
+    ),
     2048 // 期望上限 KB
 );
 ```
 
-- ≤约 200KB 原样；更大缩边转 webp。
+- **UI**：`ImageUpload::style()` / `gallery()`（CSS 会隐藏 FilePond 原生预览）。
+- **预览卡**：依赖主题注入的 `components/image-lightbox`（`JalenStyleTheme` `BODY_END`）；缺它则缩略图空白。
+- **压缩**：仍靠外层 `AdminUpload::applyImageLimits`（≤约 200KB 原样；更大缩边转 webp）。
 - 落盘 `public` disk → 需 `php artisan storage:link`。
-- UI 壳可用 `ImageUpload::style()`，**压缩仍靠 AdminUpload**。
+- 勿再叠 `->avatar()` / 自写 `imagePreviewHeight`（由 `ImageUpload::style` 接管）。
 
 ## 按钮与表单
 

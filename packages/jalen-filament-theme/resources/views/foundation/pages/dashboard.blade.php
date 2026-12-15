@@ -12,6 +12,7 @@
         $kpis = $stats['kpis'] ?? [];
         $quickLinks = $stats['quick_links'] ?? [];
         $meters = $stats['meters'] ?? [];
+        $serverItems = $stats['server'] ?? [];
         $pendingHint = $stats['pending_hint'] ?? null;
     @endphp
 
@@ -79,6 +80,25 @@
                     {{ __('jalen-filament-theme::foundation.dash.todo_empty') }}
                 </div>
             </section>
+
+            @if ($serverItems !== [])
+                <section class="dash-card">
+                    <header class="dash-card-head">
+                        <div>
+                            <h3 class="dash-card-title">{{ __('jalen-filament-theme::foundation.dash.server_title') }}</h3>
+                            <p class="dash-card-sub">{{ __('jalen-filament-theme::foundation.dash.server_sub') }}</p>
+                        </div>
+                    </header>
+                    <dl class="dash-server-grid">
+                        @foreach ($serverItems as $item)
+                            <div class="dash-server-item">
+                                <dt>{{ $item['label'] }}</dt>
+                                <dd>{{ $item['value'] }}</dd>
+                            </div>
+                        @endforeach
+                    </dl>
+                </section>
+            @endif
         </div>
 
         <aside class="dash-col-side">
@@ -91,7 +111,7 @@
                         </div>
                     </header>
                     @foreach ($meters as $meter)
-                        <div class="dash-meter">
+                        <div @class(['dash-meter', 'dash-meter--warn' => ! empty($meter['warn'])])>
                             <div class="dash-meter-head">
                                 <span>{{ $meter['label'] }}</span>
                                 <strong>{{ $meter['value'] }}%</strong>

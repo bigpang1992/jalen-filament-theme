@@ -13,6 +13,7 @@ use Jalen\FilamentTheme\Foundation\Pages\SiteSettings;
 use Jalen\FilamentTheme\Foundation\Resources\AdminMenus\AdminMenuResource;
 use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\AdminUserResource;
 use Jalen\FilamentTheme\Foundation\Resources\Users\UserResource;
+use Jalen\FilamentTheme\Foundation\Support\ServerSnapshot;
 
 /**
  * 后台仪表盘（完整壳 + 占位数据；业务方可替换 stats）。
@@ -36,6 +37,7 @@ class Dashboard extends BaseDashboard
     {
         $user = FoundationConfig::authUser();
         $name = $user instanceof AdminUser ? $user->getFilamentName() : __('jalen-filament-theme::foundation.dash.admin_fallback');
+        $server = ServerSnapshot::collect();
 
         $this->stats = [
             'admin_name' => $name,
@@ -66,13 +68,16 @@ class Dashboard extends BaseDashboard
                     'icon' => 'M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
                 ],
             ],
-            'meters' => [
-                [
-                    'label' => __('jalen-filament-theme::foundation.dash.meter_ready'),
-                    'value' => 100,
-                    'foot' => __('jalen-filament-theme::foundation.dash.meter_ready_foot'),
+            'server' => $server['items'],
+            'meters' => $server['meters'] !== []
+                ? $server['meters']
+                : [
+                    [
+                        'label' => __('jalen-filament-theme::foundation.dash.meter_ready'),
+                        'value' => 100,
+                        'foot' => __('jalen-filament-theme::foundation.dash.meter_ready_foot'),
+                    ],
                 ],
-            ],
             'quick_links' => [
                 [
                     'label' => __('jalen-filament-theme::foundation.nav.admins'),

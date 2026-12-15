@@ -9,7 +9,8 @@ use Filament\Forms\Components\FileUpload;
  *
  * 空态：主色「添加文件」按钮 +「或将文件拖到这里」；
  * 有图：filelist 卡（120×160、cover、文件名、成功角标、悬停预览/删除、上传进度）。
- * 磁盘/压缩请再包一层 AdminUpload::applyImageLimits；大图预览可走全局 lightbox。
+ * 磁盘/压缩请再包一层 AdminUpload::applyImageLimits；
+ * 缩略图卡与大图预览由 components/image-lightbox 注入（主题 BODY_END）。
  *
  * @see https://learnku.com/docs/dcat-admin/2.x/picture-file-upload/8106
  * @see ComponentCatalog::FIELD_UPLOAD

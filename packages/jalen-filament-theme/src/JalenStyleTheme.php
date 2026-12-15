@@ -361,6 +361,7 @@ class JalenStyleTheme implements Plugin
         $this->registerLoginScreensaverRenderHook($panel);
         $this->registerAuthBrandRenderHook($panel);
         $this->registerTokenStyleRenderHook($panel);
+        $this->registerImageLightboxRenderHook($panel);
     }
 
     /**
@@ -586,6 +587,23 @@ class JalenStyleTheme implements Plugin
                 $css = DcatColors::cssCustomProperties($this->dcatTheme);
 
                 return '<style data-jalen-style="tokens" data-dcat-theme="'.e($this->dcatTheme).'">'."\n".$css."\n</style>";
+            }
+        );
+    }
+
+    /**
+     * JL-FIELD-UPLOAD：注入缩略图卡 + 大图预览层（CSS 会隐藏 FilePond 原生预览）。
+     */
+    protected function registerImageLightboxRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                return view('jalen-filament-theme::components.image-lightbox')->render();
             }
         );
     }

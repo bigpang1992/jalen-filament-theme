@@ -6,7 +6,8 @@
 /storage/*.key
 /storage/pail
 /vendor
-# 本 starter 刻意提交演示用 .env（含 APP_KEY 与开箱管理员默认值）；上线必改密码与密钥
+# 政策锁定：演示 .env 必须入库（含演示 APP_KEY / 管理员 / ADMIN_PATH）。
+# 不要取消下一行注释，也不要 git rm --cached .env。上线用真实密钥，勿把生产机密写回本文件。
 # .env
 .env.backup
 .env.production

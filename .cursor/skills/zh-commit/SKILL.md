@@ -10,7 +10,7 @@ description: 用简体中文 Conventional Commits 创建 git commit。用户要�
 - type：`feat` / `fix` / `chore` / `docs` / `refactor` / `test`
 - 冒号后**禁止**英文动词或英文句子作主描述
 - 仅用户明确要求时 commit；push 同理需明确要求
-- 不要把真实生产密钥加入暂存区；本仓演示 `.env` 可提交（非生产密钥）
+- 不要把真实生产密钥加入暂存区；本仓**演示** `.env` 必须保持跟踪并可随演示值提交（非生产密钥）；禁止再 `git rm --cached .env`
 
 ## 常用 scope
 

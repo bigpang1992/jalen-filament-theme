@@ -24,6 +24,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -70,16 +71,16 @@ class AdminUserResource extends Resource
                 ])
                 ->schema([
                     AdminUpload::applyImageLimits(
-                        FileUpload::make('avatar')
-                            ->label('头像')
-                            ->image()
-                            ->avatar()
-                            ->disk('public')
-                            ->directory('avatars/admin')
-                            ->visibility('public')
-                            ->imagePreviewHeight('120')
-                            ->nullable()
-                            ->columnSpanFull(),
+                        ImageUpload::style(
+                            FileUpload::make('avatar')
+                                ->label('头像')
+                                ->disk('public')
+                                ->directory('avatars/admin')
+                                ->visibility('public')
+                                ->nullable()
+                                ->columnSpanFull(),
+                            ImageUpload::VARIANT_SQUARE
+                        ),
                         2048
                     ),
                     TextInput::make('username')

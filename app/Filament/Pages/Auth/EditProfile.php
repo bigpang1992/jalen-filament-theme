@@ -12,6 +12,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
+use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 use SensitiveParameter;
 
@@ -69,15 +70,15 @@ class EditProfile extends BaseEditProfile
     protected function getAvatarFormComponent(): Component
     {
         return AdminUpload::applyImageLimits(
-            FileUpload::make('avatar')
-                ->label('头像')
-                ->image()
-                ->avatar()
-                ->disk('public')
-                ->directory('avatars/admin')
-                ->visibility('public')
-                ->imagePreviewHeight('120')
-                ->nullable(),
+            ImageUpload::style(
+                FileUpload::make('avatar')
+                    ->label('头像')
+                    ->disk('public')
+                    ->directory('avatars/admin')
+                    ->visibility('public')
+                    ->nullable(),
+                ImageUpload::VARIANT_SQUARE
+            ),
             2048
         );
     }

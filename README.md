@@ -4,7 +4,7 @@
 
 主题与 Foundation 库代码在 [`packages/jalen-filament-theme/`](packages/jalen-filament-theme/)（Composer 包名 `jalen/filament-theme`）。仓库根目录是完整可运行的 Laravel 应用；克隆后按下文部署即可。
 
-> **演示 `.env` 已入库**（MySQL、`APP_KEY`、默认后台路径与管理员口令）。仅用于本地/演示；**上线必须**更换数据库口令、`APP_KEY`、管理员密码、`ADMIN_PATH` 等，勿直接拿演示配置对外暴露。
+> **演示 `.env` 刻意入库并保持 git 跟踪**（MySQL、`APP_KEY`、默认后台路径与管理员口令）。`.gitignore` **不**忽略根目录 `.env`。仅用于本地/演示；**上线必须**更换数据库口令、`APP_KEY`、管理员密码、`ADMIN_PATH` 等，勿把生产机密写回仓库。
 
 ---
 

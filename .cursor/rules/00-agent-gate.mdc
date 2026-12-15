@@ -28,7 +28,7 @@ alwaysApply: true
 ## 硬性禁止
 
 - 禁止写入**真实生产** DB/邮件/OSS 密钥到仓库、规则或回复。
-- 本 Starter **刻意提交演示 `.env`**（MySQL + 演示 `APP_KEY` + 默认管理员）；勿再从 git 删除；上线必改口令与密钥。
+- 本 Starter **刻意跟踪并提交演示 `.env`**（MySQL + 演示 `APP_KEY` + 默认管理员 + `ADMIN_PATH`）。`.gitignore` 中 `.env` 行保持注释；**禁止**再 `git rm --cached .env` 或恢复忽略。上线必改口令与密钥；禁止写入真实生产密钥。
 - 禁止拷贝 TimeVip 等业务仓专属模块、生产运维脚本；可复用的主题/Foundation 能力放 `packages/jalen-filament-theme/`。
 - 勿对 `Filament\Panel` 调用不存在的 API（如 `defaultLocale()`）；改语言走 `AdminLocale` / `app()->setLocale()`。
 

@@ -9,7 +9,7 @@
 | 语言 | 始终简体中文；非用户明确要求不用 emoji |
 | 执行 | 默认自主决策、直接做完；改完自验再报完成 |
 | Commit | 简体中文 Conventional Commits：`feat(scope): 描述`（冒号后纯中文） |
-| 密钥 | 禁止写入**真实生产**密钥；本仓**刻意提交演示 `.env`**（MySQL + APP_KEY + 默认管理员），上线必改，勿再从 git 删除 |
+| 密钥 | 禁止写入**真实生产**密钥；本仓**刻意跟踪演示 `.env`**（MySQL + APP_KEY + 默认管理员），`.gitignore` 不忽略它；禁止再 `git rm --cached .env`；上线必改 |
 | PHP | 须 **8.3+**（Windows 勿用系统自带 8.2 跑 composer） |
 
 ## 细则与技能
@@ -58,5 +58,6 @@ php artisan serve --host=127.0.0.1 --port=8002
 
 1. 后台不是 `/admin`，是 `/{ADMIN_PATH}`（默认 `j7p3w8`）。
 2. `Panel` 无 `defaultLocale()`；资料页须 `profile(..., isSimple: false)`。
-3. 新图片上传必须 `AdminUpload::applyImageLimits(...)`，并保证 `storage:link`。
+3. 图片字段：`ImageUpload::style(...)` + 外层 `AdminUpload::applyImageLimits(...)`；预览依赖 `image-lightbox`（主题已注入）。勿叠 `->avatar()`。
 4. 改包内资源后要同步到 `public/`，否则浏览器仍用旧文件。
+5. 演示 `.env` 入库是刻意政策；历史曾短暂取消跟踪，现已恢复，勿再删跟踪。
