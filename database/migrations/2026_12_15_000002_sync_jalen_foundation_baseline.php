@@ -4,6 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
 use Jalen\FilamentTheme\Foundation\Support\AdminMenus;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 
@@ -29,12 +30,16 @@ return new class extends Migration
     }
 
     if (Schema::hasTable('admin_users')) {
-      $admin = AdminUser::query()->where('username', 'admin')->first();
+      $username = (string) config('jalen-foundation.admin_username', AdminCredentials::USERNAME);
+      $admin = AdminUser::query()->where('username', $username)->first();
 
       if (! $admin) {
         $admin = new AdminUser();
-        $admin->username = 'admin';
-        $admin->password = (string) config('jalen-foundation.admin_password', 'admin123');
+        $admin->username = $username;
+        $admin->password = (string) config(
+          'jalen-foundation.admin_password',
+          AdminCredentials::INITIAL_PASSWORD,
+        );
         $admin->name = 'Administrator';
         $admin->save();
       }

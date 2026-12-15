@@ -75,13 +75,23 @@ $panel
 $panel->plugin(FoundationPlugin::make()->guard('admin'));
 ```
 
+### 开箱默认账号
+
+| 项 | 默认值 |
+|----|--------|
+| 用户名 | `admin`（`AdminCredentials::USERNAME`） |
+| 密码 | `Jl@9kW!4nPx#7mQr`（`AdminCredentials::INITIAL_PASSWORD`） |
+
+- 首次 `migrate` 时若不存在该用户会自动创建，并绑定 `administrator` 角色、同步权限与菜单基线。
+- 可用环境变量覆盖：`JALEN_FOUNDATION_ADMIN_USERNAME` / `JALEN_FOUNDATION_ADMIN_PASSWORD`。
+- **刻意与 TimeVip 等业务项目初始口令不同**；上线后请立即修改。
+
 **注意**
 
 1. `AdminUser` 模型：`Jalen\FilamentTheme\Foundation\Models\AdminUser`，配置 `auth.guards.admin` 与 `providers.users.model`。
 2. Foundation Resource/Page 使用 `shouldRegisterNavigation = false`，侧栏由 `admin_menu` + `AdminMenuNavigation` 驱动。
-3. 首次迁移会创建 `admin` / `admin123`（可用 `JALEN_FOUNDATION_ADMIN_PASSWORD` 覆盖）并同步权限与菜单基线。
-4. Filament 文档页依赖宿主项目 `docs/filament/5.x`（可选 `php artisan` 同步命令自建）；未安装时显示提示页。
-5. 组件库依赖已发布的 `jalen-catalog.css`。
+3. Filament 文档页依赖宿主项目 `docs/filament/5.x`；未安装时显示提示页。
+4. 组件库依赖已发布的 `jalen-catalog.css`。
 
 ## 目录
 
