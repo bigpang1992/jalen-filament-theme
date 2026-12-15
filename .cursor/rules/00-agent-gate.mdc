@@ -20,7 +20,7 @@ alwaysApply: true
 |------|------|
 | 仓库地图 / 改哪 | `.cursor/rules/project-structure.mdc`、`.cursor/rules/ai-change-map.mdc` |
 | Panel / 登录 / 资料页 | `app/Providers/Filament/`、`app/Filament/Pages/Auth/`、`config/auth.php` |
-| 公共前台 | `.cursor/rules/front-blade.mdc`、`resources/views/front/`、`routes/web.php` |
+| 公共前台 | `.cursor/rules/front-blade.mdc`、`resources/views/front/`、`routes/web.php`、`config/security.php`（CSP） |
 | 主题 / Foundation / 上传 | `.cursor/rules/filament-jalen-foundation.mdc`、`packages/jalen-filament-theme/src/` |
 | 本地启停 | `.cursor/skills/start-local-jalen-starter/SKILL.md` |
 | 静态资源缺失 | `.cursor/skills/publish-jalen-assets/SKILL.md` |
@@ -32,13 +32,14 @@ alwaysApply: true
 - 禁止拷贝 TimeVip 等业务仓专属模块、生产运维脚本；可复用的主题/Foundation 能力放 `packages/jalen-filament-theme/`。
 - 勿对 `Filament\Panel` 调用不存在的 API（如 `defaultLocale()`）；改语言走 `AdminLocale` / `app()->setLocale()`。
 - JL-FIELD-UPLOAD 预览依赖主题 `image-lightbox`（`BODY_END` 注入），不要把它当成 `jalen-assets` 静态资源去 publish。
+- **禁止**在前台 Blade 引入 Tailwind CDN / Google Fonts / 其它未写入 CSP 的外链 CSS/JS。默认 CSP 只允许 `'self'`；样式必须落 `public/css/`（详见 `front-blade.mdc`）。声称前台「完成」前必须做样式视觉断言，不能只 curl 200。
 
 ## 收工验收（至少一项）
 
 | 改动 | 必跑 |
 |------|------|
 | PHP | `php -l <触及文件>`（PHP **8.3+**；Windows 可用 `C:\phpEnv\php\php-8.3\php.exe`） |
-| 前台 | curl `http://127.0.0.1:8002/` 与 `/about` 为 200 |
+| 前台 | curl `/`、`/about` 与 `css/front.css` 为 200；HTML 无未授权 CDN；有布局样式（非裸链） |
 | Panel 登录 | curl `/{ADMIN_PATH}/login` 200；`filament/app.css`、`jalen-style.css`、`admin-login-jalen.css`、屏保 JS 均为 200 |
 | 文档页 | curl `/{ADMIN_PATH}/filament-docs` 未登录为 302；`filament-docs.css` 为 200 |
 | 迁移 | `php artisan migrate --graceful` |

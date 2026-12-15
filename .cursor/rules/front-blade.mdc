@@ -1,7 +1,7 @@
 ---
-description: 公共前台 Blade SSR 约定（视图 / CSS / 路由 / 验收）
+description: 公共前台 Blade SSR 约定（视图 / CSS / 路由 / CSP / 验收）
 alwaysApply: false
-globs: "resources/views/front/**,public/css/front.css,routes/web.php"
+globs: "resources/views/front/**,public/css/front.css,public/js/**,routes/web.php,config/security.php"
 ---
 
 # 前台开发规范（Blade SSR）
@@ -13,8 +13,30 @@ globs: "resources/views/front/**,public/css/front.css,routes/web.php"
 | 内容 | 路径 |
 |------|------|
 | 布局 / 页面 | `resources/views/front/`（布局在 `layouts/`） |
-| 样式 | `public/css/front.css` |
+| 样式 | `public/css/front.css`（类名 `jf-` 前缀） |
 | 路由 | `routes/web.php`（`front.*` 命名） |
+
+## 硬性禁止（CSP / 外链样式）
+
+默认 `config/security.php` → `headers.csp`（`SecurityHeaders` 中间件下发）：
+
+- `script-src 'self' 'unsafe-inline' 'unsafe-eval'`
+- `style-src 'self' 'unsafe-inline'`
+- `font-src 'self' data:`
+
+**因此以下写法在浏览器会被 CSP 直接拦截，页面看似「没样式 / 没脚本」：**
+
+- `cdn.tailwindcss.com` / 任意 Tailwind Play CDN
+- Google Fonts（`fonts.googleapis.com` / `fonts.gstatic.com`）及同类字体 CDN
+- 未列入 CSP 的 JS/CSS CDN（BootCDN、unpkg、jsDelivr 等）
+
+**正确做法：**
+
+1. 样式写进 **本站** `public/css/*.css`，Blade 用 `asset('css/…')`。
+2. 脚本同理 `public/js/*.js` + `asset('js/…')`。
+3. 字体：系统字体栈，或把字体文件放到 `public/fonts/` 并用本地 `@font-face`。
+4. 需要第三方域名时：**先改** `config/security.php` 的 CSP（并说明安全影响），再引用；禁止「先挂 CDN、不管 CSP」。
+5. 业务仓从静态 HTML（常含 Tailwind CDN）迁移时，必须改成自包含 CSS，**不要**原样拷贝 CDN `<script>`。
 
 ## 约定
 
@@ -23,8 +45,16 @@ globs: "resources/views/front/**,public/css/front.css,routes/web.php"
 - **最小 diff**：不借机重构后台、不拷贝业务仓电商页面。
 - 样式用 `jf-` 前缀，避免与 Filament / Jalen 后台类名冲突。
 
-## 验收
+## 验收（前台样式必做视觉断言）
 
-1. `http://127.0.0.1:8002/`、`/about`、`/docs` 返回 HTTP 200
-2. 首页可见顶栏、介绍与「进入后台」CTA（路径来自 `ADMIN_PATH`）
-3. `/{ADMIN_PATH}/login` 仍为 Filament 登录（样式由 `filament:assets` + `jalen-assets` 提供）
+仅 curl 页面 200 **不够**。改动前台布局/CSS/Blade 后至少：
+
+1. curl `/`、`/about` 与 `css/front.css` 均为 200。
+2. HTML **不含** `cdn.tailwindcss.com` / `fonts.googleapis.com`（除非已显式扩 CSP）。
+3. 浏览器或 CDP 确认顶栏/主内容有布局样式（非默认蓝链 + 全宽裸堆叠）。
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/front.css
+curl.exe -s http://127.0.0.1:8002/ | findstr /i "tailwindcss fonts.googleapis"
+```

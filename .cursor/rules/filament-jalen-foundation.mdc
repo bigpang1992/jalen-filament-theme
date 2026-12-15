@@ -33,6 +33,12 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 - `FoundationConfig::$guard = 'admin'` 须在 Panel 注册前设置。
 - 权限 slug：`module.action`；基线见 `AdminPermissions::definitions()`。
 
+## CSP（与前台强相关）
+
+- `SecurityHeaders` 下发 `config('security.headers.csp')`：默认 **script/style/font 仅 `'self'`**（另有 unsafe-inline/eval）。
+- 改前台时若要引 CDN，必须**先扩 CSP**；默认路径是本地 `public/css` / `public/js`。详见 `.cursor/rules/front-blade.mdc`。
+- 从含 Tailwind CDN 的静态 HTML 迁到 Laravel 时，禁止原样拷贝 CDN；改为自包含 CSS。
+
 ## 登录与资料
 
 - Username 登录：`app/Filament/Pages/Auth/Login` → `UsernameLogin`。

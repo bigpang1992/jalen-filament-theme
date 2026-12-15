@@ -62,3 +62,4 @@ php artisan serve --host=127.0.0.1 --port=8002
 3. 图片字段：`ImageUpload::style(...)` + 外层 `AdminUpload::applyImageLimits(...)`；预览依赖 `image-lightbox`（主题已注入）。勿叠 `->avatar()`。
 4. 改包内资源后要同步到 `public/`，否则浏览器仍用旧文件。
 5. 演示 `.env` 入库是刻意政策；历史曾短暂取消跟踪，现已恢复，勿再删跟踪。
+6. **CSP 默认禁止外链 CSS/JS/字体**：不要用 `cdn.tailwindcss.com` / Google Fonts；前台样式写 `public/css/front.css`（`jf-`）。只 curl 200 不够，必须做样式视觉断言（见 `.cursor/rules/front-blade.mdc`）。

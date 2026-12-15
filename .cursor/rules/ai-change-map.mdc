@@ -18,9 +18,10 @@ alwaysApply: true
 | RBAC / 菜单 / 权限 | `packages/.../Foundation/` |
 | 仪表盘 | `Foundation/Pages/Dashboard.php` + `admin-dashboard-jalen.css` |
 | 离线 Filament 文档 | `docs/filament/5.x/` 默认是桩；全文 `filament:docs:sync`。后台 `FilamentDocs`；前台 `/docs` 是入口页 |
-| 安全头 / IP 白名单 / 限流 | `config/security.php`、`Http/Middleware/*`、`bootstrap/app.php` |
+| 安全头 / IP 白名单 / 限流 / CSP | `config/security.php`、包内 `Http/Middleware/SecurityHeaders`、`bootstrap/app.php` |
 | 登录验证码 | `Auth/Pages/UsernameLogin.php`、`config/captcha.php`、`CAPTCHA_DISABLE` |
-| 公共前台 | `resources/views/front/`、`public/css/front.css`、`routes/web.php` |
+| 公共前台 | `resources/views/front/`、`public/css/front.css`、`routes/web.php`；**禁止** Tailwind CDN / 未授权字体 CDN（见 `front-blade.mdc`） |
+| 前台「没样式」排查 | 先看 CSP 是否拦外链 → 确认 `asset('css/front.css')` 200 → 再查 `jf-` 类名是否对上 CSS |
 | 主题色 / 按钮契约 | `JalenStyleTheme`、`jalen-style.css`、`Buttons`/`FormActions` |
 
 ## 边界口诀

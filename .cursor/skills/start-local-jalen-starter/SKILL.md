@@ -53,13 +53,16 @@ php artisan serve --host=127.0.0.1 --port=8002
 
 ```powershell
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/front.css
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/j7p3w8/login
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/filament/app.css
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/jalen-style.css
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/admin-login-jalen.css
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/js/filament/admin-login-screensaver.js
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/filament-docs.css
+# 前台 HTML 不应含未授权 CDN（CSP 默认只允许 self；见 front-blade.mdc）
+curl.exe -s http://127.0.0.1:8002/ | findstr /i "tailwindcss fonts.googleapis"
 php artisan route:list --path=j7p3w8
 ```
 
-样式 404 → 使用技能 `publish-jalen-assets`。
+前台「没样式」→ 先查 CSP + `front.css`（`.cursor/rules/front-blade.mdc`）。后台样式 404 → `publish-jalen-assets`。
