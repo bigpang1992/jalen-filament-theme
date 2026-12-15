@@ -1,0 +1,449 @@
+/*
+ * 后台登录页 · 仿 Geeker-Admin（MIT）
+ * 彩色底图 + 居中毛玻璃大壳 + 左插画 + 右白卡片表单
+ * 强制浅色表单区，不受 html.dark 影响
+ * 参考：https://github.com/HalseySpicy/Geeker-Admin
+ */
+
+html:has(.admin-login-jalen),
+html.dark:has(.admin-login-jalen),
+html.fi:has(.admin-login-jalen) {
+    color-scheme: light !important;
+    background: #e8ecf4 !important;
+}
+
+body:has(.admin-login-jalen),
+html.dark body:has(.admin-login-jalen) {
+    --auth-primary: #5c6bc6;
+    --auth-primary-darker: #495abf;
+    --auth-ink: #34495e;
+    --auth-font: #414750;
+    --auth-muted: #7c858e;
+    --auth-faint: #b3b9bf;
+    --auth-border: #ebeff2;
+    --auth-input-border: #dcdfe6;
+    --auth-input-bg: #f5f7fa;
+    --auth-ctl: 0.5rem;
+    --auth-font-stack: "Inter Variable", Inter, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color-scheme: light !important;
+    min-height: 100dvh;
+    background-color: #e8ecf4 !important;
+    background-image: none !important;
+    overflow-x: hidden;
+}
+
+/* —— 居中毛玻璃大壳（Geeker .login-box） —— */
+body:has(.admin-login-jalen) .fi-simple-layout {
+    position: relative;
+    z-index: 1;
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    gap: clamp(1rem, 3vw, 3rem);
+    box-sizing: border-box;
+    width: min(96.5%, 1280px);
+    min-height: min(94dvh, 780px);
+    height: auto;
+    margin: 3dvh auto;
+    padding: 2rem clamp(1.25rem, 3.5vw, 3.25rem) !important;
+    overflow: hidden;
+    background: rgb(255 255 255 / 78%);
+    border: 1px solid rgb(255 255 255 / 70%);
+    border-radius: 14px;
+    box-shadow:
+        0 1px 2px rgb(15 23 42 / 4%),
+        0 28px 60px -32px rgb(15 23 42 / 35%);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    font-family: var(--auth-font-stack);
+    color: var(--auth-font);
+}
+
+body:has(.admin-login-jalen) .jalen-login-hero,
+body:has(.admin-login-jalen) .fi-simple-main-ctn {
+    position: relative;
+    z-index: 1;
+    min-height: 0;
+    width: auto;
+    max-width: none;
+    flex: none !important;
+}
+
+/* ============================
+ * 左侧插画
+ * ============================ */
+body:has(.admin-login-jalen) .jalen-login-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 52% !important;
+    max-width: 620px;
+    padding: 0.5rem;
+    background: transparent;
+    color: var(--auth-ink);
+}
+
+body:has(.admin-login-jalen) .jalen-login-illust {
+    display: block;
+    width: min(100%, 540px);
+    height: auto;
+    user-select: none;
+    pointer-events: none;
+    filter: drop-shadow(0 18px 28px rgb(92 107 198 / 18%));
+}
+
+body:has(.admin-login-jalen) .jalen-login-illust__svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+}
+
+body:has(.admin-login-jalen) .jalen-login-hero-mobile-brand {
+    display: none;
+}
+
+/* ============================
+ * 右侧表单列
+ * ============================ */
+body:has(.admin-login-jalen) .fi-simple-main-ctn {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    justify-content: center !important;
+    flex: 0 0 auto !important;
+    width: min(100%, 420px) !important;
+    padding: 0 !important;
+    background: transparent !important;
+    height: auto !important;
+    min-height: 0 !important;
+}
+
+body:has(.admin-login-jalen) .fi-simple-main,
+body:has(.admin-login-jalen) .fi-simple-page,
+body:has(.admin-login-jalen) .fi-simple-page-content,
+body:has(.admin-login-jalen) .fi-simple-main .fi-grid,
+body:has(.admin-login-jalen) .fi-simple-main .fi-grid-col,
+body:has(.admin-login-jalen) .fi-simple-main .fi-sc-component {
+    width: 100% !important;
+    max-width: 100% !important;
+    min-width: 0;
+}
+
+body:has(.admin-login-jalen) .fi-simple-main {
+    position: relative;
+    box-sizing: border-box;
+    flex: 0 0 auto !important;
+    align-self: stretch !important;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0;
+    padding: 2.6rem 2.2rem 2.1rem;
+    background: #ffffff !important;
+    border: 0;
+    border-radius: 12px;
+    box-shadow: rgb(0 0 0 / 10%) 0 2px 14px 2px;
+    color: var(--auth-font) !important;
+    overflow: hidden;
+}
+
+body:has(.admin-login-jalen) .fi-simple-header .fi-logo {
+    display: none !important;
+}
+
+body:has(.admin-login-jalen) .fi-simple-header,
+body:has(.admin-login-jalen) .fi-simple-main > .fi-header,
+body:has(.admin-login-jalen) .fi-header {
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.2rem;
+    margin: 0 0 2rem;
+    padding: 0;
+    border: 0;
+    text-align: center;
+}
+
+body:has(.admin-login-jalen) .fi-header-heading,
+body:has(.admin-login-jalen) .fi-simple-header-heading,
+html.dark body:has(.admin-login-jalen) .fi-header-heading,
+html.dark body:has(.admin-login-jalen) .fi-simple-header-heading {
+    margin: 0 !important;
+    color: var(--auth-ink) !important;
+    font-size: clamp(1.85rem, 2.4vw, 2.35rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+body:has(.admin-login-jalen) .fi-header-subheading,
+body:has(.admin-login-jalen) .fi-simple-header-subheading,
+html.dark body:has(.admin-login-jalen) .fi-header-subheading,
+html.dark body:has(.admin-login-jalen) .fi-simple-header-subheading {
+    margin: 0.15rem 0 0 !important;
+    color: var(--auth-muted) !important;
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+
+body:has(.admin-login-jalen) .fi-simple-main .fi-sc {
+    gap: 1.15rem;
+}
+
+body:has(.admin-login-jalen) .fi-simple-main .fi-fo-field {
+    gap: 0.4rem;
+}
+
+/* 标签 */
+body:has(.admin-login-jalen) .fi-fo-field-label,
+body:has(.admin-login-jalen) .fi-fo-field-label-content,
+body:has(.admin-login-jalen) .fi-fo-field-label-ctn,
+body:has(.admin-login-jalen) label.fi-fo-field-label,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-label,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-label-content,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-label-ctn,
+html.dark body:has(.admin-login-jalen) label.fi-fo-field-label {
+    color: var(--auth-font) !important;
+    font-size: 0.84rem !important;
+    font-weight: 600 !important;
+}
+
+body:has(.admin-login-jalen) .fi-fo-field-label-required-mark,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-label-required-mark {
+    color: #ea5455 !important;
+}
+
+body:has(.admin-login-jalen) .fi-fo-field-wrp-hint,
+body:has(.admin-login-jalen) .fi-fo-field-wrp-helper-text,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-wrp-hint,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-wrp-helper-text {
+    color: var(--auth-muted) !important;
+}
+
+/* 输入 */
+body:has(.admin-login-jalen) .fi-input-wrp,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp {
+    border-radius: var(--auth-ctl) !important;
+    border: 1px solid var(--auth-input-border) !important;
+    background: var(--auth-input-bg) !important;
+    box-shadow: none !important;
+    min-height: 2.95rem;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+}
+
+body:has(.admin-login-jalen) .fi-input-wrp:hover,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp:hover {
+    border-color: #c0c4cc !important;
+    background: #fff !important;
+}
+
+body:has(.admin-login-jalen) .fi-input-wrp:focus-within,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp:focus-within {
+    border-color: var(--auth-primary) !important;
+    background: #fff !important;
+    box-shadow: 0 0 0 3px rgba(92, 107, 198, 0.16) !important;
+}
+
+body:has(.admin-login-jalen) .fi-input,
+body:has(.admin-login-jalen) .fi-input-wrp input,
+body:has(.admin-login-jalen) .fi-select-input,
+html.dark body:has(.admin-login-jalen) .fi-input,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp input,
+html.dark body:has(.admin-login-jalen) .fi-select-input {
+    background: transparent !important;
+    color: var(--auth-ink) !important;
+    font-size: 0.95rem !important;
+}
+
+body:has(.admin-login-jalen) .fi-input::placeholder,
+body:has(.admin-login-jalen) .fi-input-wrp input::placeholder,
+html.dark body:has(.admin-login-jalen) .fi-input::placeholder,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp input::placeholder {
+    color: var(--auth-faint) !important;
+}
+
+body:has(.admin-login-jalen) .fi-input-wrp-suffix,
+body:has(.admin-login-jalen) .fi-icon-btn,
+html.dark body:has(.admin-login-jalen) .fi-input-wrp-suffix,
+html.dark body:has(.admin-login-jalen) .fi-icon-btn {
+    color: var(--auth-muted) !important;
+}
+
+body:has(.admin-login-jalen) .fi-icon-btn:hover,
+html.dark body:has(.admin-login-jalen) .fi-icon-btn:hover {
+    color: var(--auth-primary) !important;
+    background: rgba(92, 107, 198, 0.08) !important;
+}
+
+/* 复选 */
+body:has(.admin-login-jalen) .fi-checkbox-input,
+html.dark body:has(.admin-login-jalen) .fi-checkbox-input {
+    width: 1rem !important;
+    height: 1rem !important;
+    border-radius: 0.25rem !important;
+    border-color: var(--auth-input-border) !important;
+    background: #fff !important;
+}
+
+body:has(.admin-login-jalen) .fi-checkbox-input:checked,
+html.dark body:has(.admin-login-jalen) .fi-checkbox-input:checked {
+    background-color: var(--auth-primary) !important;
+    border-color: var(--auth-primary) !important;
+}
+
+body:has(.admin-login-jalen) .fi-checkbox .fi-fo-field-label-content,
+body:has(.admin-login-jalen) label.fi-fo-field-label:has(.fi-checkbox-input) .fi-fo-field-label-content,
+html.dark body:has(.admin-login-jalen) .fi-checkbox .fi-fo-field-label-content,
+html.dark body:has(.admin-login-jalen) label.fi-fo-field-label:has(.fi-checkbox-input) .fi-fo-field-label-content {
+    color: var(--auth-font) !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+}
+
+body:has(.admin-login-jalen) label.fi-fo-field-label:has(.fi-checkbox-input) {
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* 验证码 */
+body:has(.admin-login-jalen) .auth-captcha-img {
+    display: block;
+    height: 2.55rem;
+    width: auto;
+    max-width: 8.5rem;
+    border-radius: 0.35rem;
+    border: 1px solid var(--auth-border);
+    cursor: pointer;
+    background: #fff;
+}
+
+body:has(.admin-login-jalen) .auth-captcha-img:hover {
+    border-color: rgba(92, 107, 198, 0.45);
+    box-shadow: 0 0 0 3px rgba(92, 107, 198, 0.12);
+}
+
+/* 主按钮 */
+body:has(.admin-login-jalen) .fi-form-actions,
+body:has(.admin-login-jalen) .fi-ac {
+    margin-top: 0.55rem;
+}
+
+body:has(.admin-login-jalen) .fi-btn.fi-color-primary,
+html.dark body:has(.admin-login-jalen) .fi-btn.fi-color-primary {
+    width: 100%;
+    justify-content: center;
+    background: linear-gradient(180deg, #6877ce 0%, var(--auth-primary) 55%, var(--auth-primary-darker) 100%) !important;
+    color: #fff !important;
+    border-color: transparent !important;
+    border-radius: 999px;
+    font-weight: 650;
+    font-size: 0.98rem !important;
+    min-height: 2.95rem;
+    letter-spacing: 0.12em;
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22) inset,
+        0 10px 22px -12px rgba(73, 90, 191, 0.7);
+    transition: filter 140ms ease, transform 140ms ease;
+}
+
+body:has(.admin-login-jalen) .fi-btn.fi-color-primary:hover,
+html.dark body:has(.admin-login-jalen) .fi-btn.fi-color-primary:hover {
+    filter: brightness(1.04);
+}
+
+body:has(.admin-login-jalen) .fi-btn.fi-color-primary:active,
+html.dark body:has(.admin-login-jalen) .fi-btn.fi-color-primary:active {
+    transform: translateY(1px);
+}
+
+body:has(.admin-login-jalen) .fi-fo-field-wrp-error-message,
+html.dark body:has(.admin-login-jalen) .fi-fo-field-wrp-error-message {
+    color: #ea5455 !important;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    body:has(.admin-login-jalen) .jalen-login-illust {
+        animation: jalen-login-float 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-main {
+        animation: jalen-login-rise 520ms 60ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+}
+
+@keyframes jalen-login-float {
+    from { opacity: 0; transform: translateX(-16px) scale(0.98); }
+    to { opacity: 1; transform: translateX(0) scale(1); }
+}
+
+@keyframes jalen-login-rise {
+    from { opacity: 0; transform: translateY(14px) scale(0.985); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* —— 中屏：缩小插画，仍保留左右结构 —— */
+@media (max-width: 1100px) and (min-width: 821px) {
+    body:has(.admin-login-jalen) .jalen-login-illust {
+        width: min(100%, 360px);
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-layout {
+        gap: 1rem;
+        padding: 1.5rem 1.25rem !important;
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-main {
+        max-width: 360px !important;
+        padding: 2rem 1.5rem 1.75rem;
+    }
+}
+
+/* —— 窄屏：藏插画，只留表单卡片 —— */
+@media (max-width: 820px) {
+    body:has(.admin-login-jalen) .jalen-login-illust {
+        display: none;
+    }
+
+    body:has(.admin-login-jalen) .jalen-login-hero {
+        display: none;
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-layout {
+        flex-direction: column !important;
+        justify-content: center !important;
+        width: min(96.5%, 480px);
+        min-height: auto;
+        margin: 4dvh auto;
+        padding: 1.5rem 1.1rem !important;
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-main-ctn,
+    body:has(.admin-login-jalen) .fi-simple-main {
+        width: 100% !important;
+        max-width: 100% !important;
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-main {
+        padding: 1.75rem 1.35rem 1.5rem;
+        box-shadow: none;
+        background: transparent !important;
+    }
+}
+
+@media (max-width: 600px) {
+    body:has(.admin-login-jalen) .fi-simple-layout {
+        width: 94%;
+        background: rgb(255 255 255 / 88%);
+    }
+
+    body:has(.admin-login-jalen) .fi-simple-main {
+        background: #fff !important;
+        border-radius: 10px;
+        box-shadow: rgb(0 0 0 / 8%) 0 2px 10px 2px;
+        padding: 1.55rem 1.15rem 1.35rem;
+    }
+}

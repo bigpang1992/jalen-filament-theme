@@ -12,6 +12,7 @@ use Jalen\FilamentTheme\Foundation\Resources\AdminMenus\AdminMenuResource;
 use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
 use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\AdminUserResource;
+use Jalen\FilamentTheme\Foundation\Resources\Users\UserResource;
 use Jalen\FilamentTheme\Foundation\Support\AdminMenuNavigation;
 
 final class FoundationRegistrar
@@ -19,12 +20,18 @@ final class FoundationRegistrar
   /** @return list<class-string> */
   public static function resourceClasses(): array
   {
-    return [
+    $resources = [
       AdminUserResource::class,
       AdminRoleResource::class,
       AdminPermissionResource::class,
       AdminMenuResource::class,
     ];
+
+    if (class_exists(FoundationConfig::frontUserModel())) {
+      $resources[] = UserResource::class;
+    }
+
+    return $resources;
   }
 
   /** @return list<class-string> */

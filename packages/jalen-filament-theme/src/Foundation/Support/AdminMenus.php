@@ -8,7 +8,7 @@ use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 
 /**
- * Foundation 侧栏菜单基线（仅仪表盘 / RBAC / 系统）。
+ * Foundation 侧栏菜单基线（仪表盘 / 会员 / RBAC / 系统）。
  */
 final class AdminMenus
 {
@@ -23,15 +23,24 @@ final class AdminMenus
         'show' => 1,
       ],
       [
+        'title' => '会员',
+        'icon' => 'heroicon-o-users',
+        'uri' => null,
+        'show' => 1,
+        'children' => [
+          ['title' => '会员', 'icon' => 'heroicon-o-users', 'uri' => 'users', 'show' => 1],
+        ],
+      ],
+      [
         'title' => '权限管理',
         'icon' => 'heroicon-o-shield-check',
         'uri' => null,
         'show' => 1,
         'children' => [
           ['title' => '管理员', 'icon' => 'heroicon-o-user-group', 'uri' => 'admin-users', 'show' => 1],
-          ['title' => '角色', 'icon' => 'heroicon-o-shield-check', 'uri' => 'admin-roles', 'show' => 1],
+          ['title' => '角色管理', 'icon' => 'heroicon-o-shield-check', 'uri' => 'admin-roles', 'show' => 1],
           ['title' => '权限点', 'icon' => 'heroicon-o-key', 'uri' => 'admin-permissions', 'show' => 1],
-          ['title' => '菜单', 'icon' => 'heroicon-o-bars-3', 'uri' => 'admin-menus', 'show' => 1],
+          ['title' => '菜单管理', 'icon' => 'heroicon-o-bars-3', 'uri' => 'admin-menus', 'show' => 1],
         ],
       ],
       [

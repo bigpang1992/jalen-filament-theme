@@ -11,4 +11,7 @@ return [
 
     // 开箱管理员口令（仅新建账号时使用；勿与业务项目初始口令相同）
     'admin_password' => env('JALEN_FOUNDATION_ADMIN_PASSWORD', AdminCredentials::INITIAL_PASSWORD),
+
+    // 前台会员模型（后台「会员」Resource）
+    'front_user_model' => env('JALEN_FRONT_USER_MODEL', \App\Models\User::class),
 ];

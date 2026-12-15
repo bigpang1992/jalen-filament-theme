@@ -13,6 +13,7 @@ final class AdminMenuNavigation
 {
   private const URI_NAV_KEYS = [
     '/' => 'dashboard',
+    'users' => 'users',
     'admin-users' => 'admins',
     'admin-roles' => 'roles',
     'admin-permissions' => 'permissions',
@@ -23,6 +24,7 @@ final class AdminMenuNavigation
   ];
 
   private const GROUP_KEYS = [
+    '会员' => 'members',
     '权限管理' => 'rbac',
     '系统' => 'system',
   ];

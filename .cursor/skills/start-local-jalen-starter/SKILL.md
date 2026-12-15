@@ -1,6 +1,6 @@
 ---
 name: start-local-jalen-starter
-description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Filament 5 后台）。用户说「跑起来」「本地启动」「看后台」时使用。
+description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Filament 5 后台与公共前台）。用户说「跑起来」「本地启动」「看后台」「看前台」时使用。
 ---
 
 # 启动 Jalen Filament Starter
@@ -8,22 +8,23 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 仓库根即 Laravel 应用（`packages/jalen-filament-theme` 为 path Composer 包）。
 
 - 默认端口 **8002**
-- 后台路径：`/.env` 中 `ADMIN_PATH`（默认 `admin`）
+- 后台路径：`.env` 中 `ADMIN_PATH`（默认 `admin`）
+- 演示 `.env` 已入库；上线必改口令与 `APP_KEY`
 
 ## 前置
 
 - PHP **8.3+**（Windows：`C:\phpEnv\php\php-8.3\php.exe`）
 - `composer install`
-- `.env`：从 `.env.example` 复制后 `php artisan key:generate`
+- 无 `.env` 时：`copy .env.example .env` 后 `php artisan key:generate`
 
-## 初始化
+## 初始化（含静态资源）
 
 ```powershell
 cd C:\code\2026\jalen-filament-theme
 composer run setup
 ```
 
-或手动：`copy .env.example .env` → `key:generate` → 创建 `database/database.sqlite` → `migrate` → `vendor:publish --tag=jalen-assets --force`。
+`setup` 含：sqlite → migrate → **filament:assets** → **jalen-assets** → foundation-config。
 
 ## 启动
 
@@ -32,17 +33,23 @@ $PHP = 'C:\phpEnv\php\php-8.3\php.exe'
 & $PHP artisan serve --host=127.0.0.1 --port=8002
 ```
 
-## 默认登录
+## 访问
 
 | 项 | 值 |
 |----|-----|
-| URL | http://127.0.0.1:8002/admin/login |
+| 前台 | http://127.0.0.1:8002/ |
+| 关于 / 文档 | `/about` 、 `/docs` |
+| 后台登录 | http://127.0.0.1:8002/admin/login |
 | 用户名 | `admin` |
 | 密码 | `Jl@9kW!4nPx#7mQr`（见 `AdminCredentials`；上线必改） |
 
 ## 验证
 
 ```powershell
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/
 curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/admin/login
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/filament/app.css
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/jalen-style.css
+curl.exe -s -o NUL -w "%{http_code}`n" http://127.0.0.1:8002/css/filament/admin-login-jalen.css
 php artisan route:list --path=admin
 ```

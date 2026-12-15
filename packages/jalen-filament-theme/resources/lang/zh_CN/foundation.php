@@ -2,11 +2,13 @@
 
 return [
     'group' => [
+        'members' => '会员',
         'rbac' => '权限管理',
         'system' => '系统',
     ],
     'nav' => [
         'dashboard' => '仪表盘',
+        'users' => '会员',
         'settings' => '站点设置',
         'components' => '组件库',
         'filament_docs' => 'Filament 文档',
@@ -16,6 +18,7 @@ return [
         'menus' => '菜单管理',
     ],
     'model' => [
+        'users' => '会员',
         'admins' => '管理员',
         'roles' => '角色',
         'permissions' => '权限点',

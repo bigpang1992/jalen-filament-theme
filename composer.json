@@ -66,6 +66,7 @@
         "post-create-project-cmd": [
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi",
+            "@php artisan filament:assets --ansi",
             "@php artisan vendor:publish --tag=jalen-assets --ansi --force",
             "@php artisan vendor:publish --tag=jalen-foundation-config --ansi --force"
         ],
@@ -73,8 +74,9 @@
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
             "@php artisan migrate --graceful --ansi",
-            "@php artisan vendor:publish --tag=jalen-assets --force",
-            "@php artisan vendor:publish --tag=jalen-foundation-config --force"
+            "@php artisan filament:assets --ansi",
+            "@php artisan vendor:publish --tag=jalen-assets --force --ansi",
+            "@php artisan vendor:publish --tag=jalen-foundation-config --force --ansi"
         ]
     },
     "extra": {

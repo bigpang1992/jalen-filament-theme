@@ -37,7 +37,7 @@
         @else
             @php
                 $items = $this->categoryItems();
-                $label = \\Jalen\\FilamentTheme\\ComponentCatalog::categoryLabel($category) ?? $category;
+                $label = \Jalen\FilamentTheme\ComponentCatalog::categoryLabel($category) ?? $category;
             @endphp
 
             <section class="jalen-catalog-intro jalen-catalog-intro--category">

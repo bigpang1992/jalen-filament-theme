@@ -2,11 +2,13 @@
 
 return [
     'group' => [
+        'members' => 'Members',
         'rbac' => 'Access control',
         'system' => 'System',
     ],
     'nav' => [
         'dashboard' => 'Dashboard',
+        'users' => 'Members',
         'settings' => 'Site settings',
         'components' => 'Component library',
         'filament_docs' => 'Filament docs',
@@ -16,6 +18,7 @@ return [
         'menus' => 'Menus',
     ],
     'model' => [
+        'users' => 'Member',
         'admins' => 'Administrator',
         'roles' => 'Role',
         'permissions' => 'Permission',

@@ -33,6 +33,7 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__.'/../resources/css/jalen-style.css' => public_path('css/filament/jalen-style.css'),
                 __DIR__.'/../resources/css/jalen-catalog.css' => public_path('css/filament/jalen-catalog.css'),
+                __DIR__.'/../resources/css/admin-login-jalen.css' => public_path('css/filament/admin-login-jalen.css'),
                 __DIR__.'/../resources/js/jalen-metrics.js' => public_path('js/filament/jalen-metrics.js'),
             ], 'jalen-assets');
 

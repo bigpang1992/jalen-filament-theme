@@ -14,6 +14,7 @@ final class AdminPermissions
   public static function groups(): array
   {
     return [
+      'users' => '会员',
       'settings' => '站点设置',
       'components' => '组件库',
       'filament_docs' => 'Filament 文档',
@@ -28,6 +29,10 @@ final class AdminPermissions
   public static function definitions(): array
   {
     return [
+      'users.view' => ['name' => '会员 · 查看', 'order' => 71],
+      'users.create' => ['name' => '会员 · 新建', 'order' => 72],
+      'users.update' => ['name' => '会员 · 编辑', 'order' => 73],
+      'users.delete' => ['name' => '会员 · 删除', 'order' => 74],
       'settings.manage' => ['name' => '站点设置 · 管理', 'order' => 91],
       'components.view' => ['name' => '组件库 · 查看', 'order' => 96],
       'filament_docs.view' => ['name' => 'Filament 文档 · 查看', 'order' => 97],

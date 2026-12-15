@@ -363,11 +363,22 @@ class JalenStyleTheme implements Plugin
                     return '';
                 }
 
-                $absolute = public_path('css/filament/jalen-style.css');
-                $version = is_file($absolute) ? (string) filemtime($absolute) : '';
-                $href = asset('css/filament/jalen-style.css').($version !== '' ? '?v='.$version : '');
+                $tags = [];
 
-                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="sheet">';
+                foreach ([
+                    'jalen-style.css' => 'sheet',
+                    'admin-login-jalen.css' => 'login',
+                ] as $file => $mark) {
+                    $absolute = public_path('css/filament/'.$file);
+                    if (! is_file($absolute)) {
+                        continue;
+                    }
+
+                    $href = asset('css/filament/'.$file).'?v='.filemtime($absolute);
+                    $tags[] = '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="'.$mark.'">';
+                }
+
+                return implode('', $tags);
             }
         );
     }

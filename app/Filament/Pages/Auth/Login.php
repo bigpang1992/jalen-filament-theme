@@ -11,6 +11,8 @@ use SensitiveParameter;
 
 class Login extends BaseLogin
 {
+    protected string $view = 'filament.pages.auth.login';
+
     public function form(Schema $schema): Schema
     {
         return $schema->components([

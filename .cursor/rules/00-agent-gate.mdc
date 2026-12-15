@@ -19,14 +19,15 @@ alwaysApply: true
 | 任务 | 先读 |
 |------|------|
 | Laravel 壳（Panel、登录） | `app/Providers/Filament/`、`app/Filament/`、`config/auth.php` |
+| 公共前台 | `.cursor/rules/front-blade.mdc`、`resources/views/front/`、`routes/web.php` |
 | 主题 / Foundation 库 | `packages/jalen-filament-theme/src/` |
 | 本地启停 | `.cursor/skills/start-local-jalen-starter/SKILL.md` |
 | 仓库地图 | `.cursor/rules/project-structure.mdc` |
 
 ## 硬性禁止
 
-- 禁止把真实生产 DB/邮件/OSS 密钥写入仓库、规则或回复。
-- **禁止**将 `.env` 提交进 Git（仅用 `.env.example` 作模板）。
+- 禁止把**真实生产** DB/邮件/OSS 密钥写入仓库、规则或回复。
+- 本 Starter **刻意提交演示 `.env`**（sqlite + 演示 APP_KEY + 默认管理员）；勿再从 git 删除；上线必改口令与密钥。
 - 禁止拷贝 TimeVip 等业务仓专属模块、隐蔽后台路径、生产运维脚本。
 - PowerShell 不要用重定向写入含中文的 PHP/Blade。
 
@@ -35,7 +36,8 @@ alwaysApply: true
 | 改动 | 必跑 |
 |------|------|
 | PHP | `php -l <触及文件>`（PHP 8.3+） |
-| Panel | `php artisan route:list --path=admin` 或 curl 登录页 HTTP 200 |
+| 前台 | curl `http://127.0.0.1:8002/` 与 `/about` 为 200 |
+| Panel | curl 登录页 200；其引用的 `filament/app.css`、`jalen-style.css`、`admin-login-jalen.css` 均为 200 |
 | 迁移 | `php artisan migrate --graceful` |
 
 本地默认端口 **8002**（与其它本机项目错开）；后台路径见 `ADMIN_PATH`（默认 `admin`）。

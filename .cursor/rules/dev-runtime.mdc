@@ -26,10 +26,13 @@ composer run setup
 
 ```bash
 php artisan route:list --path=admin
-curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8000/admin/login
+curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8002/
+curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8002/admin/login
+curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8002/css/filament/filament/app.css
+curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8002/css/filament/jalen-style.css
 ```
 
-`ADMIN_PATH` 以 `.env` 为准。
+`ADMIN_PATH` 以 `.env` 为准。样式缺失时先 `composer run setup`（内含 `filament:assets` + `jalen-assets`）。
 
 ## 禁止默认行为
 

@@ -16,7 +16,7 @@
         <div class="fi-docs-shell">
             <aside class="fi-docs-sidebar" aria-label="Filament 文档目录">
                 <div class="fi-docs-sidebar__head">
-                    <p class="fi-docs-kicker">Filament {{ \\Jalen\\FilamentTheme\\Foundation\\Support\\FilamentDocsCatalog::VERSION }}</p>
+                    <p class="fi-docs-kicker">Filament {{ \Jalen\FilamentTheme\Foundation\Support\FilamentDocsCatalog::VERSION }}</p>
                     <p class="fi-docs-count">{{ $this->pageCount() }} 篇</p>
                     <input
                         type="search"
