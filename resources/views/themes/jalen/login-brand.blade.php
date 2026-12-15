@@ -1,5 +1,5 @@
 @php
-    $name = filled($brandName) ? (string) $brandName : 'TimeVip';
+    $name = filled($brandName) ? (string) $brandName : 'Jalen Admin';
     $tagline = filled($brandTagline ?? null) ? (string) $brandTagline : '管理后台';
     $initial = mb_strtoupper(mb_substr($name, 0, 1));
 @endphp

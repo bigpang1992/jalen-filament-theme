@@ -1,6 +1,6 @@
 # Jalen Filament Theme
 
-可复用的 Filament 5 后台主题与 **Foundation** 基础后台模块。从 TimeVip 后台抽取，供其它 Laravel / Filament 项目直接接入。
+可复用的 Filament 5 后台主题与 **Foundation** 基础后台模块，供 Laravel / Filament 项目直接接入。
 
 ## 能力一览
 
@@ -84,7 +84,7 @@ $panel->plugin(FoundationPlugin::make()->guard('admin'));
 
 - 首次 `migrate` 时若不存在该用户会自动创建，并绑定 `administrator` 角色、同步权限与菜单基线。
 - 可用环境变量覆盖：`JALEN_FOUNDATION_ADMIN_USERNAME` / `JALEN_FOUNDATION_ADMIN_PASSWORD`。
-- **刻意与 TimeVip 等业务项目初始口令不同**；上线后请立即修改。
+- **演示/开发初始口令**；上线后请立即修改。
 
 **注意**
 

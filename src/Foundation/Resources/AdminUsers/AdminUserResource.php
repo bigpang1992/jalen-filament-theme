@@ -1,4 +1,4 @@
-?php
+<?php
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminUsers;
 

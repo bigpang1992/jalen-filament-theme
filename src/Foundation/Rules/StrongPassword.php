@@ -13,8 +13,6 @@ class StrongPassword implements ValidationRule
         '12345678',
         'password',
         'qwerty123',
-        // 禁止误用其它业务仓初始口令
-        'tv@8mq!2skp#9xlr',
     ];
 
     public function __construct(private readonly ?string $email = null) {}

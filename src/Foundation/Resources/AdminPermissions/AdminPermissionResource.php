@@ -1,4 +1,4 @@
-?php
+<?php
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminPermissions;
 
@@ -68,7 +68,7 @@ class AdminPermissionResource extends Resource
                         ->maxLength(50)
                         ->unique(ignoreRecord: true)
                         ->regex('/^[a-z0-9_]+(\.[a-z0-9_]+)?$/')
-                        ->helperText('建议 module.action，例如 brands.view；模块父节点为 mod.brands')
+                        ->helperText('建议 module.action，例如 settings.manage；模块父节点为 mod.settings')
                         ->disabled(fn (?AdminPermission $record): bool => $record !== null && AdminPermissions::isBaselineSlug((string) $record->slug))
                         ->dehydrated(),
                     TreeSelect::make('parent_id')
