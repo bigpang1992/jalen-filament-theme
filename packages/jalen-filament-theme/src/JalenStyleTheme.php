@@ -22,6 +22,7 @@ use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
+use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
 
 /**
  * Jalen Style：可复用 Filament 主题插件。
@@ -29,7 +30,7 @@ use Illuminate\Contracts\Support\Htmlable;
  * 负责色板、主题 CSS、登录页品牌块、列表过滤器、表单布局、Metrics；不负责业务 Resource。
  * 色板对齐 Dcat Admin 2.x（默认 indigo #5c6bc6；可切 blue / blue-light / green）。
  *
- * 使用前请发布静态资源：php artisan vendor:publish --tag=jalen-assets
+ * 静态资源由 ServiceProvider 启动时自动同步到 public/css|js/filament；亦可手动 vendor:publish --tag=jalen-assets。
  *
  * @see https://learnku.com/docs/dcat-admin/2.x/theme-and-color/8085
  */
@@ -344,6 +345,11 @@ class JalenStyleTheme implements Plugin
         }
 
         $panel->colors(DcatColors::filamentColors($this->dcatTheme));
+
+        // Filament Panel 不走 web 组；挂到面板栈以纠正 Windows 下 inter\index.css
+        $panel->middleware([
+            NormalizeFilamentAssetPaths::class,
+        ]);
 
         $this->registerThemeStylesRenderHook($panel);
         $this->registerMetricsScriptRenderHook($panel);
