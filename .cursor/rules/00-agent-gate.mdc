@@ -1,0 +1,15 @@
+---
+description: Jalen Filament Starter 智能体门禁
+alwaysApply: true
+---
+
+# Agent 门禁（jalen-filament-starter）
+
+- 始终简体中文；非用户明确要求不用 emoji。
+- 默认自主决策、直接执行到底；先定验收命令 → 改代码 → 跑绿 → 才可说完成。
+- 未实际验证不得写「已完成 / 搞定了」。
+- 用户未要求不 `git commit` / `push`；提交信息用简体中文 Conventional Commits。
+- 禁止写入生产密钥、SMTP、OSS 等真实凭据；演示 `.env` 仅保留开箱默认。
+- 主题/Foundation 改动优先落在 `packages/jalen-filament-theme/`；应用壳改动落在 `app/`。
+- 本地预览默认端口 **8002**（避免与其他项目 8001 冲突）。
+- PHP 文件改完跑 `php -l`；后台改完访问 `/admin` 登录页确认 HTTP 200。

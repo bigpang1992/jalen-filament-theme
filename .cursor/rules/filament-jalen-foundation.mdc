@@ -1,0 +1,39 @@
+---
+description: Filament 5 + Jalen 主题与 Foundation 接入约定
+alwaysApply: false
+globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/**"
+---
+
+# Filament / Jalen / Foundation
+
+## 版本与依赖
+
+- PHP **^8.3**、Laravel **12**、Filament **5**。
+- 树表菜单/权限：`alareqi/filament-tree`（由 `jalen/filament-theme` 声明）。
+
+## 主题插件 `JalenStyleTheme`
+
+- 注册于 `AdminPanelProvider::plugin()`。
+- 常用链式：`brandName()`、`brandTagline()`、`dcatTheme('indigo')`、`filtersDisplay()`、`formLayout()`、`withFoundation()`。
+- 静态资源**必须**发布：`php artisan vendor:publish --tag=jalen-assets` → `public/css/filament/jalen-style.css` 等。
+
+## Foundation
+
+- 配置合并：`config/jalen-foundation.php`（可 publish）；`ADMIN_PATH` 对齐 `Panel::path()`。
+- 开箱管理员：`AdminCredentials::USERNAME` / `INITIAL_PASSWORD`；可用 `JALEN_FOUNDATION_ADMIN_*` 覆盖（仅新建用户时）。
+- `FoundationConfig::$guard` 须在 Panel 注册前设为 `admin`。
+- 权限 slug 约定：`module.action`；基线定义见 `AdminPermissions::definitions()`。
+
+## 登录
+
+- Starter 使用 **username + password**（`app/Filament/Pages/Auth/Login.php`），非 email。
+- 勿引入 captcha、业务品牌文案。
+
+## 按钮与表单（主题契约）
+
+- 优先使用 `Jalen\FilamentTheme\Buttons`、`FormActions`、`ButtonRole` 统一操作按钮语义。
+- 大改样式先查 `packages/.../resources/css/jalen-style.css`。
+
+## Filament 文档页
+
+- `FilamentDocs` 读取宿主 `docs/filament/5.x`；未安装时显示提示，非错误。

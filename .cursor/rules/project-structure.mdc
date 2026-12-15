@@ -1,0 +1,16 @@
+---
+description: 仓库结构与职责
+alwaysApply: true
+---
+
+# 项目结构
+
+| 路径 | 职责 |
+|------|------|
+| `app/` | Laravel 应用壳（PanelProvider、Login） |
+| `packages/jalen-filament-theme/` | Composer 包 `jalen/filament-theme`：主题 + Foundation（RBAC/仪表盘/站点设置/组件库/文档） |
+| `docs/filament/5.x/` | Filament 离线文档（最小桩或 sync 结果） |
+| `public/css/filament/` | 发布后的 jalen-style / catalog CSS |
+| `.env` | 演示默认可提交；上线必改密码与 APP_KEY |
+
+Panel 已挂 `JalenStyleTheme::make()->withFoundation()`。

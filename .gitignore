@@ -1,8 +1,27 @@
-/vendor/
-/composer.lock
-/.idea/
-/.vscode/
-/.phpunit.result.cache
-*.log
+/.phpunit.cache
+/node_modules
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/vendor
+# 本 starter 刻意提交演示用 .env（含 APP_KEY 与开箱管理员默认值）；上线必改密码与密钥
+# .env
+.env.backup
+.env.production
+.phpactor.json
+.phpunit.result.cache
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/auth.json
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
 .DS_Store
 Thumbs.db
+*.log

@@ -1,0 +1,14 @@
+<?php
+
+use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
+
+return [
+    // 面板 URL 相对路径（与 Filament Panel::path() 一致）
+    'admin_path' => env('ADMIN_PATH', 'admin'),
+
+    // 开箱管理员用户名（仅新建账号时使用）
+    'admin_username' => env('JALEN_FOUNDATION_ADMIN_USERNAME', AdminCredentials::USERNAME),
+
+    // 开箱管理员口令（仅新建账号时使用；勿与业务项目初始口令相同）
+    'admin_password' => env('JALEN_FOUNDATION_ADMIN_PASSWORD', AdminCredentials::INITIAL_PASSWORD),
+];

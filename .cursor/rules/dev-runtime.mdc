@@ -1,0 +1,37 @@
+---
+description: 本地验证分级 — PHP lint、artisan、轻量 HTTP
+alwaysApply: true
+---
+
+# 运行时与验证
+
+## PHP
+
+- 本机示例：`php` 须 **8.3+**（Windows 可显式 `C:\phpEnv\php\php-8.3\php.exe`）。
+- 触及的 `.php` 文件：`php -l <文件>`。
+
+## 依赖
+
+- 根目录：`composer install`（path 包 `packages/jalen-filament-theme`）。
+- 若 Packagist 镜像缺包，本仓 `composer.json` 已配置 `repo.packagist.org`；勿把个人镜像密钥写入仓库。
+
+## 初始化
+
+```bash
+composer run setup
+# 或：copy .env.example .env → key:generate → migrate → vendor:publish --tag=jalen-assets
+```
+
+## 轻量冒烟
+
+```bash
+php artisan route:list --path=admin
+curl -s -o NUL -w "%{http_code}" http://127.0.0.1:8000/admin/login
+```
+
+`ADMIN_PATH` 以 `.env` 为准。
+
+## 禁止默认行为
+
+- 未要求时不跑全量 PHPUnit、不长时间 `npm build`。
+- 未要求时不启浏览器自动化。

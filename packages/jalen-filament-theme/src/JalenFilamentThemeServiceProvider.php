@@ -3,6 +3,7 @@
 namespace Jalen\FilamentTheme;
 
 use Illuminate\Support\ServiceProvider;
+use Jalen\FilamentTheme\Foundation\Commands\SyncFilamentDocsCommand;
 
 /**
  * Jalen Filament Theme 包入口：视图、语言包、静态资源发布。
@@ -25,6 +26,10 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         ], 'jalen-foundation-config');
 
         if ($this->app->runningInConsole()) {
+            $this->commands([
+                SyncFilamentDocsCommand::class,
+            ]);
+
             $this->publishes([
                 __DIR__.'/../resources/css/jalen-style.css' => public_path('css/filament/jalen-style.css'),
                 __DIR__.'/../resources/css/jalen-catalog.css' => public_path('css/filament/jalen-catalog.css'),

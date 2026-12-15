@@ -1,26 +1,95 @@
 {
-    "name": "jalen/filament-theme",
-    "description": "Jalen Style — 可复用的 Filament 后台主题（色板、按钮契约、表单/表格增强、Metrics）",
-    "type": "library",
+    "$schema": "https://getcomposer.org/schema.json",
+    "name": "jalen/filament-starter",
+    "type": "project",
+    "description": "开箱即用的 Laravel 12 + Filament 5 后台，内置 Jalen 主题与 Foundation（RBAC/系统页）",
+    "keywords": ["laravel", "filament", "admin", "jalen", "starter"],
     "license": "MIT",
-    "keywords": ["filament", "laravel", "admin", "theme", "jalen", "dcat"],
+    "repositories": [
+        {
+            "packagist.org": false
+        },
+        {
+            "type": "composer",
+            "url": "https://repo.packagist.org"
+        },
+        {
+            "type": "path",
+            "url": "packages/jalen-filament-theme",
+            "options": {
+                "symlink": true
+            }
+        },
+        {
+            "type": "vcs",
+            "url": "https://github.com/aymanalareqi/filament-tree.git"
+        }
+    ],
     "require": {
         "php": "^8.3",
-        "alareqi/filament-tree": "^1.0",
-        "filament/filament": "^5.0"
+        "filament/filament": "^5.0",
+        "jalen/filament-theme": "@dev",
+        "laravel/framework": "^12.0",
+        "laravel/tinker": "^2.10.1"
+    },
+    "require-dev": {
+        "fakerphp/faker": "^1.23",
+        "laravel/pail": "^1.2.2",
+        "laravel/pint": "^1.13",
+        "phpunit/phpunit": "^11.5.3"
     },
     "autoload": {
         "psr-4": {
-            "Jalen\\FilamentTheme\\": "src/"
+            "App\\": "app/",
+            "Database\\Factories\\": "database/factories/",
+            "Database\\Seeders\\": "database/seeders/"
         }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
+        ],
+        "post-update-cmd": [
+            "@php artisan vendor:publish --tag=laravel-assets --ansi --force",
+            "@php artisan vendor:publish --tag=jalen-assets --ansi --force"
+        ],
+        "post-root-package-install": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+        ],
+        "post-create-project-cmd": [
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi",
+            "@php artisan vendor:publish --tag=jalen-assets --ansi --force",
+            "@php artisan vendor:publish --tag=jalen-foundation-config --ansi --force"
+        ],
+        "setup": [
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
+            "@php -r \"file_exists('database/database.sqlite') || touch('database/database.sqlite');\"",
+            "@php artisan migrate --graceful --ansi",
+            "@php artisan vendor:publish --tag=jalen-assets --force",
+            "@php artisan vendor:publish --tag=jalen-foundation-config --force"
+        ]
     },
     "extra": {
         "laravel": {
-            "providers": [
-                "Jalen\\FilamentTheme\\JalenFilamentThemeServiceProvider"
-            ]
+            "dont-discover": []
         }
     },
-    "minimum-stability": "stable",
+    "config": {
+        "optimize-autoloader": true,
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "allow-plugins": {
+            "php-http/discovery": true
+        }
+    },
+    "minimum-stability": "dev",
     "prefer-stable": true
 }
