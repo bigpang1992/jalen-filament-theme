@@ -22,6 +22,7 @@ return [
         'product_categories' => 'Categories',
         'brands' => 'Brands',
         'timesheets' => 'Timesheets',
+        'timesheet' => 'Timesheet',
         'tasks' => 'Tasks',
         'projects' => 'Projects',
         'leave_requests' => 'Leave requests',

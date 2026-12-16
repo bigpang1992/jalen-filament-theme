@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Enums\OrderStatus;
+use App\Filament\Concerns\GatesDemoDashboard;
 use App\Filament\DemoIconAlias;
 use App\Filament\Widgets\CustomerGrowthChart;
 use App\Filament\Widgets\CustomerSegmentsChart;
@@ -27,10 +28,13 @@ use Illuminate\Contracts\Support\Htmlable;
 class ShopDashboard extends BaseDashboard
 {
     use BaseDashboard\Concerns\HasFiltersForm;
+    use GatesDemoDashboard;
+
+    protected static string $demoGroupKey = 'shop';
 
     protected static string $routePath = 'shop';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = -10;
 
     public function getTitle(): string|Htmlable
     {

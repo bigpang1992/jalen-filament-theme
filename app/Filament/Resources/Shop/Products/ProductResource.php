@@ -22,7 +22,6 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Product>
@@ -31,14 +30,15 @@ class ProductResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '商品';
-    protected static ?string $demoModelLabel = '商品';
-    protected static ?string $demoPluralModelLabel = '商品';
+    protected static string $demoNavKey = 'products';
+
+    protected static string $demoGroupKey = 'shop';
+
+    protected static string $permissionPrefix = 'shop';
+
     protected static ?string $model = Product::class;
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '商店';
 
     protected static ?int $navigationSort = 0;
 

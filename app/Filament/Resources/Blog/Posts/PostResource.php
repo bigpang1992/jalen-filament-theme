@@ -25,7 +25,6 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Post>
@@ -34,16 +33,17 @@ class PostResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '文章';
-    protected static ?string $demoModelLabel = '文章';
-    protected static ?string $demoPluralModelLabel = '文章';
+    protected static string $demoNavKey = 'posts';
+
+    protected static string $demoGroupKey = 'blog';
+
+    protected static string $permissionPrefix = 'blog';
+
     protected static ?string $model = Post::class;
 
     protected static ?string $slug = 'blog/posts';
 
     protected static ?string $recordTitleAttribute = 'title';
-
-    protected static string | UnitEnum | null $navigationGroup = '博客';
 
     protected static ?int $navigationSort = 0;
 

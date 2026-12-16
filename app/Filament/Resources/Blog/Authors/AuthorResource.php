@@ -16,7 +16,6 @@ use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Author>
@@ -25,16 +24,17 @@ class AuthorResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '作者';
-    protected static ?string $demoModelLabel = '作者';
-    protected static ?string $demoPluralModelLabel = '作者';
+    protected static string $demoNavKey = 'authors';
+
+    protected static string $demoGroupKey = 'blog';
+
+    protected static string $permissionPrefix = 'blog';
+
     protected static ?string $model = Author::class;
 
     protected static ?string $slug = 'blog/authors';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '博客';
 
     protected static ?int $navigationSort = 2;
 

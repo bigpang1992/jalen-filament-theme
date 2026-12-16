@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Concerns\GatesDemoDashboard;
 use App\Filament\DemoIconAlias;
 use App\Filament\Widgets\BudgetBurnRateChart;
 use App\Filament\Widgets\DepartmentLeaveLoadChart;
@@ -16,9 +17,13 @@ use Illuminate\Contracts\Support\Htmlable;
 
 class HrDashboard extends BaseDashboard
 {
+    use GatesDemoDashboard;
+
+    protected static string $demoGroupKey = 'hr';
+
     protected static string $routePath = 'hr';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = -10;
 
     public function getTitle(): string|Htmlable
     {

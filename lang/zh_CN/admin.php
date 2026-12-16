@@ -22,6 +22,7 @@ return [
         'product_categories' => '商品分类',
         'brands' => '品牌',
         'timesheets' => '工时表',
+        'timesheet' => '工时',
         'tasks' => '任务',
         'projects' => '项目',
         'leave_requests' => '请假申请',

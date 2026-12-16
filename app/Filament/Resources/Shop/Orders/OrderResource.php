@@ -23,7 +23,6 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Order>
@@ -32,16 +31,17 @@ class OrderResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '订单';
-    protected static ?string $demoModelLabel = '订单';
-    protected static ?string $demoPluralModelLabel = '订单';
+    protected static string $demoNavKey = 'orders';
+
+    protected static string $demoGroupKey = 'shop';
+
+    protected static string $permissionPrefix = 'shop';
+
     protected static ?string $model = Order::class;
 
     protected static ?string $slug = 'shop/orders';
 
     protected static ?string $recordTitleAttribute = 'number';
-
-    protected static string | UnitEnum | null $navigationGroup = '商店';
 
     protected static ?int $navigationSort = 1;
 

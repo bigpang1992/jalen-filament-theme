@@ -27,7 +27,6 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Project>
@@ -36,12 +35,13 @@ class ProjectResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '项目';
-    protected static ?string $demoModelLabel = '项目';
-    protected static ?string $demoPluralModelLabel = '项目';
-    protected static ?string $model = Project::class;
+    protected static string $demoNavKey = 'projects';
 
-    protected static string | UnitEnum | null $navigationGroup = '项目';
+    protected static string $demoGroupKey = 'projects';
+
+    protected static string $permissionPrefix = 'projects';
+
+    protected static ?string $model = Project::class;
 
     protected static ?int $navigationSort = 0;
 

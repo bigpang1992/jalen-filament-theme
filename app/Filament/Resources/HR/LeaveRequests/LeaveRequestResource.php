@@ -22,7 +22,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<LeaveRequest>
@@ -31,12 +30,13 @@ class LeaveRequestResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '请假申请';
-    protected static ?string $demoModelLabel = '请假申请';
-    protected static ?string $demoPluralModelLabel = '请假申请';
-    protected static ?string $model = LeaveRequest::class;
+    protected static string $demoNavKey = 'leave_requests';
 
-    protected static string | UnitEnum | null $navigationGroup = '人力资源';
+    protected static string $demoGroupKey = 'hr';
+
+    protected static string $permissionPrefix = 'hr';
+
+    protected static ?string $model = LeaveRequest::class;
 
     protected static ?int $navigationSort = 2;
 

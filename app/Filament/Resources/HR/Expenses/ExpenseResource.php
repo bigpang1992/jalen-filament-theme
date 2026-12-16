@@ -23,7 +23,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Expense>
@@ -32,14 +31,15 @@ class ExpenseResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '报销';
-    protected static ?string $demoModelLabel = '报销';
-    protected static ?string $demoPluralModelLabel = '报销';
+    protected static string $demoNavKey = 'expenses';
+
+    protected static string $demoGroupKey = 'hr';
+
+    protected static string $permissionPrefix = 'hr';
+
     protected static ?string $model = Expense::class;
 
     protected static ?string $recordTitleAttribute = 'expense_number';
-
-    protected static string | UnitEnum | null $navigationGroup = '人力资源';
 
     protected static ?int $navigationSort = 3;
 

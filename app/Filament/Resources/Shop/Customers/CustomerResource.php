@@ -22,7 +22,6 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Customer>
@@ -31,16 +30,17 @@ class CustomerResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '客户';
-    protected static ?string $demoModelLabel = '客户';
-    protected static ?string $demoPluralModelLabel = '客户';
+    protected static string $demoNavKey = 'customers';
+
+    protected static string $demoGroupKey = 'shop';
+
+    protected static string $permissionPrefix = 'shop';
+
     protected static ?string $model = Customer::class;
 
     protected static ?string $slug = 'shop/customers';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '商店';
 
     protected static ?int $navigationSort = 2;
 

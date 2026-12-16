@@ -17,7 +17,6 @@ use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Department>
@@ -26,14 +25,15 @@ class DepartmentResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '部门';
-    protected static ?string $demoModelLabel = '部门';
-    protected static ?string $demoPluralModelLabel = '部门';
+    protected static string $demoNavKey = 'departments';
+
+    protected static string $demoGroupKey = 'hr';
+
+    protected static string $permissionPrefix = 'hr';
+
     protected static ?string $model = Department::class;
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '人力资源';
 
     protected static ?int $navigationSort = 1;
 

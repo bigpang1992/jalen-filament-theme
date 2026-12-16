@@ -20,7 +20,6 @@ use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Brand>
@@ -29,14 +28,15 @@ class BrandResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '品牌';
-    protected static ?string $demoModelLabel = '品牌';
-    protected static ?string $demoPluralModelLabel = '品牌';
+    protected static string $demoNavKey = 'brands';
+
+    protected static string $demoGroupKey = 'shop';
+
+    protected static string $permissionPrefix = 'shop';
+
     protected static ?string $model = Brand::class;
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '商店';
 
     protected static ?int $navigationSort = 3;
 

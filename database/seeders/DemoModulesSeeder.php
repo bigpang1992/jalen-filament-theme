@@ -42,6 +42,13 @@ class DemoModulesSeeder extends Seeder
     {
         AdminPermissions::sync();
 
+        // composer setup 每次都会 db:seed，已有演示数据就跳过，避免重复造数
+        if (Brand::query()->exists()) {
+            $this->command?->info('演示数据已存在，跳过。');
+
+            return;
+        }
+
         $admin = AdminUser::query()->where('username', 'admin')->first()
             ?? AdminUser::query()->first();
 

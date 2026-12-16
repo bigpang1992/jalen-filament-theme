@@ -5,7 +5,6 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard as AppDashboard;
-use App\Filament\Pages\Welcome;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -72,7 +71,7 @@ class AdminPanelProvider extends PanelProvider
 
                     return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="features-overview">';
                 },
-                scopes: [AppDashboard::class, Welcome::class],
+                scopes: AppDashboard::class,
             )
             ->plugin(
                 // Soft+Compact 自有主题（观感仿制）；回退官方默认改为 ->nativeAppearance()

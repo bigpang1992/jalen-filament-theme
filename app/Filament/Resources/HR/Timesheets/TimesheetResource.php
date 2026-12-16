@@ -19,7 +19,6 @@ use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Timesheet>
@@ -28,12 +27,15 @@ class TimesheetResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '工时表';
-    protected static ?string $demoModelLabel = '工时';
-    protected static ?string $demoPluralModelLabel = '工时';
-    protected static ?string $model = Timesheet::class;
+    protected static string $demoNavKey = 'timesheets';
 
-    protected static string | UnitEnum | null $navigationGroup = '项目';
+    protected static ?string $demoModelKey = 'timesheet';
+
+    protected static string $demoGroupKey = 'projects';
+
+    protected static string $permissionPrefix = 'projects';
+
+    protected static ?string $model = Timesheet::class;
 
     protected static ?int $navigationSort = 2;
 

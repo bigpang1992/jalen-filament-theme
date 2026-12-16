@@ -20,7 +20,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Task>
@@ -29,12 +28,13 @@ class TaskResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '任务';
-    protected static ?string $demoModelLabel = '任务';
-    protected static ?string $demoPluralModelLabel = '任务';
-    protected static ?string $model = Task::class;
+    protected static string $demoNavKey = 'tasks';
 
-    protected static string | UnitEnum | null $navigationGroup = '项目';
+    protected static string $demoGroupKey = 'projects';
+
+    protected static string $permissionPrefix = 'projects';
+
+    protected static ?string $model = Task::class;
 
     protected static ?int $navigationSort = 1;
 

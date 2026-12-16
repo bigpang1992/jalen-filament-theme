@@ -19,7 +19,6 @@ use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<ProductCategory>
@@ -28,14 +27,15 @@ class CategoryResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '商品分类';
-    protected static ?string $demoModelLabel = '商品分类';
-    protected static ?string $demoPluralModelLabel = '商品分类';
+    protected static string $demoNavKey = 'product_categories';
+
+    protected static string $demoGroupKey = 'shop';
+
+    protected static string $permissionPrefix = 'shop';
+
     protected static ?string $model = ProductCategory::class;
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '商店';
 
     protected static ?int $navigationSort = 4;
 

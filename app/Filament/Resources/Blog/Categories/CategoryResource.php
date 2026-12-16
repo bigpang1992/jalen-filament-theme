@@ -17,7 +17,6 @@ use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<PostCategory>
@@ -26,16 +25,17 @@ class CategoryResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '文章分类';
-    protected static ?string $demoModelLabel = '文章分类';
-    protected static ?string $demoPluralModelLabel = '文章分类';
+    protected static string $demoNavKey = 'post_categories';
+
+    protected static string $demoGroupKey = 'blog';
+
+    protected static string $permissionPrefix = 'blog';
+
     protected static ?string $model = PostCategory::class;
 
     protected static ?string $slug = 'blog/categories';
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '博客';
 
     protected static ?int $navigationSort = 1;
 

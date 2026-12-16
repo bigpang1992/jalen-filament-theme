@@ -118,6 +118,7 @@ class AdminPermissionResource extends Resource
             ->columns([
                 TreeColumn::make('name')
                     ->label('权限名称')
+                    ->formatStateUsing(fn (?string $state, AdminPermission $record): string => AdminPermissions::displayName((string) $record->slug, (string) $state))
                     ->searchable(),
                 TextColumn::make('slug')
                     ->label('标识')

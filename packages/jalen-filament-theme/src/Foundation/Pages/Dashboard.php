@@ -66,7 +66,7 @@ class Dashboard extends BaseDashboard
                         'foot' => __('jalen-filament-theme::foundation.dash.meter_ready_foot'),
                     ],
                 ],
-            'quick_links' => [
+            'quick_links' => array_values(array_filter([
                 [
                     'label' => __('jalen-filament-theme::foundation.nav.admins'),
                     'href' => AdminUserResource::getUrl('index'),
@@ -75,10 +75,10 @@ class Dashboard extends BaseDashboard
                     'label' => __('jalen-filament-theme::foundation.nav.menus'),
                     'href' => AdminMenuResource::getUrl('index'),
                 ],
-                [
+                FoundationConfig::hasFrontUserModel() ? [
                     'label' => __('jalen-filament-theme::foundation.nav.users'),
                     'href' => UserResource::getUrl('index'),
-                ],
+                ] : null,
                 [
                     'label' => __('jalen-filament-theme::foundation.nav.settings'),
                     'href' => SiteSettings::getUrl(),
@@ -87,7 +87,7 @@ class Dashboard extends BaseDashboard
                     'label' => __('jalen-filament-theme::foundation.nav.components'),
                     'href' => ComponentLibrary::getUrl(),
                 ],
-            ],
+            ])),
         ];
     }
 
@@ -104,7 +104,7 @@ class Dashboard extends BaseDashboard
                 'label' => __('jalen-filament-theme::foundation.dash.kpi_users'),
                 'value' => static::formatKpiCount(static::countFrontUsers()),
                 'meta' => __('jalen-filament-theme::foundation.dash.kpi_users_meta'),
-                'href' => UserResource::getUrl('index'),
+                'href' => FoundationConfig::hasFrontUserModel() ? UserResource::getUrl('index') : '#',
                 'icon' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z',
             ],
             [
@@ -129,6 +129,10 @@ class Dashboard extends BaseDashboard
     /** 前台会员总数。模型类走 FoundationConfig::frontUserModel()。 */
     protected static function countFrontUsers(): int
     {
+        if (! FoundationConfig::hasFrontUserModel()) {
+            return 0;
+        }
+
         $model = FoundationConfig::frontUserModel();
 
         return $model::query()->count();

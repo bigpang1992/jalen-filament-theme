@@ -23,6 +23,7 @@ use App\Models\HR\Expense;
 use App\Models\HR\Project;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
+use App\Support\DemoModules;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Model;
 
@@ -33,6 +34,11 @@ class FeaturesOverview extends Widget
     protected int | string | array $columnSpan = 'full';
 
     protected static bool $isLazy = false;
+
+    public static function canView(): bool
+    {
+        return DemoModules::enabled();
+    }
 
     /**
      * @return array<int, array{name: string, icon: string, iconAlias: string, color: string, features: array<int, array{name: string, description: string, url: string, resource: string}>}>

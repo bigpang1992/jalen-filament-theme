@@ -24,7 +24,6 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
-use UnitEnum;
 
 /**
  * @extends \Filament\Resources\Resource<Employee>
@@ -33,14 +32,15 @@ class EmployeeResource extends Resource
 {
     use HasDemoResourceLabels;
 
-    protected static ?string $demoNavLabel = '员工';
-    protected static ?string $demoModelLabel = '员工';
-    protected static ?string $demoPluralModelLabel = '员工';
+    protected static string $demoNavKey = 'employees';
+
+    protected static string $demoGroupKey = 'hr';
+
+    protected static string $permissionPrefix = 'hr';
+
     protected static ?string $model = Employee::class;
 
     protected static ?string $recordTitleAttribute = 'name';
-
-    protected static string | UnitEnum | null $navigationGroup = '人力资源';
 
     protected static ?int $navigationSort = 0;
 

@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Widgets\FeaturesOverview;
+use App\Support\DemoModules;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -35,7 +36,7 @@ class Dashboard extends BaseDashboard
         return [
             AccountWidget::class,
             FilamentInfoWidget::class,
-            FeaturesOverview::class,
+            ...(DemoModules::enabled() ? [FeaturesOverview::class] : []),
         ];
     }
 }

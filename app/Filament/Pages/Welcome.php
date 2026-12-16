@@ -2,48 +2,20 @@
 
 namespace App\Filament\Pages;
 
-use App\Filament\Widgets\FeaturesOverview;
-use BackedEnum;
-use Filament\Pages\Dashboard as BaseDashboard;
-use Filament\Support\Icons\Heroicon;
-use Filament\Widgets\AccountWidget;
-use Filament\Widgets\FilamentInfoWidget;
-use Illuminate\Contracts\Support\Htmlable;
+use Filament\Pages\Page;
+use Illuminate\Http\Exceptions\HttpResponseException;
 
 /**
- * 兼容收藏夹路径 /welcome；内容与官方 demo Dashboard / 默认仪表盘一致。
+ * 兼容旧收藏夹 /welcome：直接 302 到首页「仪表盘」，不再维护第二份欢迎页。
  */
-class Welcome extends BaseDashboard
+class Welcome extends Page
 {
     protected static string $routePath = 'welcome';
 
-    protected static ?int $navigationSort = -3;
-
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
-
     protected static bool $shouldRegisterNavigation = false;
 
-    public function getTitle(): string|Htmlable
+    public function mount(): void
     {
-        return __('admin.nav.welcome');
-    }
-
-    public function getHeading(): string|Htmlable|null
-    {
-        return __('admin.nav.welcome_heading');
-    }
-
-    public static function getNavigationLabel(): string
-    {
-        return __('admin.nav.welcome');
-    }
-
-    public function getWidgets(): array
-    {
-        return [
-            AccountWidget::class,
-            FilamentInfoWidget::class,
-            FeaturesOverview::class,
-        ];
+        throw new HttpResponseException(redirect()->to(Dashboard::getUrl()));
     }
 }
