@@ -3,6 +3,7 @@
 namespace Jalen\FilamentTheme\Foundation\Pages;
 
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -15,12 +16,16 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Schema as DbSchema;
 use Jalen\FilamentTheme\Ai\AiContentService;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
 use Jalen\FilamentTheme\Ai\Providers\AiProviderCatalog;
+use Jalen\FilamentTheme\Ai\Support\AiEndpointGuard;
 use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Models\AiUsageLog;
 use Throwable;
 
 class AiSettings extends Page
@@ -116,6 +121,13 @@ class AiSettings extends Page
                             ->required()
                             ->url()
                             ->maxLength(255)
+                            ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                                $violation = AiEndpointGuard::violation((string) $value);
+
+                                if ($violation !== null) {
+                                    $fail($violation);
+                                }
+                            })
                             ->helperText(fn (Get $get): string => self::baseUrlHelp((string) $get('provider'))),
                         TextInput::make('model')
                             ->label(__('jalen-filament-theme::foundation.ai.fields.model'))
@@ -223,6 +235,36 @@ class AiSettings extends Page
                     }
                 }),
         ];
+    }
+
+    /** @return array{calls: int, failed: int, input_chars: int, output_chars: int} 近 7 天 */
+    public function usageSummary(): array
+    {
+        if (! DbSchema::hasTable('foundation_ai_usage_logs')) {
+            return ['calls' => 0, 'failed' => 0, 'input_chars' => 0, 'output_chars' => 0];
+        }
+
+        $row = AiUsageLog::query()
+            ->where('created_at', '>=', now()->subDays(7))
+            ->selectRaw('COUNT(*) AS calls, SUM(CASE WHEN success = 0 THEN 1 ELSE 0 END) AS failed, SUM(input_chars) AS input_chars, SUM(output_chars) AS output_chars')
+            ->first();
+
+        return [
+            'calls' => (int) ($row->calls ?? 0),
+            'failed' => (int) ($row->failed ?? 0),
+            'input_chars' => (int) ($row->input_chars ?? 0),
+            'output_chars' => (int) ($row->output_chars ?? 0),
+        ];
+    }
+
+    /** @return Collection<int, AiUsageLog> */
+    public function recentUsage(): Collection
+    {
+        if (! DbSchema::hasTable('foundation_ai_usage_logs')) {
+            return collect();
+        }
+
+        return AiUsageLog::query()->latest('id')->limit(15)->get();
     }
 
     private static function baseUrlHelp(string $provider): string

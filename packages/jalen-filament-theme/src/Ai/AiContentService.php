@@ -2,11 +2,14 @@
 
 namespace Jalen\FilamentTheme\Ai;
 
+use Closure;
 use Illuminate\Support\Facades\RateLimiter;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
 use Jalen\FilamentTheme\Ai\Prompts\ContentPrompts;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
+use Jalen\FilamentTheme\Foundation\Models\AiUsageLog;
 use RuntimeException;
+use Throwable;
 
 final class AiContentService
 {
@@ -18,7 +21,7 @@ final class AiContentService
     {
         $this->guard();
 
-        return $this->chat()->chat(ContentPrompts::generate($fieldKind, $brief, $locale));
+        return $this->tracked('generate', $brief, fn (): string => $this->chat()->chat(ContentPrompts::generate($fieldKind, $brief, $locale)));
     }
 
     public function rewrite(string $source, string $extra = '', ?string $locale = null): string
@@ -29,7 +32,7 @@ final class AiContentService
             throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.empty_source'));
         }
 
-        return $this->chat()->chat(ContentPrompts::rewrite($source, $extra, $locale));
+        return $this->tracked('rewrite', $source.$extra, fn (): string => $this->chat()->chat(ContentPrompts::rewrite($source, $extra, $locale)));
     }
 
     /**
@@ -43,7 +46,7 @@ final class AiContentService
             throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.empty_source'));
         }
 
-        $raw = $this->chat()->chat(ContentPrompts::seo($title, $content, $locale));
+        $raw = $this->tracked('seo', $title.$content, fn (): string => $this->chat()->chat(ContentPrompts::seo($title, $content, $locale)));
 
         return ContentPrompts::parseSeoResponse($raw);
     }
@@ -56,19 +59,48 @@ final class AiContentService
             throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.empty_source'));
         }
 
-        return $this->chat()->chat(ContentPrompts::translate($source, $targetLocale, $extra));
+        return $this->tracked('translate', $source.$extra, fn (): string => $this->chat()->chat(ContentPrompts::translate($source, $targetLocale, $extra)));
     }
 
     public function ping(): string
     {
         $this->guard(requireUsePermission: false);
 
-        return $this->chat()->ping();
+        return $this->tracked('ping', '', fn (): string => $this->chat()->ping());
     }
 
     private function chat(): AiChatClient
     {
         return $this->chat ?? AiChatClient::fromCurrent();
+    }
+
+    /** @param  Closure(): string  $call */
+    private function tracked(string $operation, string $input, Closure $call): string
+    {
+        $settings = AiSetting::current();
+        $started = hrtime(true);
+        $output = '';
+        $error = null;
+
+        try {
+            return $output = $call();
+        } catch (Throwable $e) {
+            $error = mb_substr(class_basename($e).': '.$e->getMessage(), 0, 255);
+
+            throw $e;
+        } finally {
+            AiUsageLog::record([
+                'admin_user_id' => FoundationConfig::authUser()?->getAuthIdentifier(),
+                'provider' => $settings->provider,
+                'model' => $settings->model,
+                'operation' => $operation,
+                'success' => $error === null,
+                'input_chars' => mb_strlen($input),
+                'output_chars' => mb_strlen($output),
+                'duration_ms' => (int) ((hrtime(true) - $started) / 1_000_000),
+                'error' => $error,
+            ]);
+        }
     }
 
     private function guard(bool $requireUsePermission = true): void

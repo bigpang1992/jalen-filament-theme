@@ -7,6 +7,7 @@ use Jalen\FilamentTheme\Ai\Drivers\AnthropicMessagesDriver;
 use Jalen\FilamentTheme\Ai\Drivers\OpenAiCompatibleDriver;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
 use Jalen\FilamentTheme\Ai\Providers\AiProviderCatalog;
+use Jalen\FilamentTheme\Ai\Support\AiEndpointGuard;
 use RuntimeException;
 
 /**
@@ -31,6 +32,8 @@ final class AiChatClient
         if (! $this->settings->isReady()) {
             throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.not_ready'));
         }
+
+        AiEndpointGuard::assertAllowed($this->settings->normalizedBaseUrl());
 
         return $this->driver()->chat($this->settings, $messages, $temperature);
     }

@@ -14,6 +14,10 @@ return [
     // 每管理员每分钟调用上限
     'rate_limit_per_minute' => 20,
 
+    // Base URL SSRF 防护；null = production 严格（只许 https、拒绝内网/保留 IP），其它环境放开便于本地 Ollama
+    'require_https' => env('JALEN_AI_REQUIRE_HTTPS'),
+    'allow_private_hosts' => env('JALEN_AI_ALLOW_PRIVATE_HOSTS'),
+
     /*
     | 厂商预设覆盖（可选）。留空则用 AiProviderCatalog::builtIn()。
     | driver: openai_compatible | anthropic
