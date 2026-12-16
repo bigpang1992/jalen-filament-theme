@@ -23,10 +23,30 @@ TS=$(date +%Y%m%d-%H%M%S)
 # ---------- 日志与错误处理 ----------
 log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; }
 
+PRESERVE_ROOT="/tmp/jalen-runtime-preserve-$TS"
+IN_MAINTENANCE=0
+
+# 把 reset 前暂存的 .env 等文件放回去；失败路径也要调，否则生产 .env 会被仓库里的演示 .env 覆盖
+restore_preserved() {
+  [ -d "$PRESERVE_ROOT" ] || return 0
+  while IFS= read -r -d '' f; do
+    rel=${f#"$PRESERVE_ROOT/"}
+    mkdir -p "$APP_DIR/$(dirname "$rel")"
+    cp -a "$f" "$APP_DIR/$rel"
+    log "    已还原运行时内容: $rel"
+  done < <(find "$PRESERVE_ROOT" -type f -print0 2>/dev/null)
+  rm -rf "$PRESERVE_ROOT"
+}
+
 on_error() {
     local exit_code=$?
     local line=${BASH_LINENO[0]:-unknown}
+    trap - ERR
     log "ERROR: 部署失败（exit=$exit_code, line=$line）。请检查上方日志与 $LOG"
+    restore_preserved || log "ERROR: 还原暂存文件失败，手工从 $PRESERVE_ROOT 拷回（含 .env）"
+    if [ "$IN_MAINTENANCE" = "1" ]; then
+        "$PHP" artisan up >>"$LOG" 2>&1 || log "ERROR: artisan up 失败，请手工执行"
+    fi
     log "       如需回滚：cd $APP_DIR && git log --oneline -5"
     exit "$exit_code"
 }
@@ -40,7 +60,7 @@ log "========== 开始更新 $TS =========="
 touch "$LOG" && chmod 640 "$LOG"
 
 cd "$APP_DIR"
-# 脚本会把 .git 也改为 www 属主，需注册 safe.directory 否则下次 root 执行 git 会报 dubious ownership
+# 旧版脚本曾把整个目录（含 .git）改为 www 属主；保留 safe.directory 兼容这类历史部署
 git config --global --add safe.directory "$APP_DIR" 2>/dev/null || true
 log "当前版本: $(git rev-parse --short HEAD)"
 
@@ -63,11 +83,12 @@ ADMIN_PATH=${ADMIN_PATH:-j7p3w8}
 
 # ---------- 1. 强制同步远程代码 ----------
 log "==> 1/7 强制同步远程代码（丢弃本地未提交更改）"
-# 若日后把运营可写、且仍被 git 跟踪的内容文件放入仓库，在此列出，reset 前暂存
+# 被 git 跟踪、但线上必须保留本机版本的文件，reset 前暂存。
+# .env：仓库刻意跟踪演示 .env，git reset --hard 会用演示值覆盖生产配置（git clean -e 只管未跟踪文件）
 RUNTIME_CONTENT_ALWAYS=(
+  .env
   # 例：database/data/example-copy.json
 )
-PRESERVE_ROOT="/tmp/jalen-runtime-preserve-$TS"
 rm -rf "$PRESERVE_ROOT"
 mkdir -p "$PRESERVE_ROOT"
 
@@ -105,15 +126,7 @@ git clean -fd \
   -e storage \
   -e bootstrap/cache
 
-if [ -d "$PRESERVE_ROOT" ]; then
-  while IFS= read -r -d '' f; do
-    rel=${f#"$PRESERVE_ROOT/"}
-    mkdir -p "$APP_DIR/$(dirname "$rel")"
-    cp -a "$f" "$APP_DIR/$rel"
-    log "    已还原运行时内容: $rel"
-  done < <(find "$PRESERVE_ROOT" -type f -print0 2>/dev/null)
-  rm -rf "$PRESERVE_ROOT"
-fi
+restore_preserved
 log "    已同步到: $(git rev-parse --short HEAD) $(git log -1 --pretty=%s)"
 
 # ---------- 2. 依赖 ----------
@@ -121,19 +134,28 @@ log "==> 2/7 安装 Composer 依赖"
 "$PHP" "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction 2>&1 | tee -a "$LOG"
 
 # ---------- 3. 权限 ----------
-log "==> 3/7 设置 $WEB_USER:$WEB_GROUP 权限"
-chown -R "$WEB_USER:$WEB_GROUP" "$APP_DIR"
-find "$APP_DIR" -type d -exec chmod 755 {} +
-find "$APP_DIR" -type f -exec chmod 644 {} +
-[ -f "$APP_DIR/.env" ] && chmod 640 "$APP_DIR/.env"
-chmod -R 775 "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
-[ -d "$APP_DIR/public/uploads" ] && chmod -R 775 "$APP_DIR/public/uploads"
+log "==> 3/7 设置权限（代码只读，仅运行时目录归 $WEB_USER）"
+# 代码目录不交给 Web 用户：PHP 进程被打穿时不能改写源码 / .git
+find "$APP_DIR" -path "$APP_DIR/.git" -prune -o -path "$APP_DIR/vendor" -prune -o -type d -exec chmod 755 {} +
+find "$APP_DIR" -path "$APP_DIR/.git" -prune -o -path "$APP_DIR/vendor" -prune -o -type f -exec chmod 644 {} +
+for dir in storage bootstrap/cache public/uploads; do
+  [ -d "$APP_DIR/$dir" ] || continue
+  chown -R "$WEB_USER:$WEB_GROUP" "$APP_DIR/$dir"
+  chmod -R ug+rwX "$APP_DIR/$dir"
+done
+# filament:assets / jalen-assets 由本脚本（root）写入，Web 进程只读即可
+if [ -f "$APP_DIR/.env" ]; then
+  chown "root:$WEB_GROUP" "$APP_DIR/.env"
+  chmod 640 "$APP_DIR/.env"
+fi
 # find -type f chmod 644 会剥掉脚本可执行位
 chmod 755 "$APP_DIR/update.sh"
-log "    权限设置完成（.env 保持 640，update.sh 保持可执行）"
+log "    权限设置完成（storage / bootstrap/cache 可写，.env root:$WEB_GROUP 640）"
 
 # ---------- 4. 数据库迁移 ----------
-log "==> 4/7 执行数据库迁移"
+log "==> 4/7 维护模式 + 数据库迁移"
+"$PHP" artisan down --retry=60 2>&1 | tee -a "$LOG"
+IN_MAINTENANCE=1
 "$PHP" artisan migrate --force 2>&1 | tee -a "$LOG"
 
 # ---------- 5. 静态资源 ----------
@@ -149,6 +171,10 @@ log "==> 6/7 清理缓存并重载服务"
 "$PHP" artisan route:cache 2>&1 | tee -a "$LOG"
 "$PHP" artisan view:cache 2>&1 | tee -a "$LOG"
 "$PHP" artisan filament:optimize 2>&1 | tee -a "$LOG"
+# 缓存文件由 root 生成，归还给 Web 用户以便运行时写 view 缓存
+chown -R "$WEB_USER:$WEB_GROUP" "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
+"$PHP" artisan up 2>&1 | tee -a "$LOG"
+IN_MAINTENANCE=0
 /etc/init.d/php-fpm-83 reload >>"$LOG" 2>&1 || /etc/init.d/php-fpm-83 restart >>"$LOG" 2>&1 || systemctl reload php8.3-fpm >>"$LOG" 2>&1 || true
 systemctl reload nginx >>"$LOG" 2>&1 || true
 log "    缓存已重建，服务已尝试重载"
@@ -156,13 +182,19 @@ log "    缓存已重建，服务已尝试重载"
 # ---------- 7. 冒烟验证 ----------
 log "==> 7/7 冒烟验证"
 failed=0
+# 生产下演示 APP_KEY / 初始口令等安全项会 FAIL（非零退出）
+if ! "$PHP" artisan jalen:doctor 2>&1 | tee -a "$LOG"; then
+    failed=1
+fi
 if [ -z "$SITE_URL" ]; then
     log "    SKIP: 未配置 SITE_URL / APP_URL，跳过 HTTP 冒烟"
 else
+    # / 与 /about 会 302 到 /{locale}/...，curl -L 跟随
     for path in \
       / \
       /about \
       /up \
+      /sitemap.xml \
       "/${ADMIN_PATH}/login" \
       /css/filament/jalen-style.css \
       /css/filament/admin-login-jalen.css \
@@ -170,7 +202,7 @@ else
       /css/filament/admin-dashboard-jalen.css \
       /js/filament/admin-login-screensaver.js
     do
-        code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_URL}${path}" || echo 000)
+        code=$(curl -sL -o /dev/null -w '%{http_code}' --max-time 15 "${SITE_URL}${path}" || echo 000)
         log "    $code $path"
         [ "$code" = "200" ] || failed=1
     done
