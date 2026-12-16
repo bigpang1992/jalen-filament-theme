@@ -18,6 +18,13 @@ class SiteSetting extends Model
     'phone',
     'email',
     'contact_note',
+    'announcement',
+    'front_maintenance',
+    'maintenance_message',
+  ];
+
+  protected $casts = [
+    'front_maintenance' => 'boolean',
   ];
 
   public function getTable()

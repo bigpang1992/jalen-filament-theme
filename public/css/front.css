@@ -2146,3 +2146,36 @@ html[dir="rtl"] .jf-prose__steps li::before {
   left: auto;
   right: 0.85rem;
 }
+
+/* —— 公告条 / 前台维护页（站点设置驱动）—— */
+.jf-announce {
+  background: var(--jf-teal-800);
+  color: var(--jf-teal-50);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  padding: 0.55rem 0;
+  text-align: center;
+}
+
+.jf-maintenance {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.jf-maintenance__inner {
+  max-width: 32rem;
+  text-align: center;
+}
+
+.jf-maintenance__title {
+  margin: 1rem 0 0.5rem;
+  font-size: 1.6rem;
+  color: var(--jf-ink-strong);
+}
+
+.jf-maintenance__text {
+  margin: 0;
+  color: var(--jf-muted);
+  line-height: 1.7;
+}

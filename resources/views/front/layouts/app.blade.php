@@ -4,19 +4,39 @@
     $pageTitle = trim(($title ?? '').' · '.$siteName, ' ·');
     $locale = FrontLocale::normalize(app()->getLocale());
     $isRtl = FrontLocale::isRtl($locale);
+    $metaDescription = $description ?? __('front.meta.default_description');
+    $canonical = url()->current();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ FrontLocale::htmlLang($locale) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ $description ?? __('front.meta.default_description') }}">
+    <meta name="description" content="{{ $metaDescription }}">
     <title>{{ $pageTitle }}</title>
+    <link rel="canonical" href="{{ $canonical }}">
+    @foreach (FrontLocale::codes() as $code)
+        <link rel="alternate" hreflang="{{ FrontLocale::htmlLang($code) }}" href="{{ FrontLocale::switchUrl($code) }}">
+    @endforeach
+    <link rel="alternate" hreflang="x-default" href="{{ FrontLocale::switchUrl(FrontLocale::DEFAULT) }}">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="{{ $siteName }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonical }}">
+    <meta property="og:locale" content="{{ $locale }}">
+    <meta property="og:image" content="{{ url($siteLogo) }}">
+    <meta name="twitter:card" content="summary">
     <link rel="stylesheet" href="{{ asset('css/front.css') }}">
     @stack('head')
 </head>
 <body class="jf-body">
 <a class="jf-skip" href="#jf-main">{{ __('front.nav.skip') }}</a>
+@if (filled($announcement ?? null))
+    <div class="jf-announce" role="status">
+        <div class="jf-container">{{ $announcement }}</div>
+    </div>
+@endif
 
 <header class="jf-header">
     <div class="jf-container jf-header__inner">

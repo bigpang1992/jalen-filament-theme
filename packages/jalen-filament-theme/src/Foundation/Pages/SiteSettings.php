@@ -6,6 +6,7 @@ use BackedEnum;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
@@ -61,6 +62,9 @@ class SiteSettings extends Page
       'phone' => $site->phone,
       'email' => $site->email,
       'contact_note' => $site->contact_note,
+      'announcement' => $site->announcement,
+      'front_maintenance' => (bool) $site->front_maintenance,
+      'maintenance_message' => $site->maintenance_message,
     ]);
   }
 
@@ -104,6 +108,24 @@ class SiteSettings extends Page
               ['generate', 'rewrite', 'translate'],
               ['fieldKind' => 'note'],
             ),
+          ]),
+        Section::make(__('jalen-filament-theme::foundation.site.section_front'))
+          ->description(__('jalen-filament-theme::foundation.site.section_front_help'))
+          ->compact()
+          ->columns(['md' => 2])
+          ->schema([
+            TextInput::make('announcement')
+              ->label(__('jalen-filament-theme::foundation.site.announcement'))
+              ->helperText(__('jalen-filament-theme::foundation.site.announcement_help'))
+              ->maxLength(500)
+              ->columnSpanFull(),
+            Toggle::make('front_maintenance')
+              ->label(__('jalen-filament-theme::foundation.site.front_maintenance'))
+              ->helperText(__('jalen-filament-theme::foundation.site.front_maintenance_help'))
+              ->inline(false),
+            TextInput::make('maintenance_message')
+              ->label(__('jalen-filament-theme::foundation.site.maintenance_message'))
+              ->maxLength(500),
           ]),
       ])
       ->statePath('data');

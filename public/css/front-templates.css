@@ -1160,3 +1160,43 @@
     display: none;
   }
 }
+
+/* —— RTL（与 front.css 末尾 RTL 段配套；模板中心专属部分）—— */
+html[dir="rtl"] .jf-tpl-hero {
+  background:
+    radial-gradient(ellipse 55% 55% at 10% 0%, rgba(63, 122, 102, 0.2), transparent 55%),
+    linear-gradient(195deg, #e4f0eb 0%, #f3f7f5 55%, #eef5f2 100%);
+}
+
+html[dir="rtl"] .jf-tpl-hero::before {
+  transform: scaleX(-1);
+}
+
+html[dir="rtl"] .jf-tpl-group__head,
+html[dir="rtl"] .jf-tpl-show__foot,
+html[dir="rtl"] .jf-tpl-prompt__summary,
+html[dir="rtl"] .jf-tpl-prompt__head,
+html[dir="rtl"] .jf-pv-hero__copy,
+html[dir="rtl"] .jf-pv-section__head,
+html[dir="rtl"] .jf-pv__blocks article {
+  text-align: right;
+}
+
+/* 地址栏是 URL，保持 LTR，避免 RTL 下斜杠与域名被重排 */
+html[dir="rtl"] .jf-tpl-browser__url {
+  direction: ltr;
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jf-tpl-card,
+  .jf-tpl-steps a,
+  .jf-tpl-prompt__chev,
+  .jf-tpl-browser__copy {
+    transition: none;
+  }
+
+  .jf-tpl-card:hover {
+    transform: none;
+  }
+}

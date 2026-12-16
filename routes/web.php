@@ -1,7 +1,9 @@
 <?php
 
 use App\Http\Controllers\Front\AiWorkflowController;
+use App\Http\Controllers\Front\SitemapController;
 use App\Http\Controllers\Front\TemplateController;
+use App\Http\Middleware\FrontMaintenance;
 use App\Http\Middleware\SetFrontLocale;
 use App\Support\FrontLocale;
 use Illuminate\Support\Facades\Route;
@@ -48,7 +50,9 @@ Route::get('/templates/{slug}', static function (string $slug) {
     return redirect('/'.FrontLocale::preferred().'/templates/'.$slug);
 })->where('slug', '[a-z0-9\-]+');
 
+Route::get('/sitemap.xml', SitemapController::class)->name('front.sitemap');
+
 Route::prefix('{locale}')
     ->where(['locale' => $localePattern])
-    ->middleware(SetFrontLocale::class)
+    ->middleware([SetFrontLocale::class, FrontMaintenance::class])
     ->group($front);
