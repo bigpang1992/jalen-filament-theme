@@ -3,9 +3,9 @@
 namespace Jalen\FilamentTheme;
 
 /**
- * Jalen Style 组件目录：唯一编号真源。
+ * Soft+Compact 组件目录：唯一编号真源。
  *
- * 后续开发可直接说「用 JL-CARD-LINE」指示 AI 套用对应系统组件。
+ * 后续开发可直接说「用 JL-FIELD-UPLOAD」指示 AI 套用对应系统组件。
  * 编号一经发布勿改语义；废弃只标注 deprecated，不复用编号。
  */
 final class ComponentCatalog
@@ -198,63 +198,63 @@ final class ComponentCatalog
     {
         return [
             'metrics' => [
-                'label' => '数据统计卡片',
-                'blurb' => 'KPI、折线、圆环、柱状与径向图',
+                'label' => '统计卡片',
+                'blurb' => 'Soft 圆角 KPI 与 ApexCharts 趋势卡',
                 'icon' => 'metrics',
             ],
             'forms' => [
-                'label' => '表单布局',
-                'blurb' => 'Block / Column / Row / Tab / Wizard',
+                'label' => '表单分区',
+                'blurb' => 'Section / 分栏 / Tabs / Wizard（胶囊控件）',
                 'icon' => 'forms',
             ],
             'fields' => [
                 'label' => '表单控件',
-                'blurb' => '上传、图标、标签、穿梭选、Markdown 等',
+                'blurb' => 'Filament 字段 + JL 上传压缩与增强控件',
                 'icon' => 'fields',
             ],
             'filters' => [
-                'label' => '表格筛选',
-                'blurb' => '右侧滑出、下拉面板与规格 chip',
+                'label' => '筛选',
+                'blurb' => 'Panel / SlideOver 筛选与规格 Chip',
                 'icon' => 'filters',
             ],
             'actions' => [
-                'label' => '操作按钮',
-                'blurb' => '主次、警示、图标等动作样式',
+                'label' => '按钮动作',
+                'blurb' => 'Soft 胶囊按钮：主次、警示、成功、图标',
                 'icon' => 'actions',
             ],
             'badges' => [
-                'label' => '状态徽章',
-                'blurb' => '上架、审核、拒绝等状态标签',
+                'label' => '徽章',
+                'blurb' => 'Filament Badge 状态色在 Soft 下的观感',
                 'icon' => 'badges',
             ],
             'table' => [
                 'label' => '数据表格',
-                'blurb' => '工具栏、快捷编辑、导出、列筛、开关组等',
+                'blurb' => '表格壳、工具栏、行内编辑与导出能力',
                 'icon' => 'table',
             ],
             'feedback' => [
-                'label' => '反馈通知',
-                'blurb' => '成功 / 警告 / 失败 Toast',
+                'label' => '通知反馈',
+                'blurb' => 'Filament Notification Toast',
                 'icon' => 'feedback',
             ],
             'overlays' => [
-                'label' => '弹层与抽屉',
-                'blurb' => '居中确认框与侧滑详情',
+                'label' => '弹层抽屉',
+                'blurb' => 'Modal 与 SlideOver（大圆角窗体）',
                 'icon' => 'overlays',
             ],
             'navigation' => [
-                'label' => '导航结构',
-                'blurb' => '侧栏菜单项与顶栏搜索',
+                'label' => '导航布局',
+                'blurb' => '侧栏主导航；搜索/通知落在侧栏',
                 'icon' => 'navigation',
             ],
             'auth' => [
-                'label' => '认证',
-                'blurb' => '登录品牌块与登录表单卡',
+                'label' => '认证页',
+                'blurb' => 'Soft+Compact 登录壳与品牌',
                 'icon' => 'auth',
             ],
             'dashboard' => [
                 'label' => '仪表盘',
-                'blurb' => '问候条、KPI、待办与快捷入口',
+                'blurb' => 'Foundation 仪表盘 KPI / 问候 / 快捷入口',
                 'icon' => 'dashboard',
             ],
         ];
@@ -329,13 +329,13 @@ final class ComponentCatalog
     private static function metricItems(): array
     {
         return [
-            self::item(self::CARD_BASIC, '基础统计卡片', '数据统计卡片', '无图表 KPI 卡：标题、下拉区间、主数值、涨跌脚注。', 'basic', Metrics\Card::class),
-            self::item(self::CARD_LINE, '线性趋势图卡片', '数据统计卡片', '主数值 + 折线/曲线面积图。', 'line', Metrics\Line::class),
-            self::item(self::CARD_DONUT, '圆环图卡片', '数据统计卡片', '左右分栏：图例数值 + 圆环图。', 'donut', Metrics\Donut::class),
-            self::item(self::CARD_BAR, '柱状图卡片', '数据统计卡片', '左侧文案 + 右侧柱状图。', 'bar', Metrics\Bar::class),
-            self::item(self::CARD_ROUND, '多环形图卡片', '数据统计卡片', '多进度环（多 series）。', 'round', Metrics\Round::class),
-            self::item(self::CARD_RADIAL, '径向条形卡片', '数据统计卡片', '单值半圆径向进度条。', 'radial', Metrics\RadialBar::class),
-            self::item(self::CARD_SINGLE_ROUND, '单圆环卡片', '数据统计卡片', '居中单环 + 中心百分比。', 'single-round', Metrics\SingleRound::class),
+            self::item(self::CARD_BASIC, '基础 KPI 卡', '统计卡片', 'Soft 大圆角 KPI：标题、区间、主数值与涨跌脚注。', 'basic', Metrics\Card::class),
+            self::item(self::CARD_LINE, '折线趋势卡', '统计卡片', '主数值 + Soft 卡片内折线/面积图。', 'line', Metrics\Line::class),
+            self::item(self::CARD_DONUT, '圆环图卡', '统计卡片', '左右分栏：图例数值 + 圆环图。', 'donut', Metrics\Donut::class),
+            self::item(self::CARD_BAR, '柱状图卡', '统计卡片', '左侧文案 + 右侧柱状图。', 'bar', Metrics\Bar::class),
+            self::item(self::CARD_ROUND, '多环形卡', '统计卡片', '多进度环（多 series）。', 'round', Metrics\Round::class),
+            self::item(self::CARD_RADIAL, '径向进度卡', '统计卡片', '单值半圆径向进度条。', 'radial', Metrics\RadialBar::class),
+            self::item(self::CARD_SINGLE_ROUND, '单圆环卡', '统计卡片', '居中单环 + 中心百分比。', 'single-round', Metrics\SingleRound::class),
         ];
     }
 
@@ -345,11 +345,11 @@ final class ComponentCatalog
     private static function formLayoutItems(): array
     {
         return [
-            self::item(self::FORM_BLOCK, '表单布局 · Block', '表单布局', '字段按区块分组，适合长表单。', 'form-block'),
-            self::item(self::FORM_COLUMN, '表单布局 · Column', '表单布局', '多列并排，适合一屏多项字段。', 'form-column'),
-            self::item(self::FORM_ROW, '表单布局 · Row', '表单布局', 'Filament Fieldset + 响应式 columns：同行字段横排，dense / gridContainer。', 'form-row'),
-            self::item(self::FORM_TAB, '表单布局 · Tab', '表单布局', '标签页分区，适合多组配置。', 'form-tab'),
-            self::item(self::FORM_WIZARD, '分步表单 · Wizard', '表单布局', 'Dcat multipleSteps：逐步填写并校验。', 'form-wizard', FormWizard::class),
+            self::item(self::FORM_BLOCK, 'Section 分区', '表单分区', 'Filament Section：Soft 圆角卡片分组长表单。', 'form-block'),
+            self::item(self::FORM_COLUMN, '多列网格', '表单分区', 'Schema columns：一屏并排多项字段。', 'form-column'),
+            self::item(self::FORM_ROW, '同行字段', '表单分区', 'Fieldset + 响应式 columns，同行横排。', 'form-row'),
+            self::item(self::FORM_TAB, 'Tabs 分区', '表单分区', 'Tabs 多组配置，适合设置页。', 'form-tab'),
+            self::item(self::FORM_WIZARD, 'Wizard 分步', '表单分区', 'Wizard 逐步填写并校验；头部 Soft 圆角。', 'form-wizard', FormWizard::class),
         ];
     }
 
@@ -359,18 +359,18 @@ final class ComponentCatalog
     private static function fieldItems(): array
     {
         return [
-            self::item(self::FIELD_INPUT, '文本输入框', '表单控件', '单行文本，含标签与焦点态。', 'field-input'),
-            self::item(self::FIELD_TEXTAREA, '多行文本框', '表单控件', '多行描述/正文输入。', 'field-textarea'),
-            self::item(self::FIELD_SELECT, '下拉选择', '表单控件', '单选下拉，含占位与选中态。', 'field-select'),
-            self::item(self::FIELD_TOGGLE, '开关 Toggle', '表单控件', 'JL-FIELD-TOGGLE：矮轨道内嵌圆钮，开态主色。', 'field-toggle'),
-            self::item(self::FIELD_CHECKBOX, '复选框', '表单控件', '多选勾选列表。', 'field-checkbox'),
-            self::item(self::FIELD_UPLOAD, '图片上传', '表单控件', 'Dcat WebUploader：添加文件、拖拽、120×160 卡、悬停预览/删除。', 'field-upload', ImageUpload::class),
-            self::item(self::FIELD_UPLOAD_GALLERY, '多图上传', '表单控件', 'Dcat 图集网格：多图、可排序、同款预览卡。', 'field-upload-gallery', ImageUpload::class),
-            self::item(self::FIELD_SELECT_RESOURCE, '弹窗选表', '表单控件', 'Dcat selectResource：弹窗表格选关联记录。', 'field-select-resource', SelectResource::class),
-            self::item(self::FIELD_MARKDOWN, 'Markdown 编辑器', '表单控件', 'Dcat Markdown 组件皮，工具栏精简。', 'field-markdown', MarkdownField::class),
-            self::item(self::FIELD_ICON, '图标选择器', '表单控件', 'Dcat iconpicker：可视化选 Heroicon，入库 heroicon-o-*。', 'field-icon', IconPicker::class),
-            self::item(self::FIELD_TAGS, '标签输入', '表单控件', 'Dcat tags：回车/逗号添加标签，SEO 关键词等。', 'field-tags', TagsField::class),
-            self::item(self::FIELD_LISTBOX, '左右穿梭多选', '表单控件', 'Dcat listbox：可搜索多选，角色绑菜单等。', 'field-listbox', ListboxField::class),
+            self::item(self::FIELD_INPUT, '文本输入', '表单控件', 'TextInput：Soft 胶囊底、焦点主色描边。', 'field-input'),
+            self::item(self::FIELD_TEXTAREA, '多行文本', '表单控件', 'Textarea：多行描述，圆角容器。', 'field-textarea'),
+            self::item(self::FIELD_SELECT, '下拉选择', '表单控件', 'Select：胶囊触发器与 Soft 下拉面板。', 'field-select'),
+            self::item(self::FIELD_TOGGLE, '开关', '表单控件', 'Toggle：胶囊轨道，开态主色森绿。', 'field-toggle'),
+            self::item(self::FIELD_CHECKBOX, '复选框', '表单控件', 'CheckboxList：多选列表。', 'field-checkbox'),
+            self::item(self::FIELD_UPLOAD, '图片上传', '表单控件', 'ImageUpload::style + AdminUpload 压缩预览卡。', 'field-upload', ImageUpload::class),
+            self::item(self::FIELD_UPLOAD_GALLERY, '多图上传', '表单控件', 'ImageUpload::gallery：网格多图可排序。', 'field-upload-gallery', ImageUpload::class),
+            self::item(self::FIELD_SELECT_RESOURCE, '弹窗选表', '表单控件', 'SelectResource：弹窗表格选关联记录。', 'field-select-resource', SelectResource::class),
+            self::item(self::FIELD_MARKDOWN, 'Markdown', '表单控件', 'MarkdownEditor：工具栏精简。', 'field-markdown', MarkdownField::class),
+            self::item(self::FIELD_ICON, '图标选择', '表单控件', 'IconPicker：选 Heroicon，入库 heroicon-o-*。', 'field-icon', IconPicker::class),
+            self::item(self::FIELD_TAGS, '标签输入', '表单控件', 'TagsInput：回车/逗号添加标签。', 'field-tags', TagsField::class),
+            self::item(self::FIELD_LISTBOX, '穿梭多选', '表单控件', '可搜索多选，适用于角色绑菜单等。', 'field-listbox', ListboxField::class),
         ];
     }
 
@@ -380,9 +380,9 @@ final class ComponentCatalog
     private static function filterItems(): array
     {
         return [
-            self::item(self::FILTER_RIGHT, '列表筛选 · 右侧滑出', '表格筛选', '筛选条件从右侧滑出填写。', 'filter-right'),
-            self::item(self::FILTER_PANEL, '列表筛选 · 下拉面板', '表格筛选', '筛选条件以下拉面板展开。', 'filter-panel'),
-            self::item(self::FILTER_SELECTOR, '规格筛选器', '表格筛选', 'Dcat Selector：表格上方 chip 多维筛选。', 'filter-selector', SpecSelector::class),
+            self::item(self::FILTER_RIGHT, '右侧滑出筛选', '筛选', 'TableFiltersDisplay::SlideOver：条件从右侧填写。', 'filter-right'),
+            self::item(self::FILTER_PANEL, '下拉面板筛选', '筛选', 'TableFiltersDisplay::Panel：筛选以下拉展开（本 Panel 默认）。', 'filter-panel'),
+            self::item(self::FILTER_SELECTOR, '规格 Chip 筛选', '筛选', 'SpecSelector：表格上方多维 chip。', 'filter-selector', SpecSelector::class),
         ];
     }
 
@@ -394,13 +394,13 @@ final class ComponentCatalog
         $api = Buttons::class;
 
         return [
-            self::item(self::BTN_PRIMARY, '主按钮', '操作按钮', 'Buttons::primary()：实心主色，保存/提交/新增。', 'btn-primary', $api),
-            self::item(self::BTN_SECONDARY, '次按钮', '操作按钮', 'Buttons::secondary()：灰底实心，取消等次要。', 'btn-secondary', $api),
-            self::item(self::BTN_WARNING, '警告按钮', '操作按钮', 'Buttons::warning()：警示色，需留意非破坏操作。', 'btn-warning', $api),
-            self::item(self::BTN_DANGER, '危险按钮', '操作按钮', 'Buttons::danger()：实心危险；弱化用 danger(outlined:true)。', 'btn-danger', $api),
-            self::item(self::BTN_SUCCESS, '成功按钮', '操作按钮', 'Buttons::success()：正向确认（通过/上架）。', 'btn-success', $api),
-            self::item(self::BTN_OUTLINE, '描边按钮', '操作按钮', 'Buttons::outline()：中性线框，工具栏刷新/导出。', 'btn-outline', $api),
-            self::item(self::BTN_ICON, '图标按钮', '操作按钮', 'Buttons::icon()：行内编辑/删除等紧凑操作。', 'btn-icon', $api),
+            self::item(self::BTN_PRIMARY, '主按钮', '按钮动作', 'Buttons::primary()：实心主色胶囊，保存/提交。', 'btn-primary', $api),
+            self::item(self::BTN_SECONDARY, '次按钮', '按钮动作', 'Buttons::secondary()：灰底胶囊，取消等次要操作。', 'btn-secondary', $api),
+            self::item(self::BTN_WARNING, '警告按钮', '按钮动作', 'Buttons::warning()：警示色，需留意的非破坏操作。', 'btn-warning', $api),
+            self::item(self::BTN_DANGER, '危险按钮', '按钮动作', 'Buttons::danger()：破坏性操作；可 outlined 弱化。', 'btn-danger', $api),
+            self::item(self::BTN_SUCCESS, '成功按钮', '按钮动作', 'Buttons::success()：通过/上架等正向确认。', 'btn-success', $api),
+            self::item(self::BTN_OUTLINE, '描边按钮', '按钮动作', 'Buttons::outline()：中性线框，刷新/导出。', 'btn-outline', $api),
+            self::item(self::BTN_ICON, '图标按钮', '按钮动作', 'Buttons::icon()：行内编辑/删除等紧凑操作。', 'btn-icon', $api),
         ];
     }
 
@@ -410,7 +410,7 @@ final class ComponentCatalog
     private static function badgeItems(): array
     {
         return [
-            self::item(self::BADGE_STATUS, '状态徽章组', '状态徽章', '成功/警告/危险/信息/中性标签。', 'badge-status'),
+            self::item(self::BADGE_STATUS, '状态徽章', '徽章', 'Filament Badge：成功/警告/危险/信息/中性。', 'badge-status'),
         ];
     }
 
@@ -420,30 +420,30 @@ final class ComponentCatalog
     private static function tableItems(): array
     {
         return [
-            self::item(self::TABLE_SHELL, '表格外壳', '数据表格', '表头 + 行 + 行悬停。', 'table-shell'),
-            self::item(self::TABLE_TOOLBAR, '表格工具栏', '数据表格', 'Dcat Tools：新增 + 批量操作 + 刷新 + 导出。', 'table-toolbar', TableToolbar::class),
-            self::item(self::TABLE_EMPTY, '表格空状态', '数据表格', '无数据时的空态示意。', 'table-empty'),
-            self::item(self::TABLE_PAGINATION, '分页条', '数据表格', '页码与每页条数。', 'table-pagination'),
-            self::item(self::TABLE_TREE, '树形表格', '数据表格', '可展开层级（菜单/权限树）。', 'table-tree'),
-            self::item(self::TABLE_INLINE, '行内编辑', '数据表格', 'Dcat switch / editable / select 行内改值。', 'table-inline', TableInline::class),
-            self::item(self::TABLE_DISPLAY_DOT, '列展示 · Dot', '数据表格', '色点状态列。', 'table-display-dot', TableDisplay::class),
-            self::item(self::TABLE_DISPLAY_BOOL, '列展示 · Bool', '数据表格', '✓ / ✗ 布尔列。', 'table-display-bool', TableDisplay::class),
-            self::item(self::TABLE_DISPLAY_LABEL, '列展示 · Label', '数据表格', '彩色徽章标签列。', 'table-display-label', TableDisplay::class),
-            self::item(self::TABLE_DISPLAY_PROGRESS, '列展示 · Progress', '数据表格', '0–100 进度条列。', 'table-display-progress', TableDisplay::class),
-            self::item(self::TABLE_QUICK_CREATE, '快捷创建', '数据表格', 'Dcat quickCreate：弹窗轻量表单秒建。', 'table-quick-create', QuickCreate::class),
-            self::item(self::TABLE_QUICK_EDIT, '快捷编辑', '数据表格', 'Dcat quickEdit：弹窗轻量改字段，不进整页。', 'table-quick-edit', QuickEdit::class),
-            self::item(self::TABLE_EXPAND, '行展开预览', '数据表格', 'Dcat expand：弹窗预览正文/详情。', 'table-expand', RowExpand::class),
-            self::item(self::TABLE_EXPORT, 'CSV 导出', '数据表格', '导出当前筛选结果为 CSV。', 'table-export', TableToolbar::class),
-            self::item(self::TABLE_EXPORT_EXCEL, 'Excel 导出', '数据表格', 'SpreadsheetML .xls，运营可直接用 Excel 打开。', 'table-export-excel', TableToolbar::class),
-            self::item(self::TABLE_COPYABLE, '一键复制列', '数据表格', 'Dcat copyable：点击复制编码/Slug/URI。', 'table-copyable', TableCopyable::class),
-            self::item(self::TABLE_QUICK_SEARCH, '顶栏快捷搜索', '数据表格', 'Dcat quickSearch：表格顶栏搜索皮。', 'table-quick-search', TableQuickSearch::class),
-            self::item(self::TABLE_COLUMN_FILTER, '列筛选', '数据表格', 'Dcat 列头 equal/like/between 筛选。', 'table-column-filter', TableColumnFilter::class),
-            self::item(self::TABLE_SWITCH_GROUP, '开关组', '数据表格', 'Dcat switchGroup：同行多布尔开关。', 'table-switch-group', TableInline::class),
-            self::item(self::TABLE_FIX_COLUMNS, '固定列', '数据表格', 'Dcat fixColumns：左右 sticky 固定。', 'table-fix-columns', TableFixColumns::class),
-            self::item(self::TABLE_HEADER_GROUP, '组合表头', '数据表格', 'Dcat 双表头 / 列分组。', 'table-header-group', TableHeaderGroup::class),
-            self::item(self::STACK_NOTE_CODEGEN, '代码生成器（说明）', '数据表格', 'Dcat 可视化 CRUD 生成器 → 本栈用 artisan make:filament-*。', 'stack-note-codegen'),
-            self::item(self::STACK_NOTE_PJAX, 'PJAX（说明）', '数据表格', 'Dcat pjax 无刷新 → 本栈 Livewire 全页/片段更新，无需移植。', 'stack-note-pjax'),
-            self::item(self::STACK_NOTE_MULTI_APP, '多应用（说明）', '数据表格', 'Dcat 多后台 → 本仓单 Panel；多 Panel 可另开 Filament Panel。', 'stack-note-multi-app'),
+            self::item(self::TABLE_SHELL, '表格外壳', '数据表格', 'Soft 圆角表壳：表头、行、悬停。', 'table-shell'),
+            self::item(self::TABLE_TOOLBAR, '表格工具栏', '数据表格', '新增、批量、刷新、导出（TableToolbar）。', 'table-toolbar', TableToolbar::class),
+            self::item(self::TABLE_EMPTY, '空状态', '数据表格', '无数据时的 Soft 空态示意。', 'table-empty'),
+            self::item(self::TABLE_PAGINATION, '分页', '数据表格', '胶囊页码与每页条数。', 'table-pagination'),
+            self::item(self::TABLE_TREE, '树形表', '数据表格', '可展开层级（菜单/权限树）。', 'table-tree'),
+            self::item(self::TABLE_INLINE, '行内编辑', '数据表格', '开关 / 可编辑 / 下拉行内改值。', 'table-inline', TableInline::class),
+            self::item(self::TABLE_DISPLAY_DOT, '列 · Dot', '数据表格', '色点状态列。', 'table-display-dot', TableDisplay::class),
+            self::item(self::TABLE_DISPLAY_BOOL, '列 · Bool', '数据表格', '布尔勾叉列。', 'table-display-bool', TableDisplay::class),
+            self::item(self::TABLE_DISPLAY_LABEL, '列 · Label', '数据表格', '彩色徽章标签列。', 'table-display-label', TableDisplay::class),
+            self::item(self::TABLE_DISPLAY_PROGRESS, '列 · Progress', '数据表格', '0–100 进度条列。', 'table-display-progress', TableDisplay::class),
+            self::item(self::TABLE_QUICK_CREATE, '快捷创建', '数据表格', '弹窗轻量表单快速创建。', 'table-quick-create', QuickCreate::class),
+            self::item(self::TABLE_QUICK_EDIT, '快捷编辑', '数据表格', '弹窗轻量改字段。', 'table-quick-edit', QuickEdit::class),
+            self::item(self::TABLE_EXPAND, '行展开', '数据表格', '行展开预览正文/详情。', 'table-expand', RowExpand::class),
+            self::item(self::TABLE_EXPORT, 'CSV 导出', '数据表格', '导出当前筛选为 CSV。', 'table-export', TableToolbar::class),
+            self::item(self::TABLE_EXPORT_EXCEL, 'Excel 导出', '数据表格', 'SpreadsheetML .xls，可用 Excel 打开。', 'table-export-excel', TableToolbar::class),
+            self::item(self::TABLE_COPYABLE, '一键复制列', '数据表格', '点击复制编码 / Slug / URI。', 'table-copyable', TableCopyable::class),
+            self::item(self::TABLE_QUICK_SEARCH, '顶栏快搜', '数据表格', '表格顶栏快捷搜索。', 'table-quick-search', TableQuickSearch::class),
+            self::item(self::TABLE_COLUMN_FILTER, '列筛选', '数据表格', '列头 equal / like / between。', 'table-column-filter', TableColumnFilter::class),
+            self::item(self::TABLE_SWITCH_GROUP, '开关组', '数据表格', '同行多布尔开关。', 'table-switch-group', TableInline::class),
+            self::item(self::TABLE_FIX_COLUMNS, '固定列', '数据表格', '左右 sticky 固定列。', 'table-fix-columns', TableFixColumns::class),
+            self::item(self::TABLE_HEADER_GROUP, '组合表头', '数据表格', '双表头 / 列分组。', 'table-header-group', TableHeaderGroup::class),
+            self::item(self::STACK_NOTE_CODEGEN, '主题能力说明', '数据表格', 'CRUD 用 artisan make:filament-*；主题用 softCompactAppearance()。', 'stack-note-codegen'),
+            self::item(self::STACK_NOTE_PJAX, '交互模型说明', '数据表格', '列表交互由 Livewire 驱动，无需 PJAX。', 'stack-note-pjax'),
+            self::item(self::STACK_NOTE_MULTI_APP, '外观模式说明', '数据表格', '默认 Soft+Compact；可改 nativeAppearance() 回退官方默认。', 'stack-note-multi-app'),
         ];
     }
 
@@ -453,7 +453,7 @@ final class ComponentCatalog
     private static function feedbackItems(): array
     {
         return [
-            self::item(self::NOTICE_TOAST, 'Toast 通知', '反馈通知', '成功/警告/失败浮层提示。', 'notice-toast'),
+            self::item(self::NOTICE_TOAST, 'Toast 通知', '通知反馈', 'Filament Notification：成功/警告/失败浮层。', 'notice-toast'),
         ];
     }
 
@@ -463,8 +463,8 @@ final class ComponentCatalog
     private static function overlayItems(): array
     {
         return [
-            self::item(self::OVERLAY_MODAL, '居中弹窗', '弹层与抽屉', '确认框/表单弹窗。', 'overlay-modal'),
-            self::item(self::OVERLAY_SLIDEOVER, '侧滑抽屉', '弹层与抽屉', '右侧滑出详情或筛选。', 'overlay-slideover'),
+            self::item(self::OVERLAY_MODAL, '居中弹窗', '弹层抽屉', 'Modal：Soft 大圆角确认/表单窗。', 'overlay-modal'),
+            self::item(self::OVERLAY_SLIDEOVER, '侧滑抽屉', '弹层抽屉', 'SlideOver：右侧详情或筛选。', 'overlay-slideover'),
         ];
     }
 
@@ -474,8 +474,8 @@ final class ComponentCatalog
     private static function navItems(): array
     {
         return [
-            self::item(self::NAV_SIDEBAR, '侧栏菜单项', '导航结构', '默认/悬停/当前激活态。', 'nav-sidebar'),
-            self::item(self::NAV_TOPBAR, '顶栏搜索', '导航结构', '全局搜索输入示意。', 'nav-topbar'),
+            self::item(self::NAV_SIDEBAR, '侧栏菜单', '导航布局', 'Soft 侧栏：默认/悬停/激活；无顶栏时主导航在此。', 'nav-sidebar'),
+            self::item(self::NAV_TOPBAR, '侧栏搜索', '导航布局', 'softCompact 关闭顶栏后，全局搜索落在侧栏上方。', 'nav-topbar'),
         ];
     }
 
@@ -485,8 +485,8 @@ final class ComponentCatalog
     private static function authItems(): array
     {
         return [
-            self::item(self::AUTH_BRAND, '登录品牌块', '认证', '登录页顶部品牌标识。', 'auth-brand'),
-            self::item(self::AUTH_LOGIN, '登录表单卡', '认证', '用户名/密码登录卡片示意。', 'auth-login'),
+            self::item(self::AUTH_BRAND, '登录品牌', '认证页', 'Soft+Compact 登录页品牌区（站点名 / Logo）。', 'auth-brand'),
+            self::item(self::AUTH_LOGIN, '登录表单', '认证页', '用户名/密码胶囊输入 + 主色登录按钮示意。', 'auth-login'),
         ];
     }
 
@@ -496,12 +496,12 @@ final class ComponentCatalog
     private static function dashboardItems(): array
     {
         return [
-            self::item(self::DASH_KPI, '仪表盘 KPI 格', '仪表盘', '可点击数据指标格。', 'dash-kpi'),
-            self::item(self::DASH_HERO, '仪表盘问候条', '仪表盘', '问候语 + 待办摘要 + 快捷按钮。', 'dash-hero'),
-            self::item(self::DASH_LIST, '待办列表卡', '仪表盘', '审核队列行列表。', 'dash-list'),
-            self::item(self::DASH_METER, '进度条指标', '仪表盘', '上架率/审核完成率等。', 'dash-meter'),
+            self::item(self::DASH_KPI, 'KPI 格', '仪表盘', 'Foundation 仪表盘可点击指标格。', 'dash-kpi'),
+            self::item(self::DASH_HERO, '问候条', '仪表盘', '问候语 + 待办摘要 + 快捷按钮。', 'dash-hero'),
+            self::item(self::DASH_LIST, '待办列表', '仪表盘', '审核队列行列表卡。', 'dash-list'),
+            self::item(self::DASH_METER, '进度指标', '仪表盘', '上架率/审核完成率等进度条。', 'dash-meter'),
             self::item(self::DASH_QUICK, '快捷入口', '仪表盘', '常用页面链接组。', 'dash-quick'),
-            self::item(self::DASH_EMPTY, '空状态提示', '仪表盘', '列表无数据时的完成态。', 'dash-empty'),
+            self::item(self::DASH_EMPTY, '空状态', '仪表盘', '列表无数据时的完成态提示。', 'dash-empty'),
         ];
     }
 

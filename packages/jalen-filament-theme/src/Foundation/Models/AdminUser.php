@@ -42,6 +42,9 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasN
   /** @var array<int, string>|null */
   protected ?array $permissionSlugsCache = null;
 
+  /** @var array<int, int>|null */
+  protected ?array $menuIdsCache = null;
+
   protected static function booted(): void
   {
     static::deleting(function (AdminUser $user): void {
@@ -108,6 +111,10 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasN
   /** @return array<int, int> */
   public function menuIds(): array
   {
+    if ($this->menuIdsCache !== null) {
+      return $this->menuIdsCache;
+    }
+
     $ids = [];
 
     foreach ($this->roles()->with('menus')->get() as $role) {
@@ -116,7 +123,7 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasN
       }
     }
 
-    return array_values(array_unique($ids));
+    return $this->menuIdsCache = array_values(array_unique($ids));
   }
 
   public function canAccessPanel(Panel $panel): bool

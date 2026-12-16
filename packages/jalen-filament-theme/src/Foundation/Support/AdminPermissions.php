@@ -22,6 +22,10 @@ final class AdminPermissions
       'roles' => '角色',
       'permissions' => '权限点',
       'menus' => '菜单',
+      'shop' => '商店',
+      'hr' => '人力资源',
+      'projects' => '项目',
+      'blog' => '博客',
     ];
   }
 
@@ -52,6 +56,22 @@ final class AdminPermissions
       'menus.create' => ['name' => '菜单 · 新建', 'order' => 132],
       'menus.update' => ['name' => '菜单 · 编辑', 'order' => 133],
       'menus.delete' => ['name' => '菜单 · 删除', 'order' => 134],
+      'shop.view' => ['name' => '商店 · 查看', 'order' => 201],
+      'shop.create' => ['name' => '商店 · 新建', 'order' => 202],
+      'shop.update' => ['name' => '商店 · 编辑', 'order' => 203],
+      'shop.delete' => ['name' => '商店 · 删除', 'order' => 204],
+      'hr.view' => ['name' => '人力资源 · 查看', 'order' => 211],
+      'hr.create' => ['name' => '人力资源 · 新建', 'order' => 212],
+      'hr.update' => ['name' => '人力资源 · 编辑', 'order' => 213],
+      'hr.delete' => ['name' => '人力资源 · 删除', 'order' => 214],
+      'projects.view' => ['name' => '项目 · 查看', 'order' => 221],
+      'projects.create' => ['name' => '项目 · 新建', 'order' => 222],
+      'projects.update' => ['name' => '项目 · 编辑', 'order' => 223],
+      'projects.delete' => ['name' => '项目 · 删除', 'order' => 224],
+      'blog.view' => ['name' => '博客 · 查看', 'order' => 231],
+      'blog.create' => ['name' => '博客 · 新建', 'order' => 232],
+      'blog.update' => ['name' => '博客 · 编辑', 'order' => 233],
+      'blog.delete' => ['name' => '博客 · 删除', 'order' => 234],
     ];
   }
 

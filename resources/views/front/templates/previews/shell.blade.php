@@ -1,0 +1,158 @@
+@php
+    /** @var array<string, mixed> $template */
+    $p = $template['preview'] ?? [];
+    $layout = $template['layout'] ?? 'hero';
+    $tone = $template['tone'] ?? 'teal';
+    $blocks = is_array($p['blocks'] ?? null) ? $p['blocks'] : [];
+    $nav = is_array($p['nav'] ?? null) ? $p['nav'] : ['首页', '亮点', '联系'];
+    $stats = is_array($p['stats'] ?? null) ? $p['stats'] : [];
+    $brand = (string) ($p['brand'] ?? $template['industry'] ?? '品牌');
+    $siteName = $siteName ?? config('app.name', 'Jalen');
+    $sectionTitle = (string) ($p['section_title'] ?? '为什么选择我们');
+    $sectionLead = (string) ($p['section_lead'] ?? '');
+    $ctaBand = (string) ($p['cta_band'] ?? '准备好了？从这一步开始。');
+    $quote = $p['quote'] ?? null;
+    $visual = (string) ($p['visual'] ?? $layout);
+@endphp
+
+<div class="jf-pv jf-pv--{{ $tone }} jf-pv-layout--{{ $layout }}" data-visual="{{ $visual }}">
+    {{-- 成品页顶栏 --}}
+    <header class="jf-pv-nav">
+        <div class="jf-pv-nav__brand">
+            <span class="jf-pv-nav__mark" aria-hidden="true"></span>
+            <span>{{ $brand }}</span>
+        </div>
+        <nav class="jf-pv-nav__links" aria-label="{{ __('front.templates.preview_nav') }}">
+            @foreach ($nav as $item)
+                <span>{{ $item }}</span>
+            @endforeach
+        </nav>
+        @if (! empty($p['cta_primary']))
+            <span class="jf-pv-nav__cta">{{ $p['cta_primary'] }}</span>
+        @endif
+    </header>
+
+    {{-- Hero：按 layout 分流构图 --}}
+    <section class="jf-pv-hero">
+        <div class="jf-pv-hero__copy">
+            @if (! empty($p['kicker']))
+                <p class="jf-pv__kicker">{{ $p['kicker'] }}</p>
+            @endif
+            @if (! empty($p['meta']))
+                <p class="jf-pv__meta">{{ $p['meta'] }}</p>
+            @endif
+            <h2 class="jf-pv__title">{{ $p['headline'] ?? $template['title'] }}</h2>
+            <p class="jf-pv__lead">{{ $p['lead'] ?? $template['summary'] }}</p>
+            @if (! empty($p['cta_primary']) || ! empty($p['cta_secondary']))
+                <div class="jf-pv__actions">
+                    @if (! empty($p['cta_primary']))
+                        <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
+                    @endif
+                    @if (! empty($p['cta_secondary']))
+                        <span class="jf-btn jf-btn--ghost">{{ $p['cta_secondary'] }}</span>
+                    @endif
+                </div>
+            @endif
+        </div>
+
+        @if ($layout !== 'split' || $visual === 'split-media')
+            <div class="jf-pv-hero__visual jf-pv-hero__visual--{{ $visual }}" aria-hidden="true">
+                <div class="jf-pv-hero__panel">
+                    <span class="jf-pv-hero__panel-bar"></span>
+                    <span class="jf-pv-hero__panel-bar jf-pv-hero__panel-bar--short"></span>
+                    <div class="jf-pv-hero__panel-grid">
+                        <i></i><i></i><i></i><i></i>
+                    </div>
+                </div>
+            </div>
+        @endif
+    </section>
+
+    @if ($stats !== [])
+        <section class="jf-pv-stats" aria-label="{{ __('front.templates.preview_stats') }}">
+            @foreach ($stats as $stat)
+                <div>
+                    <strong>{{ $stat['value'] ?? '' }}</strong>
+                    <span>{{ $stat['label'] ?? '' }}</span>
+                </div>
+            @endforeach
+        </section>
+    @endif
+
+    @if ($blocks !== [])
+        <section class="jf-pv-section">
+            <div class="jf-pv-section__head">
+                <h3>{{ $sectionTitle }}</h3>
+                @if ($sectionLead !== '')
+                    <p>{{ $sectionLead }}</p>
+                @endif
+            </div>
+            <div class="jf-pv__blocks">
+                @foreach ($blocks as $block)
+                    <article>
+                        @if ($layout === 'portfolio')
+                            <span class="jf-pv__thumb" aria-hidden="true"></span>
+                        @elseif ($layout === 'services' || $layout === 'event')
+                            <span class="jf-pv__num">{{ $loop->iteration }}</span>
+                        @else
+                            <span class="jf-pv__icon" aria-hidden="true"></span>
+                        @endif
+                        <div>
+                            <h4>{{ $block['title'] ?? '' }}</h4>
+                            <p>{{ $block['text'] ?? '' }}</p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if (! empty($p['flow']) && is_array($p['flow']))
+        <section class="jf-pv-section jf-pv-section--flow">
+            <div class="jf-pv-section__head">
+                <h3>{{ $p['flow_title'] ?? '合作流程' }}</h3>
+            </div>
+            <ul class="jf-pv__flow" aria-label="流程">
+                @foreach ($p['flow'] as $step)
+                    <li>
+                        <em>{{ $loop->iteration }}</em>
+                        <span>{{ $step }}</span>
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
+
+    @if (is_array($quote) && (! empty($quote['text']) || ! empty($quote['name'])))
+        <figure class="jf-pv-quote">
+            <blockquote>{{ $quote['text'] ?? '' }}</blockquote>
+            @if (! empty($quote['name']))
+                <figcaption>
+                    <strong>{{ $quote['name'] }}</strong>
+                    @if (! empty($quote['role']))
+                        <span>{{ $quote['role'] }}</span>
+                    @endif
+                </figcaption>
+            @endif
+        </figure>
+    @endif
+
+    @if (! empty($p['code']))
+        <pre class="jf-pv__code" role="text">{{ $p['code'] }}</pre>
+    @endif
+
+    <section class="jf-pv-cta">
+        <div>
+            <h3>{{ $ctaBand }}</h3>
+            <p>基于 {{ $siteName }} 动态站模板，用配套提示词交给 AI 改成你的品牌站。</p>
+        </div>
+        @if (! empty($p['cta_primary']))
+            <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
+        @endif
+    </section>
+
+    <footer class="jf-pv-foot">
+        <span>{{ $brand }}</span>
+        <span>预览样例 · 非真实业务站</span>
+    </footer>
+</div>

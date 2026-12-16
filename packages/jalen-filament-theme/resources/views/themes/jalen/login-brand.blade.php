@@ -1,6 +1,6 @@
 @php
-    $name = filled($brandName) ? (string) $brandName : 'Jalen Admin';
-    $tagline = filled($brandTagline ?? null) ? (string) $brandTagline : '管理后台';
+    $name = filled($brandName) ? (string) $brandName : 'Jalen';
+    $tagline = filled($brandTagline ?? null) ? (string) $brandTagline : '内容管理';
     $initial = mb_strtoupper(mb_substr($name, 0, 1));
     $logo = filled($brandLogo ?? null) ? (string) $brandLogo : null;
     if (blank($logo) && is_file(public_path('images/jalen-logo.svg'))) {

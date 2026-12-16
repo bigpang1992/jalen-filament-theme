@@ -8,11 +8,12 @@
     <div class="jalen-catalog">
         @if ($category === null)
             <section class="jalen-catalog-intro">
-                <p class="jalen-catalog-kicker">Component Library</p>
+                <p class="jalen-catalog-kicker">Soft+Compact 组件库</p>
                 <h2>选择组件分类</h2>
                 <p>
-                    Jalen Style 组件目录：对齐 Dcat 可搬能力（上传、图标选择、快捷编辑、Excel 导出、列筛等）。
-                    每个组件有唯一编号（如 <code>JL-FIELD-ICON</code>）；进入分类页查看效果，美化时可直接说编号。
+                    本页展示当前面板默认外观 <code>softCompactAppearance()</code>（暖灰底、大圆角、胶囊控件、侧栏主导航）下的 Filament 5 组件与 Jalen 增强能力。
+                    每个条目有唯一编号（如 <code>JL-FIELD-UPLOAD</code>），进入分类页可看真实组件效果；沟通时直接说编号即可。
+                    若需官方默认观感，可改 <code>nativeAppearance()</code>。
                 </p>
             </section>
 
@@ -29,7 +30,7 @@
                         <span class="jalen-catalog-index-meta">{{ $group['count'] }}</span>
                         <span class="jalen-catalog-index-go" aria-hidden="true">
                             进入
-                            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
+                            <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h11M10 5l5 5-5 5"/></svg>
                         </span>
                     </a>
                 @endforeach
@@ -43,7 +44,7 @@
             <section class="jalen-catalog-intro jalen-catalog-intro--category">
                 <a class="jalen-catalog-back" href="{{ $this->indexUrl() }}">← 返回分类</a>
                 <h2>{{ $label }}</h2>
-                <p>共 {{ count($items) }} 个组件；预览进入视口后加载。</p>
+                <p>共 {{ count($items) }} 项；表单/按钮等为 Soft+Compact 下真实 Filament 组件，预览进入视口后加载。</p>
             </section>
 
             <div class="jalen-catalog-grid">

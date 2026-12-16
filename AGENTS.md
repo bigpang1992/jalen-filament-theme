@@ -14,6 +14,8 @@
 
 ## 细则与技能
 
+**真源**在 `.cursor/rules/` 与 `.cursor/skills/`。改完后执行 `php scripts/sync-ai-tooling.php`（或 `composer sync-ai`），会镜像到 Trae / CodeBuddy / Qoder / DeepSeek Harness / `.agents` / Claude Code 等项目目录。矩阵与中英文版说明见 [`docs/ai-tooling.md`](docs/ai-tooling.md)。
+
 规则（`.cursor/rules/`）：
 
 | 规则 | 作用 |
@@ -25,13 +27,15 @@
 | `filament-jalen-foundation` | Panel、登录、上传压缩、文档页 |
 | `front-blade` | 公共前台 Blade |
 
-技能（`.cursor/skills/`）：
+技能（`.cursor/skills/`，各工具同名镜像）：
 
 | 技能 | 何时用 |
 |------|--------|
 | `start-local-jalen-starter` | 跑起来 / 看后台前台 |
 | `publish-jalen-assets` | 样式 404 / 改了包内 css/js/图 |
 | `zh-commit` | 用户要求 commit / push |
+
+兼容入口：`CLAUDE.md`、`CODEBUDDY.md`、`.github/copilot-instructions.md` 均指向本文件。
 
 ## 本地 Quick Start
 
@@ -63,3 +67,4 @@ php artisan serve --host=127.0.0.1 --port=8002
 4. 改包内资源后要同步到 `public/`，否则浏览器仍用旧文件。
 5. 演示 `.env` 入库是刻意政策；历史曾短暂取消跟踪，现已恢复，勿再删跟踪。
 6. **CSP 默认禁止外链 CSS/JS/字体**：不要用 `cdn.tailwindcss.com` / Google Fonts；前台样式写 `public/css/front.css`（`jf-`）。只 curl 200 不够，必须做样式视觉断言（见 `.cursor/rules/front-blade.mdc`）。
+7. 改 AI 规则/技能只动 `.cursor/`，再 `composer sync-ai`；勿手改 `.trae/` 等镜像目录（见 `docs/ai-tooling.md`）。

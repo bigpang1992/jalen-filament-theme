@@ -8,7 +8,7 @@
     $front = $front ?? [];
     $zh = $zh ?? [];
     $icon = $icon ?? null;
-    $siteName = (string) config('app.name', 'Jalen Admin');
+    $siteName = (string) config('app.name', 'Jalen');
 
     $adminPath = trim((string) config('jalen-foundation.admin_path', 'j7p3w8'), '/');
     $adminHome = '/'.($adminPath !== '' ? $adminPath : 'j7p3w8');
@@ -377,7 +377,7 @@
     <header class="ec-header">
         <div class="ec-header__inner">
             <a class="ec-brand" href="{{ $homeUrl }}">
-                {{ $siteName }}@if ($isAdmin)<em>管理后台</em>@endif
+                {{ $siteName }}@if ($isAdmin)<em>内容管理</em>@endif
             </a>
 
             <nav class="ec-nav" aria-label="{{ $isAdmin ? '后台导航' : '主导航' }}">
@@ -584,7 +584,7 @@
     <footer class="ec-footer">
         <div class="ec-footer__inner">
             <span>&copy; {{ now()->year }} {{ $siteName }}. MIT License.</span>
-            <span>{{ $isAdmin ? 'Filament 管理后台' : 'Laravel 12 · Filament 5 Starter' }}</span>
+            <span>{{ $isAdmin ? 'Jalen 内容管理' : 'Laravel 12 · Filament 5 Starter' }}</span>
         </div>
     </footer>
 </div>

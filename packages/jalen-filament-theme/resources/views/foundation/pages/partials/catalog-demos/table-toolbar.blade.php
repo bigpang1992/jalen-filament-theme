@@ -1,8 +1,6 @@
-﻿<div class="jalen-ui-demo jalen-ui-demo--gap jalen-ui-demo--wrap" aria-hidden="true">
-    <div class="jalen-ui-toolbar">
-        <span class="jalen-ui-toolbar__btn jalen-ui-toolbar__btn--primary">新增</span>
-        <span class="jalen-ui-toolbar__btn">批量操作</span>
-        <span class="jalen-ui-toolbar__btn">刷新</span>
-        <span class="jalen-ui-toolbar__hint">新增进工具栏；选中行后可批量操作</span>
-    </div>
+﻿<div class="jalen-catalog-live jalen-catalog-live--wrap">
+    <x-filament::button color="primary" size="sm" tag="button" type="button" tabindex="-1">新增</x-filament::button>
+    <x-filament::button color="gray" size="sm" tag="button" type="button" tabindex="-1">批量</x-filament::button>
+    <x-filament::button color="gray" outlined size="sm" tag="button" type="button" tabindex="-1">刷新</x-filament::button>
+    <x-filament::button color="gray" outlined size="sm" tag="button" type="button" tabindex="-1">导出</x-filament::button>
 </div>

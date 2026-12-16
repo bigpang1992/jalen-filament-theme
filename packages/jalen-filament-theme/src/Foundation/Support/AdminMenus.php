@@ -8,7 +8,8 @@ use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 
 /**
- * Foundation 侧栏菜单基线（仪表盘 / 会员 / RBAC / 系统）。
+ * Foundation 侧栏菜单基线（会员 / RBAC / 系统）。
+ * 首页「仪表盘」由 App\Filament\Pages\Dashboard 注册，勿在此再插 uri=/，否则侧栏双写。
  */
 final class AdminMenus
 {
@@ -16,12 +17,6 @@ final class AdminMenus
   public static function baselineTree(): array
   {
     return [
-      [
-        'title' => '仪表盘',
-        'icon' => 'heroicon-o-home',
-        'uri' => '/',
-        'show' => 1,
-      ],
       [
         'title' => '会员',
         'icon' => 'heroicon-o-users',
@@ -49,6 +44,7 @@ final class AdminMenus
         'uri' => null,
         'show' => 1,
         'children' => [
+          ['title' => '系统概览', 'icon' => 'heroicon-o-chart-bar', 'uri' => 'system', 'show' => 1],
           ['title' => '站点设置', 'icon' => 'heroicon-o-cog-6-tooth', 'uri' => 'settings', 'show' => 1],
           ['title' => '安全概览', 'icon' => 'heroicon-o-lock-closed', 'uri' => 'security-overview', 'show' => 1],
           ['title' => '组件库', 'icon' => 'heroicon-o-squares-plus', 'uri' => 'component-library', 'show' => 1],

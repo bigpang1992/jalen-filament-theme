@@ -1,6 +1,27 @@
 <?php
 
 return [
+    'locale' => [
+        'aria' => '界面语言',
+        'switch_to' => '切换为 :label',
+    ],
+    'auth' => [
+        'subheading' => '内容管理',
+        'username' => '用户名',
+        'captcha' => '图形验证码',
+        'captcha_alt' => '图形验证码，点击更换',
+        'captcha_title' => '点击更换一张',
+        'captcha_invalid' => '验证码不正确或已过期，请点击图片更换后重试。',
+        'throttle_title' => '尝试次数过多',
+        'throttle_body' => '请在 :seconds 秒后重试。',
+    ],
+    'profile' => [
+        'label' => '个人资料',
+        'section_basic' => '基本信息',
+        'section_password' => '修改密码',
+        'password_hint' => '留空则不修改密码',
+        'password_initial_hint' => '当前仍是开箱初始口令。请设置新密码并保存，之后才能访问其他页面。',
+    ],
     'group' => [
         'members' => '会员',
         'rbac' => '权限管理',
@@ -8,6 +29,7 @@ return [
     ],
     'nav' => [
         'dashboard' => '仪表盘',
+        'system_overview' => '系统概览',
         'users' => '会员',
         'settings' => '站点设置',
         'security_overview' => '安全概览',

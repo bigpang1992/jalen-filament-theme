@@ -1,0 +1,35 @@
+---
+description: AI 改动地图 — 常见需求该改哪些文件（减少乱搜）
+alwaysApply: true
+---
+
+<!--
+  本文件由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
+  真源：.cursor/rules 与 .cursor/skills；改完后执行：php scripts/sync-ai-tooling.php
+-->
+# 改动地图（先对号再动手）
+
+| 用户意图 | 优先修改 |
+|----------|----------|
+| 后台入口路径 / 防扫描 | `.env` `ADMIN_PATH`、`config/jalen-foundation.php`、`AdminPanelProvider::path()` |
+| 登录页样式 / 插画 / 屏保 | `packages/.../resources/css/admin-login-jalen.css`、`views/themes/jalen/login-brand.blade.php`、`resources/js/admin-login-screensaver.js` + publish |
+| 登录文案 / heading | `app/Filament/Pages/Auth/Login.php` |
+| 个人资料 / 自己的头像 | `app/Filament/Pages/Auth/EditProfile.php`；Panel `->profile(..., isSimple: false)` |
+| 管理员 CRUD 头像 | `packages/.../Resources/AdminUsers/AdminUserResource.php` |
+| 站点名 / 左上角 Logo | `SiteSettings` 表单 + `SiteSetting::brandLogoUrl()`；Panel `brandName`/`brandLogo` 闭包 |
+| 图片上传 UI（JL-FIELD-UPLOAD） | `ImageUpload::style()` + `views/components/image-lightbox.blade.php`（主题已挂 BODY_END） |
+| 图片压缩 / 上传上限 | `Support/AdminUpload.php`、`Support/Image/*`；外层必须 `applyImageLimits` |
+| RBAC / 菜单 / 权限 | `packages/.../Foundation/` |
+| 仪表盘 | `Foundation/Pages/Dashboard.php` + `admin-dashboard-jalen.css` |
+| 离线 Filament 文档 | `docs/filament/5.x/` 默认是桩；全文 `filament:docs:sync`。后台 `FilamentDocs`；前台 `/docs` 是入口页 |
+| 安全头 / IP 白名单 / 限流 / CSP | `config/security.php`、包内 `Http/Middleware/SecurityHeaders`、`bootstrap/app.php` |
+| 登录验证码 | `Auth/Pages/UsernameLogin.php`、`config/captcha.php`、`CAPTCHA_DISABLE` |
+| 公共前台 | `resources/views/front/`、`public/css/front.css`、`routes/web.php`；**禁止** Tailwind CDN / 未授权字体 CDN（见 `front-blade.mdc`） |
+| 前台「没样式」排查 | 先看 CSP 是否拦外链 → 确认 `asset('css/front.css')` 200 → 再查 `jf-` 类名是否对上 CSS |
+| 主题色 / 按钮契约 | `JalenStyleTheme`、`jalen-style.css`、`Buttons`/`FormActions` |
+
+## 边界口诀
+
+- **能进包的进包**（`packages/jalen-filament-theme`）：通用能力。
+- **项目壳留壳**（`app/` + `.env`）：品牌、路径、本项目独有页。演示 `.env` 刻意跟踪入库；禁止 `git rm --cached .env`。
+- 改包内 CSS/JS/图后：同步到 `public/`（`EnsuresPublicAssets` 或 publish 技能）。

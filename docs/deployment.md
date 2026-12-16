@@ -119,6 +119,8 @@ $PHP artisan config:cache
 $PHP artisan route:cache
 $PHP artisan view:cache
 $PHP artisan filament:optimize
+# 或仓库根：composer run optimize-prod
+# 本地性能说明见 docs/performance.md（勿在开发机长期开 config:cache）
 ```
 
 ### 3.5 权限

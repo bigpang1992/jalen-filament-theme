@@ -5,10 +5,13 @@ namespace Jalen\FilamentTheme;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
+use Illuminate\Foundation\Http\Kernel as HttpKernel;
+use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Foundation\Commands\CheckPublicAssetsCommand;
 use Jalen\FilamentTheme\Foundation\Commands\SyncFilamentDocsCommand;
+use Jalen\FilamentTheme\Http\Middleware\SetAdminLocale;
 use Jalen\FilamentTheme\Security\AuditLogger;
 use Jalen\FilamentTheme\Security\ConfigureRateLimiting;
 use Jalen\FilamentTheme\Security\LogAuthenticationEvents;
@@ -39,6 +42,12 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         Event::listen(Login::class, [LogAuthenticationEvents::class, 'handleLogin']);
         Event::listen(Failed::class, [LogAuthenticationEvents::class, 'handleFailed']);
         Event::listen(Logout::class, [LogAuthenticationEvents::class, 'handleLogout']);
+
+        // Panel 插件 middleware 会排在 StartSession 前；按优先级排到 session 之后才能读到 locale。
+        $this->app->booted(function (): void {
+            $kernel = $this->app->make(HttpKernel::class);
+            $kernel->addToMiddlewarePriorityAfter(StartSession::class, SetAdminLocale::class);
+        });
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'jalen-filament-theme');
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'jalen-filament-theme');

@@ -1,16 +1,16 @@
-﻿<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
-    <div class="jalen-spec-selector jalen-spec-selector--demo">
-        <div class="jalen-spec-selector__row">
-            <span class="jalen-spec-selector__label">品牌</span>
-            <span class="jalen-spec-selector__chip is-active">Rolex</span>
-            <span class="jalen-spec-selector__chip">Omega</span>
-            <span class="jalen-spec-selector__chip">AP</span>
-            <span class="jalen-spec-selector__chip">Patek</span>
+﻿<div class="jalen-catalog-live" aria-hidden="true">
+    <div class="jalen-soft-chips">
+        <div class="jalen-soft-chips__row">
+            <span class="jalen-soft-chips__label">品牌</span>
+            <span class="jalen-soft-pill jalen-soft-pill--primary">Rolex</span>
+            <span class="jalen-soft-pill">Omega</span>
+            <span class="jalen-soft-pill">AP</span>
         </div>
-        <div class="jalen-spec-selector__row">
-            <span class="jalen-spec-selector__label">状态</span>
-            <span class="jalen-spec-selector__chip is-active">上架</span>
-            <span class="jalen-spec-selector__chip">下架</span>
+        <div class="jalen-soft-chips__row">
+            <span class="jalen-soft-chips__label">状态</span>
+            <span class="jalen-soft-pill jalen-soft-pill--primary">上架</span>
+            <span class="jalen-soft-pill">下架</span>
         </div>
     </div>
+    <p class="jalen-catalog-hint">SpecSelector 多维 Chip</p>
 </div>

@@ -14,7 +14,8 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 ## 主题插件 `JalenStyleTheme`
 
 - 注册于 `AdminPanelProvider::plugin()`。
-- 常用：`brandTagline()`、`dcatTheme('indigo')`、`filtersDisplay()`、`formLayout()`、`withFoundation()`。
+- 常用：`brandTagline()`、`dcatTheme('indigo')`、`filtersDisplay()`、`formLayout()`、`withFoundation()`、`nativeAppearance()`。
+- `nativeAppearance()`：对齐官方 demo（`Color::Blue`），关闭 jalen-style / 登录插画屏保 / Dcat tokens；**仍**注入 Foundation 仪表盘局部 CSS（`admin-dashboard-jalen.css`，仅该页）；**不**关掉 Foundation 与 image-lightbox。
 - 登录品牌名可留空，回退 `Panel::brandName()`（站点设置优先）。
 - 静态资源：`EnsuresPublicAssets::sync()` 或 `vendor:publish --tag=jalen-assets`。
 

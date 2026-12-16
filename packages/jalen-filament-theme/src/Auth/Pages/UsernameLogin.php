@@ -71,8 +71,8 @@ abstract class UsernameLogin extends BaseLogin
             );
 
             Notification::make()
-                ->title('尝试次数过多')
-                ->body("请在 {$seconds} 秒后重试。")
+                ->title(__('jalen-filament-theme::foundation.auth.throttle_title'))
+                ->body(__('jalen-filament-theme::foundation.auth.throttle_body', ['seconds' => $seconds]))
                 ->danger()
                 ->send();
 
@@ -91,8 +91,8 @@ abstract class UsernameLogin extends BaseLogin
             $seconds = RateLimiter::availableIn($key);
 
             Notification::make()
-                ->title('尝试次数过多')
-                ->body("请在 {$seconds} 秒后重试。")
+                ->title(__('jalen-filament-theme::foundation.auth.throttle_title'))
+                ->body(__('jalen-filament-theme::foundation.auth.throttle_body', ['seconds' => $seconds]))
                 ->danger()
                 ->send();
 
@@ -139,7 +139,7 @@ abstract class UsernameLogin extends BaseLogin
 
         $this->refreshCaptcha();
 
-        FilamentValidation::failField('captcha', '验证码不正确或已过期，请点击图片更换后重试。');
+        FilamentValidation::failField('captcha', __('jalen-filament-theme::foundation.auth.captcha_invalid'));
     }
 
     private function markCaptchaRequired(): void
@@ -152,7 +152,7 @@ abstract class UsernameLogin extends BaseLogin
     protected function getUsernameFormComponent(): Component
     {
         return TextInput::make('username')
-            ->label('用户名')
+            ->label(__('jalen-filament-theme::foundation.auth.username'))
             ->required()
             ->autocomplete('username')
             ->autofocus();
@@ -161,14 +161,14 @@ abstract class UsernameLogin extends BaseLogin
     protected function getCaptchaFormComponent(): Component
     {
         return TextInput::make('captcha')
-            ->label('图形验证码')
+            ->label(__('jalen-filament-theme::foundation.auth.captcha'))
             ->required(fn (): bool => $this->captchaRequired)
             ->visible(fn (): bool => $this->captchaRequired)
             ->autocomplete('off')
             ->maxLength(8)
             ->extraInputAttributes(['inputmode' => 'text'])
             ->hint(fn (): HtmlString => new HtmlString(
-                '<img src="'.e($this->captchaSrc).'" alt="图形验证码，点击更换" class="auth-captcha-img" wire:click="refreshCaptcha" title="点击更换一张">'
+                '<img src="'.e($this->captchaSrc).'" alt="'.e(__('jalen-filament-theme::foundation.auth.captcha_alt')).'" class="auth-captcha-img" wire:click="refreshCaptcha" title="'.e(__('jalen-filament-theme::foundation.auth.captcha_title')).'">'
             ));
     }
 

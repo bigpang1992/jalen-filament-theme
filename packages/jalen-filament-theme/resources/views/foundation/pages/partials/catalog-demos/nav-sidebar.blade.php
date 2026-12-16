@@ -1,5 +1,6 @@
-﻿<div class="jalen-ui-demo jalen-ui-sidebar" aria-hidden="true">
-    <div class="jalen-ui-side-item">仪表盘</div>
-    <div class="jalen-ui-side-item is-active">商品</div>
-    <div class="jalen-ui-side-item">博客</div>
+﻿<div class="jalen-catalog-live jalen-soft-nav" aria-hidden="true">
+    <div class="jalen-soft-nav__item">仪表盘</div>
+    <div class="jalen-soft-nav__item is-active">组件库</div>
+    <div class="jalen-soft-nav__item">系统设置</div>
+    <p class="jalen-catalog-hint">softCompact：侧栏主导航，无顶栏</p>
 </div>

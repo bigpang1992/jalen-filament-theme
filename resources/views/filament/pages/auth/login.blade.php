@@ -1,3 +1,3 @@
-<x-filament-panels::page.simple class="admin-login-jalen">
+<x-filament-panels::page.simple>
     {{ $this->content }}
 </x-filament-panels::page.simple>

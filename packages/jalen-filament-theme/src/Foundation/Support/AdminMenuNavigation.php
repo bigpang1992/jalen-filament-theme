@@ -2,8 +2,11 @@
 
 namespace Jalen\FilamentTheme\Foundation\Support;
 
+use Filament\Facades\Filament;
 use Filament\Navigation\NavigationBuilder;
 use Filament\Navigation\NavigationItem;
+use Filament\Pages\Page;
+use Filament\Resources\Resource;
 use Illuminate\Support\Facades\Request;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
@@ -13,6 +16,7 @@ final class AdminMenuNavigation
 {
   private const URI_NAV_KEYS = [
     '/' => 'dashboard',
+    'system' => 'system_overview',
     'users' => 'users',
     'admin-users' => 'admins',
     'admin-roles' => 'roles',
@@ -39,12 +43,7 @@ final class AdminMenuNavigation
       $allowedIds = $user->menuIds();
     }
 
-    $menus = AdminMenu::query()
-      ->where('show', true)
-      ->orderBy('order')
-      ->orderBy('id')
-      ->get();
-
+    $menus = self::visibleMenus();
     $byParent = $menus->groupBy(fn (AdminMenu $menu): int => (int) $menu->parent_id);
 
     foreach ($byParent->get(0, collect()) as $root) {
@@ -83,7 +82,156 @@ final class AdminMenuNavigation
       $builder->item(self::item($root));
     }
 
+    return self::appendDiscoveredAppNavigation($builder);
+  }
+
+  /**
+   * 在库驱动菜单之后，追加 App\Filament 下自动发现的 Resource / Page（含徽章）。
+   * 若 AdminMenu 已占用同一面板相对路径，则跳过，避免「仪表盘」等双写。
+   */
+  private static function appendDiscoveredAppNavigation(NavigationBuilder $builder): NavigationBuilder
+  {
+    $panel = Filament::getCurrentOrDefaultPanel();
+
+    if ($panel === null) {
+      return $builder;
+    }
+
+    $occupied = self::occupiedPanelUris();
+
+    /** @var array<string, list<NavigationItem>> $grouped */
+    $grouped = [];
+    /** @var list<NavigationItem> $ungrouped */
+    $ungrouped = [];
+
+    foreach ($panel->getResources() as $resourceClass) {
+      if (! is_subclass_of($resourceClass, Resource::class)) {
+        continue;
+      }
+
+      if (! str_starts_with($resourceClass, 'App\\Filament\\')) {
+        continue;
+      }
+
+      if (! $resourceClass::canAccess()) {
+        continue;
+      }
+
+      if (! $resourceClass::shouldRegisterNavigation()) {
+        continue;
+      }
+
+      $slug = self::normalizePanelUri((string) $resourceClass::getSlug($panel));
+
+      if (isset($occupied[$slug])) {
+        continue;
+      }
+
+      $group = $resourceClass::getNavigationGroup();
+      $groupKey = $group === null ? '' : (string) $group;
+
+      foreach ($resourceClass::getNavigationItems() as $item) {
+        if ($groupKey === '') {
+          $ungrouped[] = $item;
+        } else {
+          $grouped[$groupKey][] = $item;
+        }
+      }
+    }
+
+    foreach ($panel->getPages() as $pageClass) {
+      if (! is_subclass_of($pageClass, Page::class)) {
+        continue;
+      }
+
+      if (! str_starts_with($pageClass, 'App\\Filament\\')) {
+        continue;
+      }
+
+      if (str_starts_with($pageClass, 'App\\Filament\\Pages\\Auth\\')) {
+        continue;
+      }
+
+      if (! $pageClass::canAccess()) {
+        continue;
+      }
+
+      if (! $pageClass::shouldRegisterNavigation()) {
+        continue;
+      }
+
+      $pageUri = self::normalizePanelUri((string) $pageClass::getRoutePath($panel));
+
+      if (isset($occupied[$pageUri])) {
+        continue;
+      }
+
+      $group = $pageClass::getNavigationGroup();
+      $groupKey = $group === null ? '' : (string) $group;
+
+      foreach ($pageClass::getNavigationItems() as $item) {
+        if ($groupKey === '') {
+          $ungrouped[] = $item;
+        } else {
+          $grouped[$groupKey][] = $item;
+        }
+      }
+    }
+
+    foreach ($ungrouped as $item) {
+      $builder->item($item);
+    }
+
+    foreach ($grouped as $label => $items) {
+      $builder->group($label, $items);
+    }
+
     return $builder;
+  }
+
+  /**
+   * 可见菜单（同请求内 Filament 可能多次重建导航，避免重复查库）。
+   *
+   * @return \Illuminate\Support\Collection<int, AdminMenu>
+   */
+  private static function visibleMenus()
+  {
+    return once(static fn () => AdminMenu::query()
+      ->where('show', true)
+      ->orderBy('order')
+      ->orderBy('id')
+      ->get());
+  }
+
+  /**
+   * @return array<string, true> 规范化后的面板相对路径（`/` 表示首页）
+   */
+  private static function occupiedPanelUris(): array
+  {
+    $occupied = [];
+
+    foreach (self::visibleMenus() as $menu) {
+      $uri = $menu->uri;
+
+      if (! is_string($uri) || $uri === '') {
+        continue;
+      }
+
+      $occupied[self::normalizePanelUri($uri)] = true;
+    }
+
+    return $occupied;
+  }
+
+  private static function normalizePanelUri(string $uri): string
+  {
+    $trimmed = trim($uri);
+
+    if ($trimmed === '' || $trimmed === '/') {
+      return '/';
+    }
+
+    return ltrim($trimmed, '/');
   }
 
   private static function item(AdminMenu $menu): NavigationItem

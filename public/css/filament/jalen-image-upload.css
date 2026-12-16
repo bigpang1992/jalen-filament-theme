@@ -1,0 +1,423 @@
+/*
+ * JL-FIELD-UPLOAD · 对齐 Dcat WebUploader（空态 pick + filelist 卡）
+ * SoftCompact / native / Dcat 共用；与 image-lightbox 配套始终注入。
+ * SoftCompact 优先用 --primary-*，Dcat 回退 --jalen-teal-*。
+ */
+
+/* 图集：多张卡时可占宽（与下方 120×160 卡并存） */
+.jalen-image-upload--gallery .filepond--item {
+    width: calc(25% - 0.5rem);
+}
+
+
+/* —— 空态：Dcat .placeholder / .webuploader-pick —— */
+.jalen-image-upload .filepond--root {
+    max-width: 22rem;
+    margin: 0;
+    border: 3px dashed #e6e6e6;
+    border-radius: 3px;
+    background: #fafbfd;
+    box-shadow: none;
+    transition:
+        border-color 160ms ease,
+        background-color 160ms ease;
+}
+
+.jalen-image-upload .filepond--root:hover {
+    border-color: #c8cdd6;
+    background: #f5f7fb;
+}
+
+.jalen-image-upload .filepond--root.filepond--drip {
+    border-color: #999 !important;
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #4b7bec)) 6%, white);
+}
+
+/* 有图后根容器让位给卡片，不再保留大虚线框 */
+.jalen-image-upload .filepond--root:has(.filepond--item) {
+    max-width: none;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+    overflow: visible;
+}
+
+.jalen-image-upload .filepond--root:has(.filepond--item) .filepond--panel-root {
+    background: transparent !important;
+}
+
+.jalen-image-upload .filepond--drop-label {
+    min-height: 11rem;
+    color: #999;
+}
+
+.jalen-image-upload .filepond--drop-label label {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    padding: 1.25rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: #999;
+    cursor: default;
+}
+
+/* 云上传图标（Dcat placeholder 常见图示） */
+.jalen-image-upload .filepond--drop-label label::before {
+    content: '';
+    width: 3.25rem;
+    height: 2.6rem;
+    flex: none;
+    opacity: 0.45;
+    background-color: #b0b6c2;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='black'%3E%3Cpath d='M50.4 18.2A14.2 14.2 0 0 0 23.6 12 11.5 11.5 0 0 0 4 22.8c0 .4 0 .8.05 1.2A10.8 10.8 0 0 0 12.5 44h35A14.2 14.2 0 0 0 50.4 18.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='black'%3E%3Cpath d='M50.4 18.2A14.2 14.2 0 0 0 23.6 12 11.5 11.5 0 0 0 4 22.8c0 .4 0 .8.05 1.2A10.8 10.8 0 0 0 12.5 44h35A14.2 14.2 0 0 0 50.4 18.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Dcat .webuploader-pick：主色实心按钮 */
+.jalen-image-upload .jalen-upload-pick,
+.jalen-image-upload .filepond--label-action.jalen-upload-pick {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-width: 7.5rem;
+    padding: 0.45rem 1.1rem;
+    border-radius: 3px;
+    background: var(--primary-600, var(--jalen-teal-600, #4b7bec));
+    color: #fff !important;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none !important;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.12);
+    cursor: pointer;
+    transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+
+.jalen-image-upload .jalen-upload-pick:hover,
+.jalen-image-upload .filepond--label-action.jalen-upload-pick:hover {
+    background: var(--primary-700, var(--jalen-teal-700, #3867d6));
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
+}
+
+.jalen-image-upload .jalen-upload-pick::before {
+    content: '+';
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.jalen-image-upload .jalen-upload-drag-hint {
+    display: block;
+    font-size: 0.8125rem;
+    color: #999;
+    text-decoration: none;
+    pointer-events: none;
+}
+
+.jalen-image-upload .filepond--drip-blob {
+    background: rgba(var(--jalen-teal-rgb), 0.35);
+}
+
+/* —— 有图：Dcat .filelist li —— */
+.jalen-image-upload .filepond--root:has(.filepond--item) .filepond--list-scroller {
+    transform: none !important;
+    margin: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+}
+
+.jalen-image-upload .filepond--root:has(.filepond--item) .filepond--list {
+    left: 0 !important;
+    right: auto !important;
+    width: 136px !important; /* 120 + border */
+    height: auto !important;
+}
+
+.jalen-image-upload--cover .filepond--root:has(.filepond--item) .filepond--list {
+    width: 184px !important; /* 168 + border */
+}
+
+/* 图集：多张 120×160 卡横排换行。单图列表宽 136px 会把后续卡裁掉。 */
+.jalen-image-upload--gallery .filepond--root:has(.filepond--item) .filepond--list {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+    width: 100% !important;
+    max-width: 100%;
+    height: auto !important;
+}
+
+.jalen-image-upload .filepond--item {
+    /* Dcat .filelist li：120×160 + 6px padding */
+    position: relative !important;
+    width: 120px !important;
+    height: 160px !important;
+    margin: 0 !important;
+    padding: 6px !important;
+    border: 1px solid #d9d9d9;
+    border-radius: 2px;
+    background: #ffffff;
+    box-shadow: none;
+    overflow: hidden;
+    transform: none !important;
+}
+
+.jalen-image-upload--cover .filepond--item {
+    /* 封面横图：略加宽，仍保持 Dcat 卡片骨架 */
+    width: 168px !important;
+    height: 140px !important;
+}
+
+.jalen-image-upload .filepond--item-panel {
+    background: transparent !important;
+    box-shadow: none !important;
+    border-radius: 0;
+}
+
+/* 彻底隐藏 FilePond 绿条文案 / 状态 / 铅笔；wrapper 仍占位会挡住悬停条 */
+.jalen-image-upload .filepond--file-wrapper {
+    pointer-events: none !important;
+}
+
+.jalen-image-upload .filepond--file,
+.jalen-image-upload .filepond--file-info,
+.jalen-image-upload .filepond--file-status,
+.jalen-image-upload .filepond--action-edit-item,
+.jalen-image-upload .filepond--action-process-item,
+.jalen-image-upload .filepond--action-retry-item-load,
+.jalen-image-upload .filepond--action-retry-item-processing,
+.jalen-image-upload a.filepond--open-icon,
+.jalen-image-upload a.filepond--download-icon {
+    display: none !important;
+}
+
+/* FilePond 自带 canvas 预览不稳定；改用 Dcat 同款真实 img 铺满 .imgWrap */
+.jalen-image-upload .filepond--image-preview-wrapper {
+    display: none !important;
+}
+
+.jalen-image-upload .jalen-upload-thumb {
+    display: block;
+    width: 100%;
+    height: 120px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    object-fit: cover;
+    background: #f0f0f0;
+    cursor: zoom-in;
+}
+
+.jalen-image-upload--cover .jalen-upload-thumb {
+    height: 100px;
+}
+
+/* Dcat p.title：文件名截断 */
+.jalen-image-upload .jalen-upload-title {
+    display: block;
+    margin: 4px 0 0;
+    padding: 0 1px;
+    overflow: hidden;
+    color: #666;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    text-align: center;
+}
+
+.jalen-image-upload--cover .jalen-upload-title {
+    margin-top: 2px;
+}
+
+/* Dcat 上传进度条（卡底） */
+.jalen-image-upload .jalen-upload-progress {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 8;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.08);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 120ms ease;
+}
+
+.jalen-image-upload .filepond--item[data-filepond-item-state*='processing'] .jalen-upload-progress,
+.jalen-image-upload .filepond--item[data-filepond-item-state*='load'] .jalen-upload-progress {
+    opacity: 1;
+}
+
+.jalen-image-upload .jalen-upload-progress > span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--primary-600, var(--jalen-teal-600, #4b7bec));
+    transition: width 80ms linear;
+}
+
+/* Dcat 成功角标 */
+.jalen-image-upload .filepond--item[data-filepond-item-state='idle']::after,
+.jalen-image-upload .filepond--item[data-filepond-item-state*='processing-complete']::after {
+    content: '';
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    border-width: 0 0 28px 34px;
+    border-color: transparent transparent #21b978 transparent;
+    pointer-events: none;
+}
+
+.jalen-image-upload .filepond--item[data-filepond-item-state='idle']::before,
+.jalen-image-upload .filepond--item[data-filepond-item-state*='processing-complete']::before {
+    content: '✓';
+    position: absolute;
+    right: 3px;
+    bottom: 1px;
+    z-index: 7;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+    pointer-events: none;
+}
+
+/* 上传中隐藏成功角标 */
+.jalen-image-upload .filepond--item[data-filepond-item-state*='processing']:not([data-filepond-item-state*='complete'])::before,
+.jalen-image-upload .filepond--item[data-filepond-item-state*='processing']:not([data-filepond-item-state*='complete'])::after,
+.jalen-image-upload .filepond--item[data-filepond-item-state*='busy']::before,
+.jalen-image-upload .filepond--item[data-filepond-item-state*='busy']::after {
+    display: none;
+}
+
+/* 原生删除钮隐藏：改由 Dcat 悬停条「删除」触发 */
+.jalen-image-upload .filepond--action-remove-item {
+    display: none !important;
+}
+
+/* —— Dcat .file-panel：悬停自底升起 —— */
+.jalen-image-upload .jalen-upload-actions {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 12;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+    height: 0;
+    padding: 0 8px;
+    overflow: hidden;
+    background: rgba(0, 0, 0, 0.55);
+    opacity: 1;
+    pointer-events: none;
+    transition: height 0.28s ease;
+}
+
+.jalen-image-upload .filepond--item:hover .jalen-upload-actions,
+.jalen-image-upload .filepond--item:focus-within .jalen-upload-actions {
+    height: 30px;
+    pointer-events: auto;
+}
+
+.jalen-image-upload .jalen-upload-actions__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    height: 30px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #fff;
+    font-size: 12px;
+    line-height: 1;
+    box-shadow: none;
+    cursor: pointer;
+    opacity: 0.92;
+    transition: opacity 120ms ease, color 120ms ease;
+}
+
+.jalen-image-upload .jalen-upload-actions__btn:hover,
+.jalen-image-upload .jalen-upload-actions__btn:focus-visible {
+    opacity: 1;
+    color: #fff;
+    outline: none;
+}
+
+.jalen-image-upload .jalen-upload-actions__btn--danger:hover,
+.jalen-image-upload .jalen-upload-actions__btn--danger:focus-visible {
+    color: #ff6b6b;
+}
+
+.jalen-image-upload .jalen-upload-actions__btn svg {
+    width: 14px;
+    height: 14px;
+    display: block;
+}
+
+@media (max-width: 640px) {
+    .jalen-image-upload .jalen-upload-actions {
+        height: 30px;
+        pointer-events: auto;
+    }
+}
+
+.dark .jalen-image-upload .filepond--root,
+.dark .jalen-image-upload .filepond--root.filepond--hopper {
+    border-color: var(--jalen-dark-line) !important;
+    background: var(--jalen-dark-input) !important;
+}
+
+.dark .jalen-image-upload .filepond--root:hover {
+    border-color: rgba(var(--jalen-teal-rgb), 0.45);
+    background: rgba(var(--jalen-teal-rgb), 0.08);
+}
+
+.dark .jalen-image-upload .filepond--root.filepond--drip {
+    border-color: var(--jalen-teal-400);
+    background: var(--jalen-dark-teal-glow);
+}
+
+.dark .jalen-image-upload .filepond--root:has(.filepond--item),
+.dark .jalen-image-upload .filepond--root.filepond--hopper:has(.filepond--item) {
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.dark .jalen-image-upload .filepond--drop-label,
+.dark .jalen-image-upload .filepond--drop-label label {
+    color: var(--jalen-dark-muted);
+}
+
+.dark .jalen-image-upload .jalen-upload-drag-hint {
+    color: var(--jalen-dark-muted);
+}
+
+.dark .jalen-image-upload .filepond--item {
+    border-color: var(--jalen-dark-line);
+    background: var(--jalen-dark-elevated);
+}
+
+.dark .jalen-image-upload .jalen-upload-title {
+    color: var(--jalen-dark-muted);
+}
+
+.dark .jalen-image-upload .jalen-upload-thumb {
+    background: #1a1b22;
+}

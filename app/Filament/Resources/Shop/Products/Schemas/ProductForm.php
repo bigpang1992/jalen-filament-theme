@@ -1,0 +1,176 @@
+<?php
+
+namespace App\Filament\Resources\Shop\Products\Schemas;
+
+use App\Filament\Resources\Shop\Brands\RelationManagers\ProductsRelationManager;
+use App\Models\Shop\Product;
+use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Schemas\Components\Group;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Set;
+use Filament\Schemas\Schema;
+use Illuminate\Support\Str;
+
+class ProductForm
+{
+    public static function configure(Schema $schema): Schema
+    {
+        return $schema
+            ->components([
+                Group::make()
+                    ->schema([
+                        Section::make()
+                            ->schema([
+                                TextInput::make('name')
+                                    ->label(__('admin.fields.name'))
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->live(onBlur: true)
+                                    ->afterStateUpdated(function (string $operation, $state, Set $set): void {
+                                        if ($operation !== 'create') {
+                                            return;
+                                        }
+
+                                        $set('slug', Str::slug($state));
+                                    }),
+
+                                TextInput::make('slug')
+                                    ->label(__('admin.fields.slug'))
+                                    ->disabled()
+                                    ->dehydrated()
+                                    ->required()
+                                    ->maxLength(255)
+                                    ->unique(Product::class, 'slug', ignoreRecord: true),
+
+                                RichEditor::make('description')
+                                    ->label(__('admin.fields.description'))
+                                    ->columnSpan('full'),
+                            ])
+                            ->columns(2),
+
+                        Section::make(__('admin.sections.images'))
+                            ->schema([
+                                SpatieMediaLibraryFileUpload::make('media')
+                                    ->collection('product-images')
+                                    ->multiple()
+                                    ->maxFiles(5)
+                                    ->reorderable()
+                                    ->acceptedFileTypes(['image/jpeg'])
+                                    ->hiddenLabel(),
+                            ])
+                            ->collapsible(),
+
+                        Section::make(__('admin.sections.pricing'))
+                            ->schema([
+                                TextInput::make('price')
+                                    ->label(__('admin.fields.price'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(99999999.99)
+                                    ->rules(['regex:/^\d{1,6}(\.\d{0,2})?$/'])
+                                    ->required(),
+
+                                TextInput::make('old_price')
+                                    ->label(__('admin.fields.old_price'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(99999999.99)
+                                    ->rules(['regex:/^\d{1,6}(\.\d{0,2})?$/'])
+                                    ->required(),
+
+                                TextInput::make('cost')
+                                    ->label(__('admin.fields.cost'))
+                                    ->helperText(__('admin.helpers.cost_hidden'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(99999999.99)
+                                    ->rules(['regex:/^\d{1,6}(\.\d{0,2})?$/'])
+                                    ->required(),
+                            ])
+                            ->columns(2),
+                        Section::make(__('admin.sections.inventory'))
+                            ->schema([
+                                TextInput::make('sku')
+                                    ->label(__('admin.fields.sku'))
+                                    ->unique(Product::class, 'sku', ignoreRecord: true)
+                                    ->maxLength(255)
+                                    ->required(),
+
+                                TextInput::make('barcode')
+                                    ->label(__('admin.fields.barcode'))
+                                    ->unique(Product::class, 'barcode', ignoreRecord: true)
+                                    ->maxLength(255)
+                                    ->required(),
+
+                                TextInput::make('qty')
+                                    ->label(__('admin.fields.qty'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(18446744073709551615)
+                                    ->integer()
+                                    ->required(),
+
+                                TextInput::make('security_stock')
+                                    ->label(__('admin.fields.security_stock'))
+                                    ->helperText(__('admin.helpers.security_stock'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(18446744073709551615)
+                                    ->integer()
+                                    ->required(),
+                            ])
+                            ->columns(2),
+
+                        Section::make(__('admin.sections.shipping'))
+                            ->schema([
+                                Checkbox::make('backorder')
+                                    ->label(__('admin.actions.backorder')),
+
+                                Checkbox::make('requires_shipping')
+                                    ->label(__('admin.actions.requires_shipping')),
+                            ])
+                            ->columns(2),
+                    ])
+                    ->columnSpan(['lg' => 2]),
+
+                Group::make()
+                    ->schema([
+                        Section::make(__('admin.sections.status'))
+                            ->schema([
+                                Toggle::make('is_visible')
+                                    ->label(__('admin.fields.is_visible'))
+                                    ->helperText(__('admin.helpers.is_visible_product'))
+                                    ->default(true),
+
+                                DatePicker::make('published_at')
+                                    ->label(__('admin.fields.published_at'))
+                                    ->default(now())
+                                    ->required(),
+                            ]),
+
+                        Section::make(__('admin.sections.associations'))
+                            ->schema([
+                                Select::make('brand_id')
+                                    ->label(__('admin.fields.brand'))
+                                    ->relationship('brand', 'name')
+                                    ->searchable()
+                                    ->hiddenOn(ProductsRelationManager::class),
+
+                                Select::make('productCategories')
+                                    ->label(__('admin.fields.product_categories'))
+                                    ->relationship('productCategories', 'name')
+                                    ->multiple()
+                                    ->required(),
+                            ]),
+                    ])
+                    ->columnSpan(['lg' => 1]),
+            ])
+            ->columns(3);
+    }
+}

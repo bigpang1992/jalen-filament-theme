@@ -49,8 +49,8 @@ class ComponentLibrary extends Page
       return;
     }
 
-    foreach (array_slice(ComponentCatalog::itemsForCategory($this->category), 0, 2) as $item) {
-      if (! empty($item['class']) && isset($item['id'])) {
+    foreach (array_slice(ComponentCatalog::itemsForCategory($this->category), 0, 4) as $item) {
+      if (isset($item['id']) && filled($item['id'])) {
         $this->loadedDemos[$item['id']] = true;
       }
     }
@@ -133,10 +133,7 @@ class ComponentLibrary extends Page
   /** @param  array<string, mixed>  $item */
   public function isEagerDemo(array $item): bool
   {
-    $demo = (string) ($item['demo'] ?? '');
-
-    return ! in_array($demo, [
-      'basic', 'line', 'donut', 'bar', 'round', 'radial', 'single-round',
-    ], true);
+    // Soft+Compact 演示多为真实 Livewire / Schema，统一走视口懒加载（mount 仍预载前 2 项）
+    return false;
   }
 }

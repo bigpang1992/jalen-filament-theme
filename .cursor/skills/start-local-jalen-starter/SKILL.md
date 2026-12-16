@@ -36,7 +36,7 @@ $env:Path = "C:\phpEnv\php\php-8.3;" + $env:Path
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 
-后台常驻用 Cursor Shell 的 `block_until_ms: 0`，不要用脱离会话的 `Start-Process`。
+后台常驻用 IDE/Agent 后台 Shell（Cursor 可用 `block_until_ms: 0`），不要用脱离会话的 `Start-Process`。
 
 ## 访问
 

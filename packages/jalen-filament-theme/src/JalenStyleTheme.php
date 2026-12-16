@@ -14,18 +14,27 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Enums\DatabaseNotificationsPosition;
+use Filament\Enums\GlobalSearchPosition;
+use Filament\Enums\UserMenuPosition;
+use Filament\FontProviders\LocalFontProvider;
 use Filament\Support\Colors\Color;
 use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentView;
 use Filament\Support\Enums\Alignment;
+use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Enums\FiltersLayout;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Route;
 use Jalen\FilamentTheme\Foundation\Pages\Dashboard as FoundationDashboard;
+use Jalen\FilamentTheme\Foundation\Support\AdminLocale;
+use Jalen\FilamentTheme\Http\Controllers\SwitchAdminLocaleController;
 use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
 use Jalen\FilamentTheme\Http\Middleware\RequireInitialPasswordChange;
+use Jalen\FilamentTheme\Http\Middleware\SetAdminLocale;
 
 /**
  * Jalen Style：可复用 Filament 主题插件。
@@ -56,6 +65,18 @@ class JalenStyleTheme implements Plugin
 
     /** 是否同时注册 Foundation（RBAC / 系统页 / 库驱动侧栏）。 */
     protected bool $foundationEnabled = false;
+
+    /**
+     * 接近官方 Filament demo 的默认外观：不注入 Dcat/Jalen 重皮肤、登录插画/屏保、仪表盘皮肤。
+     * 仍保留 Foundation、上传预览、资产路径中间件等能力。
+     */
+    protected bool $nativeAppearance = false;
+
+    /**
+     * Soft+Compact 自有主题：暖底圆润 + 桌面紧凑密度（观感仿制，非付费包）。
+     * 与 nativeAppearance / Dcat 重皮肤互斥；启用后关闭 jalen-style 与 Geeker 登录壳。
+     */
+    protected bool $softCompactAppearance = false;
 
     public static function make(): static
     {
@@ -128,6 +149,47 @@ class JalenStyleTheme implements Plugin
     public function hasFoundation(): bool
     {
         return $this->foundationEnabled;
+    }
+
+    /**
+     * 官方 demo 风：关掉 jalen-style / 登录皮肤 / Dcat token，主色改 Filament Blue。
+     * Foundation 仪表盘仍注入局部 admin-dashboard-jalen.css（作用域仅该页，非整套重皮肤）。
+     * RBAC（withFoundation）与 image-lightbox 不受影响。
+     */
+    public function nativeAppearance(bool $enabled = true): static
+    {
+        $this->nativeAppearance = $enabled;
+
+        if ($enabled) {
+            $this->softCompactAppearance = false;
+        }
+
+        return $this;
+    }
+
+    public function hasNativeAppearance(): bool
+    {
+        return $this->nativeAppearance;
+    }
+
+    /**
+     * Soft+Compact 自有外观：暖灰/森绿、大圆角轻阴影、桌面紧凑间距；登录页贴近 Soft 气质。
+     * 回退官方默认：改调 nativeAppearance()。回退 Dcat 重皮肤：两者都不要调。
+     */
+    public function softCompactAppearance(bool $enabled = true): static
+    {
+        $this->softCompactAppearance = $enabled;
+
+        if ($enabled) {
+            $this->nativeAppearance = false;
+        }
+
+        return $this;
+    }
+
+    public function hasSoftCompactAppearance(): bool
+    {
+        return $this->softCompactAppearance;
     }
 
     /**
@@ -347,11 +409,36 @@ class JalenStyleTheme implements Plugin
             Foundation\FoundationRegistrar::registerOnPanel($panel);
         }
 
-        $panel->colors(DcatColors::filamentColors($this->dcatTheme));
+        if ($this->softCompactAppearance) {
+            // Panel 会把 family 包进单引号 CSS 变量；只传单一族名，回退栈写在 jalen-soft-compact.css
+            // 布局对齐官方 demo：关闭顶栏 → 搜索进侧栏上方，通知铃/用户菜单进侧栏 footer（左下）
+            $panel
+                ->colors(SoftCompactColors::filamentColors())
+                ->font('system-ui', provider: LocalFontProvider::class)
+                ->serifFont('Georgia', provider: LocalFontProvider::class)
+                ->topbar(false)
+                ->maxContentWidth(Width::Full)
+                ->globalSearch(true, GlobalSearchPosition::Sidebar)
+                ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
+                ->globalSearchFieldKeyBindingSuffix()
+                ->databaseNotifications(
+                    true,
+                    position: DatabaseNotificationsPosition::Sidebar,
+                )
+                ->userMenu(true, UserMenuPosition::Sidebar);
+        } elseif ($this->nativeAppearance) {
+            // 对齐 https://github.com/filamentphp/demo AdminPanelProvider：primary => Color::Blue
+            $panel->colors([
+                'primary' => Color::Blue,
+            ]);
+        } else {
+            $panel->colors(DcatColors::filamentColors($this->dcatTheme));
+        }
 
         // Filament Panel 不走 web 组；挂到面板栈以纠正 Windows 下 inter\index.css
         $panel->middleware([
             NormalizeFilamentAssetPaths::class,
+            SetAdminLocale::class,
         ]);
 
         // 生产且口令仍为开箱初始值时，只放行资料页与登出。插件 register 早于 Panel::authMiddleware，此处为追加。
@@ -359,15 +446,133 @@ class JalenStyleTheme implements Plugin
             RequireInitialPasswordChange::class,
         ]);
 
-        $this->registerThemeStylesRenderHook($panel);
-        $this->registerLayoutStylesRenderHook($panel);
-        $this->registerLoginStylesRenderHook($panel);
+        $this->registerLocaleSwitchRoutes($panel);
+        $this->registerLocaleSwitcherRenderHooks($panel);
+        $this->registerLocaleUserMenuItems($panel);
+
+        if ($this->softCompactAppearance) {
+            $this->registerSoftCompactStylesRenderHook($panel);
+            $this->registerSoftCompactLoginStylesRenderHook($panel);
+        } elseif (! $this->nativeAppearance) {
+            $this->registerThemeStylesRenderHook($panel);
+            $this->registerLoginStylesRenderHook($panel);
+            $this->registerLoginScreensaverRenderHook($panel);
+            $this->registerAuthBrandRenderHook($panel);
+            $this->registerTokenStyleRenderHook($panel);
+        }
+
+        // Foundation 自定义仪表盘视图依赖 dash-*；官方风 / SoftCompact 也保留（仅 scopes 到该页）
         $this->registerDashboardStylesRenderHook($panel);
+
+        // 布局边距 + PasteHtml 编辑器：功能向，官方风也保留
+        $this->registerLayoutStylesRenderHook($panel);
         $this->registerMetricsScriptRenderHook($panel);
-        $this->registerLoginScreensaverRenderHook($panel);
-        $this->registerAuthBrandRenderHook($panel);
-        $this->registerTokenStyleRenderHook($panel);
+        // SoftCompact / native 不挂 jalen-style；上传卡样式与 lightbox 始终配套注入
+        $this->registerImageUploadStylesRenderHook($panel);
         $this->registerImageLightboxRenderHook($panel);
+    }
+
+    protected function registerLocaleSwitchRoutes(Panel $panel): void
+    {
+        $panel->routes(function (): void {
+            Route::post('/locale/{locale}', SwitchAdminLocaleController::class)
+                ->whereIn('locale', AdminLocale::switchableCodes())
+                ->name('jalen.locale.switch');
+        });
+    }
+
+    /**
+     * 登录等 simple 页保留右上角紧凑切换（未登录无头像菜单）。
+     * 已登录后台语言改走用户菜单，不再占侧栏 footer。
+     */
+    protected function registerLocaleSwitcherRenderHooks(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::SIMPLE_PAGE_START,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                return view('jalen-filament-theme::components.locale-switcher', [
+                    'variant' => 'auth',
+                ])->render();
+            },
+        );
+    }
+
+    protected function registerLocaleUserMenuItems(Panel $panel): void
+    {
+        $items = [];
+        $sort = 50;
+
+        foreach (array_keys(AdminLocale::SWITCHABLE) as $code) {
+            $items['locale_'.$code] = Action::make('locale_'.$code)
+                ->label(fn (): string => AdminLocale::nativeName($code))
+                ->icon(fn (): Heroicon => AdminLocale::resolve() === $code
+                    ? Heroicon::CheckCircle
+                    : Heroicon::Language)
+                ->url(fn (): string => AdminLocale::switchUrl($code))
+                ->postToUrl()
+                ->disabled(fn (): bool => AdminLocale::resolve() === $code)
+                ->sort($sort++);
+        }
+
+        $panel->userMenuItems($items);
+    }
+
+    /**
+     * Soft+Compact 主样式：public/css/filament/jalen-soft-compact.css。
+     */
+    protected function registerSoftCompactStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/jalen-soft-compact.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/jalen-soft-compact.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="soft-compact">';
+            }
+        );
+    }
+
+    /**
+     * Soft+Compact 登录页样式（勿挂到已登录后台页）。
+     */
+    protected function registerSoftCompactLoginStylesRenderHook(Panel $panel): void
+    {
+        $loginScope = $panel->getLoginRouteAction();
+        if (! is_string($loginScope)) {
+            $loginScope = FilamentLogin::class;
+        }
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/admin-login-soft-compact.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/admin-login-soft-compact.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="soft-compact-login">';
+            },
+            scopes: $loginScope,
+        );
     }
 
     /**
@@ -476,6 +681,7 @@ class JalenStyleTheme implements Plugin
     public function boot(Panel $panel): void
     {
         $mode = $this->filtersDisplay;
+        $dcatSkin = ! $this->nativeAppearance && ! $this->softCompactAppearance;
 
         // 面板内 Action 默认 Medium，与 Buttons::SIZE / 全局按钮壳一致
         Action::configureUsing(function (Action $action) use ($panel): void {
@@ -486,7 +692,7 @@ class JalenStyleTheme implements Plugin
             $action->defaultSize(Buttons::SIZE);
         });
 
-        Table::configureUsing(function (Table $table) use ($panel, $mode): void {
+        Table::configureUsing(function (Table $table) use ($panel, $mode, $dcatSkin): void {
             if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
                 return;
             }
@@ -494,21 +700,25 @@ class JalenStyleTheme implements Plugin
             static::applyFiltersDisplay($table, $mode);
             // 列表操作列统一列头；单表可再覆盖 recordActionsColumnLabel()
             $table->recordActionsColumnLabel(__('jalen-filament-theme::theme.table_actions'));
-            $table->recordActionsAlignment(Alignment::Center->value);
+            if ($dcatSkin) {
+                $table->recordActionsAlignment(Alignment::Center->value);
+            }
             // Dcat 默认刷新；Resource 若调用 toolbarActions() 会整组替换，需改用 TableToolbar::actions()
             $table->pushToolbarActions([
                 TableToolbar::refreshAction(),
             ]);
         });
 
-        // 列值默认居中；单列可再 ->alignStart() / ->alignEnd() 覆盖
-        Column::configureUsing(function (Column $column) use ($panel): void {
-            if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                return;
-            }
+        // 列值默认居中；单列可再 ->alignStart() / ->alignEnd() 覆盖（官方风 / SoftCompact 不强制居中）
+        if ($dcatSkin) {
+            Column::configureUsing(function (Column $column) use ($panel): void {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return;
+                }
 
-            $column->alignCenter();
-        });
+                $column->alignCenter();
+            });
+        }
     }
 
     /**
@@ -593,6 +803,30 @@ class JalenStyleTheme implements Plugin
                 $css = DcatColors::cssCustomProperties($this->dcatTheme);
 
                 return '<style data-jalen-style="tokens" data-dcat-theme="'.e($this->dcatTheme).'">'."\n".$css."\n</style>";
+            }
+        );
+    }
+
+    /**
+     * JL-FIELD-UPLOAD 卡片样式：SoftCompact / native 不加载 jalen-style，须单独注入。
+     */
+    protected function registerImageUploadStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/jalen-image-upload.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/jalen-image-upload.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="image-upload">';
             }
         );
     }

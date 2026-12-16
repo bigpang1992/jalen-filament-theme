@@ -1,6 +1,27 @@
 <?php
 
 return [
+    'locale' => [
+        'aria' => 'Interface language',
+        'switch_to' => 'Switch to :label',
+    ],
+    'auth' => [
+        'subheading' => 'Content management',
+        'username' => 'Username',
+        'captcha' => 'Captcha',
+        'captcha_alt' => 'Captcha image, click to refresh',
+        'captcha_title' => 'Click to refresh',
+        'captcha_invalid' => 'Invalid or expired captcha. Click the image to try again.',
+        'throttle_title' => 'Too many attempts',
+        'throttle_body' => 'Please retry in :seconds seconds.',
+    ],
+    'profile' => [
+        'label' => 'Profile',
+        'section_basic' => 'Basic info',
+        'section_password' => 'Change password',
+        'password_hint' => 'Leave blank to keep the current password',
+        'password_initial_hint' => 'This account still uses the boxed-in password. Set a new one before opening other pages.',
+    ],
     'group' => [
         'members' => 'Members',
         'rbac' => 'Access control',
@@ -8,6 +29,7 @@ return [
     ],
     'nav' => [
         'dashboard' => 'Dashboard',
+        'system_overview' => 'System overview',
         'users' => 'Members',
         'settings' => 'Site settings',
         'security_overview' => 'Security overview',

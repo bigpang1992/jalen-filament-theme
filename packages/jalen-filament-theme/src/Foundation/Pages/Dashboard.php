@@ -17,15 +17,20 @@ use Jalen\FilamentTheme\Foundation\Resources\Users\UserResource;
 use Jalen\FilamentTheme\Foundation\Support\ServerSnapshot;
 
 /**
- * 后台仪表盘。KPI 为库内真实计数；业务页继承后覆盖 kpiCards() 可整组替换。
+ * Foundation 系统概览（KPI）。首页「仪表盘」由 App\Filament\Pages\Dashboard 接管。
  */
 class Dashboard extends BaseDashboard
 {
     use TranslatesAdminPageLabels;
 
-    protected static string $adminLabelKey = 'dashboard';
+    protected static string $adminLabelKey = 'system_overview';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHome;
+    /**
+     * 避开面板默认 `/`：官方 demo 首页由 App\Filament\Pages\Dashboard 接管。
+     */
+    protected static string $routePath = 'system';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static bool $shouldRegisterNavigation = false;
 

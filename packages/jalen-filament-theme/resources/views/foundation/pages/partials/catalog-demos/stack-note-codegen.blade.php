@@ -1,3 +1,3 @@
-﻿<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
-    <p class="jalen-stack-note">Dcat 可视化代码生成器不移植。本栈等价：<code>php artisan make:filament-resource</code> / <code>make:filament-page</code>。</p>
+﻿<div class="jalen-catalog-live">
+    <p class="jalen-stack-note">CRUD 用 <code>php artisan make:filament-*</code> 生成；主题外观在 Panel 上调用 <code>softCompactAppearance()</code>。</p>
 </div>

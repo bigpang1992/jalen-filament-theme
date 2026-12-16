@@ -1198,3 +1198,1131 @@
 .jalen-ui-quick a span {
     color: var(--jalen-teal-600);
 }
+
+/* --------------------------------------------------------------------------
+ * Soft+Compact 自包含 token（不依赖已卸的 jalen-style / Dcat）
+ * -------------------------------------------------------------------------- */
+.jalen-catalog-page {
+    --jalen-paper: #ffffff;
+    --jalen-chalk: oklch(0.950 0.016 82.800);
+    --jalen-graphite: oklch(0.268 0.011 67.400);
+    --jalen-ink: oklch(0.216 0.012 67.300);
+    --jalen-muted: oklch(0.553 0.020 75.000);
+    --jalen-line: oklch(0.910 0.020 77.300);
+    --jalen-shadow:
+        0 0 0 1px color-mix(in oklab, oklch(0.147 0.010 52.900) 5%, transparent),
+        0 1px 2px -1px rgb(60 45 32 / 0.07),
+        0 2px 6px -2px rgb(60 45 32 / 0.07);
+    --jalen-radius-card: 1rem;
+    --jalen-radius-ctl: 9999px;
+    --jalen-on-teal: #fff;
+    --jalen-teal-rgb: 45, 120, 100;
+    --jalen-teal-300: oklch(0.776 0.060 163.000);
+    --jalen-teal-500: oklch(0.542 0.076 162.200);
+    --jalen-teal-600: oklch(0.500 0.071 162.267);
+    --jalen-teal-700: oklch(0.439 0.060 164.985);
+    --jalen-dark-card: oklch(0.216 0.012 67.300);
+    --jalen-dark-elevated: oklch(0.268 0.011 67.400);
+    --jalen-dark-input: oklch(0.147 0.010 52.900);
+    --jalen-dark-line: rgb(255 255 255 / 0.1);
+    --jalen-dark-text: oklch(0.982 0.010 81.800);
+    --jalen-dark-muted: oklch(0.709 0.020 75.000);
+}
+
+.dark .jalen-catalog-page {
+    --jalen-paper: oklch(0.216 0.012 67.300);
+    --jalen-chalk: oklch(0.268 0.011 67.400);
+    --jalen-graphite: oklch(0.982 0.010 81.800);
+    --jalen-muted: oklch(0.709 0.020 75.000);
+    --jalen-line: rgb(255 255 255 / 0.1);
+}
+
+/* Soft 交互演示壳 */
+.jalen-catalog-live {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    padding: 0.85rem;
+    min-height: 5.5rem;
+    border-radius: var(--jalen-radius-card);
+    border: 1px solid transparent;
+    background: var(--jalen-paper);
+    box-shadow: var(--jalen-shadow);
+}
+
+.jalen-catalog-live--wrap {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.jalen-catalog-live--actions {
+    align-items: flex-start;
+    justify-content: center;
+    min-height: 4.5rem;
+}
+
+.jalen-catalog-hint {
+    font-size: 0.75rem;
+    color: var(--jalen-muted);
+}
+
+.jalen-soft-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 1.85rem;
+    padding: 0 0.85rem;
+    border-radius: 9999px;
+    font-size: 0.8125rem;
+    font-weight: 560;
+    background: var(--jalen-chalk);
+    color: var(--jalen-graphite);
+    border: 1px solid transparent;
+}
+
+.jalen-soft-pill--primary {
+    background: var(--jalen-teal-600);
+    color: #fff;
+    box-shadow:
+        0 1px 2px -1px color-mix(in oklab, var(--jalen-teal-600) 22%, transparent),
+        0 6px 14px -6px color-mix(in oklab, var(--jalen-teal-600) 34%, transparent);
+}
+
+.jalen-soft-pill--block {
+    width: 100%;
+}
+
+.jalen-soft-filter-demo {
+    gap: 0.5rem;
+}
+
+.jalen-soft-filter-demo__panel {
+    border-radius: var(--jalen-radius-card);
+    background: var(--jalen-chalk);
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.jalen-soft-filter-demo__panel--side {
+    margin-left: auto;
+    width: min(100%, 11rem);
+}
+
+.jalen-soft-filter-demo__title {
+    font-size: 0.8rem;
+    font-weight: 650;
+    color: var(--jalen-graphite);
+}
+
+.jalen-soft-filter-demo__field {
+    height: 1.75rem;
+    border-radius: 9999px;
+    background: #fff;
+    box-shadow: inset 0 0 0 1px var(--jalen-line);
+}
+
+.jalen-soft-filter-demo__actions {
+    display: flex;
+    gap: 0.35rem;
+    margin-top: 0.25rem;
+}
+
+.jalen-soft-chips {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.jalen-soft-chips__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.jalen-soft-chips__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--jalen-muted);
+    margin-right: 0.25rem;
+}
+
+.jalen-soft-table {
+    padding: 0;
+    overflow: hidden;
+}
+
+.jalen-soft-table__head,
+.jalen-soft-table__row {
+    display: grid;
+    grid-template-columns: 1.4fr 0.8fr 0.7fr;
+    gap: 0.5rem;
+    align-items: center;
+    padding: 0.65rem 0.85rem;
+    font-size: 0.8125rem;
+}
+
+.jalen-soft-table__head {
+    background: var(--jalen-chalk);
+    font-weight: 650;
+    color: var(--jalen-muted);
+}
+
+.jalen-soft-table__row + .jalen-soft-table__row {
+    border-top: 1px solid var(--jalen-line);
+}
+
+.jalen-soft-nav {
+    gap: 0.35rem;
+}
+
+.jalen-soft-nav__item {
+    padding: 0.45rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.85rem;
+    color: var(--jalen-graphite);
+}
+
+.jalen-soft-nav__item.is-active {
+    background: color-mix(in oklab, var(--jalen-teal-600) 14%, white);
+    color: var(--jalen-teal-700);
+    font-weight: 650;
+}
+
+.jalen-soft-search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.85rem;
+    border-radius: 9999px;
+    background: var(--jalen-chalk);
+}
+
+.jalen-soft-search__placeholder {
+    flex: 1;
+    font-size: 0.85rem;
+    color: var(--jalen-muted);
+}
+
+.jalen-soft-search__kbd {
+    font-size: 0.7rem;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.35rem;
+    background: #fff;
+    color: var(--jalen-muted);
+    border: 1px solid var(--jalen-line);
+}
+
+.jalen-soft-auth-brand {
+    align-items: center;
+    text-align: center;
+}
+
+.jalen-soft-auth-brand__mark {
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    background: var(--jalen-teal-600);
+    color: #fff;
+    font-weight: 700;
+}
+
+.jalen-soft-auth-brand__name {
+    font-family: ui-serif, Georgia, "Songti SC", serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.jalen-soft-login {
+    gap: 0.55rem;
+}
+
+.jalen-soft-login__title {
+    font-family: ui-serif, Georgia, "Songti SC", serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
+.jalen-soft-login__field {
+    min-height: 2.1rem;
+    border-radius: 9999px;
+    background: var(--jalen-chalk);
+    color: var(--jalen-muted);
+    display: flex;
+    align-items: center;
+    padding: 0 0.85rem;
+    font-size: 0.85rem;
+}
+
+.jalen-catalog-live--center {
+    align-items: center;
+    justify-content: center;
+}
+
+.jalen-soft-pager {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.jalen-soft-pager__pages {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+.jalen-soft-pager__pages span {
+    min-width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 9999px;
+    display: grid;
+    place-items: center;
+    font-size: 0.8rem;
+    color: var(--jalen-muted);
+}
+
+.jalen-soft-pager__pages span.is-active {
+    background: var(--jalen-teal-600);
+    color: #fff;
+}
+
+.jalen-soft-hero {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.jalen-stack-note {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+    color: var(--jalen-graphite);
+}
+
+.jalen-stack-note code {
+    font-size: 0.78em;
+    padding: 0.1rem 0.35rem;
+    border-radius: 0.35rem;
+    background: var(--jalen-chalk);
+}
+
+.jalen-metric-card .apexcharts-tooltip,
+.jalen-apex-tooltip.apexcharts-tooltip {
+    background: #ffffff !important;
+    color: #252d37 !important;
+    box-shadow: 0 8px 24px -12px rgba(15, 23, 42, 0.35) !important;
+}
+
+.jalen-metric-card .apexcharts-tooltip *,
+.jalen-apex-tooltip.apexcharts-tooltip * {
+    color: #252d37 !important;
+}
+
+.dark .jalen-metric-card .apexcharts-tooltip,
+.dark .jalen-apex-tooltip.apexcharts-tooltip {
+    border-color: #3a3c52 !important;
+    background: #1e1e2d !important;
+    color: #e8eaf6 !important;
+    box-shadow: 0 10px 28px -14px rgba(0, 0, 0, 0.65) !important;
+}
+
+.dark .jalen-metric-card .apexcharts-tooltip *,
+.dark .jalen-apex-tooltip.apexcharts-tooltip * {
+    color: #e8eaf6 !important;
+}
+
+.jalen-metric-card .apexcharts-tooltip-title,
+.jalen-apex-tooltip .apexcharts-tooltip-title {
+    background: transparent !important;
+    border-bottom-color: #ebeff2 !important;
+}
+
+.dark .jalen-metric-card .apexcharts-tooltip-title,
+.dark .jalen-apex-tooltip .apexcharts-tooltip-title {
+    border-bottom-color: #2f3144 !important;
+}
+
+.jalen-metric-card .apexcharts-tooltip-series-group,
+.jalen-apex-tooltip .apexcharts-tooltip-series-group {
+    background: transparent !important;
+    padding: 4px 8px !important;
+}
+
+.jalen-metric-body--center,
+.jalen-metric-foot--center {
+    text-align: center;
+}
+
+@media (max-width: 640px) {
+    .jalen-metric-card--split .jalen-metric-split {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* �����ҳ */
+.jalen-catalog {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.jalen-catalog-intro {
+    position: relative;
+    overflow: hidden;
+    padding: 1.35rem 1.4rem 1.4rem;
+    border-radius: var(--jalen-radius-card);
+    background:
+        linear-gradient(135deg, rgba(var(--jalen-teal-rgb), 0.08), transparent 48%),
+        var(--jalen-paper);
+    border: 1px solid var(--jalen-line);
+}
+
+.dark .jalen-catalog-intro {
+    background:
+        linear-gradient(135deg, rgba(var(--jalen-teal-rgb), 0.14), transparent 50%),
+        var(--jalen-dark-card);
+    border-color: var(--jalen-dark-line);
+}
+
+.jalen-catalog-kicker {
+    margin: 0 0 0.35rem !important;
+    font-size: 0.68rem !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase !important;
+    color: var(--jalen-teal-700) !important;
+}
+
+.dark .jalen-catalog-kicker {
+    color: var(--jalen-teal-300) !important;
+}
+
+.jalen-catalog-intro h2 {
+    margin: 0 0 0.4rem;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--jalen-graphite);
+}
+
+.dark .jalen-catalog-intro h2 {
+    color: var(--jalen-dark-text);
+}
+
+.jalen-catalog-intro p {
+    margin: 0;
+    color: var(--jalen-muted);
+    font-size: 0.9rem;
+    line-height: 1.55;
+    max-width: 42rem;
+}
+
+.dark .jalen-catalog-intro p {
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-catalog-intro code {
+    font-size: 0.82em;
+    padding: 0.1em 0.35em;
+    border-radius: 0.3rem;
+    background: rgba(var(--jalen-teal-rgb), 0.1);
+    color: var(--jalen-teal-700);
+}
+
+.dark .jalen-catalog-intro code {
+    background: rgba(var(--jalen-teal-rgb), 0.18);
+    color: var(--jalen-teal-300);
+}
+
+.jalen-catalog-group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+}
+
+.jalen-catalog-group-title {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+}
+
+.jalen-catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+}
+
+.jalen-catalog-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.85rem;
+    border-radius: var(--jalen-radius-card);
+    border: 1px solid var(--jalen-line);
+    background: color-mix(in oklab, var(--jalen-chalk) 55%, white);
+}
+
+.dark .jalen-catalog-item {
+    background: var(--jalen-dark-elevated);
+    border-color: var(--jalen-dark-line);
+}
+
+.jalen-catalog-item--wide {
+    grid-column: 1 / -1;
+}
+
+.jalen-upload-demo .jalen-ui-toolbar__hint {
+    margin: 0.55rem 0 0;
+}
+
+.jalen-catalog-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.jalen-catalog-id {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    width: fit-content;
+    padding: 0.12rem 0.45rem;
+    border-radius: 0.35rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 650;
+    letter-spacing: 0.03em;
+    color: var(--jalen-teal-700);
+    background: rgba(var(--jalen-teal-rgb), 0.12);
+    border: 1px solid rgba(var(--jalen-teal-rgb), 0.28);
+    cursor: pointer;
+}
+
+.dark .jalen-catalog-id {
+    color: var(--jalen-teal-300);
+}
+
+.jalen-catalog-id:hover {
+    background: rgba(var(--jalen-teal-rgb), 0.2);
+}
+
+.jalen-catalog-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    width: fit-content;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.jalen-catalog-name:hover {
+    color: var(--jalen-teal-700);
+}
+
+.dark .jalen-catalog-name:hover {
+    color: var(--jalen-teal-300);
+}
+
+.jalen-catalog-copy-icon {
+    width: 0.85rem;
+    height: 0.85rem;
+    flex: 0 0 auto;
+    opacity: 0.55;
+}
+
+.jalen-catalog-id .jalen-catalog-copy-icon {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.jalen-catalog-id:hover .jalen-catalog-copy-icon,
+.jalen-catalog-name:hover .jalen-catalog-copy-icon {
+    opacity: 1;
+}
+
+.jalen-catalog-summary {
+    margin: 0;
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: var(--jalen-muted);
+}
+
+.dark .jalen-catalog-summary {
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-catalog-demo {
+    min-height: 0;
+}
+
+.jalen-catalog-doc {
+    margin: 0;
+    padding: 0.65rem 0.75rem;
+    border-radius: 0.5rem;
+    background: var(--jalen-paper);
+    border: 1px dashed var(--jalen-line);
+    font-size: 0.78rem;
+    color: var(--jalen-muted);
+    line-height: 1.45;
+}
+
+.dark .jalen-catalog-doc {
+    background: var(--jalen-dark-card);
+    border-color: var(--jalen-dark-line);
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-catalog-code {
+    margin: 0.35rem 0 0;
+    padding: 0.55rem 0.65rem;
+    border-radius: 0.4rem;
+    background: #252d37;
+    color: #D7EEEB;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    line-height: 1.45;
+    overflow-x: auto;
+    white-space: pre;
+}
+
+.dark .jalen-catalog-code {
+    background: #06090E;
+}
+
+/* ����⣺�����ַ��� + �����عǼ� */
+.jalen-catalog-group-toggle {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    width: 100%;
+    padding: 0.7rem 0.85rem;
+    border: 1px solid var(--jalen-line);
+    border-radius: var(--jalen-radius-ctl);
+    background: var(--jalen-paper);
+    color: inherit;
+    cursor: pointer;
+    text-align: left;
+}
+
+.dark .jalen-catalog-group-toggle {
+    background: var(--jalen-dark-card);
+    border-color: var(--jalen-dark-line);
+}
+
+.jalen-catalog-group-toggle:hover {
+    border-color: rgba(var(--jalen-teal-rgb), 0.45);
+}
+
+.jalen-catalog-group.is-open .jalen-catalog-group-toggle {
+    border-color: rgba(var(--jalen-teal-rgb), 0.4);
+    box-shadow: inset 3px 0 0 var(--jalen-teal-600);
+}
+
+.jalen-catalog-group-toggle .jalen-catalog-group-title {
+    flex: 1;
+    margin: 0;
+}
+
+.jalen-catalog-group-meta {
+    font-size: 0.75rem;
+    color: var(--jalen-muted);
+}
+
+.dark .jalen-catalog-group-meta {
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-catalog-group-chevron {
+    font-size: 0.85rem;
+    color: var(--jalen-muted);
+}
+
+.jalen-catalog-group.is-open .jalen-catalog-grid {
+    margin-top: 0.75rem;
+}
+
+.jalen-catalog-demo-skeleton {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 9.5rem;
+    border: 1px dashed var(--jalen-line);
+    border-radius: var(--jalen-radius-ctl);
+    background: color-mix(in oklab, var(--jalen-chalk) 70%, white);
+    color: var(--jalen-muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+}
+
+.dark .jalen-catalog-demo-skeleton {
+    background: var(--jalen-dark-input);
+    border-color: var(--jalen-dark-line);
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-catalog-demo-skeleton:hover {
+    border-color: rgba(var(--jalen-teal-rgb), 0.45);
+    color: var(--jalen-teal-700);
+}
+
+.dark .jalen-catalog-demo-skeleton:hover {
+    color: var(--jalen-teal-300);
+}
+
+.jalen-catalog-static {
+    min-height: auto;
+}
+
+.jalen-catalog-static .jalen-catalog-summary {
+    margin-top: 0.4rem;
+}
+
+.jalen-catalog-kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    text-decoration: none;
+    padding: 0.85rem;
+    border-radius: 0.75rem;
+    border: 1px solid var(--jalen-line);
+    background: var(--jalen-paper);
+}
+
+.dark .jalen-catalog-kpi {
+    border-color: var(--jalen-dark-line);
+    background: var(--jalen-dark-card);
+}
+
+.jalen-catalog-kpi .dash-kpi-label {
+    font-size: 0.8rem;
+    color: var(--jalen-muted);
+}
+
+.jalen-catalog-kpi .dash-kpi-value {
+    font-size: 1.5rem;
+    font-weight: 650;
+}
+
+.jalen-catalog-kpi .dash-kpi-meta {
+    font-size: 0.75rem;
+    color: var(--jalen-muted);
+}
+
+/* ����⣺����/ɸѡЧ��ʾ�� */
+.jalen-layout-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    padding: 0.7rem;
+    min-height: 8.5rem;
+    border-radius: var(--jalen-radius-ctl);
+    border: 1px solid var(--jalen-line);
+    background: var(--jalen-paper);
+}
+
+.dark .jalen-layout-demo {
+    border-color: var(--jalen-dark-line);
+    background: var(--jalen-dark-card);
+}
+
+.jalen-layout-block {
+    padding: 0.55rem;
+    border-radius: 0.45rem;
+    border: 1px solid var(--jalen-line);
+    background: color-mix(in oklab, var(--jalen-chalk) 55%, white);
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.dark .jalen-layout-block {
+    border-color: var(--jalen-dark-line);
+    background: var(--jalen-dark-elevated);
+}
+
+.jalen-layout-block-head {
+    font-size: 0.72rem;
+    font-weight: 650;
+    color: var(--jalen-muted);
+}
+
+.dark .jalen-layout-block-head {
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-layout-field {
+    height: 0.72rem;
+    border-radius: 0.3rem;
+    background: color-mix(in oklab, var(--jalen-ink) 10%, transparent);
+}
+
+.dark .jalen-layout-field {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.jalen-layout-field--short { width: 62%; }
+.jalen-layout-field--wide { height: 1.5rem; }
+
+.jalen-layout-demo--columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.45rem;
+}
+
+.jalen-layout-col {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.35rem;
+    border-radius: 0.4rem;
+    background: color-mix(in oklab, var(--jalen-chalk) 55%, white);
+}
+
+.dark .jalen-layout-col {
+    background: var(--jalen-dark-elevated);
+}
+
+.jalen-layout-demo--rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.jalen-layout-fieldset {
+    border: 1px solid var(--jalen-line);
+    border-radius: 0.45rem;
+    padding: 0.45rem 0.5rem 0.55rem;
+    background: color-mix(in oklab, var(--jalen-surface, #fff) 94%, white);
+}
+
+.dark .jalen-layout-fieldset {
+    border-color: var(--jalen-dark-line);
+    background: color-mix(in oklab, var(--jalen-dark-elevated, #1f2937) 90%, black);
+}
+
+.jalen-layout-fieldset-legend {
+    display: inline-block;
+    margin: -0.7rem 0 0.35rem 0.15rem;
+    padding: 0 0.3rem;
+    font-size: 0.68rem;
+    font-weight: 650;
+    color: var(--jalen-muted);
+    background: inherit;
+}
+
+.jalen-layout-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.35rem;
+}
+
+.jalen-layout-tabs {
+    display: flex;
+    gap: 0.35rem;
+    border-bottom: 1px solid var(--jalen-line);
+    padding-bottom: 0.35rem;
+}
+
+.dark .jalen-layout-tabs {
+    border-bottom-color: var(--jalen-dark-line);
+}
+
+.jalen-layout-tabs span {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 0.3rem;
+    color: var(--jalen-muted);
+}
+
+.jalen-layout-tabs span.is-active {
+    color: var(--jalen-teal-700);
+    background: rgba(var(--jalen-teal-rgb), 0.14);
+    box-shadow: inset 0 -2px 0 var(--jalen-teal-600);
+}
+
+.dark .jalen-layout-tabs span.is-active {
+    color: var(--jalen-teal-300);
+}
+
+.jalen-layout-tab-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding-top: 0.25rem;
+}
+
+.jalen-layout-demo--filter-right {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 0.45rem;
+    align-items: stretch;
+}
+
+.jalen-layout-table-mock {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+}
+
+.jalen-layout-table-bar,
+.jalen-layout-table-row {
+    height: 0.7rem;
+    border-radius: 0.3rem;
+    background: color-mix(in oklab, var(--jalen-ink) 10%, transparent);
+}
+
+.dark .jalen-layout-table-bar,
+.dark .jalen-layout-table-row {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.jalen-layout-table-bar { height: 0.9rem; width: 45%; }
+
+.jalen-layout-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.45rem;
+    border-radius: 0.4rem 0 0 0.4rem;
+    border: 1px solid rgba(var(--jalen-teal-rgb), 0.35);
+    border-right: 0;
+    background: color-mix(in oklab, var(--jalen-chalk) 40%, white);
+    box-shadow: -6px 0 16px -12px rgb(11 31 51 / 0.45);
+}
+
+.dark .jalen-layout-drawer {
+    background: var(--jalen-dark-elevated);
+}
+
+.jalen-layout-drawer-title {
+    font-size: 0.72rem;
+    font-weight: 650;
+}
+
+.jalen-layout-drawer-actions {
+    display: flex;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+}
+
+.jalen-layout-drawer-actions span {
+    flex: 1;
+    height: 0.65rem;
+    border-radius: 0.25rem;
+    background: rgba(var(--jalen-teal-rgb), 0.28);
+}
+
+.jalen-layout-drawer-actions span:last-child {
+    background: color-mix(in oklab, var(--jalen-ink) 12%, transparent);
+}
+
+.jalen-layout-demo--filter-panel {
+    position: relative;
+    gap: 0.35rem;
+}
+
+.jalen-layout-filter-btn {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.7rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 0.3rem;
+    border: 1px solid var(--jalen-line);
+    color: var(--jalen-muted);
+    background: var(--jalen-paper);
+}
+
+.dark .jalen-layout-filter-btn {
+    border-color: var(--jalen-dark-line);
+    background: var(--jalen-dark-input);
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-layout-dropdown {
+    position: absolute;
+    top: 1.55rem;
+    left: 0.7rem;
+    width: 58%;
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 0.45rem;
+    border-radius: 0.4rem;
+    border: 1px solid var(--jalen-line);
+    background: var(--jalen-paper);
+    box-shadow: var(--jalen-shadow);
+    z-index: 1;
+}
+
+.dark .jalen-layout-dropdown {
+    border-color: var(--jalen-dark-line);
+    background: var(--jalen-dark-elevated);
+}
+
+/* 组件库：分类索引网格 */
+.jalen-catalog-index {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(17.5rem, 1fr));
+    gap: 0.85rem;
+}
+
+.jalen-catalog-index-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-rows: auto auto;
+    align-items: start;
+    column-gap: 0.85rem;
+    row-gap: 0.55rem;
+    min-height: 6.5rem;
+    padding: 1.05rem 1.1rem 1rem;
+    border-radius: calc(var(--jalen-radius-card) + 2px);
+    border: 1px solid var(--jalen-line);
+    background:
+        linear-gradient(180deg, color-mix(in oklab, var(--jalen-paper) 88%, white), var(--jalen-paper));
+    box-shadow: var(--jalen-shadow);
+    text-decoration: none;
+    color: inherit;
+    transition:
+        border-color 160ms ease,
+        box-shadow 160ms ease,
+        transform 160ms ease,
+        background 160ms ease;
+}
+
+.jalen-catalog-index-card:hover {
+    border-color: rgba(var(--jalen-teal-rgb), 0.5);
+    box-shadow:
+        0 10px 28px rgba(15, 23, 42, 0.08),
+        0 0 0 1px rgba(var(--jalen-teal-rgb), 0.12);
+    transform: translateY(-2px);
+}
+
+.jalen-catalog-index-card:focus-visible {
+    outline: 2px solid var(--jalen-teal-500);
+    outline-offset: 2px;
+}
+
+.dark .jalen-catalog-index-card {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--jalen-dark-card) 92%, white), var(--jalen-dark-card));
+    border-color: var(--jalen-dark-line);
+    box-shadow: none;
+}
+
+.dark .jalen-catalog-index-card:hover {
+    border-color: rgba(var(--jalen-teal-rgb), 0.45);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+    background: color-mix(in oklab, var(--jalen-dark-card) 88%, rgba(var(--jalen-teal-rgb), 0.18));
+}
+
+.jalen-catalog-index-icon {
+    grid-row: 1 / span 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.55rem;
+    height: 2.55rem;
+    border-radius: 0.85rem;
+    background: rgba(var(--jalen-teal-rgb), 0.12);
+    color: var(--jalen-teal-700);
+    flex-shrink: 0;
+}
+
+.jalen-catalog-index-icon svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.dark .jalen-catalog-index-icon {
+    background: rgba(var(--jalen-teal-rgb), 0.2);
+    color: var(--jalen-teal-300);
+}
+
+.jalen-catalog-index-body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.28rem;
+    min-width: 0;
+    padding-top: 0.1rem;
+}
+
+.jalen-catalog-index-label {
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--jalen-graphite);
+    line-height: 1.25;
+}
+
+.dark .jalen-catalog-index-label {
+    color: var(--jalen-dark-text);
+}
+
+.jalen-catalog-index-blurb {
+    font-size: 0.78rem;
+    line-height: 1.45;
+    color: var(--jalen-muted);
+}
+
+.dark .jalen-catalog-index-blurb {
+    color: var(--jalen-dark-muted);
+}
+
+.jalen-catalog-index-meta {
+    justify-self: end;
+    align-self: start;
+    min-width: 1.6rem;
+    padding: 0.18rem 0.48rem;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    background: rgba(var(--jalen-teal-rgb), 0.12);
+    color: var(--jalen-teal-700);
+}
+
+.dark .jalen-catalog-index-meta {
+    background: rgba(var(--jalen-teal-rgb), 0.22);
+    color: var(--jalen-teal-300);
+
+/* 强制约束索引卡 SVG（Filament 预编译 CSS 可能把裸 svg 撑满） */
+.jalen-catalog-page .jalen-catalog-index-icon svg,
+.jalen-catalog-page .jalen-catalog-index-go svg {
+    width: 1.15rem !important;
+    height: 1.15rem !important;
+    max-width: 1.15rem !important;
+    max-height: 1.15rem !important;
+    display: block;
+    flex-shrink: 0;
+}
+.jalen-catalog-page .jalen-catalog-index-go svg {
+    width: 0.9rem !important;
+    height: 0.9rem !important;
+    max-width: 0.9rem !important;
+    max-height: 0.9rem !important;
+    display: inline-block;
+    vertical-align: -0.1em;
+}
+

@@ -54,6 +54,11 @@ class RequireInitialPasswordChange
             }
         }
 
+        // 强制改密期间仍允许切换界面语言
+        if (preg_match('#/locale/(zh_CN|en)$#', '/'.$path) === 1) {
+            return true;
+        }
+
         return false;
     }
 

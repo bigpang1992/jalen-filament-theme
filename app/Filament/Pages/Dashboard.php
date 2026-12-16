@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Filament\Pages;
+
+use App\Filament\Widgets\FeaturesOverview;
+use Filament\Pages\Dashboard as BaseDashboard;
+use Filament\Widgets\AccountWidget;
+use Filament\Widgets\FilamentInfoWidget;
+use Illuminate\Contracts\Support\Htmlable;
+
+/**
+ * 默认首页：对齐 filamentphp/demo 5.x Dashboard（Account + FilamentInfo + FeaturesOverview）。
+ */
+class Dashboard extends BaseDashboard
+{
+    protected static ?int $navigationSort = -2;
+
+    public function getTitle(): string|Htmlable
+    {
+        return __('admin.nav.welcome');
+    }
+
+    public function getHeading(): string|Htmlable|null
+    {
+        return __('admin.nav.welcome_heading');
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return __('admin.nav.dashboard');
+    }
+
+    public function getWidgets(): array
+    {
+        return [
+            AccountWidget::class,
+            FilamentInfoWidget::class,
+            FeaturesOverview::class,
+        ];
+    }
+}

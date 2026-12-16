@@ -29,7 +29,7 @@ class EditProfile extends BaseEditProfile
 
     public static function getLabel(): string
     {
-        return '个人资料';
+        return __('jalen-filament-theme::foundation.profile.label');
     }
 
     public function getMaxContentWidth(): Width|string|null
@@ -53,18 +53,18 @@ class EditProfile extends BaseEditProfile
     {
         return $schema
             ->components([
-                Section::make('基本信息')
+                Section::make(__('jalen-filament-theme::foundation.profile.section_basic'))
                     ->compact()
                     ->schema([
                         $this->getAvatarFormComponent(),
                         $this->getNameFormComponent(),
                         $this->getUsernameFormComponent(),
                     ]),
-                Section::make('修改密码')
+                Section::make(__('jalen-filament-theme::foundation.profile.section_password'))
                     ->compact()
                     ->description(fn (): string => $this->mustReplaceInitialPassword()
-                        ? '当前仍是开箱初始口令。请设置新密码并保存，之后才能访问其他页面。'
-                        : '留空则不修改密码')
+                        ? __('jalen-filament-theme::foundation.profile.password_initial_hint')
+                        : __('jalen-filament-theme::foundation.profile.password_hint'))
                     ->schema([
                         $this->getPasswordFormComponent(),
                         $this->getPasswordConfirmationFormComponent(),
@@ -82,7 +82,8 @@ class EditProfile extends BaseEditProfile
                     ->disk('public')
                     ->directory('avatars/admin')
                     ->visibility('public')
-                    ->nullable(),
+                    ->nullable()
+                    ->columnSpanFull(),
                 ImageUpload::VARIANT_SQUARE
             ),
             2048

@@ -25,9 +25,12 @@ class AppServiceProvider extends ServiceProvider
         View::composer('front.*', function ($view): void {
             $site = SiteSetting::current();
 
+            $data = $view->getData();
+
             $view->with([
-                'siteName' => $site->brandName((string) config('app.name', 'Jalen Admin')),
+                'siteName' => $site->brandName((string) config('app.name', 'Jalen')),
                 'siteLogo' => $site->brandLogoUrl() ?? asset('images/jalen-logo.svg'),
+                'adminPath' => $data['adminPath'] ?? trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             ]);
         });
     }

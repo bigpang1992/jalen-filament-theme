@@ -1,0 +1,303 @@
+/* Features Overview：自包含样式（Filament 预编译 CSS 不含 demo Blade 用到的 Tailwind 工具类） */
+.fo-root {
+    margin-top: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.fo-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.fo-header-icon {
+    display: flex;
+    height: 3rem;
+    width: 3rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    background: linear-gradient(135deg, var(--primary-500, #3b82f6), var(--primary-600, #2563eb));
+    box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--primary-500, #3b82f6) 25%, transparent);
+    color: #fff;
+}
+
+.fo-header-icon svg {
+    height: 1.5rem;
+    width: 1.5rem;
+}
+
+.fo-header-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 500;
+    letter-spacing: -0.025em;
+    color: #030712;
+}
+
+.fo-header-desc {
+    margin: 0.15rem 0 0;
+    font-size: 0.875rem;
+    color: #6b7280;
+}
+
+.fo-header-badge {
+    margin-inline-start: auto;
+    display: none;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--primary-500, #3b82f6) 10%, #fff);
+    padding: 0.25rem 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .fo-header-badge {
+        display: flex;
+    }
+}
+
+.fo-header-badge-dot {
+    height: 0.375rem;
+    width: 0.375rem;
+    border-radius: 9999px;
+    background: var(--primary-500, #3b82f6);
+    animation: fo-pulse 2s ease-in-out infinite;
+}
+
+@keyframes fo-pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.45; }
+}
+
+.fo-header-badge-text {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--primary-700, #1d4ed8);
+}
+
+.fo-grid {
+    column-count: 1;
+    column-gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .fo-grid {
+        column-count: 2;
+    }
+}
+
+@media (min-width: 1280px) {
+    .fo-grid {
+        column-count: 3;
+    }
+}
+
+.fo-card {
+    break-inside: avoid;
+    margin-bottom: 1.5rem;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: #fff;
+    box-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    ring: 1px solid rgb(3 7 18 / 0.05);
+    outline: 1px solid rgb(3 7 18 / 0.05);
+}
+
+.fo-card-bar {
+    height: 0.25rem;
+}
+
+.fo-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.25rem 0.75rem;
+}
+
+.fo-card-icon {
+    display: flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.5rem;
+    outline: 1px solid transparent;
+}
+
+.fo-card-icon svg {
+    height: 1.25rem;
+    width: 1.25rem;
+}
+
+.fo-card-name {
+    margin: 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #030712;
+}
+
+.fo-card-count {
+    margin: 0.1rem 0 0;
+    font-size: 0.75rem;
+    color: #6b7280;
+}
+
+.fo-card-divider {
+    margin: 0 1.25rem;
+    border-top: 1px solid #f3f4f6;
+}
+
+.fo-card-list {
+    padding: 0.5rem;
+}
+
+.fo-feature {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.5rem;
+    padding: 0.625rem 0.75rem;
+    text-decoration: none;
+    color: inherit;
+    transition: background-color 0.15s ease;
+}
+
+.fo-feature:hover {
+    background: #f9fafb;
+}
+
+.fo-feature-dot {
+    height: 0.375rem;
+    width: 0.375rem;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    opacity: 0.4;
+    transition: opacity 0.15s ease;
+}
+
+.fo-feature:hover .fo-feature-dot {
+    opacity: 1;
+}
+
+.fo-feature-body {
+    min-width: 0;
+    flex: 1;
+}
+
+.fo-feature-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fo-feature-name {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+}
+
+.fo-feature:hover .fo-feature-name {
+    color: #030712;
+}
+
+.fo-feature-tag {
+    flex-shrink: 0;
+    border-radius: 0.375rem;
+    background: #f3f4f6;
+    padding: 0.125rem 0.375rem;
+    font-size: 10px;
+    font-weight: 500;
+    line-height: 1.25;
+    color: #6b7280;
+}
+
+.fo-feature-desc {
+    margin: 0.125rem 0 0;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: #9ca3af;
+}
+
+.fo-feature-chevron {
+    height: 1rem;
+    width: 1rem;
+    flex-shrink: 0;
+    color: #d1d5db;
+    opacity: 0;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.fo-feature:hover .fo-feature-chevron {
+    opacity: 1;
+    transform: translateX(2px);
+}
+
+/* 色板 */
+.fo-tone-blue .fo-card-bar { background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.fo-tone-blue .fo-card-icon { background: #eff6ff; outline-color: #bfdbfe; color: #2563eb; }
+.fo-tone-blue .fo-feature-dot { background: #3b82f6; }
+
+.fo-tone-violet .fo-card-bar { background: linear-gradient(90deg, #8b5cf6, #a855f7); }
+.fo-tone-violet .fo-card-icon { background: #f5f3ff; outline-color: #ddd6fe; color: #7c3aed; }
+.fo-tone-violet .fo-feature-dot { background: #8b5cf6; }
+
+.fo-tone-amber .fo-card-bar { background: linear-gradient(90deg, #f59e0b, #f97316); }
+.fo-tone-amber .fo-card-icon { background: #fffbeb; outline-color: #fde68a; color: #d97706; }
+.fo-tone-amber .fo-feature-dot { background: #f59e0b; }
+
+.fo-tone-rose .fo-card-bar { background: linear-gradient(90deg, #f43f5e, #ec4899); }
+.fo-tone-rose .fo-card-icon { background: #fff1f2; outline-color: #fecdd3; color: #e11d48; }
+.fo-tone-rose .fo-feature-dot { background: #f43f5e; }
+
+.fo-tone-emerald .fo-card-bar { background: linear-gradient(90deg, #10b981, #14b8a6); }
+.fo-tone-emerald .fo-card-icon { background: #ecfdf5; outline-color: #a7f3d0; color: #059669; }
+.fo-tone-emerald .fo-feature-dot { background: #10b981; }
+
+.fo-tone-cyan .fo-card-bar { background: linear-gradient(90deg, #06b6d4, #0ea5e9); }
+.fo-tone-cyan .fo-card-icon { background: #ecfeff; outline-color: #a5f3fc; color: #0891b2; }
+.fo-tone-cyan .fo-feature-dot { background: #06b6d4; }
+
+.fo-tone-gray .fo-card-bar { background: linear-gradient(90deg, #6b7280, #475569); }
+.fo-tone-gray .fo-card-icon { background: #f3f4f6; outline-color: #e5e7eb; color: #4b5563; }
+.fo-tone-gray .fo-feature-dot { background: #6b7280; }
+
+.dark .fo-header-title { color: #fff; }
+.dark .fo-header-desc { color: color-mix(in oklab, var(--gray-50, #fafaf9) 62%, transparent); }
+.dark .fo-header-badge { background: color-mix(in srgb, var(--primary-500, #3b82f6) 15%, transparent); }
+.dark .fo-header-badge-text { color: var(--primary-400, #60a5fa); }
+.dark .fo-card {
+    background: var(--gray-900, oklch(0.216 0.012 67.3));
+    outline-color: color-mix(in oklab, var(--gray-50, #fafaf9) 10%, transparent);
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--gray-50, #fafaf9) 6%, transparent),
+        0 1px 2px -1px rgb(0 0 0 / 0.35);
+}
+.dark .fo-card-name { color: #fff; }
+.dark .fo-card-count { color: color-mix(in oklab, var(--gray-50, #fafaf9) 55%, transparent); }
+.dark .fo-card-divider { border-color: color-mix(in oklab, var(--gray-50, #fafaf9) 8%, transparent); }
+.dark .fo-feature:hover { background: color-mix(in oklab, var(--gray-50, #fafaf9) 5%, transparent); }
+.dark .fo-feature-name { color: color-mix(in oklab, var(--gray-50, #fafaf9) 82%, transparent); }
+.dark .fo-feature:hover .fo-feature-name { color: #fff; }
+.dark .fo-feature-tag {
+    background: color-mix(in oklab, var(--gray-50, #fafaf9) 8%, transparent);
+    color: color-mix(in oklab, var(--gray-50, #fafaf9) 62%, transparent);
+}
+.dark .fo-feature-desc { color: color-mix(in oklab, var(--gray-50, #fafaf9) 58%, transparent); }
+.dark .fo-feature-chevron { color: color-mix(in oklab, var(--gray-50, #fafaf9) 35%, transparent); }
+
+.dark .fo-tone-blue .fo-card-icon { background: rgb(59 130 246 / 0.1); outline-color: rgb(59 130 246 / 0.2); color: #60a5fa; }
+.dark .fo-tone-violet .fo-card-icon { background: rgb(139 92 246 / 0.1); outline-color: rgb(139 92 246 / 0.2); color: #a78bfa; }
+.dark .fo-tone-amber .fo-card-icon { background: rgb(245 158 11 / 0.1); outline-color: rgb(245 158 11 / 0.2); color: #fbbf24; }
+.dark .fo-tone-rose .fo-card-icon { background: rgb(244 63 94 / 0.1); outline-color: rgb(244 63 94 / 0.2); color: #fb7185; }
+.dark .fo-tone-emerald .fo-card-icon { background: rgb(16 185 129 / 0.1); outline-color: rgb(16 185 129 / 0.2); color: #34d399; }
+.dark .fo-tone-cyan .fo-card-icon { background: rgb(6 182 212 / 0.1); outline-color: rgb(6 182 212 / 0.2); color: #22d3ee; }
+.dark .fo-tone-gray .fo-card-icon { background: rgb(107 114 128 / 0.1); outline-color: rgb(107 114 128 / 0.2); color: #9ca3af; }

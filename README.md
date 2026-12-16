@@ -187,7 +187,8 @@ php artisan vendor:publish --tag=jalen-assets --force
 
 ## 生产 / 服务器部署
 
-完整手册（Nginx、宝塔、检查清单、排障）：**[docs/deployment.md](docs/deployment.md)**。
+完整手册（Nginx、宝塔、检查清单、排障）：**[docs/deployment.md](docs/deployment.md)**。  
+本地慢 / 上线加速：**[docs/performance.md](docs/performance.md)**（含 `composer run optimize-prod`）。
 
 日常更新脚本（从 TimeVip 适配）：仓库根 **[update.sh](update.sh)**。上线前改脚本顶部的 `APP_DIR` / `PHP` / `SITE_URL` 等；服务器可用薄包装：
 
@@ -273,7 +274,14 @@ php artisan filament:docs:sync
 
 ### 给 AI / Agent
 
-Clone 后 Cursor 会加载 [`.cursor/rules/`](.cursor/rules/) 与 [`.cursor/skills/`](.cursor/skills/)（如 `start-local-jalen-starter`、`zh-commit`）。总览见 [`AGENTS.md`](AGENTS.md)。
+Clone 后各主流 AI 编辑器可读同一套约定：
+
+- **总览**：[`AGENTS.md`](AGENTS.md)（另有 `CLAUDE.md` / `CODEBUDDY.md` 入口）
+- **真源**：[`.cursor/rules/`](.cursor/rules/) 与 [`.cursor/skills/`](.cursor/skills/)
+- **镜像**：`.trae/`、`.codebuddy/`、`.qoder/`、`.dsh/`、`.agents/`、`.claude/`（改真源后 `composer sync-ai`）
+- **矩阵与中英文版目录**：[`docs/ai-tooling.md`](docs/ai-tooling.md)
+
+技能示例：`start-local-jalen-starter`、`publish-jalen-assets`、`zh-commit`。
 
 ### 作为库接入已有 Laravel 项目
 

@@ -20,7 +20,8 @@ alwaysApply: true
 | `database/migrations/` | Laravel 系统表（users、sessions 等） |
 | `packages/jalen-filament-theme/` | 主题 + Foundation + 上传压缩 + 安全中间件 + 包内迁移与资源 |
 | `docs/filament/5.x/` | Filament 文档离线桩；完整同步：`php artisan filament:docs:sync` |
-| `.cursor/` | AI 规则与技能 |
+| `.cursor/` | AI 规则与技能（**真源**；同步见 `docs/ai-tooling.md`） |
+| `.trae/` `.codebuddy/` `.qoder/` `.dsh/` `.agents/` `.claude/` | 各 AI 工具镜像目录（`composer sync-ai` 生成，勿手改） |
 | `.env` | **演示环境刻意 git 跟踪并入库**（MySQL + APP_KEY + 默认管理员 + `ADMIN_PATH`）；禁止 `git rm --cached .env`；上线必改 |
 
 ## 认证

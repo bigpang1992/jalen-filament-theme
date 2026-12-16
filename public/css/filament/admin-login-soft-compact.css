@@ -1,0 +1,416 @@
+/*
+ * Soft+Compact 登录页（自有美观版）
+ * 气质：暖底氛围、圆润白卡、胶囊控件、衬线品牌标题、克制入场动效
+ * username / 验证码逻辑仍由应用 Login 页负责；本文件只改外观。
+ * 系统字体栈，无外链字体 / CDN。
+ */
+
+html:has(.fi-simple-layout):has(.fi-simple-main),
+html.fi:has(.fi-simple-layout) {
+    color-scheme: light;
+}
+
+html.dark:has(.fi-simple-layout):has(.fi-simple-main),
+html.dark.fi:has(.fi-simple-layout) {
+    color-scheme: dark;
+}
+
+body.fi-body:has(.fi-simple-layout) {
+    --auth-ink: oklch(0.268 0.011 67.4);
+    --auth-muted: oklch(0.553 0.02 75);
+    --auth-soft: oklch(0.709 0.02 75);
+    --auth-surface: #fff;
+    --auth-fill: var(--gray-100, oklch(0.95 0.016 82.8));
+    --auth-serif: var(--font-family-serif), ui-serif, Georgia, "Times New Roman", "Songti SC", serif;
+    --auth-sans: var(--font-family), ui-sans-serif, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    --auth-radius-card: 1.35rem;
+    --auth-shadow-card:
+        0 0 0 1px color-mix(in oklab, var(--gray-950, #1c1917) 5%, transparent),
+        0 1px 2px -1px rgb(60 45 32 / 0.06),
+        0 8px 20px -10px rgb(60 45 32 / 0.12),
+        0 28px 48px -24px rgb(60 45 32 / 0.16);
+    --auth-shadow-btn:
+        0 1px 2px -1px color-mix(in oklab, var(--primary-600) 22%, transparent),
+        0 8px 18px -8px color-mix(in oklab, var(--primary-600) 40%, transparent);
+    min-height: 100dvh;
+    font-family: var(--auth-sans);
+    color: var(--auth-ink);
+    background-color: var(--gray-50, oklch(0.982 0.01 81.8)) !important;
+    background-image:
+        radial-gradient(ellipse 70% 55% at 12% 18%, color-mix(in oklab, var(--primary-200, #b7d9cb) 42%, transparent), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 88% 12%, color-mix(in oklab, var(--gray-200, #e8e0d4) 70%, transparent), transparent 68%),
+        radial-gradient(ellipse 60% 50% at 72% 88%, color-mix(in oklab, var(--primary-100, #e6f3ed) 55%, transparent), transparent 72%),
+        radial-gradient(ellipse 50% 40% at 18% 92%, color-mix(in oklab, var(--gray-100, #f3eee6) 80%, transparent), transparent 70%),
+        linear-gradient(165deg, oklch(0.986 0.008 82) 0%, oklch(0.975 0.014 78) 48%, oklch(0.968 0.016 74) 100%) !important;
+    background-attachment: fixed;
+}
+
+html.dark body.fi-body:has(.fi-simple-layout) {
+    --auth-ink: oklch(0.982 0.01 81.8);
+    --auth-muted: oklch(0.709 0.02 75);
+    --auth-soft: oklch(0.553 0.02 75);
+    --auth-surface: var(--gray-900, oklch(0.216 0.012 67.3));
+    --auth-fill: var(--gray-800, oklch(0.268 0.011 67.4));
+    --auth-shadow-card:
+        0 0 0 1px color-mix(in oklab, var(--gray-50) 8%, transparent),
+        0 1px 2px -1px rgb(0 0 0 / 0.4),
+        0 12px 28px -12px rgb(0 0 0 / 0.55),
+        0 32px 56px -28px rgb(0 0 0 / 0.5);
+    --auth-shadow-btn:
+        0 1px 2px -1px color-mix(in oklab, var(--primary-400) 18%, transparent),
+        0 8px 18px -8px color-mix(in oklab, var(--primary-500) 32%, transparent);
+    color: var(--auth-ink);
+    background-color: var(--gray-950, oklch(0.147 0.01 52.9)) !important;
+    background-image:
+        radial-gradient(ellipse 70% 55% at 12% 18%, color-mix(in oklab, var(--primary-700, #2f6b55) 35%, transparent), transparent 70%),
+        radial-gradient(ellipse 55% 45% at 88% 12%, color-mix(in oklab, var(--gray-800, #3d342c) 55%, transparent), transparent 68%),
+        radial-gradient(ellipse 60% 50% at 72% 88%, color-mix(in oklab, var(--primary-800, #245544) 40%, transparent), transparent 72%),
+        radial-gradient(ellipse 50% 40% at 18% 92%, color-mix(in oklab, var(--gray-900, #2a221c) 70%, transparent), transparent 70%),
+        linear-gradient(165deg, oklch(0.16 0.01 55) 0%, oklch(0.14 0.01 52) 48%, oklch(0.12 0.008 50) 100%) !important;
+}
+
+/* 氛围光斑（纯 CSS，非插画屏保） */
+body.fi-body:has(.fi-simple-layout)::before,
+body.fi-body:has(.fi-simple-layout)::after {
+    content: "";
+    position: fixed;
+    pointer-events: none;
+    z-index: 0;
+    border-radius: 50%;
+    filter: blur(2px);
+}
+
+body.fi-body:has(.fi-simple-layout)::before {
+    width: min(42vw, 28rem);
+    height: min(42vw, 28rem);
+    top: -8%;
+    left: -6%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--primary-300, #8fc4ae) 28%, transparent), transparent 68%);
+    animation: jsc-auth-orb-a 18s ease-in-out infinite alternate;
+}
+
+html.dark body.fi-body:has(.fi-simple-layout)::before {
+    background: radial-gradient(circle, color-mix(in oklab, var(--primary-600, #3d8f72) 22%, transparent), transparent 68%);
+}
+
+body.fi-body:has(.fi-simple-layout)::after {
+    width: min(36vw, 24rem);
+    height: min(36vw, 24rem);
+    right: -4%;
+    bottom: -10%;
+    background: radial-gradient(circle, color-mix(in oklab, var(--gray-300, #ddd2c2) 35%, transparent), transparent 70%);
+    animation: jsc-auth-orb-b 22s ease-in-out infinite alternate;
+}
+
+html.dark body.fi-body:has(.fi-simple-layout)::after {
+    background: radial-gradient(circle, color-mix(in oklab, var(--gray-700, #4a4036) 40%, transparent), transparent 70%);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-simple-layout {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100dvh;
+    padding: clamp(1.25rem, 4vw, 2.5rem);
+    background: transparent !important;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-simple-main-ctn {
+    width: 100%;
+    max-width: 26.5rem;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-simple-main {
+    width: 100%;
+    padding: clamp(2rem, 4vw, 2.75rem) clamp(1.5rem, 3.5vw, 2.25rem) !important;
+    border-radius: var(--auth-radius-card) !important;
+    background: color-mix(in oklab, var(--auth-surface) 92%, transparent) !important;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: var(--auth-shadow-card);
+    animation: jsc-auth-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* —— 品牌区 —— */
+body.fi-body:has(.fi-simple-layout) .fi-simple-header,
+body.fi-body:has(.fi-simple-layout) .fi-simple-main > .fi-header,
+body.fi-body:has(.fi-simple-layout) .fi-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.65rem;
+    margin-bottom: 0.35rem;
+    text-align: center;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-logo,
+body.fi-body:has(.fi-simple-layout) img.fi-logo {
+    display: block;
+    margin-inline: auto;
+    margin-bottom: 0.15rem;
+    width: 2.75rem !important;
+    height: 2.75rem !important;
+    object-fit: cover;
+    border-radius: 1rem !important;
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--gray-950, #1c1917) 6%, transparent),
+        0 6px 16px -8px rgb(60 45 32 / 0.18);
+    transition: transform 280ms ease, box-shadow 280ms ease;
+}
+
+html.dark body.fi-body:has(.fi-simple-layout) .fi-logo,
+html.dark body.fi-body:has(.fi-simple-layout) img.fi-logo {
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--gray-50) 10%, transparent),
+        0 6px 16px -8px rgb(0 0 0 / 0.45);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-logo:hover,
+body.fi-body:has(.fi-simple-layout) img.fi-logo:hover {
+    transform: translateY(-1px);
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--primary-600) 18%, transparent),
+        0 10px 22px -10px color-mix(in oklab, var(--primary-600) 28%, transparent);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-logo img,
+body.fi-body:has(.fi-simple-layout) .fi-logo svg {
+    border-radius: 0.9rem;
+    display: block;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-simple-header-heading,
+body.fi-body:has(.fi-simple-layout) .fi-header-heading,
+body.fi-body:has(.fi-simple-layout) h1 {
+    font-family: var(--auth-serif) !important;
+    font-weight: 600;
+    font-size: clamp(1.65rem, 2.4vw, 1.9rem) !important;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--auth-ink);
+    text-align: center;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-simple-header-subheading,
+body.fi-body:has(.fi-simple-layout) .fi-header-subheading {
+    margin-top: 0.15rem !important;
+    font-family: var(--auth-sans) !important;
+    font-size: 0.925rem !important;
+    font-weight: 450;
+    letter-spacing: 0.04em;
+    color: var(--auth-muted) !important;
+    text-align: center;
+}
+
+/* —— 表单 —— */
+body.fi-body:has(.fi-simple-layout) .fi-simple-main .fi-sc {
+    gap: 1.05rem;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-fo-field-label,
+body.fi-body:has(.fi-simple-layout) .fi-fo-field-label-content {
+    color: var(--auth-ink);
+    font-weight: 500;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-input-wrp {
+    min-height: 2.65rem;
+    border-radius: 9999px !important;
+    background-color: var(--auth-fill) !important;
+    border-color: transparent !important;
+    box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 55%, transparent);
+    transition:
+        background-color 180ms ease,
+        box-shadow 180ms ease,
+        border-color 180ms ease;
+}
+
+html.dark body.fi-body:has(.fi-simple-layout) .fi-input-wrp {
+    box-shadow: inset 0 1px 0 color-mix(in oklab, #fff 6%, transparent);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-input-wrp:hover {
+    background-color: color-mix(in oklab, var(--auth-fill) 70%, #fff) !important;
+}
+
+html.dark body.fi-body:has(.fi-simple-layout) .fi-input-wrp:hover {
+    background-color: color-mix(in oklab, var(--auth-fill) 82%, var(--gray-700, #3d342c)) !important;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):focus-within {
+    background-color: #fff !important;
+    box-shadow:
+        0 0 0 1px var(--primary-600),
+        0 0 0 4px color-mix(in oklab, var(--primary-600) 18%, transparent);
+}
+
+html.dark body.fi-body:has(.fi-simple-layout) .fi-input-wrp:not(.fi-disabled):not(.fi-invalid):focus-within {
+    background-color: var(--gray-900, oklch(0.216 0.012 67.3)) !important;
+    box-shadow:
+        0 0 0 1px var(--primary-400),
+        0 0 0 4px color-mix(in oklab, var(--primary-400) 22%, transparent);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-input,
+body.fi-body:has(.fi-simple-layout) .fi-input-wrp input {
+    font-size: 0.95rem;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-btn {
+    border-radius: 9999px !important;
+    transition:
+        transform 160ms ease,
+        box-shadow 160ms ease,
+        filter 160ms ease;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-btn.fi-color-primary {
+    min-height: 2.65rem;
+    box-shadow: var(--auth-shadow-btn);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-btn.fi-color-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.03);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-btn.fi-color-primary:active {
+    transform: translateY(0);
+    filter: brightness(0.98);
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-form-actions,
+body.fi-body:has(.fi-simple-layout) .fi-ac {
+    margin-top: 0.35rem;
+}
+
+body.fi-body:has(.fi-simple-layout) .fi-checkbox-input {
+    border-radius: 9999px !important;
+}
+
+body.fi-body:has(.fi-simple-layout) .auth-captcha-img {
+    height: 2.35rem;
+    width: auto;
+    max-width: 8.5rem;
+    border-radius: 0.65rem;
+    cursor: pointer;
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--gray-950, #1c1917) 8%, transparent);
+    transition: opacity 160ms ease, transform 160ms ease;
+}
+
+body.fi-body:has(.fi-simple-layout) .auth-captcha-img:hover {
+    opacity: 0.92;
+    transform: translateY(-1px);
+}
+
+@keyframes jsc-auth-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.985);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes jsc-auth-orb-a {
+    from { transform: translate(0, 0); }
+    to { transform: translate(4%, 6%); }
+}
+
+@keyframes jsc-auth-orb-b {
+    from { transform: translate(0, 0); }
+    to { transform: translate(-5%, -4%); }
+}
+
+@media (min-width: 1024px) {
+    body.fi-body:has(.fi-simple-layout) .fi-simple-main {
+        padding: 2.5rem 2.15rem !important;
+    }
+
+    body.fi-body:has(.fi-simple-layout) .fi-input-wrp {
+        min-height: 2.5rem;
+    }
+
+    body.fi-body:has(.fi-simple-layout) .fi-btn.fi-size-md {
+        min-height: 2.5rem;
+        padding-block: 0.45rem;
+    }
+}
+
+@media (max-width: 480px) {
+    body.fi-body:has(.fi-simple-layout) .fi-simple-main {
+        padding: 1.75rem 1.25rem !important;
+        border-radius: 1.15rem !important;
+    }
+
+    body.fi-body:has(.fi-simple-layout) .fi-simple-header-heading,
+    body.fi-body:has(.fi-simple-layout) .fi-header-heading,
+    body.fi-body:has(.fi-simple-layout) h1 {
+        font-size: 1.55rem !important;
+    }
+}
+
+/* 登录页中英文切换 */
+body.fi-body:has(.fi-simple-layout) .fi-simple-layout {
+    position: relative;
+}
+
+body.fi-body:has(.fi-simple-layout) .jalen-locale-switcher {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
+    padding: 0.15rem;
+    border-radius: 9999px;
+    background: color-mix(in oklab, var(--gray-950, #1c1917) 5%, transparent);
+}
+
+body.fi-body:has(.fi-simple-layout) .jalen-locale-switcher--auth {
+    position: absolute;
+    top: 0.85rem;
+    inset-inline-end: 0.85rem;
+    z-index: 20;
+}
+
+body.fi-body:has(.fi-simple-layout) .jalen-locale-switcher__form {
+    margin: 0;
+}
+
+body.fi-body:has(.fi-simple-layout) .jalen-locale-switcher__btn {
+    border: 0;
+    border-radius: 9999px;
+    padding: 0.3rem 0.7rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+    color: var(--auth-muted, var(--gray-600));
+    background: transparent;
+    cursor: pointer;
+}
+
+body.fi-body:has(.fi-simple-layout) .jalen-locale-switcher__btn:hover {
+    color: var(--auth-ink, var(--gray-950));
+    background: color-mix(in oklab, var(--gray-950, #1c1917) 6%, transparent);
+}
+
+body.fi-body:has(.fi-simple-layout) .jalen-locale-switcher__btn.is-active {
+    color: var(--primary-700, #0f766e);
+    background: #fff;
+    box-shadow: 0 1px 2px color-mix(in oklab, var(--gray-950, #1c1917) 8%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.fi-body:has(.fi-simple-layout)::before,
+    body.fi-body:has(.fi-simple-layout)::after,
+    body.fi-body:has(.fi-simple-layout) .fi-simple-main,
+    body.fi-body:has(.fi-simple-layout) .fi-logo,
+    body.fi-body:has(.fi-simple-layout) .fi-btn,
+    body.fi-body:has(.fi-simple-layout) .auth-captcha-img {
+        animation: none !important;
+        transition: none !important;
+    }
+}

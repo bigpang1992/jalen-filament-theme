@@ -7,6 +7,9 @@ namespace Jalen\FilamentTheme\Support;
  */
 final class EnsuresPublicAssets
 {
+    /** 同进程内已做过 mtime 短路扫描则跳过（artisan serve worker / php-fpm 复用）。 */
+    private static bool $syncedThisProcess = false;
+
     /**
      * 包内 resources 相对路径 => public 相对路径。
      * apexcharts 源文件可以不存在，校验时跳过。
@@ -17,8 +20,11 @@ final class EnsuresPublicAssets
     {
         return [
             'css/jalen-style.css' => 'css/filament/jalen-style.css',
+            'css/jalen-image-upload.css' => 'css/filament/jalen-image-upload.css',
+            'css/jalen-soft-compact.css' => 'css/filament/jalen-soft-compact.css',
             'css/jalen-catalog.css' => 'css/filament/jalen-catalog.css',
             'css/admin-login-jalen.css' => 'css/filament/admin-login-jalen.css',
+            'css/admin-login-soft-compact.css' => 'css/filament/admin-login-soft-compact.css',
             'css/admin-dashboard-jalen.css' => 'css/filament/admin-dashboard-jalen.css',
             'css/admin-layout-jalen.css' => 'css/filament/admin-layout-jalen.css',
             'css/filament-docs.css' => 'css/filament/filament-docs.css',
@@ -64,6 +70,10 @@ final class EnsuresPublicAssets
      */
     public static function sync(): array
     {
+        if (self::$syncedThisProcess) {
+            return [];
+        }
+
         $copied = [];
 
         foreach (self::absoluteMap() as $from => $to) {
@@ -80,6 +90,8 @@ final class EnsuresPublicAssets
                 $copied[] = $to;
             }
         }
+
+        self::$syncedThisProcess = true;
 
         return $copied;
     }

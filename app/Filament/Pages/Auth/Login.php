@@ -7,15 +7,17 @@ use Jalen\FilamentTheme\Auth\Pages\UsernameLogin;
 
 class Login extends UsernameLogin
 {
+    protected static bool $isDiscovered = false;
+
     protected string $view = 'filament.pages.auth.login';
 
     public function getHeading(): string|Htmlable
     {
-        return 'Jalen Admin';
+        return 'Jalen';
     }
 
     public function getSubheading(): string|Htmlable|null
     {
-        return '管理后台';
+        return __('jalen-filament-theme::foundation.auth.subheading');
     }
 }

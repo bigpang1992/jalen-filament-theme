@@ -1,4 +1,7 @@
 ﻿@php
+    use Jalen\FilamentTheme\Foundation\Livewire\CatalogActionsDemo;
+    use Jalen\FilamentTheme\Foundation\Livewire\CatalogSchemaDemo;
+    use Jalen\FilamentTheme\Foundation\Livewire\UploadFieldDemo;
     use Jalen\FilamentTheme\Metrics\Examples\GoalCompletion;
     use Jalen\FilamentTheme\Metrics\Examples\NewDevices;
     use Jalen\FilamentTheme\Metrics\Examples\NewUsers;
@@ -11,7 +14,7 @@
 @endphp
 
 @switch($demo)
-    {{-- ===== 统计卡片 ===== --}}
+    {{-- ===== 统计卡片（真实 Metrics Livewire） ===== --}}
     @case('basic')
         @livewire(TotalUsers::class, [], key('demo-'.$demoKey))
         @break
@@ -34,39 +37,32 @@
         @livewire(TicketSupport::class, [], key('demo-'.$demoKey))
         @break
 
-    {{-- ===== 表单布局 ===== --}}
+    {{-- ===== 表单分区 / 控件（真实 Filament Schema） ===== --}}
     @case('form-block')
-        @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.form-block')
-        @break
     @case('form-column')
-        @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.form-column')
-        @break
     @case('form-row')
-        @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.form-row')
-        @break
     @case('form-tab')
-        @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.form-tab')
-        @break
     @case('form-wizard')
-        @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.form-wizard')
-        @break
-
-    {{-- ===== 表单控件 / 筛选 / 按钮 / 其余示意 ===== --}}
     @case('field-input')
     @case('field-textarea')
     @case('field-select')
     @case('field-toggle')
     @case('field-checkbox')
-    @case('field-upload')
-    @case('field-upload-gallery')
-    @case('field-select-resource')
-    @case('field-markdown')
-    @case('field-icon')
     @case('field-tags')
+    @case('field-icon')
     @case('field-listbox')
-    @case('filter-right')
-    @case('filter-panel')
-    @case('filter-selector')
+    @case('field-markdown')
+        @livewire(CatalogSchemaDemo::class, ['demo' => $demo], key('demo-'.$demoKey))
+        @break
+
+    @case('field-upload')
+        @livewire(UploadFieldDemo::class, ['variant' => UploadFieldDemo::VARIANT_COVER], key('demo-'.$demoKey))
+        @break
+    @case('field-upload-gallery')
+        @livewire(UploadFieldDemo::class, ['variant' => UploadFieldDemo::VARIANT_GALLERY], key('demo-'.$demoKey))
+        @break
+
+    {{-- ===== 按钮 / 通知 / 弹层（真实 Filament Action） ===== --}}
     @case('btn-primary')
     @case('btn-secondary')
     @case('btn-warning')
@@ -74,6 +70,17 @@
     @case('btn-success')
     @case('btn-outline')
     @case('btn-icon')
+    @case('notice-toast')
+    @case('overlay-modal')
+    @case('overlay-slideover')
+        @livewire(CatalogActionsDemo::class, ['demo' => $demo], key('demo-'.$demoKey))
+        @break
+
+    {{-- ===== Soft 静态示意（筛选 / 表格 / 导航 / 认证 / 仪表盘） ===== --}}
+    @case('field-select-resource')
+    @case('filter-right')
+    @case('filter-panel')
+    @case('filter-selector')
     @case('badge-status')
     @case('table-shell')
     @case('table-toolbar')
@@ -99,9 +106,6 @@
     @case('stack-note-codegen')
     @case('stack-note-pjax')
     @case('stack-note-multi-app')
-    @case('notice-toast')
-    @case('overlay-modal')
-    @case('overlay-slideover')
     @case('nav-sidebar')
     @case('nav-topbar')
     @case('auth-brand')

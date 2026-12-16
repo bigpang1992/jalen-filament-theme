@@ -27,15 +27,19 @@ class SiteSetting extends Model
 
   public static function current(): self
   {
-    if (! Schema::hasTable((new static())->getTable())) {
-      return new static();
-    }
+    // 同请求内 brandName/brandLogo/前台 View composer 会多次取站点设置；
+    // Schema::hasTable 走 information_schema，重复调用在 Windows/本地尤其贵。
+    return once(function (): self {
+      if (! Schema::hasTable((new static())->getTable())) {
+        return new static();
+      }
 
-    return static::query()->first() ?? new static();
+      return static::query()->first() ?? new static();
+    });
   }
 
   /** 后台品牌名：优先站点设置，否则回退应用名。 */
-  public function brandName(string $fallback = 'Jalen Admin'): string
+  public function brandName(string $fallback = 'Jalen'): string
   {
     return filled($this->site_name) ? (string) $this->site_name : $fallback;
   }

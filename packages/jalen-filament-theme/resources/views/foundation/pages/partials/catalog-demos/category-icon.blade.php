@@ -15,7 +15,7 @@
         default => ['M4 4h12v12H4z'],
     };
 @endphp
-<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     @foreach ($paths as $d)
         <path d="{{ $d }}" />
     @endforeach
