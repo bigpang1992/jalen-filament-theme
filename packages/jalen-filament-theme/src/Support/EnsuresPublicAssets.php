@@ -66,6 +66,18 @@ final class EnsuresPublicAssets
         return $map;
     }
 
+    /** jalen-foundation.auto_sync_assets：null = 非 production 开启。 */
+    public static function autoSyncEnabled(): bool
+    {
+        $configured = config('jalen-foundation.auto_sync_assets');
+
+        if ($configured === null || $configured === '') {
+            return ! app()->environment('production');
+        }
+
+        return filter_var($configured, FILTER_VALIDATE_BOOL);
+    }
+
     /**
      * @return list<string> 本次实际复制的目标路径
      */

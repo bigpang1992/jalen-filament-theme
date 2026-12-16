@@ -212,12 +212,16 @@
         registerAlpineData();
     }
 
-    // 预热：后台首屏就拉同源 ApexCharts，避免首张图竞态
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', function () {
+    // 预热只在页面确实有图表时做；本脚本全局加载，无条件预热会让每个后台页都拉 ~500KB 的 ApexCharts
+    function warmUpIfCharts() {
+        if (document.querySelector('[x-data*="jalenApexChart"]')) {
             loadApex().catch(function () {});
-        });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', warmUpIfCharts);
     } else {
-        loadApex().catch(function () {});
+        warmUpIfCharts();
     }
 })();

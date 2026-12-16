@@ -23,7 +23,6 @@ final class CatalogActionsDemo extends Component implements HasActions, HasSchem
     use InteractsWithActions;
     use InteractsWithSchemas;
 
-    /** @param  \Filament\Schemas\Schema  $schema */
     public function defaultForm(\Filament\Schemas\Schema $schema): \Filament\Schemas\Schema
     {
         return $schema;

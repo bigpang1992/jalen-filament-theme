@@ -278,6 +278,88 @@
     background: color-mix(in oklab, var(--gray-100) 80%, white);
 }
 
+.dark .fi-docs-empty,
+.dark .fi-docs-shell,
+.dark .fi-docs-sidebar,
+.dark .fi-docs-sidebar__head,
+.dark .fi-docs-toolbar {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.dark .fi-docs-empty,
+.dark .fi-docs-shell,
+.dark .fi-docs-article {
+    background: var(--gray-900);
+}
+
+.dark .fi-docs-sidebar,
+.dark .fi-docs-toolbar {
+    background: color-mix(in oklab, var(--gray-950) 55%, var(--gray-900));
+}
+
+.dark .fi-docs-search {
+    background: var(--gray-950);
+    border-color: rgb(255 255 255 / 0.12);
+}
+
+.dark .fi-docs-section > summary {
+    color: var(--gray-300);
+}
+
+.dark .fi-docs-section > summary:hover {
+    background: rgb(255 255 255 / 0.06);
+}
+
+.dark .fi-docs-section a {
+    color: var(--gray-300);
+}
+
+.dark .fi-docs-section a:hover,
+.dark .fi-docs-section a.is-active {
+    background: color-mix(in oklab, var(--primary-500) 18%, transparent);
+    color: var(--primary-300);
+}
+
+.dark .fi-docs-prose {
+    color: var(--gray-200);
+}
+
+.dark .fi-docs-prose h1,
+.dark .fi-docs-prose h2,
+.dark .fi-docs-prose h3,
+.dark .fi-docs-prose h4 {
+    color: white;
+}
+
+.dark .fi-docs-prose h2,
+.dark .fi-docs-prose th,
+.dark .fi-docs-prose td {
+    border-color: rgb(255 255 255 / 0.1);
+}
+
+.dark .fi-docs-prose a,
+.dark .fi-docs-toolbar a {
+    color: var(--primary-400);
+}
+
+.dark .fi-docs-prose code {
+    background: rgb(255 255 255 / 0.08);
+}
+
+.dark .fi-docs-prose pre {
+    background: var(--gray-950);
+    border: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.dark .fi-docs-prose blockquote {
+    background: color-mix(in oklab, var(--primary-500) 10%, transparent);
+    color: var(--gray-300);
+}
+
+.dark .fi-docs-prose th {
+    background: rgb(255 255 255 / 0.05);
+}
+
 @media (max-width: 960px) {
     .fi-docs-shell {
         grid-template-columns: 1fr;

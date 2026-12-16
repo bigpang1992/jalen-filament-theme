@@ -150,3 +150,78 @@
 .dark .jalen-paste-html__editor td {
     border-color: #2f3144;
 }
+
+/* 轻量只读数据表（AI 用量、运维状态等系统页） */
+.jalen-data-table {
+    overflow-x: auto;
+}
+
+.jalen-data-table table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+.jalen-data-table th,
+.jalen-data-table td {
+    padding: 0.4rem 0.75rem 0.4rem 0;
+    text-align: start;
+    vertical-align: top;
+    border-top: 1px solid var(--gray-100);
+}
+
+.jalen-data-table th {
+    border-top: 0;
+    font-weight: 600;
+    color: var(--gray-500);
+    white-space: nowrap;
+}
+
+.jalen-data-table td {
+    color: var(--gray-700);
+}
+
+.jalen-data-table code {
+    font-size: 0.8rem;
+    word-break: break-all;
+}
+
+.jalen-data-table__empty {
+    margin: 0;
+    font-size: 0.85rem;
+    color: var(--gray-500);
+}
+
+.dark .jalen-data-table th,
+.dark .jalen-data-table td {
+    border-color: rgb(255 255 255 / 0.06);
+}
+
+.dark .jalen-data-table td {
+    color: var(--gray-300);
+}
+
+.jalen-ops-pre {
+    margin: 0;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    background: var(--gray-950);
+    color: var(--gray-100);
+    font-size: 0.78rem;
+    line-height: 1.55;
+    white-space: pre;
+}
+
+/* 系统级「减少动态效果」：后台所有页面（含组件库 / 仪表盘 / 上传）统一收敛动画 */
+@media (prefers-reduced-motion: reduce) {
+    .fi-body *,
+    .fi-body *::before,
+    .fi-body *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
