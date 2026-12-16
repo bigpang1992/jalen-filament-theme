@@ -112,8 +112,10 @@ SECURITY_HSTS_ENABLED=true
 $PHP artisan migrate --force
 $PHP artisan filament:assets
 $PHP artisan vendor:publish --tag=jalen-assets --force
-$PHP artisan vendor:publish --tag=jalen-foundation-config --force
+# 仓库已自带 config/jalen-foundation.php 等；勿加 --force，否则会用包内默认覆盖本项目配置
+$PHP artisan vendor:publish --tag=jalen-foundation-config
 $PHP artisan storage:link
+$PHP artisan jalen:doctor   # 演示 APP_KEY / 初始口令 / 默认后台路径等在 production 下会 FAIL
 $PHP artisan optimize:clear
 $PHP artisan config:cache
 $PHP artisan route:cache
@@ -126,8 +128,10 @@ $PHP artisan filament:optimize
 ### 3.5 权限
 
 ```bash
+# 代码目录保持 root 属主，Web 用户只拿运行时目录的写权限
 chown -R www:www storage bootstrap/cache
 chmod -R 775 storage bootstrap/cache
+chown root:www .env
 chmod 640 .env
 chmod 755 update.sh
 ```
@@ -259,7 +263,9 @@ bash /update.sh
 bash /www/wwwroot/jalen-filament/update.sh
 ```
 
-脚本会：`fetch` + `reset --hard` → `composer install --no-dev` → 权限 → `migrate --force` → `filament:assets` + `jalen-assets` → `optimize` / `filament:optimize` → 重载 PHP-FPM/Nginx → HTTP 冒烟。
+脚本会：暂存 `.env` → `fetch` + `reset --hard` → 还原 `.env` → `composer install --no-dev` → 权限（仅 `storage`、`bootstrap/cache`、`public/uploads` 归 Web 用户，`.env` 为 `root:www 640`）→ `artisan down` + `migrate --force` → `filament:assets` + `jalen-assets` → `optimize` / `filament:optimize` → `artisan up` → 重载 PHP-FPM/Nginx → `jalen:doctor` + HTTP 冒烟。任一步失败时 trap 会还原 `.env` 并执行 `artisan up`。
+
+> 仓库刻意跟踪演示 `.env`，`git reset --hard` 本会用演示值覆盖生产配置；`git clean -e .env` 只对**未跟踪**文件生效，挡不住这一点，所以脚本在 reset 前后显式暂存/还原。请勿在生产目录裸跑 `git reset --hard`。
 
 日志默认：`/var/log/jalen-filament-update.log`。
 
@@ -276,7 +282,10 @@ mysqldump -u用户 -p --single-transaction 库名 | gzip > /backup/db-$(date +%F
 | 项 | 要求 |
 |----|------|
 | `APP_DEBUG` | `false` |
-| `APP_KEY` | 非演示值 |
+| `APP_KEY` | 非演示值（production 下仍是演示值时网站直接拒绝启动） |
+| `php artisan jalen:doctor` | 无 FAIL |
+| 两步验证 | 建议 `ADMIN_MFA_REQUIRED=true`，管理员在「个人资料」绑定 TOTP |
+| 演示模块 | 交付业务项目时 `JALEN_DEMO_MODULES=false` 或 `php artisan jalen:demo:strip --force` |
 | `ADMIN_PATH` | 已改 |
 | 管理员口令 | 已改（勿写回仓库） |
 | 站点根 | `public/` |
@@ -287,8 +296,9 @@ mysqldump -u用户 -p --single-transaction 库名 | gzip > /backup/db-$(date +%F
 冒烟：
 
 ```bash
-curl -s -o /dev/null -w "%{http_code}\n" https://域名/
-curl -s -o /dev/null -w "%{http_code}\n" https://域名/about
+curl -sL -o /dev/null -w "%{http_code}\n" https://域名/        # 302 → /{locale}
+curl -sL -o /dev/null -w "%{http_code}\n" https://域名/about
+curl -s -o /dev/null -w "%{http_code}\n" https://域名/sitemap.xml
 curl -s -o /dev/null -w "%{http_code}\n" https://域名/up
 curl -s -o /dev/null -w "%{http_code}\n" https://域名/$ADMIN_PATH/login
 curl -s -o /dev/null -w "%{http_code}\n" https://域名/css/filament/jalen-style.css
@@ -306,6 +316,8 @@ curl -s -o /dev/null -w "%{http_code}\n" https://域名/css/filament/jalen-style
 | 后台样式错乱 | `filament:assets` + `vendor:publish --tag=jalen-assets --force` |
 | 验证码不显示 | 装 `gd`；检查 captcha 配置 |
 | 找不到后台 | 不是 `/admin`，是 `/{ADMIN_PATH}` |
+| 忘记管理员口令 / 丢了 TOTP 手机 | `php artisan jalen:admin:reset-password admin [--disable-mfa]` |
+| 生产启动报「演示 APP_KEY」 | `php artisan key:generate --force` 后 `config:cache` |
 | Composer 报 PHP 过低 | 全程用 PHP 8.3 二进制，勿用系统 8.2 |
 | `artisan serve` 报 `config` 不存在 | `bootstrap/app.php` 里 `trustProxies` 须用 `env('TRUSTED_PROXIES')`，不可用 `config()` |
 
@@ -332,7 +344,7 @@ git reset --hard <上一稳定 commit>
 | `public/index.php`、`public/css/front.css` | clone 即有 |
 | `public/css/filament/*`、`public/js/filament/*` | **`filament:assets` + `jalen-assets`** |
 | `storage/`、`bootstrap/cache/` | 可写权限 |
-| `.env` | 生产自备；`git clean` 已排除 |
+| `.env` | 生产自备；仓库里的是演示值，`update.sh` 在 `reset --hard` 前后暂存/还原本机 `.env` |
 | `vendor/` | `composer install --no-dev` |
 | `update.sh` | 保持可执行 `755` |
 

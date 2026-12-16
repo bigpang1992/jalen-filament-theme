@@ -1,0 +1,45 @@
+# 更新记录
+
+格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。包 `jalen/filament-theme` 与 Starter 同仓发布，共用本文件。
+
+## [未发布]
+
+### 安全
+
+- 演示 Resource 全部接入 `HasResourcePermissions`；没写 `->authorize()` 的自定义 `Action` / `BulkAction` 默认要求 `update` 权限，堵住「只读角色能点表格自定义动作」的越权。
+- `APP_ENV=production` 且 `APP_KEY` 为空或仍是仓库演示值时拒绝启动；新增 `php artisan jalen:doctor` 上线自检。
+- 登录「失败后出验证码」改为按 IP + 用户名记在缓存（原先只在 session，丢 Cookie 即可绕过）；验证码图片路由按 IP 限流。
+- 后台 TOTP 两步验证（Filament 原生 `AppAuthentication` + 恢复码），`ADMIN_MFA_REQUIRED` 可强制。
+- VisualEdit 保存：声明的 HTML 字段与含标签的值统一过 `HtmlSanitizer`；500 不再把异常信息回传前端。
+- AI Base URL 防 SSRF：production 默认强制 HTTPS、禁止内网 / 保留地址 / localhost。
+- `BlockSuspiciousRequests` 改为按路径段 / 后缀匹配，默认不再误伤 curl、python-requests 等正常客户端（可用 `SECURITY_BLOCK_SCRIPT_UA` 打开）。
+- 后台增删改写审计日志（只记字段名）。
+- ≤200KB 的小图原样落盘前无损剥离 EXIF / GPS / 文本块；带旋转方向的 JPEG 改走重编码。
+
+### 新增
+
+- `php artisan jalen:admin:reset-password`、`php artisan jalen:demo:strip`。
+- 运维状态页（队列积压、失败任务、计划任务），权限 `ops.view`。
+- 站点设置：前台公告条、前台维护模式（管理员登录后仍可浏览）。
+- AI 设置页显示近 7 天调用量与最近记录（`foundation_ai_usage_logs`）。
+- 前台 canonical / hreflang / Open Graph，`/sitemap.xml`。
+- 权限点名称与分组走语言包，跟随后台语言切换；业务模块权限移到宿主 `permission_modules` / `AdminPermissions::registerModule()`。
+- 演示模块总开关 `JALEN_DEMO_MODULES`。
+- `JalenMiddleware::register()` 一行注册全部中间件。
+- 包内 `LICENSE`、本文件。
+
+### 变更
+
+- `update.sh`：`reset --hard` 前后暂存/还原 `.env`（仓库跟踪的演示 `.env` 不再覆盖生产配置）；只把 `storage`、`bootstrap/cache`、`public/uploads` 交给 Web 用户；迁移期间 `artisan down`，失败自动 `up`；冒烟加 `jalen:doctor`。
+- `composer run setup` 增加 `db:seed`（演示数据幂等），发布 `jalen-foundation-config` 不再 `--force` 覆盖本项目配置。
+- 生产默认关闭启动时静态资源自动同步（`JALEN_AUTO_SYNC_ASSETS`）。
+- ApexCharts 只在声明的页面（默认组件库）同步加载。
+- 欢迎页并入仪表盘，`/welcome` 302 到首页。
+- `alareqi/filament-tree` 改从 Packagist 安装，去掉 VCS 仓库源。
+- CI 增加 `composer validate`、`composer check-ai`、全量 Pint；`pint.json` 放宽 `types_spaces` 以兼容 Filament demo 风格。
+- 会员 Resource 默认不再硬编码 `App\Models\User`，宿主没有用户模型时不注册。
+
+### 修复
+
+- 前台 locale 302 导致的 CI 红（`ExampleTest` / `FrontPagesTest`）；编译后的 Blade 视图不再入库。
+- `filament-docs.css` 补暗色模式；后台与前台模板页支持 `prefers-reduced-motion`；`front-templates.css` 补 RTL。

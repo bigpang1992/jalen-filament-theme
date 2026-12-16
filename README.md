@@ -4,7 +4,25 @@
 
 主题与 Foundation 库代码在 [`packages/jalen-filament-theme/`](packages/jalen-filament-theme/)（Composer 包名 `jalen/filament-theme`）。仓库根目录是完整可运行的 Laravel 应用；克隆后按下文部署即可。
 
-> **演示 `.env` 刻意入库并保持 git 跟踪**（MySQL、`APP_KEY`、默认后台路径与管理员口令）。`.gitignore` **不**忽略根目录 `.env`。仅用于本地/演示；**上线必须**更换数据库口令、`APP_KEY`、管理员密码、`ADMIN_PATH` 等，勿把生产机密写回仓库。
+> **演示 `.env` 刻意入库并保持 git 跟踪**（MySQL、`APP_KEY`、默认后台路径与管理员口令）。`.gitignore` **不**忽略根目录 `.env`。仅用于本地/演示；**上线必须**更换数据库口令、`APP_KEY`、管理员密码、`ADMIN_PATH` 等，勿把生产机密写回仓库。`APP_ENV=production` 时若仍是演示 `APP_KEY`，网站会直接拒绝启动；上线前跑 `php artisan jalen:doctor`。
+
+## 能力总览
+
+| 模块 | 内容 |
+|------|------|
+| 主题 | Jalen 配色 / 按钮契约 / 表单与筛选布局 / 登录页插画与屏保 / 暗色 / `prefers-reduced-motion` |
+| RBAC | 管理员、角色、权限点（中英文名）、菜单；Resource 页面、内置动作与自定义 Action 统一按 `{模块}.view/create/update/delete` 鉴权 |
+| 账号安全 | username 登录、失败后图形验证码（按 IP + 用户名记在缓存）、双维度限流、初始口令强制改密、TOTP 两步验证 + 恢复码、IP 白名单 |
+| 审计 | 登录 / 限流 / 后台增删改（字段名，不含值）写 `storage/logs/security.log` |
+| 系统页 | 仪表盘、站点设置（Logo、前台公告条、前台维护模式）、安全概览、运维状态（队列 / 失败任务 / 计划任务）、AI 设置（BYOK + 7 天用量）、组件库、Filament 离线文档 |
+| 上传 | `ImageUpload` 缩略图卡 + 大图预览；>200KB 缩边转 webp，≤200KB 无损剥离 EXIF/GPS |
+| 前台 | 6 种语言（含 RTL）、canonical / hreflang / OG、`/sitemap.xml`、模板页、维护页；只用本地 CSS（CSP `'self'`） |
+| 演示模块 | 商店 / 人力资源 / 项目 / 博客（filamentphp/demo 精简版）；`JALEN_DEMO_MODULES=false` 隐藏，`php artisan jalen:demo:strip --force` 删代码 |
+| 运维命令 | `jalen:doctor`、`jalen:admin:reset-password`、`jalen:assets:check`、`filament:docs:sync` |
+
+截图说明：仓库不附截图文件（避免二进制膨胀）。本地 `composer run setup` 后打开 `/{ADMIN_PATH}` 即可看到同样界面；需要放进 PR / 文档时，建议截「登录页」「仪表盘」「组件库」「站点设置」四张，存到 `docs/images/`。
+
+更新记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
@@ -95,7 +113,7 @@ php artisan key:generate
 
 ### 安全与验证码（可选调参）
 
-包内已合并 `security`、`captcha` 配置；`composer run setup` 会发布 `config/jalen-foundation.php`、`config/security.php`、`config/captcha.php`（标签 `jalen-foundation-config`）。
+包内已合并 `security`、`captcha` 配置；仓库根已自带 `config/jalen-foundation.php`、`config/security.php`、`config/captcha.php`，`composer run setup` 只在缺失时发布（标签 `jalen-foundation-config`，不带 `--force`，不会覆盖本项目改过的配置）。
 
 | 变量 | 说明 |
 |------|------|
@@ -106,6 +124,13 @@ php artisan key:generate
 | `SECURITY_BLOCK_SUSPICIOUS` | 可疑请求拦截（中间件已接入） |
 | `TRUSTED_PROXIES` | 反代可信 IP：`*` 或逗号分隔；本地一般留空。生产只填真实反代，不要随意 `*` |
 | `SECURITY_FORCE_INITIAL_PASSWORD_CHANGE` | 未设置时，仅 `APP_ENV=production` 强制改掉开箱初始口令；`true` / `false` 可覆盖 |
+| `SECURITY_BLOCK_SCRIPT_UA` | `true` 时额外拦 curl / python-requests 等脚本 UA（默认只拦 sqlmap、nikto 等扫描器） |
+| `SECURITY_AUDIT_MODEL_CHANGES` | 后台增删改写审计日志（默认 `true`） |
+| `SECURITY_LIMIT_CAPTCHA_PER_MINUTE` | 验证码图片每 IP 每分钟上限（默认 30） |
+| `ADMIN_MFA_ENABLED` / `ADMIN_MFA_REQUIRED` | TOTP 两步验证：默认可选绑定；生产建议 `ADMIN_MFA_REQUIRED=true` |
+| `JALEN_AI_REQUIRE_HTTPS` / `JALEN_AI_ALLOW_PRIVATE_HOSTS` | AI Base URL 防 SSRF；留空时 production 强制 HTTPS 且禁内网地址，本地放开（便于 Ollama） |
+| `JALEN_AUTO_SYNC_ASSETS` | 启动时同步包内静态资源到 `public/`；留空时仅非 production 开启 |
+| `JALEN_DEMO_MODULES` | 演示模块开关（默认 `true`） |
 
 **登录行为**：首次密码错误后，登录页会出现 **mews/captcha** 图形验证码。审计写入 `storage/logs/security.log`（`logging.channels.security`）。
 
@@ -124,9 +149,10 @@ composer run setup
 
 1. 若不存在 `.env`，从 `.env.example` 复制（**不会**自动生成 `APP_KEY`，无 key 时请手动 `php artisan key:generate`）
 2. `php artisan migrate --graceful` — 应用迁移 + 包内 Foundation 迁移（含管理员与 RBAC 基线）
-3. `php artisan filament:assets` — Filament 核心 CSS/JS 到 `public/`
-4. `php artisan vendor:publish --tag=jalen-assets --force` — Jalen 主题 CSS/JS/登录页资源等到 `public/`
-5. `php artisan vendor:publish --tag=jalen-foundation-config --force` — 发布 Foundation / 安全 / 验证码配置到 `config/`
+3. `php artisan db:seed --force` — 演示模块数据（商店 / 人力资源 / 项目 / 博客）；已有数据会跳过，`JALEN_DEMO_MODULES=false` 时不灌
+4. `php artisan filament:assets` — Filament 核心 CSS/JS 到 `public/`
+5. `php artisan vendor:publish --tag=jalen-assets --force` — Jalen 主题 CSS/JS/登录页资源等到 `public/`
+6. `php artisan vendor:publish --tag=jalen-foundation-config` — 缺失时发布 Foundation / 安全 / 验证码配置到 `config/`（不覆盖）
 
 分步执行时，按上表顺序运行相同命令即可。
 
@@ -201,7 +227,7 @@ exec /www/wwwroot/jalen-filament/update.sh "$@"
 bash /update.sh
 ```
 
-脚本会：`git fetch` + `reset --hard` → `composer install --no-dev` → 权限 → `migrate` → `filament:assets` + `jalen-assets` → 缓存优化 → 重载 PHP-FPM/Nginx → HTTP 冒烟。
+脚本会：暂存本机 `.env` → `git fetch` + `reset --hard` → 还原 `.env` → `composer install --no-dev` → 权限（只把 `storage` / `bootstrap/cache` 交给 Web 用户）→ `artisan down` + `migrate` → `filament:assets` + `jalen-assets` → 缓存优化 → `artisan up` → 重载 PHP-FPM/Nginx → `jalen:doctor` + HTTP 冒烟。细节见 [`docs/deployment.md`](docs/deployment.md)。
 
 ### 要点摘要
 
@@ -220,7 +246,9 @@ bash /update.sh
 
 | 现象 | 处理 |
 |------|------|
-| 管理员密码明明正确却登录失败 | `JALEN_FOUNDATION_ADMIN_PASSWORD` **仅在首次创建用户时生效**；库里已有 `admin` 时需后台改密、或跑 migrate 自愈（旧演示口令）、或手动重置；勿沿用带 `#` 的旧文档口令 |
+| 管理员密码明明正确却登录失败 | `JALEN_FOUNDATION_ADMIN_PASSWORD` **仅在首次创建用户时生效**；库里已有 `admin` 时用 `php artisan jalen:admin:reset-password admin` 重置（不带 `--password` 会生成随机强口令）；勿沿用带 `#` 的旧文档口令 |
+| 丢了两步验证手机且无恢复码 | `php artisan jalen:admin:reset-password admin --disable-mfa` |
+| 交付业务项目，不要演示模块 | `.env` 设 `JALEN_DEMO_MODULES=false`（只隐藏），或 `php artisan jalen:demo:strip`（预览）→ `--force`（删代码） |
 | 验证码不显示或报错 | 安装并启用 PHP **gd** 扩展；`CAPTCHA_DISABLE=false` 时首次输错密码后会显示验证码 |
 | `php artisan migrate` 失败 | 确认 MySQL 已启动、`DB_*` 正确、库已创建、账号有权限；字符集建议 `utf8mb4` |
 | SQLSTATE 连接拒绝 / Access denied | 核对 `DB_HOST`（Docker/远程勿写错）、防火墙、用户 host（`'user'@'%'` vs `'user'@'127.0.0.1'`） |
@@ -297,7 +325,7 @@ php artisan storage:link
 只要主题、不要 Foundation 时，到此即可，并在 Panel 上注册插件（**不要**调用 `withFoundation()`）。需要仪表盘 / RBAC / 系统页时再发布配置并迁移：
 
 ```bash
-php artisan vendor:publish --tag=jalen-foundation-config --force
+php artisan vendor:publish --tag=jalen-foundation-config
 php artisan migrate
 ```
 
@@ -350,25 +378,24 @@ $panel
 
 #### 3. 必须有的中间件（`bootstrap/app.php`）
 
-包不会改宿主的 `bootstrap/app.php`。与本仓库一致，在 `withMiddleware` 中挂上：
+包不会改宿主的 `bootstrap/app.php`。与本仓库一致，在 `withMiddleware` 中一行注册：
 
 ```php
-use Jalen\FilamentTheme\Http\Middleware\BlockSuspiciousRequests;
-use Jalen\FilamentTheme\Http\Middleware\ClarifyLivewireUploadErrors;
-use Jalen\FilamentTheme\Http\Middleware\GuardAdminAccess;
-use Jalen\FilamentTheme\Http\Middleware\SecurityHeaders;
+use Jalen\FilamentTheme\Http\JalenMiddleware;
 
-$middleware->append(SecurityHeaders::class);
-$middleware->append(GuardAdminAccess::class);
-$middleware->prependToGroup('web', BlockSuspiciousRequests::class);
-$middleware->prependToGroup('web', ClarifyLivewireUploadErrors::class);
+->withMiddleware(function (Middleware $middleware): void {
+    JalenMiddleware::register($middleware);
+})
 ```
+
+等价于：按 `TRUSTED_PROXIES` 设置可信代理、全局追加 `SecurityHeaders` / `GuardAdminAccess`、`web` 组前置 `ThrottleCaptchaRequests` / `BlockSuspiciousRequests` / `ClarifyLivewireUploadErrors`。
 
 | 中间件 | 作用 |
 |--------|------|
 | `SecurityHeaders` | 安全响应头（全局） |
 | `GuardAdminAccess` | `ADMIN_ALLOWED_IPS` 为空则放行；有白名单时拦后台与对应 Livewire 请求（全局） |
-| `BlockSuspiciousRequests` | 可疑路径拦截（`web` 组） |
+| `ThrottleCaptchaRequests` | 验证码图片按 IP 限流（`web` 组） |
+| `BlockSuspiciousRequests` | 可疑路径（按路径段 / 后缀匹配）与扫描器 UA 拦截（`web` 组）；额外路径走 `security.block.extra_paths` |
 | `ClarifyLivewireUploadErrors` | 把 PHP 上传错误转成可读 422（`web` 组，覆盖 Livewire 上传路由） |
 
 Panel 仍使用 Filament 自己的中间件栈（`EncryptCookies`、`StartSession`、`VerifyCsrfToken`、`Authenticate` 等）。主题会往面板栈追加 `NormalizeFilamentAssetPaths`，宿主不用再注册。Filament Panel 走面板栈；上表里挂在 `web` 组的两条作用在 `web` 路由（含 Livewire 上传）。
@@ -409,7 +436,9 @@ vendor/bin/phpunit
 
 `phpunit.xml` 把测试库固定为 **sqlite `:memory:`**（`DB_CONNECTION` / `DB_DATABASE` 使用 `force`，覆盖已入库演示 `.env` 里的 MySQL）。迁移使用 Laravel Schema Builder，没有 MySQL 专有 SQL；表/列 `comment` 和 `after()` 在 SQLite 语法层会被忽略，所以 PHPUnit 不必另起 MySQL。覆盖率 source 包含 `app/` 与 `packages/jalen-filament-theme/src`。本地与生产默认连接仍是 MySQL。
 
-GitHub Actions（`.github/workflows/ci.yml`）使用 PHP 8.3：`composer install`、`vendor/bin/pint --test tests`、`php -l`、`vendor/bin/phpunit`。
+GitHub Actions（`.github/workflows/ci.yml`）使用 PHP 8.3：`composer install`、`composer validate`、`composer check-ai`、`vendor/bin/pint --test`（app + 包 src，再加 tests/routes/config/database）、`php -l`、`vendor/bin/phpunit`。
+
+测试覆盖：前台多语言 / SEO / sitemap / 公告与维护页、演示 Resource 越权回归（`tests/Feature/Demo`，`jalen:demo:strip` 会一并删除）、HtmlSanitizer、IP 白名单、初始口令强制改密、登录验证码与限流、可疑请求拦截、验证码限流、AI Base URL 防 SSRF、演示 APP_KEY、图片元数据剥离。
 
 ### 可选：SQLite（非默认）
 
