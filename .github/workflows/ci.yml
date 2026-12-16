@@ -28,10 +28,17 @@ jobs:
           DB_CONNECTION: sqlite
           DB_DATABASE: ":memory:"
 
-      # 全库 pint --test 未作为门禁：现有包内源码缩进不统一，整库检查会失败。
-      # laravel/pint 已在 require-dev；这里只检查 tests/。语法另用 php -l。
-      - name: Pint (tests)
-        run: vendor/bin/pint --test tests
+      - name: composer validate
+        run: composer validate --no-check-publish
+
+      - name: AI 规则镜像一致
+        run: composer check-ai
+
+      # pint.json 已按现有缩进风格放宽规则；默认路径为 app + 包 src
+      - name: Pint
+        run: |
+          vendor/bin/pint --test
+          vendor/bin/pint --test tests routes config database
 
       - name: PHP syntax
         run: |

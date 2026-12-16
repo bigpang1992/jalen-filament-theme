@@ -19,10 +19,6 @@
             "options": {
                 "symlink": true
             }
-        },
-        {
-            "type": "vcs",
-            "url": "https://github.com/aymanalareqi/filament-tree.git"
         }
     ],
     "require": {
@@ -40,6 +36,8 @@
         "fakerphp/faker": "^1.23",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.13",
+        "mockery/mockery": "^1.6",
+        "nunomaduro/collision": "^8.6",
         "phpunit/phpunit": "^11.5.3"
     },
     "autoload": {
@@ -71,14 +69,15 @@
             "@php artisan migrate --graceful --ansi",
             "@php artisan filament:assets --ansi",
             "@php artisan vendor:publish --tag=jalen-assets --ansi --force",
-            "@php artisan vendor:publish --tag=jalen-foundation-config --ansi --force"
+            "@php artisan vendor:publish --tag=jalen-foundation-config --ansi"
         ],
         "setup": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan migrate --graceful --ansi",
+            "@php artisan db:seed --force --ansi",
             "@php artisan filament:assets --ansi",
             "@php artisan vendor:publish --tag=jalen-assets --force --ansi",
-            "@php artisan vendor:publish --tag=jalen-foundation-config --force --ansi"
+            "@php artisan vendor:publish --tag=jalen-foundation-config --ansi"
         ],
         "lint": "@php vendor/bin/pint --test",
         "check-assets": "@php scripts/check-jalen-assets.php",
