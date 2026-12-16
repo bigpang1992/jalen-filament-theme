@@ -2,26 +2,75 @@
 
 namespace Tests\Feature;
 
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Once;
+use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 use Tests\TestCase;
 
 class FrontPagesTest extends TestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
+    use RefreshDatabase;
 
-        // 前台 View composer 读 SiteSetting；sqlite :memory: 需先迁移。
-        Artisan::call('migrate', ['--force' => true]);
+    public function test_root_redirects_to_locale_prefix(): void
+    {
+        $this->withHeader('Accept-Language', 'zh-CN,zh;q=0.9')->get('/')->assertRedirect('/zh_CN');
+    }
+
+    public function test_root_respects_accept_language(): void
+    {
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')
+            ->get('/')
+            ->assertRedirect('/en');
     }
 
     public function test_home_returns_ok(): void
     {
-        $this->get('/')->assertStatus(200);
+        $this->get('/zh_CN')
+            ->assertOk()
+            ->assertSee('css/front.css', false)
+            ->assertDontSee('cdn.tailwindcss.com', false)
+            ->assertDontSee('fonts.googleapis.com', false);
     }
 
     public function test_about_returns_ok(): void
     {
-        $this->get('/about')->assertStatus(200);
+        $this->get('/zh_CN/about')->assertOk();
+        $this->get('/en/about')->assertOk();
+    }
+
+    public function test_rtl_locale_sets_dir(): void
+    {
+        $this->get('/ar')->assertOk()->assertSee('dir="rtl"', false);
+    }
+
+    public function test_layout_has_canonical_hreflang_and_og(): void
+    {
+        $this->get('/en/about')
+            ->assertOk()
+            ->assertSee('<link rel="canonical" href="'.url('/en/about').'">', false)
+            ->assertSee('hreflang="x-default"', false)
+            ->assertSee('href="'.url('/zh_CN/about').'"', false)
+            ->assertSee('property="og:title"', false);
+    }
+
+    public function test_sitemap_lists_localized_pages(): void
+    {
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
+            ->assertSee('<loc>'.url('/en/about').'</loc>', false)
+            ->assertSee('xhtml:link rel="alternate"', false);
+    }
+
+    public function test_announcement_bar_and_maintenance_mode(): void
+    {
+        $site = SiteSetting::query()->create(['announcement' => '今晚 22 点升级']);
+        Once::flush();
+        $this->get('/zh_CN')->assertOk()->assertSee('今晚 22 点升级');
+
+        $site->update(['front_maintenance' => true, 'maintenance_message' => '维护中，稍后再来']);
+        Once::flush();
+
+        $this->get('/zh_CN/about')->assertStatus(503)->assertSee('维护中，稍后再来');
     }
 }
