@@ -29,6 +29,7 @@ php artisan storage:link
 | 资源 | public 路径 |
 |------|-------------|
 | 主题壳 | `css/filament/jalen-style.css` |
+| 图标选择 / TreeSelect | `css/filament/jalen-form-pickers.css`（SoftCompact 也注入） |
 | 登录页 | `css/filament/admin-login-jalen.css` |
 | 登录屏保 | `js/filament/admin-login-screensaver.js` |
 | 文档页 | `css/filament/filament-docs.css` |

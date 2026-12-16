@@ -2,11 +2,7 @@
     @php
         $categories = $this->getCategories();
         $featureTotal = collect($categories)->sum(fn ($c) => count($c['features']));
-        $cssPath = public_path('css/filament/features-overview.css');
-        $cssHref = asset('css/filament/features-overview.css') . (is_file($cssPath) ? '?v=' . filemtime($cssPath) : '');
     @endphp
-
-    <link rel="stylesheet" href="{{ $cssHref }}" data-jalen-style="features-overview">
 
     <div class="fo-root">
         <div class="fo-header">

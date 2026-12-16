@@ -27,6 +27,8 @@
 | `filament-jalen-foundation` | Panel、登录、上传压缩、文档页 |
 | `front-blade` | 公共前台 Blade |
 
+后台运行时 AI 文案（BYOK）：[`docs/ai-admin.md`](docs/ai-admin.md)（`packages/.../src/Ai/` + AI 设置页）。
+
 技能（`.cursor/skills/`，各工具同名镜像）：
 
 | 技能 | 何时用 |
@@ -68,3 +70,4 @@ php artisan serve --host=127.0.0.1 --port=8002
 5. 演示 `.env` 入库是刻意政策；历史曾短暂取消跟踪，现已恢复，勿再删跟踪。
 6. **CSP 默认禁止外链 CSS/JS/字体**：不要用 `cdn.tailwindcss.com` / Google Fonts；前台样式写 `public/css/front.css`（`jf-`）。只 curl 200 不够，必须做样式视觉断言（见 `.cursor/rules/front-blade.mdc`）。
 7. 改 AI 规则/技能只动 `.cursor/`，再 `composer sync-ai`；勿手改 `.trae/` 等镜像目录（见 `docs/ai-tooling.md`）。
+8. **Filament Page/Widget 禁止顶层 `<link>` + UTF-8 BOM**：CSS 走 `HEAD_END` render hook；否则 Livewire morph 会掏空页面（组件库 metrics 黑屏）。详见 `.cursor/rules/filament-jalen-foundation.mdc`。

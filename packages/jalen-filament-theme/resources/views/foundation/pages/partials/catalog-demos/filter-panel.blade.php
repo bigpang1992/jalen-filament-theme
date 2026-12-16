@@ -1,4 +1,4 @@
-﻿<div class="jalen-catalog-live jalen-soft-filter-demo" aria-hidden="true">
+<div class="jalen-catalog-live jalen-soft-filter-demo" aria-hidden="true">
     <div class="jalen-soft-filter-demo__panel">
         <div class="jalen-soft-filter-demo__title">筛选条件</div>
         <div class="jalen-soft-filter-demo__field">关键词</div>

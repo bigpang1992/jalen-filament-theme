@@ -1,4 +1,4 @@
-﻿<div class="jalen-layout-demo jalen-layout-demo--tabs" aria-hidden="true">
+<div class="jalen-layout-demo jalen-layout-demo--tabs" aria-hidden="true">
     <div class="jalen-layout-tabs">
         <span class="is-active">基本</span>
         <span>SEO</span>

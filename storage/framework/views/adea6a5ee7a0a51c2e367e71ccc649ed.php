@@ -27,9 +27,9 @@
     </div>
 </section>
 
-<section class="jf-section" aria-labelledby="jf-aiwf-steps-title">
+<section class="jf-section jf-section--ink" aria-labelledby="jf-aiwf-steps-title">
     <div class="jf-container">
-        <div class="jf-section__head">
+        <div class="jf-section__head jf-section__head--wide">
             <h2 class="jf-section__title" id="jf-aiwf-steps-title"><?php echo e(__('front.ai.steps_title')); ?></h2>
             <p class="jf-section__lead"><?php echo e(__('front.ai.steps_lead')); ?></p>
         </div>
@@ -94,9 +94,9 @@
     </div>
 </section>
 
-<section class="jf-section" id="jf-aiwf-examples" aria-labelledby="jf-aiwf-ex-title">
+<section class="jf-section jf-section--ink" id="jf-aiwf-examples" aria-labelledby="jf-aiwf-ex-title">
     <div class="jf-container">
-        <div class="jf-section__head">
+        <div class="jf-section__head jf-section__head--wide">
             <h2 class="jf-section__title" id="jf-aiwf-ex-title"><?php echo e(__('front.ai.ex_title')); ?></h2>
             <p class="jf-section__lead"><?php echo e(__('front.ai.ex_lead')); ?></p>
         </div>
@@ -127,7 +127,7 @@
     </div>
 </section>
 
-<section class="jf-section jf-section--tight" aria-labelledby="jf-aiwf-src-title">
+<section class="jf-section jf-section--ink jf-section--tight" aria-labelledby="jf-aiwf-src-title">
     <div class="jf-container">
         <details class="jf-aiwf-src">
             <summary id="jf-aiwf-src-title"><?php echo e(__('front.ai.src_summary')); ?></summary>
@@ -138,7 +138,7 @@
 
 <section class="jf-cta" aria-labelledby="jf-aiwf-cta-title">
     <div class="jf-container jf-cta__inner">
-        <div>
+        <div class="jf-cta__copy">
             <h2 class="jf-cta__title" id="jf-aiwf-cta-title"><?php echo e(__('front.ai.cta_title')); ?></h2>
             <p class="jf-cta__text"><?php echo e(__('front.ai.cta_text')); ?></p>
         </div>

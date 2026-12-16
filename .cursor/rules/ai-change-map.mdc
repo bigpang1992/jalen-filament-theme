@@ -13,11 +13,14 @@ alwaysApply: true
 | 个人资料 / 自己的头像 | `app/Filament/Pages/Auth/EditProfile.php`；Panel `->profile(..., isSimple: false)` |
 | 管理员 CRUD 头像 | `packages/.../Resources/AdminUsers/AdminUserResource.php` |
 | 站点名 / 左上角 Logo | `SiteSettings` 表单 + `SiteSetting::brandLogoUrl()`；Panel `brandName`/`brandLogo` 闭包 |
+| 后台 AI 文案 / BYOK | `packages/.../src/Ai/`、`Foundation/Pages/AiSettings.php`；字段挂 `AiTextActions::attach`；说明 `docs/ai-admin.md` |
 | 图片上传 UI（JL-FIELD-UPLOAD） | `ImageUpload::style()` + `views/components/image-lightbox.blade.php`（主题已挂 BODY_END） |
 | 图片压缩 / 上传上限 | `Support/AdminUpload.php`、`Support/Image/*`；外层必须 `applyImageLimits` |
 | RBAC / 菜单 / 权限 | `packages/.../Foundation/` |
-| 仪表盘 | `Foundation/Pages/Dashboard.php` + `admin-dashboard-jalen.css` |
-| 离线 Filament 文档 | `docs/filament/5.x/` 默认是桩；全文 `filament:docs:sync`。后台 `FilamentDocs`；前台 `/docs` 是入口页 |
+| 仪表盘 | `Foundation/Pages/Dashboard.php` + `admin-dashboard-jalen.css`（HEAD_END scopes） |
+| 组件库样式 | `jalen-catalog.css` 由 `JalenStyleTheme::registerCatalogStylesRenderHook` 注入；**勿**写进 `component-library.blade.php` 顶层 |
+| 欢迎页功能总览样式 | `features-overview.css` 由 `AdminPanelProvider` HEAD_END（Dashboard/Welcome）；**勿**写进 Widget Blade 顶层 `<link>` |
+| 离线 Filament 文档 | `docs/filament/5.x/` 默认是桩；全文 `filament:docs:sync`。后台 `FilamentDocs` + HEAD_END `filament-docs.css`；前台 `/docs` 是入口页 |
 | 安全头 / IP 白名单 / 限流 / CSP | `config/security.php`、包内 `Http/Middleware/SecurityHeaders`、`bootstrap/app.php` |
 | 登录验证码 | `Auth/Pages/UsernameLogin.php`、`config/captcha.php`、`CAPTCHA_DISABLE` |
 | 公共前台 | `resources/views/front/`、`public/css/front.css`、`routes/web.php`；**禁止** Tailwind CDN / 未授权字体 CDN（见 `front-blade.mdc`） |

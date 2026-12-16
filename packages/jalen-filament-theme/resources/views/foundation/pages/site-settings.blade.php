@@ -1,8 +1,8 @@
 <x-filament-panels::page>
-    <form wire:submit="save" class="space-y-6">
+    <form wire:submit="save" class="jalen-settings-form">
         {{ $this->form }}
 
-        <div>
+        <div class="jalen-form-page-actions">
             <x-filament::button type="submit">
                 {{ __('jalen-filament-theme::foundation.site.save') }}
             </x-filament::button>

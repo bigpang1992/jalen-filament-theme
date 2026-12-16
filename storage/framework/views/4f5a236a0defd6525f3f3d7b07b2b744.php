@@ -8,9 +8,10 @@
 <?php $__env->startSection('content'); ?>
 <section class="jf-hero" aria-labelledby="jf-hero-title">
     <div class="jf-hero__glow" aria-hidden="true"></div>
+    <div class="jf-hero__mesh" aria-hidden="true"></div>
     <div class="jf-container jf-hero__grid">
         <div class="jf-hero__copy">
-            <p class="jf-hero__kicker"><?php echo e(__('front.home.kicker')); ?></p>
+            <p class="jf-hero__signal"><?php echo e(__('front.home.kicker')); ?></p>
             <h1 class="jf-hero__title" id="jf-hero-title"><?php echo e($siteName); ?></h1>
             <p class="jf-hero__lead"><?php echo e(__('front.home.lead')); ?></p>
             <div class="jf-hero__actions">
@@ -39,20 +40,22 @@
                     </div>
                 </div>
             </div>
-            <img
-                class="jf-hero__art"
-                src="<?php echo e(asset('images/admin-login/login_left.png')); ?>"
-                alt=""
-                width="420"
-                height="320"
-                loading="eager"
-                decoding="async"
-            >
+            <svg class="jf-hero__sketch" viewBox="0 0 280 180" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="18" y="28" width="96" height="68" rx="12" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="128" y="28" width="72" height="40" rx="10" stroke="currentColor" stroke-width="1.5"/>
+                <rect x="128" y="78" width="72" height="48" rx="10" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M66 96v36h48" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <circle cx="210" cy="48" r="10" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M210 58v34M198 72h24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+                <rect x="188" y="108" width="64" height="36" rx="10" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M18 148h244" stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5" opacity="0.55" stroke-linecap="round"/>
+                <circle cx="42" cy="22" r="5" fill="#3f7a66"/>
+            </svg>
         </div>
     </div>
 </section>
 
-<section class="jf-section jf-section--tight" aria-label="<?php echo e(__('front.home.keywords_label')); ?>">
+<section class="jf-rail" aria-label="<?php echo e(__('front.home.keywords_label')); ?>">
     <div class="jf-container">
         <ul class="jf-stack">
             <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = __('front.home.keywords'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $keyword): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
@@ -62,15 +65,15 @@
     </div>
 </section>
 
-<section class="jf-section" aria-labelledby="jf-cap-title">
+<section class="jf-section jf-section--paper" aria-labelledby="jf-cap-title">
     <div class="jf-container">
-        <div class="jf-section__head">
+        <div class="jf-section__head jf-section__head--wide">
             <h2 class="jf-section__title" id="jf-cap-title"><?php echo e(__('front.home.cap_title')); ?></h2>
             <p class="jf-section__lead"><?php echo e(__('front.home.cap_lead')); ?></p>
         </div>
 
-        <div class="jf-caps">
-            <article class="jf-cap">
+        <div class="jf-caps jf-caps--mosaic">
+            <article class="jf-cap jf-cap--featured">
                 <h3 class="jf-cap__title"><?php echo e(__('front.home.cap_1_title')); ?></h3>
                 <p class="jf-cap__text"><?php echo e(__('front.home.cap_1_text')); ?></p>
             </article>
@@ -82,7 +85,7 @@
                 <h3 class="jf-cap__title"><?php echo e(__('front.home.cap_3_title')); ?></h3>
                 <p class="jf-cap__text"><?php echo e(__('front.home.cap_3_text')); ?></p>
             </article>
-            <article class="jf-cap">
+            <article class="jf-cap jf-cap--wide">
                 <h3 class="jf-cap__title"><?php echo e(__('front.home.cap_4_title')); ?></h3>
                 <p class="jf-cap__text"><?php echo e(__('front.home.cap_4_text')); ?></p>
             </article>
@@ -90,9 +93,9 @@
     </div>
 </section>
 
-<section class="jf-section jf-section--ai" aria-labelledby="jf-ai-title">
+<section class="jf-section jf-section--ink" aria-labelledby="jf-ai-title">
     <div class="jf-container">
-        <div class="jf-section__head">
+        <div class="jf-section__head jf-section__head--wide">
             <h2 class="jf-section__title" id="jf-ai-title"><?php echo e(__('front.home.ai_title')); ?></h2>
             <p class="jf-section__lead"><?php echo e(__('front.home.ai_lead')); ?></p>
         </div>
@@ -128,14 +131,14 @@
     </div>
 </section>
 
-<section class="jf-section jf-section--muted" aria-labelledby="jf-flow-title">
+<section class="jf-section jf-section--paper" aria-labelledby="jf-flow-title">
     <div class="jf-container">
-        <div class="jf-section__head">
+        <div class="jf-section__head jf-section__head--wide">
             <h2 class="jf-section__title" id="jf-flow-title"><?php echo e(__('front.home.flow_title')); ?></h2>
             <p class="jf-section__lead"><?php echo e(__('front.home.flow_lead')); ?></p>
         </div>
 
-        <div class="jf-split">
+        <div class="jf-split jf-split--flow">
             <pre class="jf-code jf-code--panel">composer install
 composer run setup
 php artisan storage:link
@@ -165,9 +168,9 @@ php artisan serve --host=127.0.0.1 --port=8002</pre>
     </div>
 </section>
 
-<section class="jf-section" aria-labelledby="jf-bound-title">
+<section class="jf-section jf-section--bound" aria-labelledby="jf-bound-title">
     <div class="jf-container jf-bound">
-        <div>
+        <div class="jf-bound__intro">
             <h2 class="jf-section__title" id="jf-bound-title"><?php echo e(__('front.home.bound_title')); ?></h2>
             <p class="jf-section__lead"><?php echo e(__('front.home.bound_lead')); ?></p>
         </div>
@@ -186,7 +189,7 @@ php artisan serve --host=127.0.0.1 --port=8002</pre>
 
 <section class="jf-cta" aria-labelledby="jf-cta-title">
     <div class="jf-container jf-cta__inner">
-        <div>
+        <div class="jf-cta__copy">
             <h2 class="jf-cta__title" id="jf-cta-title"><?php echo e(__('front.home.cta_title')); ?></h2>
             <p class="jf-cta__text"><?php echo e(__('front.home.cta_text')); ?></p>
         </div>

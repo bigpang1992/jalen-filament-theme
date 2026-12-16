@@ -1,4 +1,4 @@
-﻿<div class="jalen-ui-demo jalen-ui-modal-stage" aria-hidden="true">
+<div class="jalen-ui-demo jalen-ui-modal-stage" aria-hidden="true">
     <div class="jalen-ui-modal">
         <div class="jalen-ui-modal-title">确认删除？</div>
         <p>删除后不可恢复，请确认。</p>

@@ -24,7 +24,14 @@
         x-data="{
             state: $wire.<?php echo e($applyStateBindingModifiers("\$entangle('{$statePath}')")); ?>,
             options: <?php echo \Illuminate\Support\Js::from($options)->toHtml() ?>,
-            expandedOptionValues: <?php echo \Illuminate\Support\Js::from(collect($options)->where('depth', 0)->pluck('value')->values())->toHtml() ?>,
+            // 默认展开全部有子节点的项，避免深层选项被折叠藏住
+            expandedOptionValues: <?php echo \Illuminate\Support\Js::from(
+                collect($options)
+                    ->filter(fn (array $option): bool => (bool) ($option['hasChildren'] ?? false))
+                    ->pluck('value')
+                    ->values()
+                    ->all()
+            )->toHtml() ?>,
             isOpen: false,
             search: '',
             panelStyle: '',
@@ -116,17 +123,33 @@
                 }
 
                 const rect = trigger.getBoundingClientRect()
-                const width = Math.max(rect.width, 240)
-                const left = Math.min(rect.left, window.innerWidth - width - 8)
-                const top = rect.bottom + 6
+                const gap = 6
+                const pad = 8
+                const width = Math.min(Math.max(rect.width, 320), window.innerWidth - pad * 2)
+                const left = Math.min(Math.max(pad, rect.left), window.innerWidth - width - pad)
 
-                this.panelStyle = [
+                const spaceBelow = window.innerHeight - rect.bottom - gap - pad
+                const spaceAbove = rect.top - gap - pad
+                const preferBelow = spaceBelow >= 220 || spaceBelow >= spaceAbove
+                const available = Math.max(160, preferBelow ? spaceBelow : spaceAbove)
+                // 搜索栏约占 3.25rem；树列表吃剩余高度
+                const treeMax = Math.max(140, Math.min(available - 56, Math.floor(window.innerHeight * 0.62)))
+
+                const styles = [
                     'position:fixed',
-                    `top:${Math.max(8, top)}px`,
-                    `left:${Math.max(8, left)}px`,
+                    `left:${left}px`,
                     `width:${width}px`,
                     'z-index:2100',
-                ].join(';')
+                    `--jalen-tree-select-max-h:${treeMax}px`,
+                ]
+
+                if (preferBelow) {
+                    styles.push(`top:${Math.max(pad, rect.bottom + gap)}px`)
+                } else {
+                    styles.push(`bottom:${Math.max(pad, window.innerHeight - rect.top + gap)}px`)
+                }
+
+                this.panelStyle = styles.join(';')
             },
 
             open() {
@@ -409,7 +432,11 @@
 <?php $component = $__componentOriginalbfc641e0710ce04e5fe02876ffc6f950; ?>
 <?php unset($__componentOriginalbfc641e0710ce04e5fe02876ffc6f950); ?>
 <?php endif; ?>
-                                <span class="jalen-tree-select__label" x-text="option.label"></span>
+                                <span
+                                    class="jalen-tree-select__label"
+                                    x-text="option.label"
+                                    x-bind:title="option.label"
+                                ></span>
                                 <?php if (isset($component)) { $__componentOriginalbfc641e0710ce04e5fe02876ffc6f950 = $component; } ?>
 <?php if (isset($attributes)) { $__attributesOriginalbfc641e0710ce04e5fe02876ffc6f950 = $attributes; } ?>
 <?php $component = Illuminate\View\AnonymousComponent::resolve(['view' => 'filament::components.icon','data' => ['icon' => 'heroicon-m-check','xShow' => 'String(option.value) === String(state)','class' => 'jalen-tree-select__check']] + (isset($attributes) && $attributes instanceof Illuminate\View\ComponentAttributeBag ? $attributes->all() : [])); ?>

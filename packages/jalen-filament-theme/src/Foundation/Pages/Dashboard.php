@@ -30,6 +30,13 @@ class Dashboard extends BaseDashboard
      */
     protected static string $routePath = 'system';
 
+    /**
+     * 与 App\Filament\Pages\Dashboard 的 class basename 都是 Dashboard，
+     * 若不设 slug，两者会抢同一路由名 filament.admin.pages.dashboard，
+     * 导致访问 /system 时侧栏「仪表盘」也被 routeIs 判为选中。
+     */
+    protected static ?string $slug = 'system';
+
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChartBar;
 
     protected static bool $shouldRegisterNavigation = false;

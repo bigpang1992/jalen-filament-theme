@@ -52,8 +52,12 @@ php scripts/sync-ai-tooling.php --check
 - 指令链默认读 `AGENTS.md`、`CLAUDE.md`
 - 技能优先 `.dsh/skills/`，其次 `.agents/skills/`
 
+## 后台运行时 AI（与编辑器无关）
+
+运营侧 BYOK 文案能力见 [`docs/ai-admin.md`](ai-admin.md)：AI 设置页 + 表单字段「生成 / 润色 / SEO / 翻译」。
+
 ## 不要做的事
 
 - 不要手改镜像目录里的规则/技能（文件头有生成标记）
-- 不要把真实生产密钥写进任何 AI 规则/技能
+- 不要把真实生产密钥写进任何 AI 规则/技能（含后台 AI 设置以外的仓库文件）
 - 不要为「兼容」再复制一套业务逻辑到 `app/`；边界仍按 `AGENTS.md` / 改动地图

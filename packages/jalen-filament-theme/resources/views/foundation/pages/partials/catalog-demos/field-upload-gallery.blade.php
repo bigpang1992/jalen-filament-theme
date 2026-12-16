@@ -1,4 +1,4 @@
-﻿@php
+@php
     use Jalen\FilamentTheme\Foundation\Livewire\UploadFieldDemo;
 @endphp
 

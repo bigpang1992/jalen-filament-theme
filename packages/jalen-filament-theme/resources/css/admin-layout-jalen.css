@@ -14,6 +14,34 @@
 }
 
 /*
+ * 表单底栏与上方内容拉开。
+ * SoftCompact 未打包 Tailwind space-y-*；自定义设置页勿再依赖 space-y-6。
+ */
+.jalen-settings-form {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+}
+
+.jalen-form-page-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding-top: 0.35rem;
+}
+
+.fi-sc-form {
+    gap: 1.75rem;
+}
+
+.fi-sc-form > .fi-grid:has(.fi-sc-actions),
+.fi-sc-form > .fi-sc-component:has(.fi-sc-actions) {
+    margin-top: 0.75rem;
+    padding-top: 0.35rem;
+}
+
+/*
  * 粘贴 HTML 编辑器（PasteHtmlEditor）
  * 尽量少覆盖内容内联样式，让 Word/网页粘贴结果接近原文。
  */

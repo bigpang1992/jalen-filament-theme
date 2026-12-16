@@ -1,4 +1,4 @@
-﻿@php
+@php
     $paths = match ($icon) {
         'metrics' => ['M3 17l4-5 3 3 5-7 2 2', 'M3 19h14'],
         'forms' => ['M4 5h12v3H4z', 'M4 10h12v3H4z', 'M4 15h8v3H4z'],

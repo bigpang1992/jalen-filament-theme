@@ -1,4 +1,4 @@
-﻿<div class="jalen-catalog-live jalen-soft-pager" aria-hidden="true">
+<div class="jalen-catalog-live jalen-soft-pager" aria-hidden="true">
     <span class="jalen-catalog-hint">共 128 条</span>
     <div class="jalen-soft-pager__pages">
         <span>‹</span>

@@ -1,4 +1,4 @@
-﻿<div class="jalen-catalog-live jalen-soft-table" aria-hidden="true">
+<div class="jalen-catalog-live jalen-soft-table" aria-hidden="true">
     <div class="jalen-soft-table__head">
         <span>名称</span><span>状态</span><span>操作</span>
     </div>

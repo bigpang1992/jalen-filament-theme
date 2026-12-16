@@ -184,6 +184,7 @@ return [
         'expense_details' => 'Expense details',
         'content' => 'Content',
         'image' => 'Image',
+        'seo' => 'SEO',
     ],
 
     'tabs' => [

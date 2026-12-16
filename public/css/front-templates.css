@@ -1,27 +1,56 @@
-/* 模板中心：视觉优先列表 + 可滚动成品预览（jf- 前缀，本地自包含） */
+/* 模板中心：Jalen 青绿墨青 · 柔圆角卡片 */
 
 .jf-tpl-hero {
-  padding: clamp(2.25rem, 5vw, 3.5rem) 0 1.25rem;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 0;
+  padding: clamp(3.75rem, 8vw, 5.75rem) 0 clamp(2.75rem, 5vw, 3.75rem);
+  color: var(--jf-ink-strong, #15241f);
+  background:
+    radial-gradient(ellipse 55% 55% at 90% 0%, rgba(63, 122, 102, 0.2), transparent 55%),
+    linear-gradient(165deg, #e4f0eb 0%, #f3f7f5 55%, #eef5f2 100%);
+  border-bottom: 1px solid rgba(63, 122, 102, 0.12);
+}
+
+.jf-tpl-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(63, 122, 102, 0.12), transparent 40%),
+    radial-gradient(circle at 15% 70%, rgba(50, 99, 85, 0.08), transparent 38%);
+  opacity: 1;
+  pointer-events: none;
+}
+
+.jf-tpl-hero .jf-container {
+  position: relative;
+  z-index: 1;
 }
 
 .jf-tpl-hero__title {
-  margin: 0 0 0.65rem;
+  margin: 0 0 1rem;
   font-family: var(--jf-display);
-  font-size: clamp(1.7rem, 3.5vw, 2.25rem);
-  letter-spacing: -0.02em;
-  line-height: 1.2;
+  font-size: clamp(2.5rem, 5.5vw, 3.75rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+  font-weight: 700;
+  text-wrap: balance;
+  color: var(--jf-ink-strong, #15241f);
+  text-shadow: none;
 }
 
 .jf-tpl-hero__lead {
   margin: 0;
   max-width: 44rem;
-  color: var(--jf-muted);
-  font-size: 1.05rem;
+  color: var(--jf-muted, #5f726a);
+  font-size: clamp(1.05rem, 2vw, 1.2rem);
+  line-height: 1.7;
 }
 
 .jf-tpl-steps {
   list-style: none;
-  margin: 1.25rem 0 0;
+  margin: 1.75rem 0 0;
   padding: 0;
   display: flex;
   flex-wrap: wrap;
@@ -29,21 +58,40 @@
 }
 
 .jf-tpl-steps li {
-  padding: 0.35rem 0.75rem;
-  border-radius: 999px;
-  border: 1px solid var(--jf-line);
-  background: var(--jf-surface);
-  color: var(--jf-muted);
-  font-size: 0.86rem;
-  font-weight: 600;
+  padding: 0.45rem 0.95rem;
+  border-radius: var(--jf-radius-pill, 999px);
+  border: 1px solid rgba(63, 122, 102, 0.16);
+  background: #fff;
+  color: var(--jf-teal-700, #274e44);
+  font-size: 0.92rem;
+  font-weight: 650;
+  box-shadow: 0 8px 24px rgba(18, 39, 34, 0.06);
+}
+
+.jf-tpl-steps a {
+  color: var(--jf-cocoa, #1c3a33);
+  text-decoration: none;
+  text-decoration-color: var(--jf-honey, #3f7a66);
+}
+
+.jf-tpl-steps a:hover {
+  color: var(--jf-ink-strong, #15241f);
+  text-decoration: underline;
+  text-decoration-color: var(--jf-honey, #3f7a66);
 }
 
 .jf-tpl-groups {
-  padding-bottom: 2.75rem;
+  padding: clamp(2.75rem, 6vw, 4rem) 0 3.5rem;
+  background: var(--jf-off-white, #f3f7f5);
+  color: var(--jf-paper-ink, #15241f);
 }
 
 .jf-tpl-group {
-  margin-top: 1.75rem;
+  margin-top: 2.25rem;
+}
+
+.jf-tpl-group:first-child {
+  margin-top: 0;
 }
 
 .jf-tpl-group__head {
@@ -51,46 +99,53 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin-bottom: 0.85rem;
-  padding-bottom: 0.45rem;
-  border-bottom: 1px solid var(--jf-line);
+  margin-bottom: 1.15rem;
+  padding-bottom: 0.65rem;
+  border-bottom: 1px solid var(--jf-bone, #c2d4cc);
 }
 
 .jf-tpl-group__title {
   margin: 0;
-  font-size: 1.2rem;
-  letter-spacing: -0.01em;
+  font-size: clamp(1.35rem, 2.4vw, 1.65rem);
+  letter-spacing: -0.025em;
+  font-weight: 700;
+  color: var(--jf-paper-ink, #15241f);
 }
 
 .jf-tpl-group__count {
-  color: var(--jf-muted);
-  font-size: 0.88rem;
-  font-weight: 600;
+  color: var(--jf-paper-muted, #5f726a);
+  font-size: 0.92rem;
+  font-weight: 650;
 }
 
 .jf-tpl-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.1rem;
+  background: transparent;
+  border: 0;
 }
 
 .jf-tpl-card {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  background: var(--jf-surface);
-  border: 1px solid var(--jf-line);
-  border-radius: var(--jf-radius);
-  box-shadow: var(--jf-shadow);
+  background: #fff;
+  border: 1px solid rgba(63, 122, 102, 0.12);
+  border-radius: var(--jf-radius, 14px);
+  box-shadow: 0 8px 24px rgba(18, 39, 34, 0.07);
   text-decoration: none;
   color: inherit;
-  transition: border-color 0.15s ease, transform 0.15s ease;
+  transition: background 180ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 180ms ease, transform 180ms ease, border-color 180ms ease;
 }
 
 .jf-tpl-card:hover {
-  border-color: #9eb0c0;
+  border-color: rgba(63, 122, 102, 0.28);
   color: inherit;
-  transform: translateY(-2px);
+  transform: translateY(-3px);
+  background: #fff;
+  box-shadow: 0 20px 44px rgba(18, 39, 34, 0.11);
+  text-decoration: none;
 }
 
 /* —— 列表迷你预览 —— */
@@ -200,7 +255,7 @@
 .jf-tpl-card__thumb--formal,
 .jf-tpl-card__thumb--ink {
   color: #e7e5e4;
-  background: linear-gradient(155deg, #071820, #0f4f4a);
+  background: linear-gradient(155deg, #0f1f1b, #1c3a33);
 }
 
 .jf-tpl-card__thumb--dark .jf-tpl-card__thumb-blocks > div,
@@ -266,16 +321,16 @@
 .jf-tpl-card__badge {
   display: inline-flex;
   padding: 0.2rem 0.55rem;
-  border-radius: 6px;
+  border-radius: var(--jf-radius, 2px);
   font-size: 0.75rem;
   font-weight: 700;
-  background: var(--jf-accent-soft);
-  color: var(--jf-accent);
+  background: rgba(63, 122, 102, 0.2);
+  color: var(--jf-cocoa, #1c3a33);
 }
 
 .jf-tpl-card__badge--dark,
 .jf-tpl-card__badge--formal,
-.jf-tpl-card__badge--ink { background: #e7e5e4; color: #1c1917; }
+.jf-tpl-card__badge--ink { background: #e7e5e4; color: #152923; }
 .jf-tpl-card__badge--light,
 .jf-tpl-card__badge--calm { background: #e0f2fe; color: #0369a1; }
 .jf-tpl-card__badge--warm,
@@ -284,14 +339,17 @@
 
 .jf-tpl-card__title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 1.12rem;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  color: var(--jf-paper-ink, #0a1620);
 }
 
 .jf-tpl-card__text {
   margin: 0;
   flex: 1;
-  color: var(--jf-muted);
-  font-size: 0.92rem;
+  color: var(--jf-paper-muted, #4a6470);
+  font-size: 0.95rem;
 }
 
 .jf-tpl-card__tags {
@@ -314,7 +372,10 @@
 .jf-tpl-card__go {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--jf-accent);
+  color: var(--jf-cocoa, #1c3a33);
+  text-decoration: underline;
+  text-decoration-color: var(--jf-honey, #3f7a66);
+  text-underline-offset: 0.18em;
 }
 
 /* —— 详情顶栏 —— */
@@ -342,7 +403,7 @@
   margin: 0;
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--jf-accent);
+  color: var(--jf-cocoa, #1c3a33);
   letter-spacing: 0.02em;
 }
 
@@ -373,10 +434,10 @@
 
 /* —— 浏览器框预览 —— */
 .jf-tpl-browser {
-  border: 1px solid var(--jf-line);
-  border-radius: 14px;
+  border: 1px solid var(--jf-bone, #c2d4cc);
+  border-radius: var(--jf-radius, 2px);
   overflow: hidden;
-  background: #0f172a;
+  background: var(--jf-stage, #0f1f1b);
   box-shadow: var(--jf-shadow);
   margin-bottom: 1.25rem;
 }
@@ -386,7 +447,7 @@
   align-items: center;
   gap: 0.75rem;
   padding: 0.55rem 0.75rem;
-  background: #1e293b;
+  background: var(--jf-stage-2, #152923);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
@@ -424,17 +485,17 @@
 .jf-tpl-browser__copy {
   flex: none;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--jf-radius-pill, 999px);
   padding: 0.35rem 0.7rem;
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  background: var(--jf-accent);
+  background: var(--jf-teal-500, #3f7a66);
   color: #fff;
 }
 
 .jf-tpl-browser__copy:hover {
-  background: #0b5f58;
+  background: #4a8f78;
 }
 
 .jf-tpl-preview {
@@ -952,7 +1013,7 @@
 }
 
 .jf-pv-layout--portfolio .jf-pv__blocks article:nth-child(2) .jf-pv__thumb {
-  background: linear-gradient(135deg, #0f766e, #5eead4);
+  background: linear-gradient(135deg, #1c3a33, #3f7a66);
 }
 
 .jf-pv-layout--portfolio .jf-pv__blocks article:nth-child(3) .jf-pv__thumb {
@@ -1056,7 +1117,7 @@
 
 .jf-pv--formal,
 .jf-pv--ink {
-  color: #1c1917;
+  color: #152923;
   background:
     radial-gradient(520px 220px at 8% 0%, rgba(28, 25, 23, 0.08), transparent 55%),
     #fafaf9;

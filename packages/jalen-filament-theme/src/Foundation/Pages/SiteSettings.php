@@ -12,6 +12,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
+use Jalen\FilamentTheme\Ai\Support\AiTextActions;
 use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
@@ -95,10 +96,14 @@ class SiteSettings extends Page
           ->schema([
             TextInput::make('phone')->label(__('jalen-filament-theme::foundation.site.phone'))->maxLength(50),
             TextInput::make('email')->label(__('jalen-filament-theme::foundation.site.email'))->email()->maxLength(255),
-            Textarea::make('contact_note')
-              ->label(__('jalen-filament-theme::foundation.site.contact_note'))
-              ->rows(3)
-              ->columnSpanFull(),
+            AiTextActions::attach(
+              Textarea::make('contact_note')
+                ->label(__('jalen-filament-theme::foundation.site.contact_note'))
+                ->rows(3)
+                ->columnSpanFull(),
+              ['generate', 'rewrite', 'translate'],
+              ['fieldKind' => 'note'],
+            ),
           ]),
       ])
       ->statePath('data');

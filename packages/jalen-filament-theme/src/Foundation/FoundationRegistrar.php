@@ -4,6 +4,7 @@ namespace Jalen\FilamentTheme\Foundation;
 
 use Filament\Navigation\NavigationBuilder;
 use Filament\Panel;
+use Jalen\FilamentTheme\Foundation\Pages\AiSettings;
 use Jalen\FilamentTheme\Foundation\Pages\ComponentLibrary;
 use Jalen\FilamentTheme\Foundation\Pages\Dashboard;
 use Jalen\FilamentTheme\Foundation\Pages\FilamentDocs;
@@ -41,6 +42,7 @@ final class FoundationRegistrar
     return [
       Dashboard::class,
       SiteSettings::class,
+      AiSettings::class,
       SecurityOverview::class,
       ComponentLibrary::class,
       FilamentDocs::class,

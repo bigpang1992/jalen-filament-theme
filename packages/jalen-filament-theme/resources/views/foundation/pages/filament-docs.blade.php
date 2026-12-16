@@ -1,9 +1,3 @@
-﻿@php
-    $docsCss = public_path('css/filament/filament-docs.css');
-    $docsCssHref = asset('css/filament/filament-docs.css').(is_file($docsCss) ? '?v='.filemtime($docsCss) : '');
-@endphp
-<link rel="stylesheet" href="{{ $docsCssHref }}" data-filament-docs="sheet">
-
 <x-filament-panels::page class="fi-docs-page">
     @if (! $this->isInstalled())
         <section class="fi-docs-empty">

@@ -1,4 +1,4 @@
-﻿<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
+<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
     <div class="jalen-icon-demo">
         <div class="jalen-icon-demo__control">
             <span class="jalen-icon-demo__preview">⌂</span>

@@ -78,5 +78,22 @@ AdminUpload::applyImageLimits(
 
 ## Filament 文档页
 
-- `FilamentDocs` 读 `docs/filament/5.x`；样式 `filament-docs.css`。
+- `FilamentDocs` 读 `docs/filament/5.x`；样式 `filament-docs.css`（`JalenStyleTheme` `HEAD_END` + `scopes: FilamentDocs`）。
 - 该目录默认是桩，可预览；全文：`php artisan filament:docs:sync`。前台 `/docs` 是 Starter 入口页（`front.docs`）。
+
+## Livewire / Filament Page·Widget 视图（防黑屏）
+
+**禁止**在 Filament `Page` / `Widget` Blade **顶层**写 `<link>` / 多根兄弟节点（`<link>` + 内容 + `</x-filament-panels::page>` 外的 `<script>`）。  
+Filament 5 下 Page 视图 HTML 常不在 Livewire `wire:id` 内；Livewire morph（如 `loadDemo`、`wire:model.live`）会把 `<link>` 当成根并**掏空主内容**（组件库 metrics 黑屏即此因）。
+
+**正确注入 CSS：**
+
+| 场景 | 做法 |
+|------|------|
+| 主题包页（组件库 / 文档 / 仪表盘） | `JalenStyleTheme` → `FilamentView::registerRenderHook(HEAD_END, …, scopes: XxxPage::class)` |
+| 应用壳 Widget（如 FeaturesOverview） | `AdminPanelProvider` → `$panel->renderHook(HEAD_END, …, scopes: [Dashboard::class, Welcome::class])` |
+| 前台 SSR | 布局 `@stack('head')`；子页 / include 用 `@push('head')` |
+
+**UTF-8 BOM：** Blade/PHP **禁止**带 `EF BB BF`。部分写入工具会加 BOM；写完后若首字节是 BOM 必须剥掉，否则 morph 同样易乱。
+
+**自检：** 改完含 Livewire 交互的 Page/Widget 后，触发一次重渲染（懒加载 / 搜索 / 下拉），确认主内容仍在、`<link data-*>` 只在 `<head>`。

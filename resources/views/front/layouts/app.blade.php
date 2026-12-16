@@ -33,15 +33,46 @@
                 <a class="jf-nav__link {{ request()->routeIs('front.docs') ? 'is-active' : '' }}" href="{{ route('front.docs') }}">{{ __('front.nav.docs') }}</a>
                 <a class="jf-nav__cta" href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
             </nav>
-            <div class="jf-locale" aria-label="{{ __('front.nav.locale') }}">
-                @foreach (FrontLocale::OPTIONS as $code => $label)
-                    @if ($code === $locale)
-                        <span class="jf-locale__item is-active" aria-current="true">{{ $label }}</span>
-                    @else
-                        <a class="jf-locale__item" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">{{ $label }}</a>
-                    @endif
-                @endforeach
-            </div>
+            <details class="jf-locale" data-jf-locale>
+                <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
+                    <span class="jf-locale__globe" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M3 12h18"/>
+                            <path d="M12 3a14 14 0 0 1 0 18"/>
+                            <path d="M12 3a14 14 0 0 0 0 18"/>
+                        </svg>
+                    </span>
+                    <span class="jf-locale__short">{{ FrontLocale::short($locale) }}</span>
+                    <span class="jf-locale__chevron" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 4.5 6 7.5 9 4.5"/>
+                        </svg>
+                    </span>
+                </summary>
+                <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
+                    @foreach (FrontLocale::OPTIONS as $code => $label)
+                        <li role="none">
+                            @if ($code === $locale)
+                                <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
+                                    <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
+                                    <span class="jf-locale__label">{{ $label }}</span>
+                                    <span class="jf-locale__check" aria-hidden="true">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M5 12.5 10 17.5 19 7"/>
+                                        </svg>
+                                    </span>
+                                </span>
+                            @else
+                                <a class="jf-locale__option" role="option" aria-selected="false" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">
+                                    <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
+                                    <span class="jf-locale__label">{{ $label }}</span>
+                                </a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </details>
         </div>
     </div>
 </header>
@@ -51,19 +82,38 @@
 </main>
 
 <footer class="jf-footer">
-    <div class="jf-container jf-footer__inner">
-        <p class="jf-footer__copy">&copy; {{ date('Y') }} {{ $siteName }}. {{ __('front.footer.license') }}</p>
-        <p class="jf-footer__links">
-            <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
-            <span aria-hidden="true">·</span>
-            <a href="{{ route('front.ai') }}">{{ __('front.nav.ai') }}</a>
-            <span aria-hidden="true">·</span>
-            <a href="{{ route('front.docs') }}">{{ __('front.footer.docs') }}</a>
-            <span aria-hidden="true">·</span>
-            <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
-        </p>
+    <div class="jf-container">
+        <div class="jf-footer__top">
+            <div class="jf-footer__brand">
+                <img class="jf-footer__mark" src="{{ $siteLogo }}" alt="" width="36" height="36">
+                <div>
+                    <p class="jf-footer__name">{{ $siteName }}</p>
+                    <p class="jf-footer__tag">Laravel 12 · Filament 5 · Agent-ready Starter</p>
+                </div>
+            </div>
+            <nav class="jf-footer__cols" aria-label="{{ __('front.nav.main') }}">
+                <div class="jf-footer__col">
+                    <p class="jf-footer__heading">{{ __('front.nav.templates') }}</p>
+                    <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
+                    <a href="{{ route('front.ai') }}">{{ __('front.nav.ai') }}</a>
+                </div>
+                <div class="jf-footer__col">
+                    <p class="jf-footer__heading">{{ __('front.nav.docs') }}</p>
+                    <a href="{{ route('front.docs') }}">{{ __('front.footer.docs') }}</a>
+                    <a href="{{ route('front.about') }}">{{ __('front.nav.about') }}</a>
+                </div>
+                <div class="jf-footer__col">
+                    <p class="jf-footer__heading">{{ __('front.nav.admin') }}</p>
+                    <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                </div>
+            </nav>
+        </div>
+        <div class="jf-footer__bottom">
+            <p class="jf-footer__copy">&copy; {{ date('Y') }} · {{ __('front.footer.license') }}</p>
+        </div>
     </div>
 </footer>
+<script src="{{ asset('js/front-locale.js') }}" defer></script>
 @stack('scripts')
 </body>
 </html>

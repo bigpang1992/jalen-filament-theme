@@ -46,6 +46,7 @@ final class AdminMenus
         'children' => [
           ['title' => '系统概览', 'icon' => 'heroicon-o-chart-bar', 'uri' => 'system', 'show' => 1],
           ['title' => '站点设置', 'icon' => 'heroicon-o-cog-6-tooth', 'uri' => 'settings', 'show' => 1],
+          ['title' => 'AI 设置', 'icon' => 'heroicon-o-sparkles', 'uri' => 'ai-settings', 'show' => 1],
           ['title' => '安全概览', 'icon' => 'heroicon-o-lock-closed', 'uri' => 'security-overview', 'show' => 1],
           ['title' => '组件库', 'icon' => 'heroicon-o-squares-plus', 'uri' => 'component-library', 'show' => 1],
           ['title' => 'Filament 文档', 'icon' => 'heroicon-o-book-open', 'uri' => 'filament-docs', 'show' => 1],

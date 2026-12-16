@@ -29,6 +29,16 @@ final class FrontLocale
         'ar' => 'العربية',
     ];
 
+    /** @var array<string, string> code => compact trigger label */
+    public const SHORT = [
+        'zh_CN' => '中文',
+        'en' => 'EN',
+        'es' => 'ES',
+        'fr' => 'FR',
+        'de' => 'DE',
+        'ar' => 'AR',
+    ];
+
     /** @var array<string, string> Accept-Language 前缀 => locale */
     private const ACCEPT_MAP = [
         'zh' => 'zh_CN',
@@ -86,6 +96,13 @@ final class FrontLocale
     public static function label(string $locale): string
     {
         return self::OPTIONS[self::normalize($locale)] ?? $locale;
+    }
+
+    public static function short(string $locale): string
+    {
+        $locale = self::normalize($locale);
+
+        return self::SHORT[$locale] ?? strtoupper(explode('_', $locale)[0] ?? $locale);
     }
 
     /**
@@ -178,7 +195,11 @@ final class FrontLocale
         if ($route !== null) {
             $name = $route->getName();
             if (is_string($name) && str_starts_with($name, 'front.')) {
-                $params = $route->parameters();
+                // 只用 URI 参数；避免 Route::view 的 view/data/status 默认值进查询串
+                $params = [];
+                foreach ($route->parameterNames() as $key) {
+                    $params[$key] = $route->parameter($key);
+                }
                 $params['locale'] = $locale;
 
                 return route($name, $params);

@@ -184,6 +184,7 @@ return [
         'expense_details' => '报销详情',
         'content' => '正文',
         'image' => '图片',
+        'seo' => 'SEO',
     ],
 
     'tabs' => [

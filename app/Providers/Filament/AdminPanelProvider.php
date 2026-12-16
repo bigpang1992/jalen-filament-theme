@@ -4,6 +4,8 @@ namespace App\Providers\Filament;
 
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
+use App\Filament\Pages\Dashboard as AppDashboard;
+use App\Filament\Pages\Welcome;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -11,6 +13,7 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -56,6 +59,21 @@ class AdminPanelProvider extends PanelProvider
             // Soft+Compact 主题内会 ->topbar(false) 并把搜索/通知/用户菜单放到侧栏；
             // 若改回 nativeAppearance()，此处 databaseNotifications() 仍启用顶栏铃铛。
             ->databaseNotifications()
+            // FeaturesOverview 样式走 HEAD（勿写进 Widget Blade 顶层 <link>，Livewire morph 会掏空）
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                function (): string {
+                    $absolute = public_path('css/filament/features-overview.css');
+                    if (! is_file($absolute)) {
+                        return '';
+                    }
+
+                    $href = asset('css/filament/features-overview.css').'?v='.filemtime($absolute);
+
+                    return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="features-overview">';
+                },
+                scopes: [AppDashboard::class, Welcome::class],
+            )
             ->plugin(
                 // Soft+Compact 自有主题（观感仿制）；回退官方默认改为 ->nativeAppearance()
                 JalenStyleTheme::make()

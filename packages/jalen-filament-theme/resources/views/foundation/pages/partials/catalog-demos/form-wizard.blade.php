@@ -1,4 +1,4 @@
-﻿<div class="jalen-layout-demo jalen-form-wizard-demo" aria-hidden="true">
+<div class="jalen-layout-demo jalen-form-wizard-demo" aria-hidden="true">
     <div class="jalen-wizard-steps">
         <span class="is-done">1 基本信息</span>
         <span class="is-active">2 封面</span>

@@ -27,6 +27,7 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/jalen-foundation.php', 'jalen-foundation');
+        $this->mergeConfigFrom(__DIR__.'/../config/jalen-ai.php', 'jalen-ai');
         $this->mergeConfigFrom(__DIR__.'/../config/security.php', 'security');
         $this->mergeConfigFrom(__DIR__.'/../config/captcha.php', 'captcha');
 
@@ -61,6 +62,7 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
 
         $this->publishes([
             __DIR__.'/../config/jalen-foundation.php' => config_path('jalen-foundation.php'),
+            __DIR__.'/../config/jalen-ai.php' => config_path('jalen-ai.php'),
             __DIR__.'/../config/security.php' => config_path('security.php'),
             __DIR__.'/../config/captcha.php' => config_path('captcha.php'),
         ], 'jalen-foundation-config');

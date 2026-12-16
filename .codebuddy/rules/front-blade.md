@@ -52,7 +52,7 @@ globs: "resources/views/front/**,public/css/front.css,public/js/**,routes/web.ph
 | 壳 | `@include('jalen-filament-theme::visual-edit.shell', ['saveUrl'=>..., 'hubUrl'=>..., 'seo'=>...])` |
 | DOM | `data-ve-edit` / `data-ve-label` / `data-ve-html="1"` |
 | 保存 | 继承 `VisualEdit\Http\SavesVisualEditPatches` + 实现 `VisualEditStore` |
-| 资源 | `public/css|js/filament/jalen-visual-edit.*`（CSP 本地，勿 CDN） |
+| 资源 | `public/css|js/filament/jalen-visual-edit.*`（CSP 本地，勿 CDN）；壳内用 `@push('head')` / `@push('scripts')`，**勿**在 include 顶层写裸 `<link>`/`<script>` |
 
 业务页负责：权限 slug、字段埋点、Store 白名单与落库/落 JSON。
 

@@ -29,7 +29,9 @@ use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Route;
+use Jalen\FilamentTheme\Foundation\Pages\ComponentLibrary;
 use Jalen\FilamentTheme\Foundation\Pages\Dashboard as FoundationDashboard;
+use Jalen\FilamentTheme\Foundation\Pages\FilamentDocs;
 use Jalen\FilamentTheme\Foundation\Support\AdminLocale;
 use Jalen\FilamentTheme\Http\Controllers\SwitchAdminLocaleController;
 use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
@@ -463,12 +465,16 @@ class JalenStyleTheme implements Plugin
 
         // Foundation 自定义仪表盘视图依赖 dash-*；官方风 / SoftCompact 也保留（仅 scopes 到该页）
         $this->registerDashboardStylesRenderHook($panel);
+        // 组件库 / 文档页 CSS 走 HEAD（勿写进 Page Blade 顶层 <link>，Livewire morph 会掏空内容）
+        $this->registerCatalogStylesRenderHook($panel);
+        $this->registerDocsStylesRenderHook($panel);
 
         // 布局边距 + PasteHtml 编辑器：功能向，官方风也保留
         $this->registerLayoutStylesRenderHook($panel);
         $this->registerMetricsScriptRenderHook($panel);
-        // SoftCompact / native 不挂 jalen-style；上传卡样式与 lightbox 始终配套注入
+        // SoftCompact / native 不挂 jalen-style；上传卡 / 图标选择 / TreeSelect 与 lightbox 始终配套注入
         $this->registerImageUploadStylesRenderHook($panel);
+        $this->registerFormPickersStylesRenderHook($panel);
         $this->registerImageLightboxRenderHook($panel);
     }
 
@@ -678,6 +684,56 @@ class JalenStyleTheme implements Plugin
         );
     }
 
+    /**
+     * 组件库目录页样式（仅 ComponentLibrary）。
+     */
+    protected function registerCatalogStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/jalen-catalog.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/jalen-catalog.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-catalog="sheet">';
+            },
+            scopes: ComponentLibrary::class,
+        );
+    }
+
+    /**
+     * 离线 Filament 文档页样式（仅 FilamentDocs）。
+     */
+    protected function registerDocsStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/filament-docs.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/filament-docs.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-filament-docs="sheet">';
+            },
+            scopes: FilamentDocs::class,
+        );
+    }
+
     public function boot(Panel $panel): void
     {
         $mode = $this->filtersDisplay;
@@ -827,6 +883,30 @@ class JalenStyleTheme implements Plugin
                 $href = asset('css/filament/jalen-image-upload.css').'?v='.filemtime($absolute);
 
                 return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="image-upload">';
+            }
+        );
+    }
+
+    /**
+     * JL-FIELD-ICON + TreeSelect：SoftCompact / native 不加载 jalen-style，须单独注入。
+     */
+    protected function registerFormPickersStylesRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('css/filament/jalen-form-pickers.css');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $href = asset('css/filament/jalen-form-pickers.css').'?v='.filemtime($absolute);
+
+                return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="form-pickers">';
             }
         );
     }

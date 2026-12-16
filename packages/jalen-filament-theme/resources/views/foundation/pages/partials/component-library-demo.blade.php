@@ -1,4 +1,4 @@
-﻿@php
+@php
     use Jalen\FilamentTheme\Foundation\Livewire\CatalogActionsDemo;
     use Jalen\FilamentTheme\Foundation\Livewire\CatalogSchemaDemo;
     use Jalen\FilamentTheme\Foundation\Livewire\UploadFieldDemo;

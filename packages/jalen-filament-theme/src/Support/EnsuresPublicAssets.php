@@ -21,6 +21,7 @@ final class EnsuresPublicAssets
         return [
             'css/jalen-style.css' => 'css/filament/jalen-style.css',
             'css/jalen-image-upload.css' => 'css/filament/jalen-image-upload.css',
+            'css/jalen-form-pickers.css' => 'css/filament/jalen-form-pickers.css',
             'css/jalen-soft-compact.css' => 'css/filament/jalen-soft-compact.css',
             'css/jalen-catalog.css' => 'css/filament/jalen-catalog.css',
             'css/admin-login-jalen.css' => 'css/filament/admin-login-jalen.css',

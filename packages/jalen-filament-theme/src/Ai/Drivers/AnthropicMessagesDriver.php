@@ -1,0 +1,98 @@
+<?php
+
+namespace Jalen\FilamentTheme\Ai\Drivers;
+
+use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Support\Facades\Http;
+use Jalen\FilamentTheme\Ai\Contracts\AiChatDriver;
+use Jalen\FilamentTheme\Ai\Models\AiSetting;
+use RuntimeException;
+
+/**
+ * Anthropic 原生 Messages API（与 OpenAI /chat/completions 不同）。
+ */
+final class AnthropicMessagesDriver implements AiChatDriver
+{
+    public function chat(AiSetting $settings, array $messages, ?float $temperature = 0.7): string
+    {
+        $system = '';
+        $converted = [];
+
+        foreach ($messages as $message) {
+            $role = (string) ($message['role'] ?? 'user');
+            $content = (string) ($message['content'] ?? '');
+
+            if ($role === 'system') {
+                $system = trim($system === '' ? $content : $system."\n\n".$content);
+
+                continue;
+            }
+
+            $converted[] = [
+                'role' => $role === 'assistant' ? 'assistant' : 'user',
+                'content' => $content,
+            ];
+        }
+
+        if ($converted === []) {
+            $converted[] = ['role' => 'user', 'content' => 'ping'];
+        }
+
+        $base = $settings->normalizedBaseUrl();
+        $url = str_ends_with($base, '/v1')
+            ? $base.'/messages'
+            : $base.'/v1/messages';
+
+        $timeout = max(5, (int) $settings->timeout);
+        $payload = [
+            'model' => $settings->model,
+            'max_tokens' => 2048,
+            'messages' => $converted,
+            'temperature' => $temperature,
+        ];
+
+        if ($system !== '') {
+            $payload['system'] = $system;
+        }
+
+        try {
+            $response = Http::withHeaders([
+                'x-api-key' => (string) $settings->apiKeyPlain(),
+                'anthropic-version' => '2023-06-01',
+            ])
+                ->acceptJson()
+                ->timeout($timeout)
+                ->post($url, $payload);
+        } catch (ConnectionException $e) {
+            throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.connection', [
+                'message' => $e->getMessage(),
+            ]), 0, $e);
+        }
+
+        if (! $response->successful()) {
+            throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.http', [
+                'status' => $response->status(),
+                'body' => mb_substr($response->body(), 0, 240),
+            ]));
+        }
+
+        $blocks = data_get($response->json(), 'content', []);
+        $text = '';
+
+        if (is_array($blocks)) {
+            foreach ($blocks as $block) {
+                if (($block['type'] ?? '') === 'text') {
+                    $text .= (string) ($block['text'] ?? '');
+                }
+            }
+        }
+
+        $text = trim($text);
+
+        if ($text === '') {
+            throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.empty'));
+        }
+
+        return $text;
+    }
+}

@@ -1,4 +1,4 @@
-﻿<div class="jalen-ui-demo jalen-ui-list" aria-hidden="true">
+<div class="jalen-ui-demo jalen-ui-list" aria-hidden="true">
     <div class="jalen-ui-list-row">
         <span class="jalen-ui-avatar">张</span>
         <span><b>探店：日内瓦表展</b><small>张三 · 03-12</small></span>

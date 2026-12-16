@@ -1,4 +1,4 @@
-﻿<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
+<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
     <div class="jalen-header-group-demo">
         <div class="jalen-header-group-demo__group">
             <div class="jalen-header-group-demo__title">编码与完整度</div>

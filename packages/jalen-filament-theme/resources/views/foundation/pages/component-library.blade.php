@@ -1,9 +1,3 @@
-﻿@php
-    $catalogCss = public_path('css/filament/jalen-catalog.css');
-    $catalogCssHref = asset('css/filament/jalen-catalog.css').(is_file($catalogCss) ? '?v='.filemtime($catalogCss) : '');
-@endphp
-<link rel="stylesheet" href="{{ $catalogCssHref }}" data-jalen-catalog="sheet">
-
 <x-filament-panels::page class="jalen-catalog-page">
     <div class="jalen-catalog">
         @if ($category === null)
@@ -114,44 +108,44 @@
             </div>
         @endif
     </div>
-</x-filament-panels::page>
 
-{{-- Filament 5：页面 HTML 不在 Page 的 wire:id 内，且 FilamentNotification.send() 的 window 事件进不了 #[On]；用 Livewire.dispatch --}}
-<script>
-    window.jalenCatalogCopy = window.jalenCatalogCopy || async function (text, title) {
-        const value = String(text ?? '');
-        const okTitle = title || '已复制';
-        const toast = (ok, body) => {
-            if (typeof Livewire === 'undefined' || typeof Livewire.dispatch !== 'function') {
-                return;
+    {{-- FilamentNotification.send() 的 window 事件进不了 #[On]；用 Livewire.dispatch --}}
+    <script>
+        window.jalenCatalogCopy = window.jalenCatalogCopy || async function (text, title) {
+            const value = String(text ?? '');
+            const okTitle = title || '已复制';
+            const toast = (ok, body) => {
+                if (typeof Livewire === 'undefined' || typeof Livewire.dispatch !== 'function') {
+                    return;
+                }
+                Livewire.dispatch('notificationSent', {
+                    notification: {
+                        id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()),
+                        title: ok ? okTitle : '复制失败',
+                        body: body,
+                        status: ok ? 'success' : 'danger',
+                        duration: ok ? 2000 : 3000,
+                    },
+                });
+            };
+            try {
+                if (navigator.clipboard?.writeText) {
+                    await navigator.clipboard.writeText(value);
+                } else {
+                    const ta = document.createElement('textarea');
+                    ta.value = value;
+                    ta.setAttribute('readonly', '');
+                    ta.style.position = 'fixed';
+                    ta.style.left = '-9999px';
+                    document.body.appendChild(ta);
+                    ta.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(ta);
+                }
+                toast(true, value);
+            } catch (e) {
+                toast(false, String(e?.message || e));
             }
-            Livewire.dispatch('notificationSent', {
-                notification: {
-                    id: (crypto.randomUUID && crypto.randomUUID()) || String(Date.now()),
-                    title: ok ? okTitle : '复制失败',
-                    body: body,
-                    status: ok ? 'success' : 'danger',
-                    duration: ok ? 2000 : 3000,
-                },
-            });
         };
-        try {
-            if (navigator.clipboard?.writeText) {
-                await navigator.clipboard.writeText(value);
-            } else {
-                const ta = document.createElement('textarea');
-                ta.value = value;
-                ta.setAttribute('readonly', '');
-                ta.style.position = 'fixed';
-                ta.style.left = '-9999px';
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-            }
-            toast(true, value);
-        } catch (e) {
-            toast(false, String(e?.message || e));
-        }
-    };
-</script>
+    </script>
+</x-filament-panels::page>

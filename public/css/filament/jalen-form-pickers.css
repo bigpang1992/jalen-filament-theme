@@ -1,0 +1,425 @@
+/*
+ * JL-FIELD-ICON + TreeSelect · SoftCompact / native / Dcat 共用（始终注入）。
+ * SoftCompact / native 不挂 jalen-style.css，故从该文件拆出。
+ * SoftCompact 优先 --primary-* / --jsc-radius-*，Dcat 回退 --jalen-*。
+ */
+
+/* -------------------------------------------------------------------------- */
+/* Icon picker（对齐 Dcat fontawesome-iconpicker）                              */
+/* -------------------------------------------------------------------------- */
+.jalen-icon-picker {
+    position: relative;
+    width: 100%;
+}
+
+.jalen-icon-picker__control {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: 2.25rem;
+    padding: 0.15rem 0.35rem 0.15rem 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 12%, transparent);
+    border-radius: var(--jsc-radius-field, 0.75rem);
+    background: var(--gray-100, #fff);
+    transition: border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.jalen-icon-picker__control:focus-within {
+    border-color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 22%, transparent);
+    background: #fff;
+}
+
+.jalen-icon-picker__preview {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    flex: none;
+    color: var(--gray-700, var(--jalen-graphite, #414750));
+}
+
+.jalen-icon-picker__preview:empty {
+    display: none;
+}
+
+.jalen-icon-picker__preview .fi-icon,
+.jalen-icon-picker__preview svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.jalen-icon-picker__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--gray-950, var(--jalen-ink, #252d37));
+}
+
+.jalen-icon-picker__clear,
+.jalen-icon-picker__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.65rem;
+    height: 1.65rem;
+    flex: none;
+    border: 0;
+    border-radius: var(--jsc-radius-xs, 0.375rem);
+    background: transparent;
+    color: var(--gray-500, var(--jalen-muted, #7c858e));
+    cursor: pointer;
+}
+
+.jalen-icon-picker__clear:hover,
+.jalen-icon-picker__toggle:hover {
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 10%, transparent);
+    color: var(--primary-600, var(--jalen-teal-600, #495abf));
+}
+
+.jalen-icon-picker__panel {
+    position: absolute;
+    z-index: 80;
+    top: calc(100% + 0.3rem);
+    left: 0;
+    right: 0;
+    max-width: 28rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 10%, transparent);
+    border-radius: var(--jsc-radius-field, 0.75rem);
+    background: #fff;
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--gray-950) 5%, transparent),
+        0 12px 28px -10px rgb(15 23 42 / 0.28);
+    overflow: hidden;
+}
+
+.jalen-icon-picker__search {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.55rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 8%, transparent);
+    background: var(--gray-50, #f8f9fb);
+}
+
+.jalen-icon-picker__search input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 1.85rem;
+    padding: 0 0.5rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 12%, transparent);
+    border-radius: var(--jsc-radius-small, 0.5rem);
+    font-size: 0.8125rem;
+    outline: none;
+    background: #fff;
+}
+
+.jalen-icon-picker__search input:focus {
+    border-color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
+}
+
+.jalen-icon-picker__count {
+    flex: none;
+    font-size: 0.72rem;
+    color: var(--gray-500, var(--jalen-muted, #7c858e));
+}
+
+.jalen-icon-picker__grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 0.2rem;
+    max-height: 14rem;
+    padding: 0.45rem;
+    overflow: auto;
+}
+
+.jalen-icon-picker__item {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border: 1px solid transparent;
+    border-radius: var(--jsc-radius-xs, 0.375rem);
+    background: transparent;
+    color: var(--gray-700, var(--jalen-graphite, #414750));
+    cursor: pointer;
+}
+
+.jalen-icon-picker__item:hover {
+    border-color: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 35%, transparent);
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 8%, transparent);
+    color: var(--primary-700, var(--jalen-teal-700, #4152b7));
+}
+
+.jalen-icon-picker__item.is-selected {
+    border-color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 14%, transparent);
+    color: var(--primary-700, var(--jalen-teal-700, #4152b7));
+}
+
+.jalen-icon-picker__item .fi-icon,
+.jalen-icon-picker__item svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.jalen-icon-picker__empty {
+    grid-column: 1 / -1;
+    margin: 0.75rem 0;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--gray-500, var(--jalen-muted, #7c858e));
+}
+
+.dark .jalen-icon-picker__control,
+.dark .jalen-icon-picker__panel,
+.dark .jalen-icon-picker__search input {
+    border-color: color-mix(in oklab, #fff 12%, transparent);
+    background: var(--gray-900, var(--jalen-dark-card, #222233));
+    color: var(--gray-200, var(--jalen-dark-text, #a8a9bb));
+}
+
+.dark .jalen-icon-picker__control:focus-within {
+    background: var(--gray-900, var(--jalen-dark-card, #222233));
+}
+
+.dark .jalen-icon-picker__search {
+    border-color: color-mix(in oklab, #fff 10%, transparent);
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.dark .jalen-icon-picker__preview,
+.dark .jalen-icon-picker__item {
+    color: var(--gray-200, var(--jalen-dark-text, #a8a9bb));
+}
+
+.dark .jalen-icon-picker__input {
+    color: var(--gray-100, var(--jalen-dark-text, #a8a9bb));
+}
+
+/* -------------------------------------------------------------------------- */
+/* TreeSelect（父级菜单）：teleport 面板 + 自有 class，不靠 Tailwind utility     */
+/* -------------------------------------------------------------------------- */
+.jalen-tree-select {
+    position: relative;
+    width: 100%;
+}
+
+.jalen-tree-select__trigger {
+    width: 100%;
+}
+
+.jalen-tree-select__panel {
+    box-sizing: border-box;
+    overflow: hidden;
+    border-radius: var(--jsc-radius-container, 0.75rem);
+    background: var(--jalen-paper, #fff);
+    border: 1px solid color-mix(in oklab, var(--gray-950, #0f172a) 8%, transparent);
+    box-shadow:
+        0 0 0 1px color-mix(in oklab, var(--gray-950) 4%, transparent),
+        0 22px 48px -18px rgb(15 23 42 / 0.42);
+}
+
+.dark .jalen-tree-select__panel {
+    background: var(--gray-900, var(--jalen-dark-card, #111827));
+    border-color: color-mix(in oklab, #fff 14%, transparent);
+    box-shadow: 0 22px 48px -14px rgb(0 0 0 / 0.6);
+}
+
+.jalen-tree-select__search {
+    padding: 0.5rem;
+    border-bottom: 1px solid color-mix(in oklab, var(--gray-950, #0f172a) 8%, transparent);
+}
+
+.dark .jalen-tree-select__search {
+    border-bottom-color: color-mix(in oklab, #fff 12%, transparent);
+}
+
+.jalen-tree-select__search .fi-input-wrp {
+    min-height: 2.15rem;
+}
+
+.jalen-tree-select__tree {
+    max-height: var(--jalen-tree-select-max-h, min(28rem, 62vh));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.4rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+}
+
+.jalen-tree-select__tree::-webkit-scrollbar {
+    width: 0.45rem;
+}
+
+.jalen-tree-select__tree::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: color-mix(in oklab, var(--gray-500, #6b7280) 55%, transparent);
+}
+
+.jalen-tree-select__item {
+    display: flex;
+    align-items: center;
+    gap: 0.15rem;
+    min-height: 2.25rem;
+    width: 100%;
+    box-sizing: border-box;
+    border-radius: var(--jsc-radius-small, 0.5rem);
+    padding-block: 0.15rem;
+    padding-inline-end: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.25;
+    color: var(--gray-700);
+}
+
+.jalen-tree-select__item.is-selected,
+.jalen-tree-select__item--root.is-selected {
+    background: color-mix(in oklab, var(--primary-500) 12%, white);
+    color: var(--primary-700);
+}
+
+.dark .jalen-tree-select__item {
+    color: var(--gray-200);
+}
+
+.dark .jalen-tree-select__item.is-selected,
+.dark .jalen-tree-select__item--root.is-selected {
+    background: color-mix(in oklab, var(--primary-500) 18%, transparent);
+    color: var(--primary-300);
+}
+
+.jalen-tree-select__item.is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.jalen-tree-select__item--root {
+    gap: 0.5rem;
+    padding-inline: 0.55rem;
+    border: 0;
+    background: transparent;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: start;
+}
+
+.jalen-tree-select__indent {
+    display: inline-block;
+    width: 0.85rem;
+    min-width: 0.85rem;
+    height: 2rem;
+    flex-shrink: 0;
+    border-inline-start: 1px solid color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 28%, var(--gray-200, #e5e7eb));
+    box-sizing: border-box;
+}
+
+.jalen-tree-select__chevron,
+.jalen-tree-select__chevron-spacer {
+    display: inline-grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    min-width: 1.75rem;
+    min-height: 1.75rem;
+    flex-shrink: 0;
+    box-sizing: border-box;
+}
+
+.jalen-tree-select__chevron {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: var(--jsc-radius-xs, 0.4rem);
+    background: transparent;
+    color: var(--primary-600, var(--jalen-teal-600, #495abf));
+    cursor: pointer;
+}
+
+.jalen-tree-select__chevron:hover {
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 12%, transparent);
+}
+
+.jalen-tree-select__chevron-icon,
+.jalen-tree-select__chevron-icon svg,
+.jalen-tree-select__chevron .fi-icon {
+    width: 0.95rem !important;
+    height: 0.95rem !important;
+    transition: transform 0.15s ease;
+}
+
+.jalen-tree-select__chevron-icon.is-open {
+    transform: rotate(90deg);
+}
+
+.jalen-tree-select__chevron-spacer {
+    visibility: hidden;
+}
+
+.jalen-tree-select__pick {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    flex: 1 1 auto;
+    padding: 0.2rem 0.35rem;
+    border: 0;
+    border-radius: var(--jsc-radius-xs, 0.4rem);
+    background: transparent;
+    text-align: start;
+    cursor: pointer;
+    color: inherit;
+}
+
+.jalen-tree-select__pick:hover {
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 6%, transparent);
+}
+
+.jalen-tree-select__icon,
+.jalen-tree-select__icon svg,
+.jalen-tree-select__pick .fi-icon {
+    width: 1.05rem !important;
+    height: 1.05rem !important;
+    flex-shrink: 0;
+    color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
+}
+
+.jalen-tree-select__label {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-weight: 550;
+}
+
+.jalen-tree-select__check,
+.jalen-tree-select__check svg {
+    width: 1rem !important;
+    height: 1rem !important;
+    flex-shrink: 0;
+    color: var(--primary-600);
+}
+
+.jalen-tree-select__empty {
+    display: grid;
+    justify-items: center;
+    gap: 0.45rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    font-size: 0.8125rem;
+    color: var(--gray-500);
+}
+
+.jalen-tree-select__empty-icon,
+.jalen-tree-select__empty-icon svg {
+    width: 1.5rem !important;
+    height: 1.5rem !important;
+}

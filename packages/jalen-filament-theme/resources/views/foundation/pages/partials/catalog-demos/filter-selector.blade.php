@@ -1,4 +1,4 @@
-﻿<div class="jalen-catalog-live" aria-hidden="true">
+<div class="jalen-catalog-live" aria-hidden="true">
     <div class="jalen-soft-chips">
         <div class="jalen-soft-chips__row">
             <span class="jalen-soft-chips__label">品牌</span>

@@ -1,4 +1,4 @@
-﻿<div class="jalen-ui-demo" aria-hidden="true">
+<div class="jalen-ui-demo" aria-hidden="true">
     <div class="jalen-listbox-demo">
         <label><input type="checkbox" checked disabled> 仪表盘</label>
         <label><input type="checkbox" checked disabled> 商品</label>

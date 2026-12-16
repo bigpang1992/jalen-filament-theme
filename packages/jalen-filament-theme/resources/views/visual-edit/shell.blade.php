@@ -3,6 +3,8 @@
 
   必填：$saveUrl
   可选：$hubUrl、$title、$seo = ['title'=>,'description'=>,'keywords'=>,'titleKey'=>,'descriptionKey'=>,'keywordsKey'=>]
+
+  CSS/JS 必须 @push 到布局 head/scripts，勿在 include 顶层写 <link>/<script>（避免非法 body 资源与 Livewire 多根节点）。
 --}}
 @php
   $veTitle = $title ?? '页面可视化编辑';
@@ -14,7 +16,9 @@
   ] : null;
 @endphp
 
-<link rel="stylesheet" href="{{ \Jalen\FilamentTheme\VisualEdit\VisualEdit::cssUrl() }}">
+@push('head')
+  <link rel="stylesheet" href="{{ \Jalen\FilamentTheme\VisualEdit\VisualEdit::cssUrl() }}" data-jalen-ve="sheet">
+@endpush
 
 <div id="jalen-ve-bar" class="jalen-ve-bar">
   <div class="jalen-ve-bar__left">
@@ -75,11 +79,13 @@
   </div>
 @endif
 
-<script src="{{ \Jalen\FilamentTheme\VisualEdit\VisualEdit::jsUrl() }}"></script>
-<script>
-  window.JalenVisualEdit.init({
-    saveUrl: @json($saveUrl),
-    csrf: @json(csrf_token()),
-    seo: @json($veSeoInit),
-  });
-</script>
+@push('scripts')
+  <script src="{{ \Jalen\FilamentTheme\VisualEdit\VisualEdit::jsUrl() }}"></script>
+  <script>
+    window.JalenVisualEdit.init({
+      saveUrl: @json($saveUrl),
+      csrf: @json(csrf_token()),
+      seo: @json($veSeoInit),
+    });
+  </script>
+@endpush

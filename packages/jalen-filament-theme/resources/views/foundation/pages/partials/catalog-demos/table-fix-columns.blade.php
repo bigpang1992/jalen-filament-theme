@@ -1,4 +1,4 @@
-﻿<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
+<div class="jalen-ui-demo jalen-ui-demo--gap" aria-hidden="true">
     <div class="jalen-fix-demo">
         <span class="is-fixed">ID</span>
         <span class="is-fixed">名称</span>

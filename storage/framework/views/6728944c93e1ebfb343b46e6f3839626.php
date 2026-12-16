@@ -33,15 +33,46 @@
                 <a class="jf-nav__link <?php echo e(request()->routeIs('front.docs') ? 'is-active' : ''); ?>" href="<?php echo e(route('front.docs')); ?>"><?php echo e(__('front.nav.docs')); ?></a>
                 <a class="jf-nav__cta" href="<?php echo e(url('/'.$adminPath)); ?>"><?php echo e(__('front.nav.admin')); ?></a>
             </nav>
-            <div class="jf-locale" aria-label="<?php echo e(__('front.nav.locale')); ?>">
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = FrontLocale::OPTIONS; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $code => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
-                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($code === $locale): ?>
-                        <span class="jf-locale__item is-active" aria-current="true"><?php echo e($label); ?></span>
-                    <?php else: ?>
-                        <a class="jf-locale__item" href="<?php echo e(FrontLocale::switchUrl($code)); ?>" hreflang="<?php echo e(FrontLocale::htmlLang($code)); ?>"><?php echo e($label); ?></a>
-                    <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
-                <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
-            </div>
+            <details class="jf-locale" data-jf-locale>
+                <summary class="jf-locale__trigger" aria-label="<?php echo e(__('front.nav.locale')); ?>: <?php echo e(FrontLocale::label($locale)); ?>">
+                    <span class="jf-locale__globe" aria-hidden="true">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path d="M3 12h18"/>
+                            <path d="M12 3a14 14 0 0 1 0 18"/>
+                            <path d="M12 3a14 14 0 0 0 0 18"/>
+                        </svg>
+                    </span>
+                    <span class="jf-locale__short"><?php echo e(FrontLocale::short($locale)); ?></span>
+                    <span class="jf-locale__chevron" aria-hidden="true">
+                        <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 4.5 6 7.5 9 4.5"/>
+                        </svg>
+                    </span>
+                </summary>
+                <ul class="jf-locale__menu" role="listbox" aria-label="<?php echo e(__('front.nav.locale')); ?>">
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::openLoop(); ?><?php endif; ?><?php $__currentLoopData = FrontLocale::OPTIONS; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $code => $label): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::startLoopIteration(); ?><?php endif; ?>
+                        <li role="none">
+                            <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if BLOCK]><![endif]--><?php endif; ?><?php if($code === $locale): ?>
+                                <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
+                                    <span class="jf-locale__code"><?php echo e(FrontLocale::short($code)); ?></span>
+                                    <span class="jf-locale__label"><?php echo e($label); ?></span>
+                                    <span class="jf-locale__check" aria-hidden="true">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M5 12.5 10 17.5 19 7"/>
+                                        </svg>
+                                    </span>
+                                </span>
+                            <?php else: ?>
+                                <a class="jf-locale__option" role="option" aria-selected="false" href="<?php echo e(FrontLocale::switchUrl($code)); ?>" hreflang="<?php echo e(FrontLocale::htmlLang($code)); ?>">
+                                    <span class="jf-locale__code"><?php echo e(FrontLocale::short($code)); ?></span>
+                                    <span class="jf-locale__label"><?php echo e($label); ?></span>
+                                </a>
+                            <?php endif; ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php endif; ?>
+                        </li>
+                    <?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::endLoop(); ?><?php endif; ?><?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?><?php if(\Livewire\Mechanisms\ExtendBlade\ExtendBlade::isRenderingLivewireComponent()): ?><!--[if ENDBLOCK]><![endif]--><?php \Livewire\Features\SupportCompiledWireKeys\SupportCompiledWireKeys::closeLoop(); ?><?php endif; ?>
+                </ul>
+            </details>
         </div>
     </div>
 </header>
@@ -51,19 +82,38 @@
 </main>
 
 <footer class="jf-footer">
-    <div class="jf-container jf-footer__inner">
-        <p class="jf-footer__copy">&copy; <?php echo e(date('Y')); ?> <?php echo e($siteName); ?>. <?php echo e(__('front.footer.license')); ?></p>
-        <p class="jf-footer__links">
-            <a href="<?php echo e(route('front.templates.index')); ?>"><?php echo e(__('front.nav.templates')); ?></a>
-            <span aria-hidden="true">·</span>
-            <a href="<?php echo e(route('front.ai')); ?>"><?php echo e(__('front.nav.ai')); ?></a>
-            <span aria-hidden="true">·</span>
-            <a href="<?php echo e(route('front.docs')); ?>"><?php echo e(__('front.footer.docs')); ?></a>
-            <span aria-hidden="true">·</span>
-            <a href="<?php echo e(url('/'.$adminPath)); ?>"><?php echo e(__('front.nav.admin')); ?></a>
-        </p>
+    <div class="jf-container">
+        <div class="jf-footer__top">
+            <div class="jf-footer__brand">
+                <img class="jf-footer__mark" src="<?php echo e($siteLogo); ?>" alt="" width="36" height="36">
+                <div>
+                    <p class="jf-footer__name"><?php echo e($siteName); ?></p>
+                    <p class="jf-footer__tag">Laravel 12 · Filament 5 · Agent-ready Starter</p>
+                </div>
+            </div>
+            <nav class="jf-footer__cols" aria-label="<?php echo e(__('front.nav.main')); ?>">
+                <div class="jf-footer__col">
+                    <p class="jf-footer__heading"><?php echo e(__('front.nav.templates')); ?></p>
+                    <a href="<?php echo e(route('front.templates.index')); ?>"><?php echo e(__('front.nav.templates')); ?></a>
+                    <a href="<?php echo e(route('front.ai')); ?>"><?php echo e(__('front.nav.ai')); ?></a>
+                </div>
+                <div class="jf-footer__col">
+                    <p class="jf-footer__heading"><?php echo e(__('front.nav.docs')); ?></p>
+                    <a href="<?php echo e(route('front.docs')); ?>"><?php echo e(__('front.footer.docs')); ?></a>
+                    <a href="<?php echo e(route('front.about')); ?>"><?php echo e(__('front.nav.about')); ?></a>
+                </div>
+                <div class="jf-footer__col">
+                    <p class="jf-footer__heading"><?php echo e(__('front.nav.admin')); ?></p>
+                    <a href="<?php echo e(url('/'.$adminPath)); ?>"><?php echo e(__('front.nav.admin')); ?></a>
+                </div>
+            </nav>
+        </div>
+        <div class="jf-footer__bottom">
+            <p class="jf-footer__copy">&copy; <?php echo e(date('Y')); ?> · <?php echo e(__('front.footer.license')); ?></p>
+        </div>
     </div>
 </footer>
+<script src="<?php echo e(asset('js/front-locale.js')); ?>" defer></script>
 <?php echo $__env->yieldPushContent('scripts'); ?>
 </body>
 </html>

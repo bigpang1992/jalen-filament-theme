@@ -1,4 +1,4 @@
-﻿<div class="jalen-catalog-live" aria-hidden="true">
+<div class="jalen-catalog-live" aria-hidden="true">
     <div class="jalen-soft-search">
         <span class="jalen-soft-search__icon" aria-hidden="true">⌕</span>
         <span class="jalen-soft-search__placeholder">搜索…</span>
