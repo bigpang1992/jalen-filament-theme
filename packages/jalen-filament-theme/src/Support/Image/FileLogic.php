@@ -8,7 +8,7 @@ use Intervention\Image\Interfaces\ImageInterface;
 use RuntimeException;
 
 /**
- * 后台图片落盘：≤200KB 原样保留；更大则缩边并转 webp。写入指定 filesystem disk。
+ * 后台图片落盘：≤200KB 保留原格式（无损剥离 EXIF 等元数据）；更大或带旋转方向则缩边并转 webp。写入指定 filesystem disk。
  */
 class FileLogic
 {
@@ -40,10 +40,14 @@ class FileLogic
         }
 
         if ($size > 0 && $size <= self::SKIP_COMPRESS_MAX_BYTES) {
-            $relativePath = $this->withExtension($relativePath, $this->extensionForMime($sourceMime));
-            $this->copyToDisk($source, $disk, $relativePath);
+            $stripped = MetadataStripper::strip((string) file_get_contents($source), $sourceMime);
 
-            return $relativePath;
+            if ($stripped !== null) {
+                $relativePath = $this->withExtension($relativePath, $this->extensionForMime($sourceMime));
+                $this->writeBytesToDisk($stripped, $disk, $relativePath);
+
+                return $relativePath;
+            }
         }
 
         $relativePath = $this->withExtension($relativePath, 'webp');
@@ -93,12 +97,12 @@ class FileLogic
         }
     }
 
-    private function copyToDisk(string $absoluteSource, string $disk, string $relativePath): void
+    private function writeBytesToDisk(string $bytes, string $disk, string $relativePath): void
     {
         $absolutePath = $this->absolutePath($disk, $relativePath);
         $this->ensureDirectory(dirname($absolutePath));
 
-        if (! copy($absoluteSource, $absolutePath) || ! is_file($absolutePath)) {
+        if (file_put_contents($absolutePath, $bytes) === false || ! is_file($absolutePath)) {
             throw new RuntimeException('Unable to copy uploaded image.');
         }
     }

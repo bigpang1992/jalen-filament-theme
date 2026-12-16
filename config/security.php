@@ -53,6 +53,10 @@ return [
         'login_per_minute' => (int) env('SECURITY_LIMIT_LOGIN_PER_MINUTE', 10),
         'upload_per_minute' => (int) env('SECURITY_LIMIT_UPLOAD_PER_MINUTE', 30),
         'api_read_per_minute' => (int) env('SECURITY_LIMIT_API_READ_PER_MINUTE', 180),
+        // /captcha/* 每 IP 每分钟出图上限
+        'captcha_per_minute' => (int) env('SECURITY_LIMIT_CAPTCHA_PER_MINUTE', 30),
+        // 登录失败后「需验证码」标记在缓存里保留的秒数（按 IP 与用户名）
+        'login_captcha_ttl' => (int) env('SECURITY_LOGIN_CAPTCHA_TTL', 1800),
     ],
 
     /*
@@ -140,5 +144,18 @@ return [
         'guard_admin_access' => true,
         'block_suspicious_requests' => (bool) env('SECURITY_BLOCK_SUSPICIOUS', true),
     ],
+
+    /*
+    | BlockSuspiciousRequests 细项：
+    | script_user_agents：是否连 python-requests / Go-http-client 等脚本 UA 一并拦（默认放行，对接方常用）。
+    | extra_paths：额外拦截的路径子串（小写）。
+    */
+    'block' => [
+        'script_user_agents' => (bool) env('SECURITY_BLOCK_SCRIPT_UA', false),
+        'extra_paths' => [],
+    ],
+
+    // 后台管理员对模型的增删改写 security 审计日志（只记字段名）
+    'audit_model_changes' => (bool) env('SECURITY_AUDIT_MODEL_CHANGES', true),
 
 ];

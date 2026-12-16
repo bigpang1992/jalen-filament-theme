@@ -2,6 +2,10 @@
 
 namespace Jalen\FilamentTheme\Foundation\Models;
 
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthentication;
+use Filament\Auth\MultiFactor\App\Concerns\InteractsWithAppAuthenticationRecovery;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthentication;
+use Filament\Auth\MultiFactor\App\Contracts\HasAppAuthenticationRecovery;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasAvatar;
 use Filament\Models\Contracts\HasName;
@@ -16,8 +20,10 @@ use Jalen\FilamentTheme\Security\InitialPasswordGate;
 /**
  * 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
  */
-class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasName
+class AdminUser extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasName
 {
+  use InteractsWithAppAuthentication;
+  use InteractsWithAppAuthenticationRecovery;
   use Notifiable;
 
   protected $table = 'admin_users';
@@ -44,6 +50,9 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasN
 
   /** @var array<int, int>|null */
   protected ?array $menuIdsCache = null;
+
+  /** @var array{0: string, 1: string|null}|null 头像路径 => URL；顶栏 / 菜单一次请求会取多次，避免反复 stat 磁盘 */
+  protected ?array $avatarUrlCache = null;
 
   protected static function booted(): void
   {
@@ -148,10 +157,21 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAvatar, HasN
       return $avatar;
     }
 
-    if (Storage::disk('public')->exists($avatar)) {
-      return Storage::disk('public')->url($avatar);
+    if ($this->avatarUrlCache !== null && $this->avatarUrlCache[0] === $avatar) {
+      return $this->avatarUrlCache[1];
     }
 
-    return asset(ltrim($avatar, '/'));
+    $url = Storage::disk('public')->exists($avatar)
+      ? Storage::disk('public')->url($avatar)
+      : asset(ltrim($avatar, '/'));
+
+    $this->avatarUrlCache = [$avatar, $url];
+
+    return $url;
+  }
+
+  public function getAppAuthenticationHolderName(): string
+  {
+    return (string) $this->username;
   }
 }

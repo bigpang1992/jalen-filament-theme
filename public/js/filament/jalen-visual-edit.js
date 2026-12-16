@@ -252,7 +252,12 @@
             Accept: 'application/json',
             'X-CSRF-TOKEN': CSRF_TOKEN,
           },
-          body: JSON.stringify({ patches: Object.fromEntries(patches) }),
+          body: JSON.stringify({
+            patches: Object.fromEntries(patches),
+            html: getEditableNodes()
+              .filter(function (el) { return el.dataset.veHtml === '1' && patches.has(el.dataset.veEdit); })
+              .map(function (el) { return el.dataset.veEdit; }),
+          }),
         });
         const json = await res.json();
         if (!res.ok || json.code !== 200) {

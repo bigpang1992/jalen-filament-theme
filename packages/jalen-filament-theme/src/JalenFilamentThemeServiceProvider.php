@@ -10,7 +10,12 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Foundation\Commands\CheckPublicAssetsCommand;
+use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
+use Jalen\FilamentTheme\Foundation\Commands\ResetAdminPasswordCommand;
 use Jalen\FilamentTheme\Foundation\Commands\SyncFilamentDocsCommand;
+use Jalen\FilamentTheme\Foundation\Support\ProductionGuard;
+use Jalen\FilamentTheme\Foundation\Support\ResourceActionAuthorization;
+use Jalen\FilamentTheme\Foundation\Support\ResourceAuditTrail;
 use Jalen\FilamentTheme\Http\Middleware\SetAdminLocale;
 use Jalen\FilamentTheme\Security\AuditLogger;
 use Jalen\FilamentTheme\Security\ConfigureRateLimiting;
@@ -54,9 +59,13 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         $this->loadTranslationsFrom(__DIR__.'/../resources/lang', 'jalen-filament-theme');
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
 
-        // 启动时同步包内 CSS/JS 到 public，避免「未 publish 就无样式」。
+        ProductionGuard::enforce();
+        ResourceActionAuthorization::register();
+        ResourceAuditTrail::register();
+
+        // 开发期启动时同步包内 CSS/JS 到 public，避免「未 publish 就无样式」；生产默认关，走 vendor:publish。
         // 校验命令必须看到同步前的 public，否则 boot 里的 sync 会先抹平差异。
-        if (! $this->runningAssetCheck()) {
+        if (EnsuresPublicAssets::autoSyncEnabled() && ! $this->runningAssetCheck()) {
             EnsuresPublicAssets::sync();
         }
 
@@ -75,6 +84,8 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         if ($this->app->runningInConsole()) {
             $this->commands([
                 CheckPublicAssetsCommand::class,
+                DoctorCommand::class,
+                ResetAdminPasswordCommand::class,
                 SyncFilamentDocsCommand::class,
             ]);
 

@@ -49,6 +49,7 @@ class SecurityOverview extends Page
             'login_per_minute' => 'jalen-filament-theme::foundation.security.limit_login_per_minute',
             'upload_per_minute' => 'jalen-filament-theme::foundation.security.limit_upload',
             'api_read_per_minute' => 'jalen-filament-theme::foundation.security.limit_api_read',
+            'captcha_per_minute' => 'jalen-filament-theme::foundation.security.limit_captcha',
         ];
 
         $rows = [];

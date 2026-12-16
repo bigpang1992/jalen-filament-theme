@@ -2,6 +2,7 @@
 
 namespace Jalen\FilamentTheme\Auth\Pages;
 
+use Filament\Auth\Http\Responses\Contracts\LoginResponse;
 use Filament\Auth\Pages\Login as BaseLogin;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Jalen\FilamentTheme\Security\AuditLogger;
+use Jalen\FilamentTheme\Security\LoginCaptchaGate;
 use Jalen\FilamentTheme\Support\FilamentValidation;
 use Jalen\FilamentTheme\Support\Security;
 use SensitiveParameter;
@@ -34,7 +36,8 @@ abstract class UsernameLogin extends BaseLogin
             return;
         }
 
-        $this->captchaRequired = (bool) session()->get(self::SESSION_CAPTCHA_REQUIRED, false);
+        $this->captchaRequired = (bool) session()->get(self::SESSION_CAPTCHA_REQUIRED, false)
+            || LoginCaptchaGate::required(Security::clientIp(request()));
 
         if ($this->captchaRequired) {
             $this->refreshCaptcha();
@@ -51,11 +54,16 @@ abstract class UsernameLogin extends BaseLogin
         ]);
     }
 
-    public function authenticate(): ?\Filament\Auth\Http\Responses\Contracts\LoginResponse
+    public function authenticate(): ?LoginResponse
     {
         $request = request();
         $username = strtolower(trim((string) ($this->data['username'] ?? '')));
         $ip = Security::clientIp($request);
+
+        // MFA 第二步：口令与验证码已在第一步校验过，Filament 自带按用户限流
+        if ($this->isSubmittingMultiFactorChallenge()) {
+            return $this->completeLogin(parent::authenticate(), $ip, $username);
+        }
 
         // 每分钟双维度（对齐 RateLimiter::for('admin-login')）
         $ipLimit = max(1, (int) config('security.limits.admin_login_ip_per_minute', 5));
@@ -101,6 +109,10 @@ abstract class UsernameLogin extends BaseLogin
 
         RateLimiter::hit($key, 300);
 
+        if (! $this->captchaRequired && LoginCaptchaGate::required($ip, $username)) {
+            $this->markCaptchaRequired();
+        }
+
         if ($this->captchaRequired && ! $this->validateCaptcha()) {
             return null;
         }
@@ -108,7 +120,8 @@ abstract class UsernameLogin extends BaseLogin
         try {
             $response = parent::authenticate();
         } catch (ValidationException $exception) {
-            if (! config('captcha.disable', false)) {
+            if (LoginCaptchaGate::enabled()) {
+                LoginCaptchaGate::flag($ip, $username);
                 $this->markCaptchaRequired();
             }
 
@@ -117,6 +130,15 @@ abstract class UsernameLogin extends BaseLogin
 
         if ($response !== null) {
             RateLimiter::clear($key);
+        }
+
+        return $this->completeLogin($response, $ip, $username);
+    }
+
+    private function completeLogin(?LoginResponse $response, string $ip, string $username): ?LoginResponse
+    {
+        if ($response !== null) {
+            LoginCaptchaGate::clear($ip, $username);
             session()->forget(self::SESSION_CAPTCHA_REQUIRED);
             $this->captchaRequired = false;
         }
