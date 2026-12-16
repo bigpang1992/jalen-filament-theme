@@ -23,7 +23,9 @@ final class AdminMenuNavigation
     'admin-permissions' => 'permissions',
     'admin-menus' => 'menus',
     'settings' => 'settings',
+    'ai-settings' => 'ai_settings',
     'security-overview' => 'security_overview',
+    'ops-status' => 'ops_status',
     'component-library' => 'components',
     'filament-docs' => 'filament_docs',
   ];

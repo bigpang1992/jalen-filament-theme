@@ -48,6 +48,7 @@ final class AdminMenus
           ['title' => '站点设置', 'icon' => 'heroicon-o-cog-6-tooth', 'uri' => 'settings', 'show' => 1],
           ['title' => 'AI 设置', 'icon' => 'heroicon-o-sparkles', 'uri' => 'ai-settings', 'show' => 1],
           ['title' => '安全概览', 'icon' => 'heroicon-o-lock-closed', 'uri' => 'security-overview', 'show' => 1],
+          ['title' => '运维状态', 'icon' => 'heroicon-o-server-stack', 'uri' => 'ops-status', 'show' => 1],
           ['title' => '组件库', 'icon' => 'heroicon-o-squares-plus', 'uri' => 'component-library', 'show' => 1],
           ['title' => 'Filament 文档', 'icon' => 'heroicon-o-book-open', 'uri' => 'filament-docs', 'show' => 1],
         ],
@@ -95,6 +96,33 @@ final class AdminMenus
     );
 
     DB::table('admin_role_menu')->insert($rows);
+  }
+
+  /**
+   * 增量把系统页挂到「系统」分组（已存在同 uri 则跳过），并授权给 administrator 角色。
+   * 供后续迁移使用；syncBaseline() 会清空重建，不适合已上线库。
+   */
+  public static function ensureSystemChild(string $title, string $icon, string $uri): void
+  {
+    if (! Schema::hasTable('admin_menu') || AdminMenu::query()->where('uri', $uri)->exists()) {
+      return;
+    }
+
+    $parentId = (int) (AdminMenu::query()->where('title', '系统')->where('parent_id', 0)->value('id') ?? 0);
+    $order = (int) (AdminMenu::query()->where('parent_id', $parentId)->max('order') ?? 0) + 10;
+
+    $menuId = self::insertNode(['title' => $title, 'icon' => $icon, 'uri' => $uri, 'show' => 1], $parentId, $order);
+
+    $roleId = AdminRole::query()->where('slug', 'administrator')->value('id');
+
+    if ($roleId && Schema::hasTable('admin_role_menu')) {
+      DB::table('admin_role_menu')->insert([
+        'role_id' => $roleId,
+        'menu_id' => $menuId,
+        'created_at' => now(),
+        'updated_at' => now(),
+      ]);
+    }
   }
 
   /** @param  array{title: string, icon: ?string, uri: ?string, show: int}  $node */
