@@ -6,7 +6,9 @@ return [
         'switch_to' => 'Switch to :label',
     ],
     'auth' => [
+        'heading' => 'Sign in',
         'subheading' => 'Content management',
+        'form_subheading' => 'Use your admin account to continue',
         'username' => 'Username',
         'captcha' => 'Captcha',
         'captcha_alt' => 'Captcha image, click to refresh',

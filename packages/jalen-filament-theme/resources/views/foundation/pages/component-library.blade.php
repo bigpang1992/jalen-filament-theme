@@ -29,6 +29,10 @@
                     </a>
                 @endforeach
             </div>
+        @elseif ($category === 'colors')
+            <div class="jalen-rmb-page">
+                @include('jalen-filament-theme::foundation.pages.partials.catalog-colors-page')
+            </div>
         @else
             @php
                 $items = $this->categoryItems();

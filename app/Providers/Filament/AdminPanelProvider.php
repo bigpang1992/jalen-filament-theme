@@ -40,9 +40,11 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => SiteSetting::current()->brandName('Jalen'))
             ->brandLogo(function (): string {
                 return SiteSetting::current()->brandLogoUrl()
-                    ?? asset('images/jalen-logo.svg');
+                    ?? asset('images/jalen-logo.png');
             })
-            ->brandLogoHeight('2rem')
+            ->brandLogoHeight('2.75rem')
+            // 前后台共用 <x-favicons />（HEAD_START）；不走 Panel::favicon 单链，避免与前台选中文件不一致
+            ->favicon(null)
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
@@ -58,6 +60,10 @@ class AdminPanelProvider extends PanelProvider
             // Soft+Compact 主题内会 ->topbar(false) 并把搜索/通知/用户菜单放到侧栏；
             // 若改回 nativeAppearance()，此处 databaseNotifications() 仍启用顶栏铃铛。
             ->databaseNotifications()
+            ->renderHook(
+                PanelsRenderHook::HEAD_START,
+                fn (): string => view('components.favicons')->render(),
+            )
             // FeaturesOverview 样式走 HEAD（勿写进 Widget Blade 顶层 <link>，Livewire morph 会掏空）
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
@@ -77,6 +83,7 @@ class AdminPanelProvider extends PanelProvider
                 // Soft+Compact 自有主题（观感仿制）；回退官方默认改为 ->nativeAppearance()
                 JalenStyleTheme::make()
                     ->softCompactAppearance()
+                    ->brandTagline('内容管理')
                     ->filtersDisplay(TableFiltersDisplay::Panel)
                     ->withFoundation(),
             )

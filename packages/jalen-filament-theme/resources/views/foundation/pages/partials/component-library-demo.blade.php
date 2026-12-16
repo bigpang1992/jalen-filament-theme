@@ -116,6 +116,13 @@
     @case('dash-meter')
     @case('dash-quick')
     @case('dash-empty')
+    @case('color-rmb-overview')
+    @case('color-rmb-1')
+    @case('color-rmb-5')
+    @case('color-rmb-10')
+    @case('color-rmb-20')
+    @case('color-rmb-50')
+    @case('color-rmb-100')
         @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.'.$demo)
         @break
 

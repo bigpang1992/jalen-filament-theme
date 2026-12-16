@@ -25,8 +25,8 @@
 }
 
 .jalen-icon-picker__control:focus-within {
-    border-color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
-    box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 22%, transparent);
+    border-color: var(--primary-500, var(--jalen-teal-500, #9A6438));
+    box-shadow: 0 0 0 2px color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 22%, transparent);
     background: #fff;
 }
 
@@ -78,8 +78,8 @@
 
 .jalen-icon-picker__clear:hover,
 .jalen-icon-picker__toggle:hover {
-    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 10%, transparent);
-    color: var(--primary-600, var(--jalen-teal-600, #495abf));
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 10%, transparent);
+    color: var(--primary-600, var(--jalen-teal-600, #885830));
 }
 
 .jalen-icon-picker__panel {
@@ -120,7 +120,7 @@
 }
 
 .jalen-icon-picker__search input:focus {
-    border-color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
+    border-color: var(--primary-500, var(--jalen-teal-500, #9A6438));
 }
 
 .jalen-icon-picker__count {
@@ -151,15 +151,15 @@
 }
 
 .jalen-icon-picker__item:hover {
-    border-color: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 35%, transparent);
-    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 8%, transparent);
-    color: var(--primary-700, var(--jalen-teal-700, #4152b7));
+    border-color: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 35%, transparent);
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 8%, transparent);
+    color: var(--primary-700, var(--jalen-teal-700, #8E5C34));
 }
 
 .jalen-icon-picker__item.is-selected {
-    border-color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
-    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 14%, transparent);
-    color: var(--primary-700, var(--jalen-teal-700, #4152b7));
+    border-color: var(--primary-500, var(--jalen-teal-500, #9A6438));
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 14%, transparent);
+    color: var(--primary-700, var(--jalen-teal-700, #8E5C34));
 }
 
 .jalen-icon-picker__item .fi-icon,
@@ -317,7 +317,7 @@
     min-width: 0.85rem;
     height: 2rem;
     flex-shrink: 0;
-    border-inline-start: 1px solid color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 28%, var(--gray-200, #e5e7eb));
+    border-inline-start: 1px solid color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 28%, var(--gray-200, #e5e7eb));
     box-sizing: border-box;
 }
 
@@ -339,12 +339,12 @@
     border: 0;
     border-radius: var(--jsc-radius-xs, 0.4rem);
     background: transparent;
-    color: var(--primary-600, var(--jalen-teal-600, #495abf));
+    color: var(--primary-600, var(--jalen-teal-600, #885830));
     cursor: pointer;
 }
 
 .jalen-tree-select__chevron:hover {
-    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 12%, transparent);
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 12%, transparent);
 }
 
 .jalen-tree-select__chevron-icon,
@@ -379,7 +379,7 @@
 }
 
 .jalen-tree-select__pick:hover {
-    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #5c6bc6)) 6%, transparent);
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 6%, transparent);
 }
 
 .jalen-tree-select__icon,
@@ -388,7 +388,7 @@
     width: 1.05rem !important;
     height: 1.05rem !important;
     flex-shrink: 0;
-    color: var(--primary-500, var(--jalen-teal-500, #5c6bc6));
+    color: var(--primary-500, var(--jalen-teal-500, #9A6438));
 }
 
 .jalen-tree-select__label {
@@ -423,3 +423,4 @@
     width: 1.5rem !important;
     height: 1.5rem !important;
 }
+

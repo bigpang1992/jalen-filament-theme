@@ -1,4 +1,4 @@
-/* Jalen Filament Starter — 公共前台（青绿墨青品牌 · 柔圆角 · Outfit） */
+/* Jalen Filament Starter — 公共前台（CNY_20 棕 · Soft+Compact · Outfit） */
 
 @font-face {
   font-family: "Albert Sans Variable";
@@ -28,63 +28,83 @@
 }
 
 :root {
-  /* Jalen brand — 青绿 / 墨青（Logo #3f7a66） */
-  --jf-teal-50: #f2f8f5;
-  --jf-teal-100: #dceee6;
-  --jf-teal-200: #b9dccf;
-  --jf-teal-300: #86bfab;
-  --jf-teal-400: #5a9a82;
-  --jf-teal-500: #3f7a66;
-  --jf-teal-600: #326355;
-  --jf-teal-700: #274e44;
-  --jf-teal-800: #1c3a33;
-  --jf-teal-900: #122722;
+  /* 品牌真源：RmbColors::CNY_20（Soft+Compact primary） */
+  --jf-cny20-primary: #9A6438;
+  --jf-cny20-deep: #6E4324;
+  --jf-cny20-soft: #C9956A;
+  --jf-cny20-accent: #C6A35A;
+  --jf-cny20-stage: #17110D;
+  --jf-cny20-paper: #F6F0E6;
 
-  /* 兼容旧 token 名：映射到青绿体系 */
-  --jf-off-white: #f3f7f5;
-  --jf-serenade: #e8f1ed;
-  --jf-cream: #dceae4;
-  --jf-cream-deep: #c9dbd3;
-  --jf-bone: #c2d4cc;
-  --jf-bone-strong: #7f9a8f;
-  --jf-honey: var(--jf-teal-500);
-  --jf-honey-soft: #c5ddd3;
-  --jf-honey-deep: var(--jf-teal-600);
-  --jf-cocoa: var(--jf-teal-800);
-  --jf-bubblegum: #d5ebe3;
-  --jf-powder: #cfe3da;
-  --jf-stage: #0f1f1b;
-  --jf-stage-2: #152923;
-  --jf-layer: #1e3330;
+  /* 主色阶（对齐 RmbColors::scaleFromHex(#9A6438)；700 用 deep） */
+  --jf-brand-50: #F7F5F3;
+  --jf-brand-100: #EFEAE6;
+  --jf-brand-200: #E9D4C3;
+  --jf-brand-300: #DCBA9E;
+  --jf-brand-400: #C9956A;
+  --jf-brand-500: #9A6438;
+  --jf-brand-600: #885830;
+  --jf-brand-700: #6E4324;
+  --jf-brand-800: #553B25;
+  --jf-brand-900: #392719;
 
-  --jf-ink: #3d524a;
-  --jf-ink-strong: #15241f;
-  --jf-muted: #5f726a;
+  /* 兼容旧 --jf-teal-* 名：映射到 CNY_20 棕阶 */
+  --jf-teal-50: var(--jf-brand-50);
+  --jf-teal-100: var(--jf-brand-100);
+  --jf-teal-200: var(--jf-brand-200);
+  --jf-teal-300: var(--jf-brand-300);
+  --jf-teal-400: var(--jf-brand-400);
+  --jf-teal-500: var(--jf-brand-500);
+  --jf-teal-600: var(--jf-brand-600);
+  --jf-teal-700: var(--jf-brand-700);
+  --jf-teal-800: var(--jf-brand-800);
+  --jf-teal-900: var(--jf-brand-900);
+
+  /* 暖纸灰氛围（SoftCompact Gray 纸感 hex 近似，非全阶 oklch） */
+  --jf-off-white: #F6F0E6;
+  --jf-serenade: #F1E9DC;
+  --jf-cream: #E8DFD0;
+  --jf-cream-deep: #DDD2C0;
+  --jf-bone: #D0C4B2;
+  --jf-bone-strong: #9A8B78;
+  --jf-honey: var(--jf-cny20-primary);
+  --jf-honey-soft: #E9D4C3;
+  --jf-honey-deep: var(--jf-cny20-deep);
+  --jf-cocoa: var(--jf-brand-800);
+  --jf-bubblegum: #EFE6D8;
+  --jf-powder: #E9D4C3;
+  --jf-stage: var(--jf-cny20-stage);
+  --jf-stage-2: #221810;
+  --jf-layer: #2C2118;
+
+  --jf-ink: #4A3F35;
+  --jf-ink-strong: #2A221A;
+  --jf-muted: #6B5E52;
   --jf-line: var(--jf-bone);
   --jf-canvas: var(--jf-off-white);
   --jf-canvas-2: var(--jf-serenade);
   --jf-surface: #ffffff;
   --jf-surface-raised: #ffffff;
-  --jf-paper: var(--jf-serenade);
+  --jf-paper: var(--jf-cny20-paper);
   --jf-paper-2: var(--jf-cream);
   --jf-paper-ink: var(--jf-ink-strong);
   --jf-paper-muted: var(--jf-muted);
   --jf-paper-line: var(--jf-bone);
 
-  --jf-accent: var(--jf-teal-500);
+  --jf-accent: var(--jf-cny20-primary);
   --jf-accent-ink: #ffffff;
-  --jf-accent-soft: rgba(63, 122, 102, 0.14);
-  --jf-accent-strong: var(--jf-teal-600);
-  --jf-accent-deep: var(--jf-teal-700);
-  --jf-glow: rgba(63, 122, 102, 0.3);
+  --jf-accent-soft: rgba(154, 100, 56, 0.14);
+  --jf-accent-strong: var(--jf-brand-600);
+  --jf-accent-deep: var(--jf-cny20-deep);
+  --jf-glow: rgba(154, 100, 56, 0.3);
 
   --jf-radius: 14px;
   --jf-radius-sm: 10px;
   --jf-radius-lg: 22px;
   --jf-radius-pill: 999px;
-  --jf-shadow: 0 8px 24px rgba(18, 39, 34, 0.07);
-  --jf-shadow-lg: 0 20px 44px rgba(18, 39, 34, 0.11);
-  --jf-shadow-glow: 0 12px 28px rgba(63, 122, 102, 0.28);
+  --jf-shadow: 0 8px 24px rgba(23, 17, 13, 0.07);
+  --jf-shadow-lg: 0 20px 44px rgba(23, 17, 13, 0.11);
+  --jf-shadow-glow: 0 12px 28px rgba(154, 100, 56, 0.28);
 
   --jf-font: "Outfit Variable", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Verdana, sans-serif;
   --jf-display: "Outfit Variable", "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -104,12 +124,12 @@ html {
 }
 
 ::selection {
-  background: rgba(63, 122, 102, 0.22);
+  background: rgba(154, 100, 56, 0.22);
   color: var(--jf-ink-strong);
 }
 
 :focus-visible {
-  outline: 2px solid rgba(63, 122, 102, 0.55);
+  outline: 2px solid rgba(154, 100, 56, 0.55);
   outline-offset: 3px;
 }
 
@@ -122,9 +142,9 @@ body.jf-body {
   color: var(--jf-ink);
   background-color: var(--jf-off-white);
   background-image:
-    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(63, 122, 102, 0.1), transparent 55%),
-    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(50, 99, 85, 0.07), transparent 50%),
-    linear-gradient(180deg, #eef5f2 0%, var(--jf-off-white) 28%, var(--jf-off-white) 100%);
+    radial-gradient(ellipse 80% 50% at 10% -10%, rgba(154, 100, 56, 0.1), transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(110, 67, 36, 0.07), transparent 50%),
+    linear-gradient(180deg, #F3EDE3 0%, var(--jf-off-white) 28%, var(--jf-off-white) 100%);
   background-attachment: fixed;
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
@@ -135,7 +155,7 @@ a {
   color: var(--jf-teal-700);
   text-decoration-thickness: 1.5px;
   text-underline-offset: 0.18em;
-  text-decoration-color: rgba(63, 122, 102, 0.35);
+  text-decoration-color: rgba(154, 100, 56, 0.35);
 }
 
 a:hover {
@@ -164,14 +184,14 @@ a:hover {
   margin-inline: auto;
 }
 
-/* —— Header（青绿玻璃顶栏） —— */
+/* —— Header（暖纸玻璃顶栏） —— */
 .jf-header {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: color-mix(in srgb, #f3f7f5 88%, transparent);
+  background: color-mix(in srgb, #F6F0E6 88%, transparent);
   backdrop-filter: blur(14px);
-  border-bottom: 1px solid rgba(63, 122, 102, 0.12);
+  border-bottom: 1px solid rgba(154, 100, 56, 0.12);
 }
 
 .jf-header__inner {
@@ -234,7 +254,7 @@ a:hover {
 }
 
 .jf-locale__trigger:focus-visible {
-  outline: 2px solid rgba(18, 39, 34, 0.4);
+  outline: 2px solid rgba(23, 17, 13, 0.4);
   outline-offset: 2px;
 }
 
@@ -311,7 +331,7 @@ a.jf-locale__option:hover {
 }
 
 .jf-locale__option.is-active {
-  background: rgba(63, 122, 102, 0.16);
+  background: rgba(154, 100, 56, 0.16);
   color: var(--jf-cocoa);
   font-weight: 600;
 }
@@ -361,12 +381,12 @@ a.jf-locale__option:hover .jf-locale__code {
 }
 
 .jf-brand__mark {
-  width: 2.15rem;
-  height: 2.15rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: 12px;
   object-fit: contain;
   flex: none;
-  box-shadow: 0 4px 12px rgba(63, 122, 102, 0.2);
+  box-shadow: 0 4px 12px rgba(154, 100, 56, 0.2);
 }
 
 .jf-brand:hover {
@@ -401,7 +421,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-nav__link.is-active {
   color: var(--jf-teal-700);
   font-weight: 650;
-  background: rgba(63, 122, 102, 0.1);
+  background: rgba(154, 100, 56, 0.1);
 }
 
 .jf-nav__link.is-active::after {
@@ -434,11 +454,11 @@ a.jf-locale__option:hover .jf-locale__code {
 
 .jf-main {
   flex: 1;
-  background: linear-gradient(180deg, #eef5f2 0%, var(--jf-off-white) 22%, var(--jf-off-white) 100%);
-  border-inline: 1px solid rgba(63, 122, 102, 0.1);
+  background: linear-gradient(180deg, #F3EDE3 0%, var(--jf-off-white) 22%, var(--jf-off-white) 100%);
+  border-inline: 1px solid rgba(154, 100, 56, 0.1);
   width: min(100%, var(--jf-frame));
   margin-inline: auto;
-  box-shadow: 0 0 0 1px rgba(63, 122, 102, 0.04);
+  box-shadow: 0 0 0 1px rgba(154, 100, 56, 0.04);
 }
 
 /* —— Hero —— */
@@ -450,20 +470,20 @@ a.jf-locale__option:hover .jf-locale__code {
   display: flex;
   align-items: center;
   background:
-    radial-gradient(ellipse 50% 48% at 88% 12%, rgba(63, 122, 102, 0.22), transparent 58%),
-    radial-gradient(ellipse 42% 38% at 6% 78%, rgba(50, 99, 85, 0.12), transparent 55%),
-    linear-gradient(165deg, #e4f0eb 0%, #f3f7f5 42%, #eef5f2 100%);
+    radial-gradient(ellipse 50% 48% at 88% 12%, rgba(154, 100, 56, 0.22), transparent 58%),
+    radial-gradient(ellipse 42% 38% at 6% 78%, rgba(110, 67, 36, 0.12), transparent 55%),
+    linear-gradient(165deg, #EFE6D8 0%, #F6F0E6 42%, #F3EDE3 100%);
   padding: clamp(4rem, 9vw, 6.5rem) 0 clamp(3.5rem, 7vw, 5.5rem);
   isolation: isolate;
-  border-bottom: 1px solid rgba(63, 122, 102, 0.12);
+  border-bottom: 1px solid rgba(154, 100, 56, 0.12);
 }
 
 .jf-hero__mesh {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 20% 30%, rgba(63, 122, 102, 0.08) 0, transparent 42%),
-    radial-gradient(circle at 78% 60%, rgba(50, 99, 85, 0.06) 0, transparent 40%);
+    radial-gradient(circle at 20% 30%, rgba(154, 100, 56, 0.08) 0, transparent 42%),
+    radial-gradient(circle at 78% 60%, rgba(110, 67, 36, 0.06) 0, transparent 40%);
   opacity: 1;
   pointer-events: none;
   z-index: 0;
@@ -477,7 +497,7 @@ a.jf-locale__option:hover .jf-locale__code {
   position: absolute;
   inset: auto -10% -40% 40%;
   height: 70%;
-  background: radial-gradient(ellipse at center, rgba(63, 122, 102, 0.22), transparent 68%);
+  background: radial-gradient(ellipse at center, rgba(154, 100, 56, 0.22), transparent 68%);
   pointer-events: none;
   z-index: 0;
   animation: jf-glow-pulse 9s ease-in-out infinite;
@@ -503,7 +523,7 @@ a.jf-locale__option:hover .jf-locale__code {
   padding: 0.35rem 0.75rem;
   border-radius: var(--jf-radius-pill);
   background: var(--jf-stage);
-  color: #eef6f2;
+  color: #F6F0E6;
   font-size: 0.8rem;
   font-weight: 600;
   line-height: 1.4;
@@ -518,7 +538,7 @@ a.jf-locale__option:hover .jf-locale__code {
   height: 0.45rem;
   border-radius: 50%;
   background: var(--jf-teal-300);
-  box-shadow: 0 0 0 3px rgba(63, 122, 102, 0.28);
+  box-shadow: 0 0 0 3px rgba(154, 100, 56, 0.28);
   flex: none;
 }
 
@@ -561,12 +581,12 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-stage {
   position: relative;
   z-index: 1;
-  border: 1px solid rgba(63, 122, 102, 0.35);
+  border: 1px solid rgba(154, 100, 56, 0.35);
   border-radius: var(--jf-radius-lg);
   background:
-    radial-gradient(ellipse 70% 50% at 80% 0%, rgba(63, 122, 102, 0.35), transparent 55%),
+    radial-gradient(ellipse 70% 50% at 80% 0%, rgba(154, 100, 56, 0.35), transparent 55%),
     var(--jf-stage);
-  box-shadow: var(--jf-shadow-lg), 0 0 0 1px rgba(63, 122, 102, 0.08);
+  box-shadow: var(--jf-shadow-lg), 0 0 0 1px rgba(154, 100, 56, 0.08);
   overflow: hidden;
   transform: none;
   animation: jf-float 8s ease-in-out infinite;
@@ -643,7 +663,7 @@ a.jf-locale__option:hover .jf-locale__code {
   display: block;
   height: 2.85rem;
   border-radius: var(--jf-radius);
-  background: linear-gradient(135deg, rgba(63, 122, 102, 0.28), rgba(245, 240, 232, 0.06));
+  background: linear-gradient(135deg, rgba(154, 100, 56, 0.28), rgba(245, 240, 232, 0.06));
   border: 1px solid rgba(245, 240, 232, 0.1);
 }
 
@@ -687,7 +707,7 @@ a.jf-locale__option:hover .jf-locale__code {
   bottom: -12%;
   width: min(78%, 17rem);
   height: auto;
-  color: rgba(63, 122, 102, 0.45);
+  color: rgba(154, 100, 56, 0.45);
   pointer-events: none;
   opacity: 0.85;
   z-index: 2;
@@ -699,8 +719,8 @@ a.jf-locale__option:hover .jf-locale__code {
   z-index: 3;
   margin-top: 0;
   padding: 1.35rem 0;
-  background: linear-gradient(90deg, #dceae4, #e8f1ed 40%, #dceae4);
-  border-block: 1px solid rgba(63, 122, 102, 0.12);
+  background: linear-gradient(90deg, #E8DFD0, #F1E9DC 40%, #E8DFD0);
+  border-block: 1px solid rgba(154, 100, 56, 0.12);
   box-shadow: none;
 }
 
@@ -716,7 +736,7 @@ a.jf-locale__option:hover .jf-locale__code {
 
 .jf-stack li {
   padding: 0.45rem 0.95rem;
-  border: 1px solid rgba(63, 122, 102, 0.16);
+  border: 1px solid rgba(154, 100, 56, 0.16);
   border-radius: var(--jf-radius-pill);
   background: #fff;
   color: var(--jf-teal-700);
@@ -784,12 +804,12 @@ a.jf-locale__option:hover .jf-locale__code {
 
 .jf-btn--ghost {
   background: transparent;
-  border-color: rgba(63, 122, 102, 0.28);
+  border-color: rgba(154, 100, 56, 0.28);
   color: var(--jf-teal-700);
 }
 
 .jf-btn--ghost:hover {
-  background: rgba(63, 122, 102, 0.08);
+  background: rgba(154, 100, 56, 0.08);
   border-color: var(--jf-teal-500);
   color: var(--jf-teal-800);
   text-decoration: none;
@@ -801,7 +821,7 @@ a.jf-locale__option:hover .jf-locale__code {
   width: 1.45rem;
   height: 1.45rem;
   border-radius: 50%;
-  background: rgba(63, 122, 102, 0.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23274e44' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d%3D'M5 12h14'/%3E%3Cpath d%3D'M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
+  background: rgba(154, 100, 56, 0.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236E4324' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d%3D'M5 12h14'/%3E%3Cpath d%3D'M13 6l6 6-6 6'/%3E%3C/svg%3E") center / 0.85rem no-repeat;
   flex: none;
 }
 
@@ -809,7 +829,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-page .jf-btn--ghost,
 .jf-prose .jf-btn--ghost {
   background: #fff;
-  border-color: rgba(63, 122, 102, 0.22);
+  border-color: rgba(154, 100, 56, 0.22);
   color: var(--jf-teal-700);
 }
 
@@ -824,7 +844,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-cta .jf-btn--ghost {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(245, 240, 232, 0.28);
-  color: #eef6f2;
+  color: #F6F0E6;
 }
 
 .jf-cta .jf-btn--ghost:hover {
@@ -853,8 +873,8 @@ a.jf-locale__option:hover .jf-locale__code {
 
 .jf-section--paper {
   color: var(--jf-paper-ink);
-  background: linear-gradient(180deg, #e8f1ed 0%, #f3f7f5 100%);
-  border-block: 1px solid rgba(63, 122, 102, 0.12);
+  background: linear-gradient(180deg, #F1E9DC 0%, #F6F0E6 100%);
+  border-block: 1px solid rgba(154, 100, 56, 0.12);
 }
 
 .jf-section--paper .jf-section__title,
@@ -873,8 +893,8 @@ a.jf-locale__option:hover .jf-locale__code {
   position: relative;
   color: #e7e5e4;
   background:
-    radial-gradient(ellipse 50% 40% at 90% 0%, rgba(63, 122, 102, 0.28), transparent 55%),
-    linear-gradient(180deg, #0f1f1b 0%, #152923 100%);
+    radial-gradient(ellipse 50% 40% at 90% 0%, rgba(154, 100, 56, 0.28), transparent 55%),
+    linear-gradient(180deg, #17110D 0%, #221810 100%);
   border-block: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -947,7 +967,7 @@ a.jf-locale__option:hover .jf-locale__code {
   position: relative;
   background: #fff;
   padding: 1.75rem 1.65rem;
-  border: 1px solid rgba(63, 122, 102, 0.12);
+  border: 1px solid rgba(154, 100, 56, 0.12);
   border-radius: var(--jf-radius);
   box-shadow: var(--jf-shadow);
   overflow: hidden;
@@ -962,9 +982,9 @@ a.jf-locale__option:hover .jf-locale__code {
   min-height: 22rem;
   padding: 2.35rem 2rem;
   background:
-    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(63, 122, 102, 0.4), transparent 55%),
-    linear-gradient(155deg, #0f1f1b 0%, #1c3a33 55%, #274e44 100%);
-  color: #eef6f2;
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(154, 100, 56, 0.4), transparent 55%),
+    linear-gradient(155deg, #17110D 0%, #553B25 55%, #6E4324 100%);
+  color: #F6F0E6;
   border-color: transparent;
 }
 
@@ -986,20 +1006,20 @@ a.jf-locale__option:hover .jf-locale__code {
   gap: 1.25rem;
   align-items: center;
   padding: 2rem 2.15rem;
-  background: linear-gradient(135deg, #fff 0%, #f2f8f5 100%);
+  background: linear-gradient(135deg, #fff 0%, #F7F5F3 100%);
 }
 
 .jf-cap:hover {
   background: #fff;
   transform: translateY(-2px);
   box-shadow: var(--jf-shadow-lg);
-  border-color: rgba(63, 122, 102, 0.22);
+  border-color: rgba(154, 100, 56, 0.22);
 }
 
 .jf-cap--featured:hover {
   background:
-    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(63, 122, 102, 0.48), transparent 55%),
-    linear-gradient(155deg, #0f1f1b 0%, #1c3a33 55%, #274e44 100%);
+    radial-gradient(ellipse 80% 70% at 100% 0%, rgba(154, 100, 56, 0.48), transparent 55%),
+    linear-gradient(155deg, #17110D 0%, #553B25 55%, #6E4324 100%);
   transform: translateY(-2px);
 }
 
@@ -1122,7 +1142,7 @@ a.jf-locale__option:hover .jf-locale__code {
 }
 
 .jf-ai__card:hover {
-  background: #274e44;
+  background: #6E4324;
   transform: none;
 }
 
@@ -1137,7 +1157,7 @@ a.jf-locale__option:hover .jf-locale__code {
   font-family: var(--jf-mono);
   font-size: 0.92rem;
   color: var(--jf-honey-soft);
-  background: rgba(63, 122, 102, 0.1);
+  background: rgba(154, 100, 56, 0.1);
   padding: 0.15rem 0.4rem;
   border-radius: var(--jf-radius);
 }
@@ -1152,7 +1172,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-ai__text code {
   font-family: var(--jf-mono);
   font-size: 0.88em;
-  color: #eef6f2;
+  color: #F6F0E6;
 }
 
 .jf-ai__foot {
@@ -1168,7 +1188,7 @@ a.jf-locale__option:hover .jf-locale__code {
 
 .jf-ai__foot a {
   color: var(--jf-honey-soft);
-  text-decoration-color: rgba(63, 122, 102, 0.45);
+  text-decoration-color: rgba(154, 100, 56, 0.45);
 }
 
 .jf-ai__foot code {
@@ -1202,7 +1222,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-bound__grid > div {
   background: #fff;
   padding: 1.6rem 1.5rem;
-  border: 1px solid rgba(63, 122, 102, 0.12);
+  border: 1px solid rgba(154, 100, 56, 0.12);
   border-radius: var(--jf-radius);
   box-shadow: var(--jf-shadow);
   transition: background 160ms var(--jf-ease), box-shadow 160ms var(--jf-ease), transform 160ms var(--jf-ease);
@@ -1242,9 +1262,9 @@ a.jf-locale__option:hover .jf-locale__code {
   overflow: hidden;
   padding: clamp(3.5rem, 7vw, 5rem) 0;
   background:
-    radial-gradient(ellipse 50% 60% at 85% 30%, rgba(63, 122, 102, 0.35), transparent 55%),
-    linear-gradient(180deg, #0f1f1b 0%, #0a1613 100%);
-  color: #eef6f2;
+    radial-gradient(ellipse 50% 60% at 85% 30%, rgba(154, 100, 56, 0.35), transparent 55%),
+    linear-gradient(180deg, #17110D 0%, #120E0A 100%);
+  color: #F6F0E6;
   border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
@@ -1253,8 +1273,8 @@ a.jf-locale__option:hover .jf-locale__code {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 15% 50%, rgba(63, 122, 102, 0.2), transparent 40%),
-    radial-gradient(circle at 90% 80%, rgba(90, 154, 130, 0.12), transparent 35%);
+    radial-gradient(circle at 15% 50%, rgba(154, 100, 56, 0.2), transparent 40%),
+    radial-gradient(circle at 90% 80%, rgba(201, 149, 106, 0.12), transparent 35%);
   pointer-events: none;
   opacity: 1;
 }
@@ -1294,7 +1314,7 @@ a.jf-locale__option:hover .jf-locale__code {
   position: relative;
   padding: clamp(3.5rem, 8vw, 5.5rem) 0 clamp(2.5rem, 5vw, 3.5rem);
   background:
-    radial-gradient(ellipse 50% 50% at 90% 0%, rgba(63, 122, 102, 0.16), transparent 55%),
+    radial-gradient(ellipse 50% 50% at 90% 0%, rgba(154, 100, 56, 0.16), transparent 55%),
     linear-gradient(180deg, var(--jf-serenade), var(--jf-off-white));
   border-bottom: 1px solid var(--jf-bone);
   overflow: hidden;
@@ -1305,8 +1325,8 @@ a.jf-locale__option:hover .jf-locale__code {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 85% 10%, rgba(63, 122, 102, 0.14), transparent 42%),
-    radial-gradient(circle at 10% 80%, rgba(50, 99, 85, 0.08), transparent 40%);
+    radial-gradient(circle at 85% 10%, rgba(154, 100, 56, 0.14), transparent 42%),
+    radial-gradient(circle at 10% 80%, rgba(110, 67, 36, 0.08), transparent 40%);
   pointer-events: none;
 }
 
@@ -1511,7 +1531,7 @@ a.jf-locale__option:hover .jf-locale__code {
   position: relative;
   padding: clamp(3.75rem, 8vw, 5.75rem) 0 clamp(3rem, 6vw, 4rem);
   background:
-    radial-gradient(ellipse 45% 50% at 92% 8%, rgba(63, 122, 102, 0.22), transparent 55%),
+    radial-gradient(ellipse 45% 50% at 92% 8%, rgba(154, 100, 56, 0.22), transparent 55%),
     linear-gradient(180deg, var(--jf-serenade), var(--jf-off-white));
   border-bottom: 1px solid var(--jf-bone);
   overflow: hidden;
@@ -1522,8 +1542,8 @@ a.jf-locale__option:hover .jf-locale__code {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 85% 10%, rgba(63, 122, 102, 0.14), transparent 42%),
-    radial-gradient(circle at 10% 80%, rgba(50, 99, 85, 0.08), transparent 40%);
+    radial-gradient(circle at 85% 10%, rgba(154, 100, 56, 0.14), transparent 42%),
+    radial-gradient(circle at 10% 80%, rgba(110, 67, 36, 0.08), transparent 40%);
   pointer-events: none;
 }
 
@@ -1538,7 +1558,7 @@ a.jf-locale__option:hover .jf-locale__code {
   padding: 0.3rem 0.7rem;
   border-radius: var(--jf-radius-pill);
   background: var(--jf-stage);
-  color: #eef6f2;
+  color: #F6F0E6;
   font-size: 0.8rem;
   font-weight: 600;
   border: 0;
@@ -1568,7 +1588,7 @@ a.jf-locale__option:hover .jf-locale__code {
 
 .jf-aiwf-hero .jf-btn--ghost {
   background: #fff;
-  border-color: rgba(63, 122, 102, 0.22);
+  border-color: rgba(154, 100, 56, 0.22);
   color: var(--jf-teal-700);
 }
 
@@ -1598,7 +1618,7 @@ a.jf-locale__option:hover .jf-locale__code {
 }
 
 .jf-aiwf-step:hover {
-  background: #274e44;
+  background: #6E4324;
   transform: none;
 }
 
@@ -1637,7 +1657,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-aiwf-step__text code {
   font-family: var(--jf-mono);
   font-size: 0.88em;
-  color: #eef6f2;
+  color: #F6F0E6;
 }
 
 .jf-aiwf-acc {
@@ -1651,7 +1671,7 @@ a.jf-locale__option:hover .jf-locale__code {
 .jf-aiwf-acc__card {
   background: #fff;
   padding: 1.4rem 1.3rem;
-  border: 1px solid rgba(63, 122, 102, 0.12);
+  border: 1px solid rgba(154, 100, 56, 0.12);
   border-radius: var(--jf-radius);
   box-shadow: var(--jf-shadow);
   transition: background 160ms var(--jf-ease), box-shadow 160ms var(--jf-ease), transform 160ms var(--jf-ease);
@@ -1785,13 +1805,13 @@ a.jf-locale__option:hover .jf-locale__code {
 
 /* —— Footer —— */
 .jf-footer {
-  border-top: 1px solid rgba(63, 122, 102, 0.12);
-  background: linear-gradient(180deg, #e8f1ed, #dceae4);
+  border-top: 1px solid rgba(154, 100, 56, 0.12);
+  background: linear-gradient(180deg, #F1E9DC, #E8DFD0);
   padding: 3.25rem 0 1.75rem;
   color: var(--jf-ink);
   width: min(100%, var(--jf-frame));
   margin-inline: auto;
-  border-inline: 1px solid rgba(63, 122, 102, 0.1);
+  border-inline: 1px solid rgba(154, 100, 56, 0.1);
 }
 
 .jf-footer__top {
@@ -1812,8 +1832,8 @@ a.jf-locale__option:hover .jf-locale__code {
 }
 
 .jf-footer__mark {
-  width: 2.25rem;
-  height: 2.25rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border-radius: var(--jf-radius);
   object-fit: contain;
   flex: none;

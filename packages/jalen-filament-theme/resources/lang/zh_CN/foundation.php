@@ -6,7 +6,9 @@ return [
         'switch_to' => '切换为 :label',
     ],
     'auth' => [
+        'heading' => '登录后台',
         'subheading' => '内容管理',
+        'form_subheading' => '使用管理员账号进入控制台',
         'username' => '用户名',
         'captcha' => '图形验证码',
         'captcha_alt' => '图形验证码，点击更换',

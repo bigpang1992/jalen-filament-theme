@@ -1,15 +1,15 @@
-/* 模板中心：Jalen 青绿墨青 · 柔圆角卡片 */
+/* 模板中心：CNY_20 棕 · Soft+Compact · 柔圆角卡片 */
 
 .jf-tpl-hero {
   position: relative;
   overflow: hidden;
   margin-bottom: 0;
   padding: clamp(3.75rem, 8vw, 5.75rem) 0 clamp(2.75rem, 5vw, 3.75rem);
-  color: var(--jf-ink-strong, #15241f);
+  color: var(--jf-ink-strong, #2A221A);
   background:
-    radial-gradient(ellipse 55% 55% at 90% 0%, rgba(63, 122, 102, 0.2), transparent 55%),
-    linear-gradient(165deg, #e4f0eb 0%, #f3f7f5 55%, #eef5f2 100%);
-  border-bottom: 1px solid rgba(63, 122, 102, 0.12);
+    radial-gradient(ellipse 55% 55% at 90% 0%, rgba(154, 100, 56, 0.2), transparent 55%),
+    linear-gradient(165deg, #EFE6D8 0%, #F6F0E6 55%, #F3EDE3 100%);
+  border-bottom: 1px solid rgba(154, 100, 56, 0.12);
 }
 
 .jf-tpl-hero::before {
@@ -17,8 +17,8 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 80% 20%, rgba(63, 122, 102, 0.12), transparent 40%),
-    radial-gradient(circle at 15% 70%, rgba(50, 99, 85, 0.08), transparent 38%);
+    radial-gradient(circle at 80% 20%, rgba(154, 100, 56, 0.12), transparent 40%),
+    radial-gradient(circle at 15% 70%, rgba(110, 67, 36, 0.08), transparent 38%);
   opacity: 1;
   pointer-events: none;
 }
@@ -36,14 +36,14 @@
   line-height: 1.05;
   font-weight: 700;
   text-wrap: balance;
-  color: var(--jf-ink-strong, #15241f);
+  color: var(--jf-ink-strong, #2A221A);
   text-shadow: none;
 }
 
 .jf-tpl-hero__lead {
   margin: 0;
   max-width: 44rem;
-  color: var(--jf-muted, #5f726a);
+  color: var(--jf-muted, #6B5E52);
   font-size: clamp(1.05rem, 2vw, 1.2rem);
   line-height: 1.7;
 }
@@ -60,30 +60,30 @@
 .jf-tpl-steps li {
   padding: 0.45rem 0.95rem;
   border-radius: var(--jf-radius-pill, 999px);
-  border: 1px solid rgba(63, 122, 102, 0.16);
+  border: 1px solid rgba(154, 100, 56, 0.16);
   background: #fff;
-  color: var(--jf-teal-700, #274e44);
+  color: var(--jf-teal-700, #6E4324);
   font-size: 0.92rem;
   font-weight: 650;
   box-shadow: 0 8px 24px rgba(18, 39, 34, 0.06);
 }
 
 .jf-tpl-steps a {
-  color: var(--jf-cocoa, #1c3a33);
+  color: var(--jf-cocoa, #553B25);
   text-decoration: none;
-  text-decoration-color: var(--jf-honey, #3f7a66);
+  text-decoration-color: var(--jf-honey, #9A6438);
 }
 
 .jf-tpl-steps a:hover {
-  color: var(--jf-ink-strong, #15241f);
+  color: var(--jf-ink-strong, #2A221A);
   text-decoration: underline;
-  text-decoration-color: var(--jf-honey, #3f7a66);
+  text-decoration-color: var(--jf-honey, #9A6438);
 }
 
 .jf-tpl-groups {
   padding: clamp(2.75rem, 6vw, 4rem) 0 3.5rem;
-  background: var(--jf-off-white, #f3f7f5);
-  color: var(--jf-paper-ink, #15241f);
+  background: var(--jf-off-white, #F6F0E6);
+  color: var(--jf-paper-ink, #2A221A);
 }
 
 .jf-tpl-group {
@@ -109,11 +109,11 @@
   font-size: clamp(1.35rem, 2.4vw, 1.65rem);
   letter-spacing: -0.025em;
   font-weight: 700;
-  color: var(--jf-paper-ink, #15241f);
+  color: var(--jf-paper-ink, #2A221A);
 }
 
 .jf-tpl-group__count {
-  color: var(--jf-paper-muted, #5f726a);
+  color: var(--jf-paper-muted, #6B5E52);
   font-size: 0.92rem;
   font-weight: 650;
 }
@@ -131,7 +131,7 @@
   flex-direction: column;
   overflow: hidden;
   background: #fff;
-  border: 1px solid rgba(63, 122, 102, 0.12);
+  border: 1px solid rgba(154, 100, 56, 0.12);
   border-radius: var(--jf-radius, 14px);
   box-shadow: 0 8px 24px rgba(18, 39, 34, 0.07);
   text-decoration: none;
@@ -140,7 +140,7 @@
 }
 
 .jf-tpl-card:hover {
-  border-color: rgba(63, 122, 102, 0.28);
+  border-color: rgba(154, 100, 56, 0.28);
   color: inherit;
   transform: translateY(-3px);
   background: #fff;
@@ -255,7 +255,7 @@
 .jf-tpl-card__thumb--formal,
 .jf-tpl-card__thumb--ink {
   color: #e7e5e4;
-  background: linear-gradient(155deg, #0f1f1b, #1c3a33);
+  background: linear-gradient(155deg, #17110D, #553B25);
 }
 
 .jf-tpl-card__thumb--dark .jf-tpl-card__thumb-blocks > div,
@@ -324,8 +324,8 @@
   border-radius: var(--jf-radius, 2px);
   font-size: 0.75rem;
   font-weight: 700;
-  background: rgba(63, 122, 102, 0.2);
-  color: var(--jf-cocoa, #1c3a33);
+  background: rgba(154, 100, 56, 0.2);
+  color: var(--jf-cocoa, #553B25);
 }
 
 .jf-tpl-card__badge--dark,
@@ -372,9 +372,9 @@
 .jf-tpl-card__go {
   font-size: 0.9rem;
   font-weight: 600;
-  color: var(--jf-cocoa, #1c3a33);
+  color: var(--jf-cocoa, #553B25);
   text-decoration: underline;
-  text-decoration-color: var(--jf-honey, #3f7a66);
+  text-decoration-color: var(--jf-honey, #9A6438);
   text-underline-offset: 0.18em;
 }
 
@@ -403,7 +403,7 @@
   margin: 0;
   font-size: 0.82rem;
   font-weight: 700;
-  color: var(--jf-cocoa, #1c3a33);
+  color: var(--jf-cocoa, #553B25);
   letter-spacing: 0.02em;
 }
 
@@ -437,7 +437,7 @@
   border: 1px solid var(--jf-bone, #c2d4cc);
   border-radius: var(--jf-radius, 2px);
   overflow: hidden;
-  background: var(--jf-stage, #0f1f1b);
+  background: var(--jf-stage, #17110D);
   box-shadow: var(--jf-shadow);
   margin-bottom: 1.25rem;
 }
@@ -490,7 +490,7 @@
   font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  background: var(--jf-teal-500, #3f7a66);
+  background: var(--jf-teal-500, #9A6438);
   color: #fff;
 }
 
@@ -1013,7 +1013,7 @@
 }
 
 .jf-pv-layout--portfolio .jf-pv__blocks article:nth-child(2) .jf-pv__thumb {
-  background: linear-gradient(135deg, #1c3a33, #3f7a66);
+  background: linear-gradient(135deg, #553B25, #9A6438);
 }
 
 .jf-pv-layout--portfolio .jf-pv__blocks article:nth-child(3) .jf-pv__thumb {
@@ -1164,8 +1164,8 @@
 /* —— RTL（与 front.css 末尾 RTL 段配套；模板中心专属部分）—— */
 html[dir="rtl"] .jf-tpl-hero {
   background:
-    radial-gradient(ellipse 55% 55% at 10% 0%, rgba(63, 122, 102, 0.2), transparent 55%),
-    linear-gradient(195deg, #e4f0eb 0%, #f3f7f5 55%, #eef5f2 100%);
+    radial-gradient(ellipse 55% 55% at 10% 0%, rgba(154, 100, 56, 0.2), transparent 55%),
+    linear-gradient(195deg, #EFE6D8 0%, #F6F0E6 55%, #F3EDE3 100%);
 }
 
 html[dir="rtl"] .jf-tpl-hero::before {

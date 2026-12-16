@@ -455,6 +455,11 @@ class JalenStyleTheme implements Plugin
         if ($this->softCompactAppearance) {
             $this->registerSoftCompactStylesRenderHook($panel);
             $this->registerSoftCompactLoginStylesRenderHook($panel);
+            // Soft+Compact 不挂 Dcat tokens；桥接 --jalen-teal-* → 当前人民币 primary（默认 CNY_20）
+            $this->registerSoftCompactTokenStyleRenderHook($panel);
+            // Soft+Compact 登录也挂左栏品牌插画（样式由 admin-login-soft-compact.css 接管）
+            $this->registerAuthBrandRenderHook($panel);
+            $this->registerLoginAuroraRenderHook($panel);
         } elseif (! $this->nativeAppearance) {
             $this->registerThemeStylesRenderHook($panel);
             $this->registerLoginStylesRenderHook($panel);
@@ -737,6 +742,26 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
+     * 登录页全屏极光氛围（挂 BODY_START，避免被 layout 的 backdrop-filter 裁成局部）。
+     */
+    protected function registerLoginAuroraRenderHook(Panel $panel): void
+    {
+        $loginScope = $this->loginScope($panel);
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_START,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                return view('jalen-filament-theme::themes.jalen.login-aurora')->render();
+            },
+            scopes: $loginScope,
+        );
+    }
+
+    /**
      * 注入 Dcat 色板 CSS 变量，保证排在主题 stylesheet 之后。
      */
     protected function registerTokenStyleRenderHook(Panel $panel): void
@@ -751,6 +776,25 @@ class JalenStyleTheme implements Plugin
                 $css = DcatColors::cssCustomProperties($this->dcatTheme);
 
                 return '<style data-jalen-style="tokens" data-dcat-theme="'.e($this->dcatTheme).'">'."\n".$css."\n</style>";
+            }
+        );
+    }
+
+    /**
+     * Soft+Compact：注入 --jalen-teal-* 等桥接 token（值来自 RmbColors，默认 CNY_20）。
+     */
+    protected function registerSoftCompactTokenStyleRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $css = SoftCompactColors::cssCustomProperties();
+
+                return '<style data-jalen-style="tokens" data-jalen-tokens="soft-compact">'."\n".$css."\n</style>";
             }
         );
     }

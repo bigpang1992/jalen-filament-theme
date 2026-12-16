@@ -154,6 +154,20 @@ final class ComponentCatalog
 
     public const DASH_EMPTY = 'JL-DASH-EMPTY';
 
+    public const COLOR_RMB_OVERVIEW = 'JL-COLOR-RMB-OVERVIEW';
+
+    public const COLOR_RMB_1 = 'JL-COLOR-RMB-1';
+
+    public const COLOR_RMB_5 = 'JL-COLOR-RMB-5';
+
+    public const COLOR_RMB_10 = 'JL-COLOR-RMB-10';
+
+    public const COLOR_RMB_20 = 'JL-COLOR-RMB-20';
+
+    public const COLOR_RMB_50 = 'JL-COLOR-RMB-50';
+
+    public const COLOR_RMB_100 = 'JL-COLOR-RMB-100';
+
     /**
      * @return list<array{id: string, name: string, category: string, summary: string, class?: class-string|null, demo: string}>
      */
@@ -172,6 +186,7 @@ final class ComponentCatalog
             self::navItems(),
             self::authItems(),
             self::dashboardItems(),
+            self::colorItems(),
         );
     }
 
@@ -256,6 +271,11 @@ final class ComponentCatalog
                 'label' => '仪表盘',
                 'blurb' => 'Foundation 仪表盘 KPI / 问候 / 快捷入口',
                 'icon' => 'dashboard',
+            ],
+            'colors' => [
+                'label' => '系统配色',
+                'blurb' => '第五套人民币 1～100 元主色库（RmbColors）',
+                'icon' => 'colors',
             ],
         ];
     }
@@ -502,6 +522,22 @@ final class ComponentCatalog
             self::item(self::DASH_METER, '进度指标', '仪表盘', '上架率/审核完成率等进度条。', 'dash-meter'),
             self::item(self::DASH_QUICK, '快捷入口', '仪表盘', '常用页面链接组。', 'dash-quick'),
             self::item(self::DASH_EMPTY, '空状态', '仪表盘', '列表无数据时的完成态提示。', 'dash-empty'),
+        ];
+    }
+
+    /**
+     * @return list<array{id: string, name: string, category: string, summary: string, class?: class-string|null, demo: string}>
+     */
+    private static function colorItems(): array
+    {
+        return [
+            self::item(self::COLOR_RMB_OVERVIEW, '人民币色板总览', '系统配色', '1～100 元六面额主色并排，含主色 / 深色 / 浅色 / 光变辅色。', 'color-rmb-overview', RmbColors::class),
+            self::item(self::COLOR_RMB_1, '1 元 · 橄榄绿', '系统配色', '兰花 · 三潭印月（2019）。', 'color-rmb-1', RmbColors::class),
+            self::item(self::COLOR_RMB_5, '5 元 · 紫色', '系统配色', '水仙 · 泰山（2020）。', 'color-rmb-5', RmbColors::class),
+            self::item(self::COLOR_RMB_10, '10 元 · 蓝黑', '系统配色', '月季 · 长江三峡夔门（2019）。', 'color-rmb-10', RmbColors::class),
+            self::item(self::COLOR_RMB_20, '20 元 · 棕色', '系统配色', '荷花 · 桂林山水（2019）；Soft+Compact 默认主色。', 'color-rmb-20', RmbColors::class),
+            self::item(self::COLOR_RMB_50, '50 元 · 青绿', '系统配色', '菊花 · 布达拉宫（2019）。', 'color-rmb-50', RmbColors::class),
+            self::item(self::COLOR_RMB_100, '100 元 · 红色', '系统配色', '梅花 · 人民大会堂（2015）。', 'color-rmb-100', RmbColors::class),
         ];
     }
 

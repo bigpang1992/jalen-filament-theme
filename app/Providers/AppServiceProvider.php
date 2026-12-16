@@ -29,7 +29,7 @@ class AppServiceProvider extends ServiceProvider
 
             $view->with([
                 'siteName' => $site->brandName((string) config('app.name', 'Jalen')),
-                'siteLogo' => $site->brandLogoUrl() ?? asset('images/jalen-logo.svg'),
+                'siteLogo' => $site->brandLogoUrl() ?? asset('images/jalen-logo.png'),
                 'announcement' => $site->announcement,
                 'adminPath' => $data['adminPath'] ?? trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             ]);

@@ -27,6 +27,7 @@
     <meta property="og:locale" content="{{ $locale }}">
     <meta property="og:image" content="{{ url($siteLogo) }}">
     <meta name="twitter:card" content="summary">
+    <x-favicons />
     <link rel="stylesheet" href="{{ asset('css/front.css') }}">
     @stack('head')
 </head>
@@ -41,7 +42,7 @@
 <header class="jf-header">
     <div class="jf-container jf-header__inner">
         <a class="jf-brand" href="{{ route('front.home') }}">
-            <img class="jf-brand__mark" src="{{ $siteLogo }}" alt="" width="32" height="32">
+            <img class="jf-brand__mark" src="{{ $siteLogo }}" alt="" width="44" height="44">
             <span class="jf-brand__name">{{ $siteName }}</span>
         </a>
         <div class="jf-header__tools">
@@ -105,7 +106,7 @@
     <div class="jf-container">
         <div class="jf-footer__top">
             <div class="jf-footer__brand">
-                <img class="jf-footer__mark" src="{{ $siteLogo }}" alt="" width="36" height="36">
+                <img class="jf-footer__mark" src="{{ $siteLogo }}" alt="" width="44" height="44">
                 <div>
                     <p class="jf-footer__name">{{ $siteName }}</p>
                     <p class="jf-footer__tag">Laravel 12 · Filament 5 · Agent-ready Starter</p>

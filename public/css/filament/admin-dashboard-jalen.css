@@ -7,12 +7,12 @@
     --dash-radius: 0.45rem;
     --dash-card: var(--jalen-paper, #ffffff);
     --dash-border: var(--jalen-line, #ebeff2);
-    --dash-border-hover: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.36);
+    --dash-border-hover: rgba(var(--jalen-teal-rgb, 154, 100, 56), 0.36);
     --dash-fg: var(--jalen-graphite, #414750);
     --dash-muted: var(--jalen-muted, #7c858e);
     --dash-faint: var(--jalen-dark-faint, #6f7084);
-    --dash-accent: var(--jalen-teal-600, #495abf);
-    --dash-accent-soft: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.14);
+    --dash-accent: var(--primary-600, var(--jalen-teal-600, #885830));
+    --dash-accent-soft: rgba(var(--jalen-teal-rgb, 154, 100, 56), 0.14);
     --dash-ink: var(--jalen-ink, #252d37);
     --dash-track: rgba(37, 45, 55, 0.08);
     --dash-shadow: var(--jalen-shadow, 0 2px 4px 0 rgba(0, 0, 0, 0.05));
@@ -109,14 +109,14 @@
 }
 
 .admin-dashboard-jalen .dash-btn-primary {
-    background: var(--jalen-teal-500, #5c6bc6);
+    background: var(--primary-500, var(--jalen-teal-500, #9A6438));
     border-color: transparent;
     color: var(--jalen-on-teal, #ffffff);
     box-shadow: none;
 }
 
 .admin-dashboard-jalen .dash-btn-primary:hover {
-    background: var(--jalen-teal-700, #4152b7);
+    background: var(--primary-700, var(--jalen-teal-700, #8E5C34));
     color: #ffffff;
 }
 
@@ -230,7 +230,7 @@
     border-color: color-mix(in oklab, var(--dash-alert) 40%, transparent);
 }
 
-.admin-dashboard-jalen .dash-kpi--brand { --kpi-accent: #5c6bc6; --kpi-soft: rgba(92, 107, 198, 0.14); }
+.admin-dashboard-jalen .dash-kpi--brand { --kpi-accent: var(--primary-500, var(--jalen-teal-500, #9A6438)); --kpi-soft: rgba(var(--jalen-teal-rgb, 154, 100, 56), 0.14); }
 .admin-dashboard-jalen .dash-kpi--goods { --kpi-accent: #26a69a; --kpi-soft: rgba(38, 166, 154, 0.14); }
 .admin-dashboard-jalen .dash-kpi--users { --kpi-accent: #42a5f5; --kpi-soft: rgba(66, 165, 245, 0.14); }
 .admin-dashboard-jalen .dash-kpi--blogs { --kpi-accent: #7e57c2; --kpi-soft: rgba(126, 87, 194, 0.14); }
@@ -448,8 +448,8 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: linear-gradient(90deg, var(--jalen-teal-400, #6877ce), var(--jalen-teal-600, #495abf));
-    box-shadow: 0 0 0 1px color-mix(in oklab, var(--jalen-teal-500, #5c6bc6) 20%, transparent);
+    background: linear-gradient(90deg, var(--primary-400, var(--jalen-teal-400, #CE9F78)), var(--primary-600, var(--jalen-teal-600, #885830)));
+    box-shadow: 0 0 0 1px color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 20%, transparent);
 }
 
 .admin-dashboard-jalen .dash-meter-foot {
@@ -576,12 +576,12 @@
 .dark .admin-dashboard-jalen {
     --dash-card: var(--jalen-dark-card, #222233);
     --dash-border: var(--jalen-dark-line, #2f3144);
-    --dash-border-hover: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.4);
+    --dash-border-hover: rgba(var(--jalen-teal-rgb, 154, 100, 56), 0.4);
     --dash-fg: var(--jalen-dark-text, #a8a9bb);
     --dash-muted: var(--jalen-dark-muted, #8b8c9e);
     --dash-faint: var(--jalen-dark-faint, #6f7084);
-    --dash-accent: var(--jalen-teal-400, #6877ce);
-    --dash-accent-soft: rgba(var(--jalen-teal-rgb, 92, 107, 198), 0.18);
+    --dash-accent: var(--primary-400, var(--jalen-teal-400, #CE9F78));
+    --dash-accent-soft: rgba(var(--jalen-teal-rgb, 154, 100, 56), 0.18);
     --dash-ink: var(--jalen-dark-elevated, #1e1e2d);
     --dash-track: rgba(255, 255, 255, 0.06);
     --dash-shadow: 0 2px 4px 0 rgba(0, 0, 0, 0.35);
@@ -610,7 +610,7 @@
 }
 
 .dark .admin-dashboard-jalen .dash-link:hover {
-    background: rgba(92, 107, 198, 0.12);
+    background: rgba(var(--jalen-teal-rgb, 154, 100, 56), 0.12);
 }
 
 .dark .admin-dashboard-jalen .dash-meter + .dash-meter {
@@ -640,7 +640,7 @@
 }
 
 .dark .admin-dashboard-jalen .dash-em {
-    color: var(--jalen-teal-300, #9fa8da);
+    color: var(--primary-300, var(--jalen-teal-300, #DCBA9E));
 }
 
 .dark .admin-dashboard-jalen .dash-btn:not(.dash-btn-primary) {
@@ -650,12 +650,12 @@
 }
 
 .dark .admin-dashboard-jalen .dash-btn-primary {
-    background: var(--jalen-teal-500, #5c6bc6);
+    background: var(--primary-500, var(--jalen-teal-500, #9A6438));
     color: #ffffff;
 }
 
 .dark .admin-dashboard-jalen .dash-btn-primary:hover {
-    background: var(--jalen-teal-700, #4152b7);
+    background: var(--primary-700, var(--jalen-teal-700, #8E5C34));
     color: #ffffff;
 }
 

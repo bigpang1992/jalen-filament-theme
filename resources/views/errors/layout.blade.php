@@ -69,7 +69,7 @@
     <meta name="theme-color" content="#15202b">
     <meta name="color-scheme" content="light">
     <title>{{ $code }} · {{ $copy['heading'] }} · {{ $siteName }}</title>
-    <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
+    <x-favicons />
     <style>
         *, *::before, *::after { box-sizing: border-box; }
 

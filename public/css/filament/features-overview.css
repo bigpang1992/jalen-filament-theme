@@ -20,8 +20,8 @@
     align-items: center;
     justify-content: center;
     border-radius: 0.75rem;
-    background: linear-gradient(135deg, var(--primary-500, #3b82f6), var(--primary-600, #2563eb));
-    box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--primary-500, #3b82f6) 25%, transparent);
+    background: linear-gradient(135deg, var(--primary-500, #9A6438), var(--primary-600, #885830));
+    box-shadow: 0 10px 15px -3px color-mix(in srgb, var(--primary-500, #9A6438) 25%, transparent);
     color: #fff;
 }
 
@@ -50,7 +50,7 @@
     align-items: center;
     gap: 0.375rem;
     border-radius: 9999px;
-    background: color-mix(in srgb, var(--primary-500, #3b82f6) 10%, #fff);
+    background: color-mix(in srgb, var(--primary-500, #9A6438) 10%, #fff);
     padding: 0.25rem 0.75rem;
 }
 
@@ -64,7 +64,7 @@
     height: 0.375rem;
     width: 0.375rem;
     border-radius: 9999px;
-    background: var(--primary-500, #3b82f6);
+    background: var(--primary-500, #9A6438);
     animation: fo-pulse 2s ease-in-out infinite;
 }
 
@@ -76,7 +76,7 @@
 .fo-header-badge-text {
     font-size: 0.75rem;
     font-weight: 600;
-    color: var(--primary-700, #1d4ed8);
+    color: var(--primary-700, #8E5C34);
 }
 
 .fo-grid {
@@ -272,7 +272,7 @@
 
 .dark .fo-header-title { color: #fff; }
 .dark .fo-header-desc { color: color-mix(in oklab, var(--gray-50, #fafaf9) 62%, transparent); }
-.dark .fo-header-badge { background: color-mix(in srgb, var(--primary-500, #3b82f6) 15%, transparent); }
+.dark .fo-header-badge { background: color-mix(in srgb, var(--primary-500, #9A6438) 15%, transparent); }
 .dark .fo-header-badge-text { color: var(--primary-400, #60a5fa); }
 .dark .fo-card {
     background: var(--gray-900, oklch(0.216 0.012 67.3));

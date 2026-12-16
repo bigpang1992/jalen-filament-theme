@@ -49,7 +49,7 @@
                 <path d="M210 58v34M198 72h24" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
                 <rect x="188" y="108" width="64" height="36" rx="10" stroke="currentColor" stroke-width="1.5"/>
                 <path d="M18 148h244" stroke="currentColor" stroke-width="1.25" stroke-dasharray="4 5" opacity="0.55" stroke-linecap="round"/>
-                <circle cx="42" cy="22" r="5" fill="#3f7a66"/>
+                <circle cx="42" cy="22" r="5" fill="#9A6438"/>
             </svg>
         </div>
     </div>

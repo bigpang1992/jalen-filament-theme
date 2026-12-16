@@ -30,7 +30,7 @@
 
 .jalen-image-upload .filepond--root.filepond--drip {
     border-color: #999 !important;
-    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #4b7bec)) 6%, white);
+    background: color-mix(in oklab, var(--primary-500, var(--jalen-teal-500, #9A6438)) 6%, white);
 }
 
 /* 有图后根容器让位给卡片，不再保留大虚线框 */
@@ -86,7 +86,7 @@
     min-width: 7.5rem;
     padding: 0.45rem 1.1rem;
     border-radius: 3px;
-    background: var(--primary-600, var(--jalen-teal-600, #4b7bec));
+    background: var(--primary-600, var(--jalen-teal-600, #885830));
     color: #fff !important;
     font-size: 0.875rem;
     font-weight: 600;
@@ -99,7 +99,7 @@
 
 .jalen-image-upload .jalen-upload-pick:hover,
 .jalen-image-upload .filepond--label-action.jalen-upload-pick:hover {
-    background: var(--primary-700, var(--jalen-teal-700, #3867d6));
+    background: var(--primary-700, var(--jalen-teal-700, #8E5C34));
     box-shadow: 0 2px 6px rgba(15, 23, 42, 0.16);
 }
 
@@ -259,7 +259,7 @@
     display: block;
     height: 100%;
     width: 0;
-    background: var(--primary-600, var(--jalen-teal-600, #4b7bec));
+    background: var(--primary-600, var(--jalen-teal-600, #885830));
     transition: width 80ms linear;
 }
 
@@ -421,3 +421,4 @@
 .dark .jalen-image-upload .jalen-upload-thumb {
     background: #1a1b22;
 }
+

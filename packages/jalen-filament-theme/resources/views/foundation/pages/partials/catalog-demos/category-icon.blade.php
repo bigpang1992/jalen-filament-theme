@@ -12,6 +12,7 @@
         'navigation' => ['M4 5h4v12H4z', 'M10 5h6', 'M10 9h6', 'M10 13h4'],
         'auth' => ['M10 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M4 17a6 6 0 0 1 12 0'],
         'dashboard' => ['M3 11h6v7H3z', 'M11 4h6v14h-6z', 'M3 4h6v5H3z'],
+        'colors' => ['M4 5h4v4H4z', 'M10 5h4v4h-4z', 'M4 11h4v4H4z', 'M10 11h4v4h-4z'],
         default => ['M4 4h12v12H4z'],
     };
 @endphp

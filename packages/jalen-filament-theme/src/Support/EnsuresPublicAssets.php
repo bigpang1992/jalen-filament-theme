@@ -35,6 +35,13 @@ final class EnsuresPublicAssets
             'js/admin-login-screensaver.js' => 'js/filament/admin-login-screensaver.js',
             'js/apexcharts.min.js' => 'js/filament/apexcharts.min.js',
             'images/jalen-logo.svg' => 'images/jalen-logo.svg',
+            'images/jalen-logo.png' => 'images/jalen-logo.png',
+            'images/favicon.svg' => 'favicon.svg',
+            'images/favicon.ico' => 'favicon.ico',
+            'images/favicon-16x16.png' => 'favicon-16x16.png',
+            'images/favicon-32x32.png' => 'favicon-32x32.png',
+            'images/favicon-48x48.png' => 'favicon-48x48.png',
+            'images/favicon-64x64.png' => 'favicon-64x64.png',
             'images/admin-login/login_left.png' => 'images/admin-login/login_left.png',
         ];
     }
