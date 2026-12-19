@@ -4,6 +4,7 @@ namespace App\Filament\Pages;
 
 use App\Filament\Widgets\FeaturesOverview;
 use App\Support\DemoModules;
+use App\Support\SiteKind;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Widgets\AccountWidget;
 use Filament\Widgets\FilamentInfoWidget;
@@ -29,6 +30,13 @@ class Dashboard extends BaseDashboard
     public static function getNavigationLabel(): string
     {
         return __('admin.nav.dashboard');
+    }
+
+    public function mount(): void
+    {
+        if (SiteKind::is(SiteKind::SHOP) && ShopDashboard::canAccess()) {
+            $this->redirect(ShopDashboard::getUrl());
+        }
     }
 
     public function getWidgets(): array

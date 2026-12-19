@@ -16,6 +16,10 @@ enum PaymentMethod: string implements HasLabel
 
     case GooglePay = 'google_pay';
 
+    case CashOnDelivery = 'cash_on_delivery';
+
+    case DemoOnline = 'demo_online';
+
     public function getLabel(): string
     {
         return __('admin.enums.payment_method.'.$this->value);

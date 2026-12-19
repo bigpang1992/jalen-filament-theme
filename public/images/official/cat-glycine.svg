@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-hidden="true">
+  <rect width="640" height="420" fill="#3d6d78"/>
+  <circle cx="320" cy="210" r="92" fill="#f4efe4"/>
+  <circle cx="320" cy="210" r="54" fill="#c7a038"/>
+  <text x="320" y="222" text-anchor="middle" font-size="42" fill="#fff" font-family="sans-serif">Gly</text>
+</svg>

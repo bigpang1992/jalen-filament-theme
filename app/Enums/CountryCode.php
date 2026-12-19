@@ -26,6 +26,8 @@ enum CountryCode: string implements HasLabel
 
     case In = 'in';
 
+    case Cn = 'cn';
+
     public function getLabel(): string
     {
         return __('admin.enums.country.'.$this->value);

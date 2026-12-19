@@ -55,4 +55,16 @@ class Order extends Model
     {
         return $this->hasMany(Payment::class);
     }
+
+    /** @return HasMany<ShopAfterSale, $this> */
+    public function afterSales(): HasMany
+    {
+        return $this->hasMany(ShopAfterSale::class, 'order_id');
+    }
+
+    /** @return HasMany<ShopOrderTrace, $this> */
+    public function traces(): HasMany
+    {
+        return $this->hasMany(ShopOrderTrace::class, 'order_id')->orderBy('happened_at');
+    }
 }

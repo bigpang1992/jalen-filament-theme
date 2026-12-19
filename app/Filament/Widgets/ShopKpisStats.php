@@ -7,6 +7,7 @@ use App\Filament\DemoIconAlias;
 use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\Shop\OrderItem;
+use App\Support\ShopMoney;
 use Filament\Support\Facades\FilamentIcon;
 use Filament\Support\Icons\Heroicon;
 use Filament\Widgets\Concerns\InteractsWithPageFilters;
@@ -131,8 +132,8 @@ class ShopKpisStats extends BaseWidget
                 ->descriptionIcon(FilamentIcon::resolve(DemoIconAlias::WIDGETS_SHOP_KPIS_CANCELLATIONS) ?? Heroicon::XCircle)
                 ->chart($cancellationChart)
                 ->color($cancellationRate > 10 ? 'danger' : 'warning'),
-            Stat::make(__('admin.stats.revenue_per_customer'), Number::currency($revenuePerCustomer, in: 'USD'))
-                ->description(Number::currency($totalRevenue, in: 'USD', precision: 0).' '.__('admin.stats_desc.total_revenue'))
+            Stat::make(__('admin.stats.revenue_per_customer'), Number::currency($revenuePerCustomer, in: ShopMoney::code()))
+                ->description(Number::currency($totalRevenue, in: ShopMoney::code(), precision: 0).' '.__('admin.stats_desc.total_revenue'))
                 ->descriptionIcon(FilamentIcon::resolve(DemoIconAlias::WIDGETS_SHOP_KPIS_REVENUE) ?? Heroicon::CurrencyDollar)
                 ->chart($revenueChart)
                 ->color('success'),

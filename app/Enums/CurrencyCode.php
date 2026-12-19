@@ -22,6 +22,8 @@ enum CurrencyCode: string implements HasLabel
 
     case Inr = 'inr';
 
+    case Cny = 'cny';
+
     public function getLabel(): string
     {
         return __('admin.enums.currency.'.$this->value);

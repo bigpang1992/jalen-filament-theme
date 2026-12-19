@@ -36,6 +36,15 @@ class CustomerForm
                         DatePicker::make('birthday')
                             ->label(__('admin.fields.birthday'))
                             ->maxDate('today'),
+
+                        TextInput::make('points')
+                            ->label(__('admin.fields.points'))
+                            ->numeric()
+                            ->default(0),
+
+                        TextInput::make('invite_code')
+                            ->label(__('admin.fields.invite_code'))
+                            ->maxLength(16),
                     ])
                     ->columns(2)
                     ->columnSpan(['lg' => fn (?Customer $record) => $record === null ? 3 : 2]),

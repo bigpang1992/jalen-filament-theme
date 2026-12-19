@@ -47,6 +47,7 @@ class OfficialSiteSeeder extends Seeder
         $site->phone = $data['phone'];
         $site->email = $data['email'];
         $site->contact_note = $data['contact_note'];
+        $site->announcement = $data['announcement'] ?? '';
         $site->save();
     }
 

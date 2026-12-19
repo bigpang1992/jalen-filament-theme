@@ -56,7 +56,7 @@ final class AppModules
     public static function anyDemoEnabled(): bool
     {
         foreach (self::DEMO as $module) {
-            if (self::enabled($module)) {
+            if (self::isDemo($module) && self::enabled($module)) {
                 return true;
             }
         }
@@ -66,6 +66,10 @@ final class AppModules
 
     public static function isDemo(string $module): bool
     {
+        if ($module === 'shop' && SiteKind::is(SiteKind::SHOP)) {
+            return false;
+        }
+
         return in_array($module, self::DEMO, true);
     }
 

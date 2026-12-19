@@ -1,0 +1,396 @@
+/* PC 综合商城皮肤：顶栏、分类、楼层、购物车。本地 jf-，无外链。 */
+
+:root {
+  --jf-mall-red: #e1251b;
+  --jf-mall-ink: #333;
+  --jf-mall-muted: #666;
+  --jf-mall-line: #eee;
+  --jf-mall-bg: #f5f5f5;
+}
+
+body.jf-skin-mall {
+  color: var(--jf-mall-ink);
+  background: var(--jf-mall-bg);
+}
+
+body.jf-skin-mall a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.jf-skin-mall .jf-header {
+  background: #fff;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.jf-mall-top {
+  background: #f7f7f7;
+  color: #999;
+  font-size: 0.82rem;
+}
+
+.jf-mall-top__inner,
+.jf-mall-head,
+.jf-mall-nav__inner {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.jf-mall-top__inner {
+  justify-content: space-between;
+  min-height: 32px;
+}
+
+.jf-mall-top nav {
+  display: flex;
+  gap: 0.9rem;
+}
+
+.jf-mall-head {
+  padding: 1rem 0;
+}
+
+.jf-mall-head .jf-brand {
+  min-width: 180px;
+}
+
+.jf-mall-search {
+  flex: 1;
+  display: flex;
+  max-width: 520px;
+  border: 2px solid var(--jf-mall-red);
+}
+
+.jf-mall-search input {
+  flex: 1;
+  border: 0;
+  padding: 0.55rem 0.75rem;
+  font: inherit;
+}
+
+.jf-mall-search button,
+.jf-mall-btn,
+.jf-mall-cart {
+  border: 0;
+  background: var(--jf-mall-red);
+  color: #fff !important;
+  padding: 0.55rem 1rem;
+  font: inherit;
+}
+
+.jf-mall-btn--ghost {
+  background: #fff;
+  color: var(--jf-mall-red) !important;
+  border: 1px solid var(--jf-mall-red);
+}
+
+.jf-mall-logout {
+  display: inline;
+}
+
+.jf-mall-logout button {
+  border: 0;
+  background: none;
+  color: inherit;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.jf-mall-tag {
+  color: var(--jf-mall-red);
+  font-weight: 600;
+}
+
+.jf-mall-account-nav,
+.jf-mall-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+  margin: 0.8rem 0;
+}
+
+.jf-mall-reviews article,
+.jf-mall-order {
+  border-top: 1px solid var(--jf-mall-line);
+  padding: 0.7rem 0;
+}
+
+.jf-mall-buy select,
+.jf-mall-form select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ddd;
+  font: inherit;
+}
+
+.jf-mall-form fieldset {
+  border: 1px solid var(--jf-mall-line);
+  padding: 0.7rem;
+}
+  cursor: pointer;
+}
+
+.jf-mall-cart {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.jf-mall-nav {
+  background: #fff;
+  border-top: 2px solid var(--jf-mall-red);
+}
+
+.jf-mall-nav__inner {
+  min-height: 42px;
+  gap: 1.2rem;
+}
+
+.jf-mall-nav__all {
+  background: var(--jf-mall-red);
+  color: #fff !important;
+  padding: 0.65rem 1.1rem;
+  margin-right: 0.4rem;
+}
+
+.jf-mall-nav a.is-active {
+  color: var(--jf-mall-red);
+}
+
+.jf-mall-hero-wrap {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 0;
+  margin-top: 0.8rem;
+  background: #fff;
+}
+
+.jf-mall-cats {
+  border-right: 1px solid var(--jf-mall-line);
+  padding: 0.8rem 0;
+}
+
+.jf-mall-cats h2 {
+  margin: 0 1rem 0.6rem;
+  font-size: 0.95rem;
+}
+
+.jf-mall-cats ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.jf-mall-cats a {
+  display: block;
+  padding: 0.55rem 1rem;
+}
+
+.jf-mall-cats a:hover {
+  color: var(--jf-mall-red);
+  background: #fff5f4;
+}
+
+.jf-mall-hero {
+  position: relative;
+  min-height: 360px;
+}
+
+.jf-mall-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.jf-mall-hero__copy {
+  position: absolute;
+  left: 2rem;
+  top: 3.2rem;
+  max-width: 22rem;
+}
+
+.jf-mall-hero h1 {
+  margin: 0 0 0.6rem;
+  font-size: 2rem;
+}
+
+.jf-mall-floor,
+.jf-mall-page,
+.jf-mall-detail {
+  margin-top: 1.2rem;
+  background: #fff;
+  padding: 1.2rem;
+}
+
+.jf-mall-floor__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 1rem;
+}
+
+.jf-mall-floor h2,
+.jf-mall-page h1,
+.jf-mall-detail h1 {
+  margin: 0;
+}
+
+.jf-mall-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.jf-mall-card {
+  border: 1px solid var(--jf-mall-line);
+  background: #fff;
+}
+
+.jf-mall-card img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  display: block;
+  background: #fafafa;
+}
+
+.jf-mall-card h3,
+.jf-mall-card p {
+  margin: 0.45rem 0.7rem;
+}
+
+.jf-mall-card h3 {
+  font-size: 0.95rem;
+}
+
+.jf-mall-card p {
+  color: var(--jf-mall-muted);
+  font-size: 0.82rem;
+}
+
+.jf-mall-price strong {
+  color: var(--jf-mall-red);
+  font-size: 1.15rem;
+}
+
+.jf-mall-price s {
+  margin-left: 0.4rem;
+  color: #999;
+}
+
+.jf-mall-detail {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 1.5rem;
+}
+
+.jf-mall-detail__media img {
+  width: 100%;
+  background: #fafafa;
+}
+
+.jf-mall-buy,
+.jf-mall-form,
+.jf-mall-sort,
+.jf-mall-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  align-items: center;
+  margin: 0.9rem 0;
+}
+
+.jf-mall-form {
+  display: grid;
+  max-width: 32rem;
+}
+
+.jf-mall-form label,
+.jf-mall-buy label {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.jf-mall-form input,
+.jf-mall-form textarea,
+.jf-mall-buy input,
+.jf-mall-table input {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #ddd;
+  font: inherit;
+}
+
+.jf-mall-filters a,
+.jf-mall-sort a {
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--jf-mall-line);
+}
+
+.jf-mall-filters a.is-active,
+.jf-mall-sort a.is-active {
+  border-color: var(--jf-mall-red);
+  color: var(--jf-mall-red);
+}
+
+.jf-mall-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.jf-mall-table th,
+.jf-mall-table td {
+  border-bottom: 1px solid var(--jf-mall-line);
+  padding: 0.7rem 0.4rem;
+  text-align: left;
+}
+
+.jf-mall-flash {
+  width: min(100% - 2rem, 1120px);
+  margin: 0.8rem auto 0;
+  padding: 0.7rem 0.9rem;
+}
+
+.jf-mall-flash--ok { background: #edf8ee; }
+.jf-mall-flash--err { background: #fdecea; }
+
+.jf-mall-dock {
+  position: fixed;
+  right: 12px;
+  top: 40%;
+  display: grid;
+  background: #fff;
+  border: 1px solid var(--jf-mall-line);
+  z-index: 20;
+}
+
+.jf-mall-dock a {
+  padding: 0.7rem 0.55rem;
+  writing-mode: vertical-rl;
+  border-bottom: 1px solid var(--jf-mall-line);
+  font-size: 0.82rem;
+}
+
+.jf-skin-mall .jf-footer {
+  margin-top: 1.5rem;
+  background: #fff;
+}
+
+@media (max-width: 860px) {
+  .jf-mall-hero-wrap,
+  .jf-mall-detail,
+  .jf-mall-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .jf-mall-hero-wrap,
+  .jf-mall-detail {
+    grid-template-columns: 1fr;
+  }
+
+  .jf-mall-dock {
+    display: none;
+  }
+}

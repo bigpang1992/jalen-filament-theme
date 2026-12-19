@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Support\Templates\LandingTemplates;
 use App\Support\Templates\OfficialTemplates;
+use App\Support\Templates\ShopTemplates;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Lang;
 
@@ -108,6 +109,7 @@ final class FrontTemplates
             self::starterDefinitions(),
             OfficialTemplates::definitions(),
             LandingTemplates::definitions(),
+            ShopTemplates::definitions(),
         );
     }
 

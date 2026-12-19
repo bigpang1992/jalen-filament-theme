@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Shop\Products\Tables;
 
 use App\Filament\DemoIconAlias;
 use App\Models\Shop\Product;
+use App\Support\ShopMoney;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
@@ -62,7 +63,7 @@ class ProductsTable
 
                 TextColumn::make('price')
                     ->label(__('admin.fields.price'))
-                    ->money()
+                    ->money(ShopMoney::code())
                     ->alignEnd()
                     ->searchable()
                     ->sortable(),

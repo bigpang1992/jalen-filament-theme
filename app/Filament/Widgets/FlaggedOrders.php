@@ -4,6 +4,7 @@ namespace App\Filament\Widgets;
 
 use App\Enums\OrderStatus;
 use App\Models\Shop\Order;
+use App\Support\ShopMoney;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -48,7 +49,7 @@ class FlaggedOrders extends BaseWidget
                 TextColumn::make('status')
                     ->badge(),
                 TextColumn::make('total_price')
-                    ->money()
+                    ->money(ShopMoney::code())
                     ->alignEnd()
                     ->sortable(),
                 TextColumn::make('days_old')

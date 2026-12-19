@@ -13,6 +13,7 @@ use App\Models\Cms\CmsProduct;
 use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
 use App\Support\FrontSearch;
+use App\Support\OfficialCatalog;
 use App\Support\SiteKind;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -223,27 +224,36 @@ class CmsController extends Controller
             'email' => ['nullable', 'email', 'max:120'],
             'subject' => ['nullable', 'string', 'max:160'],
             'message' => ['required', 'string', 'max:4000'],
+            'source' => ['nullable', 'string', 'max:40'],
         ]);
+
+        $source = in_array($data['source'] ?? '', ['contact', 'careers'], true) ? $data['source'] : 'contact';
+        unset($data['source']);
 
         CmsInquiry::query()->create([
             ...$data,
             'status' => 'new',
-            'source' => 'contact',
+            'source' => $source,
             'ip' => $request->ip(),
         ]);
 
-        return back()->with('cms_ok', __('front.cms.contact_ok'));
+        return back()->with('cms_ok', $source === 'careers' ? __('front.cms.careers_ok') : __('front.cms.contact_ok'));
     }
 
     private function pageView(CmsPage $page): View
     {
         $profile = CmsProfile::current();
         $showStats = $page->kind === 'about' || $page->slug === 'about';
+        $isAbout = $showStats;
+        $isCareers = $page->slug === 'careers';
 
         return view('front.cms.page', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'page' => $page,
             'stats' => $showStats ? $profile->statItems() : [],
+            'certs' => $isAbout ? OfficialCatalog::certs() : [],
+            'timeline' => $isAbout ? OfficialCatalog::timeline() : [],
+            'jobs' => $isCareers ? OfficialCatalog::jobs() : [],
         ]);
     }
 }

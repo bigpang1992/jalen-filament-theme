@@ -11,6 +11,7 @@ use App\Models\Cms\CmsProduct;
 use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
 use App\Models\Landing\LandingPage;
+use Database\Seeders\ShopSiteSeeder;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
@@ -32,6 +33,9 @@ final class TemplateApplier
         }
         if ($kind === SiteKind::LANDING) {
             self::applyLanding($slug);
+        }
+        if ($kind === SiteKind::SHOP && class_exists(ShopSiteSeeder::class)) {
+            (new ShopSiteSeeder)->run();
         }
     }
 

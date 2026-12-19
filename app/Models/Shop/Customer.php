@@ -5,41 +5,72 @@ namespace App\Models\Shop;
 use App\Models\Address;
 use App\Models\Comment;
 use Database\Factories\Shop\CustomerFactory;
+use Illuminate\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
-class Customer extends Model
+class Customer extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<CustomerFactory> */
+    use Authenticatable;
     use HasFactory;
-
     use SoftDeletes;
 
-    /**
-     * @var string
-     */
     protected $table = 'customers';
 
-    /**
-     * @var list<string>
-     */
     protected $guarded = [];
 
-    /**
-     * @var array<string, string>
-     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
     protected $casts = [
         'birthday' => 'date',
+        'password' => 'hashed',
+        'points' => 'integer',
     ];
+
+    protected static function booted(): void
+    {
+        static::saving(function (Customer $customer): void {
+            if (filled($customer->password) && blank($customer->invite_code)) {
+                $customer->invite_code = self::freshInviteCode();
+            }
+        });
+    }
+
+    public static function freshInviteCode(): string
+    {
+        do {
+            $code = Str::upper(Str::random(8));
+        } while (self::query()->where('invite_code', $code)->exists());
+
+        return $code;
+    }
+
+    public function isMember(): bool
+    {
+        return filled($this->password);
+    }
 
     /** @return MorphToMany<Address, $this> */
     public function addresses(): MorphToMany
     {
         return $this->morphToMany(Address::class, 'addressable');
+    }
+
+    /** @return HasMany<ShopAddress, $this> */
+    public function shopAddresses(): HasMany
+    {
+        return $this->hasMany(ShopAddress::class, 'customer_id');
     }
 
     /** @return HasMany<Comment, $this> */
@@ -58,5 +89,29 @@ class Customer extends Model
     public function payments(): HasManyThrough
     {
         return $this->hasManyThrough(Payment::class, Order::class, 'customer_id');
+    }
+
+    /** @return HasMany<ShopFavorite, $this> */
+    public function favorites(): HasMany
+    {
+        return $this->hasMany(ShopFavorite::class, 'customer_id');
+    }
+
+    /** @return HasMany<ShopPointLog, $this> */
+    public function pointLogs(): HasMany
+    {
+        return $this->hasMany(ShopPointLog::class, 'customer_id');
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
+
+    /** @return HasMany<Customer, $this> */
+    public function invitees(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
     }
 }

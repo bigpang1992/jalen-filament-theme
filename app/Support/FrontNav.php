@@ -14,6 +14,10 @@ final class FrontNav
     {
         $kind = SiteKind::current();
 
+        if ($kind === SiteKind::SHOP && AppModules::enabled('shop')) {
+            return self::shopItems();
+        }
+
         if ($kind === SiteKind::OFFICIAL || ($kind === SiteKind::LANDING && AppModules::enabled('cms'))) {
             $cms = self::cmsItems();
             if ($cms !== []) {
@@ -35,6 +39,23 @@ final class FrontNav
             ['label' => __('front.nav.ai'), 'url' => route('front.ai'), 'active' => request()->routeIs('front.ai')],
             ['label' => __('front.nav.about'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
             ['label' => __('front.nav.docs'), 'url' => route('front.docs'), 'active' => request()->routeIs('front.docs')],
+        ];
+    }
+
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    private static function shopItems(): array
+    {
+        return [
+            ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
+            ['label' => __('front.shop.all_products'), 'url' => route('front.cms.products'), 'active' => request()->routeIs('front.cms.products') && ! request()->filled('sort')],
+            ['label' => __('front.shop.hot'), 'url' => route('front.cms.products'), 'active' => false],
+            ['label' => __('front.shop.newest'), 'url' => route('front.cms.products', ['sort' => 'new']), 'active' => request()->query('sort') === 'new'],
+            ['label' => __('front.shop.seckill'), 'url' => route('front.shop.seckills'), 'active' => request()->routeIs('front.shop.seckills')],
+            ['label' => __('front.shop.cart'), 'url' => route('front.shop.cart'), 'active' => request()->routeIs('front.shop.cart')],
+            ['label' => __('front.shop.orders'), 'url' => route('front.shop.orders'), 'active' => request()->routeIs('front.shop.order*')],
+            ['label' => __('front.shop.help'), 'url' => route('front.shop.help'), 'active' => request()->routeIs('front.shop.help')],
         ];
     }
 
@@ -79,6 +100,7 @@ final class FrontNav
             ['label' => __('front.cms.products'), 'url' => route('front.cms.products'), 'active' => request()->routeIs('front.cms.products*')],
             ['label' => __('front.cms.sustainability'), 'url' => route('front.cms.page', ['slug' => 'sustainability']), 'active' => request()->routeIs('front.cms.page') && request()->route('slug') === 'sustainability'],
             ['label' => __('front.cms.news'), 'url' => route('front.cms.news'), 'active' => request()->routeIs('front.cms.news*')],
+            ['label' => __('front.cms.careers'), 'url' => route('front.cms.page', ['slug' => 'careers']), 'active' => request()->routeIs('front.cms.page') && request()->route('slug') === 'careers'],
             ['label' => __('front.cms.contact'), 'url' => route('front.cms.contact'), 'active' => request()->routeIs('front.cms.contact')],
         ];
     }

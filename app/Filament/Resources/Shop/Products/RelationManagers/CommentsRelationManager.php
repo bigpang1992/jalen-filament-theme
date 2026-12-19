@@ -51,6 +51,12 @@ class CommentsRelationManager extends RelationManager
                     ->searchable()
                     ->required(),
 
+                TextInput::make('rating')
+                    ->label(__('admin.fields.rating'))
+                    ->numeric()
+                    ->minValue(1)
+                    ->maxValue(5),
+
                 Toggle::make('is_visible')
                     ->label(__('admin.fields.is_visible_public'))
                     ->default(true),
@@ -95,6 +101,9 @@ class CommentsRelationManager extends RelationManager
                     ->label(__('admin.fields.customer'))
                     ->searchable()
                     ->sortable(),
+
+                TextColumn::make('rating')
+                    ->label(__('admin.fields.rating')),
 
                 IconColumn::make('is_visible')
                     ->label(__('admin.fields.is_visible_public'))

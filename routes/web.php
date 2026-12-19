@@ -1,12 +1,17 @@
 <?php
 
 use App\Http\Controllers\Front\AiWorkflowController;
+use App\Http\Controllers\Front\CatalogController;
 use App\Http\Controllers\Front\CmsController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\ShopAccountController;
+use App\Http\Controllers\Front\ShopController;
+use App\Http\Middleware\EnsureShopMember;
 use App\Http\Controllers\Front\LandingController;
 use App\Http\Controllers\Front\SitemapController;
 use App\Http\Controllers\Front\TemplateController;
 use App\Http\Middleware\EnsureFrontModule;
+use App\Http\Middleware\EnsureShopFront;
 use App\Http\Middleware\FrontMaintenance;
 use App\Http\Middleware\SetFrontLocale;
 use App\Support\FrontLocale;
@@ -39,16 +44,17 @@ $front = static function () use ($adminPath): void {
         ->middleware('throttle:20,1')
         ->name('front.templates.apply');
 
+    Route::get('/products', [CatalogController::class, 'products'])->name('front.cms.products');
+    Route::get('/products/{slug}', [CatalogController::class, 'productShow'])
+        ->where('slug', '[a-z0-9\-]+')
+        ->name('front.cms.products.show');
+    Route::get('/search', [CatalogController::class, 'search'])->name('front.cms.search');
+
     Route::middleware(EnsureFrontModule::class.':cms')->group(function (): void {
         Route::get('/news', [CmsController::class, 'news'])->name('front.cms.news');
         Route::get('/news/{slug}', [CmsController::class, 'newsShow'])
             ->where('slug', '[a-z0-9\-]+')
             ->name('front.cms.news.show');
-        Route::get('/products', [CmsController::class, 'products'])->name('front.cms.products');
-        Route::get('/products/{slug}', [CmsController::class, 'productShow'])
-            ->where('slug', '[a-z0-9\-]+')
-            ->name('front.cms.products.show');
-        Route::get('/search', [CmsController::class, 'search'])->name('front.cms.search');
         Route::get('/cases', [CmsController::class, 'cases'])->name('front.cms.cases');
         Route::get('/cases/{slug}', [CmsController::class, 'caseShow'])
             ->where('slug', '[a-z0-9\-]+')
@@ -63,6 +69,72 @@ $front = static function () use ($adminPath): void {
         Route::get('/c/{slug}', [CmsController::class, 'channel'])
             ->where('slug', '[a-z0-9\-]+')
             ->name('front.cms.channel');
+    });
+
+    Route::middleware(EnsureShopFront::class)->group(function (): void {
+        Route::get('/cart', [ShopController::class, 'cart'])->name('front.shop.cart');
+        Route::post('/cart', [ShopController::class, 'addToCart'])
+            ->middleware('throttle:30,1')
+            ->name('front.shop.cart.add');
+        Route::post('/cart/update', [ShopController::class, 'updateCart'])
+            ->middleware('throttle:30,1')
+            ->name('front.shop.cart.update');
+        Route::get('/checkout', [ShopController::class, 'checkout'])->name('front.shop.checkout');
+        Route::post('/checkout', [ShopController::class, 'placeOrder'])
+            ->middleware('throttle:10,1')
+            ->name('front.shop.checkout.place');
+        Route::get('/orders', [ShopController::class, 'orders'])
+            ->middleware('throttle:20,1')
+            ->name('front.shop.orders');
+        Route::get('/orders/{number}', [ShopController::class, 'orderShow'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order');
+        Route::get('/help', [ShopController::class, 'help'])->name('front.shop.help');
+        Route::get('/seckills', [ShopController::class, 'seckills'])->name('front.shop.seckills');
+        Route::get('/groups/{number}', [ShopController::class, 'groupShow'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.group');
+        Route::post('/orders/{number}/cancel', [ShopController::class, 'cancelOrder'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order.cancel');
+        Route::post('/orders/{number}/confirm', [ShopController::class, 'confirmOrder'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order.confirm');
+        Route::post('/orders/{number}/pay', [ShopController::class, 'payOrder'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order.pay');
+        Route::post('/orders/{number}/after-sale', [ShopController::class, 'applyAfterSale'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order.after_sale');
+        Route::post('/orders/{number}/review', [ShopController::class, 'review'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order.review');
+        Route::post('/favorite', [ShopController::class, 'toggleFavorite'])
+            ->middleware('throttle:30,1')
+            ->name('front.shop.favorite');
+
+        Route::get('/login', [ShopAccountController::class, 'loginForm'])->name('front.shop.login');
+        Route::post('/login', [ShopAccountController::class, 'login'])
+            ->middleware('throttle:10,1')
+            ->name('front.shop.login.submit');
+        Route::get('/register', [ShopAccountController::class, 'registerForm'])->name('front.shop.register');
+        Route::post('/register', [ShopAccountController::class, 'register'])
+            ->middleware('throttle:10,1')
+            ->name('front.shop.register.submit');
+        Route::post('/logout', [ShopAccountController::class, 'logout'])->name('front.shop.logout');
+
+        Route::middleware(EnsureShopMember::class)->group(function (): void {
+            Route::get('/account', [ShopAccountController::class, 'account'])->name('front.shop.account');
+            Route::get('/account/addresses', [ShopAccountController::class, 'addresses'])->name('front.shop.addresses');
+            Route::post('/account/addresses', [ShopAccountController::class, 'saveAddress'])->name('front.shop.addresses.save');
+            Route::post('/account/addresses/{id}/delete', [ShopAccountController::class, 'deleteAddress'])
+                ->whereNumber('id')
+                ->name('front.shop.addresses.delete');
+            Route::get('/account/favorites', [ShopAccountController::class, 'favorites'])->name('front.shop.favorites');
+            Route::get('/account/points', [ShopAccountController::class, 'points'])->name('front.shop.points');
+            Route::get('/account/coupons', [ShopAccountController::class, 'coupons'])->name('front.shop.coupons');
+            Route::post('/account/coupons', [ShopAccountController::class, 'claimCoupon'])->name('front.shop.coupons.claim');
+        });
     });
 
     Route::middleware(EnsureFrontModule::class.':landing')->group(function (): void {
@@ -81,7 +153,7 @@ Route::get('/', static function () {
     return redirect('/'.FrontLocale::preferred());
 });
 
-foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact', 'products', 'search'] as $legacy) {
+foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact', 'products', 'search', 'cart', 'checkout', 'orders', 'help', 'login', 'register', 'account', 'seckills'] as $legacy) {
     Route::get('/'.$legacy, static function () use ($legacy) {
         return redirect('/'.FrontLocale::preferred().'/'.$legacy);
     });

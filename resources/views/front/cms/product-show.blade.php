@@ -31,9 +31,7 @@
     @if ($product->t('excerpt'))
         <p class="jf-site-lead">{{ $product->t('excerpt') }}</p>
     @endif
-    @if ($cover = \App\Support\CmsMedia::url($product->cover))
-        <img class="jf-site-cover" src="{{ $cover }}" alt="">
-    @endif
+    <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug) }}" alt="">
     @if ($gallery !== [])
         <div class="jf-site-gallery">
             @foreach ($gallery as $path)

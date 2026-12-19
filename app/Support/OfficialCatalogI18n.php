@@ -145,6 +145,50 @@ final class OfficialCatalogI18n
                     'seo_description' => '環境改善、スマート製造、クリーンエネルギーに関するデモ説明。',
                 ],
             ],
+            'careers' => [
+                'zh_TW' => [
+                    'title' => '加入我們',
+                    'excerpt' => '生產、質量、研發與職能崗位持續開放。投遞後我們按崗位回覆。',
+                    'body' => '<p>我們歡迎把質量、安全和協作放在日常工作裡的同事。以下崗位為演示資訊，可在後台頁面中繼續改寫。投遞請在本頁留言，或通過聯繫頁說明意向崗位。</p>',
+                    'seo_title' => '加入東華金龍',
+                    'seo_description' => '演示園區招聘崗位與投遞方式。',
+                ],
+                'en' => [
+                    'title' => 'Careers',
+                    'excerpt' => 'Production, quality, R&D and support roles stay open. We reply by role.',
+                    'body' => '<p>We welcome colleagues who treat quality, safety and teamwork as daily work. The roles below are demo notes and can be edited in the admin. Apply on this page or name the role on the contact page.</p>',
+                    'seo_title' => 'Careers at Donghua Jinlong',
+                    'seo_description' => 'Demo campus roles and how to apply.',
+                ],
+                'es' => [
+                    'title' => 'Empleo',
+                    'excerpt' => 'Producción, calidad, I+D y apoyo siguen abiertos. Respondemos por puesto.',
+                    'body' => '<p>Buscamos personas que traten calidad, seguridad y colaboración como trabajo diario. Los puestos son de demostración y se pueden editar. Solicite en esta página o indique el puesto en contacto.</p>',
+                    'seo_title' => 'Empleo en Donghua Jinlong',
+                    'seo_description' => 'Puestos del campus de demostración y cómo solicitar.',
+                ],
+                'fr' => [
+                    'title' => 'Carrières',
+                    'excerpt' => 'Production, qualité, R&D et support restent ouverts. Nous répondons par poste.',
+                    'body' => '<p>Nous accueillons celles et ceux qui traitent qualité, sécurité et coopération comme un travail quotidien. Les postes sont des notes de démo, modifiables dans l’admin. Postulez ici ou indiquez le poste via contact.</p>',
+                    'seo_title' => 'Carrières chez Donghua Jinlong',
+                    'seo_description' => 'Postes du campus de démonstration et candidature.',
+                ],
+                'de' => [
+                    'title' => 'Karriere',
+                    'excerpt' => 'Produktion, Qualität, Entwicklung und Support bleiben offen. Wir antworten nach Stelle.',
+                    'body' => '<p>Wir suchen Menschen, die Qualität, Sicherheit und Zusammenarbeit täglich ernst nehmen. Die Stellen sind Demo-Hinweise und im Admin änderbar. Bewerben Sie sich hier oder nennen Sie die Stelle über Kontakt.</p>',
+                    'seo_title' => 'Karriere bei Donghua Jinlong',
+                    'seo_description' => 'Demo-Campus-Stellen und Bewerbung.',
+                ],
+                'ja' => [
+                    'title' => '採用情報',
+                    'excerpt' => '生産、品質、研究開発、間接部門を継続募集します。職種ごとに返信します。',
+                    'body' => '<p>品質、安全、協働を日常業務として扱う方を歓迎します。以下はデモ用で、管理画面から更新できます。本ページで応募するか、お問い合わせで希望職種を書いてください。</p>',
+                    'seo_title' => '東華金龍の採用情報',
+                    'seo_description' => 'デモ園区の募集職種と応募方法。',
+                ],
+            ],
             'services' => [
                 'zh_TW' => [
                     'title' => '服務說明',
@@ -555,97 +599,37 @@ final class OfficialCatalogI18n
     private static function aboutBodyTw(): string
     {
         return '<p>東華金龍紮根演示園區，主營食品添加劑與精細化工。公開介紹側重研發生產、質量體系和可核驗的經營數據，方便客戶在來訪前建立基本判斷。</p>'
-            .'<p>產品線覆蓋甘氨酸及其螯合物、醫藥中間體、化妝品原料和飼料添加劑。質量工作圍繞原料、過程與出廠檢驗展開，批次資料可按約定提供。</p>'
-            .'<h2>標準與認證</h2>'
-            .'<p>公司參與多項行業與食品安全國家標準的制修訂討論。產品規格可對照 GMP，以及 FCC、USP、BP、EP 等常見標準進行溝通。體系與合規方面，公開說明涵蓋 ISO、BRC、HALAL、KOSHER、REACH 等客戶常查項目，具體證書以當期有效文本為準。</p>'
-            .'<h2>發展歷程</h2><ul>'
-            .'<li>1979 年：建廠起步，開始氨基酸相關生產。</li>'
-            .'<li>2000 年：公司成立，經營主體與對外合作逐步規範。</li>'
-            .'<li>2009 年：園區一期投入使用，產能與配套完善。</li>'
-            .'<li>2015 年：精製車間建成，提升精製與分級能力。</li>'
-            .'<li>2019 年：走過四十週年，繼續擴充質量與研發投入。</li>'
-            .'<li>2022 年：推進智慧工廠，把關鍵工序納入可追溯管理。</li>'
-            .'</ul>';
+            .'<p>產品線覆蓋甘氨酸及其螯合物、醫藥中間體、化妝品原料和飼料添加劑。質量工作圍繞原料、過程與出廠檢驗展開，批次資料可按約定提供。</p>';
     }
 
     private static function aboutBodyEn(): string
     {
         return '<p>Donghua Jinlong works from a demonstration campus and focuses on food additives and fine chemicals. The public profile covers R&D, manufacturing, quality systems and figures partners can check before a visit.</p>'
-            .'<p>The range includes glycine and its chelates, pharma intermediates, cosmetic ingredients and feed additives. Quality work follows incoming, in-process and outgoing checks; batch files can be shared as agreed.</p>'
-            .'<h2>Standards and certificates</h2>'
-            .'<p>The company has taken part in discussions on industry and food-safety national standards. Specs can be discussed against GMP and common references such as FCC, USP, BP and EP. Public notes also cover ISO, BRC, HALAL, KOSHER and REACH items customers often ask about. Certificates are valid only in their current issued form.</p>'
-            .'<h2>Timeline</h2><ul>'
-            .'<li>1979: The plant started amino-acid related production.</li>'
-            .'<li>2000: The company was established and external cooperation became more formal.</li>'
-            .'<li>2009: Phase one of the park went into use.</li>'
-            .'<li>2015: The refined-products workshop was completed.</li>'
-            .'<li>2019: The fortieth year, with continued quality and R&D investment.</li>'
-            .'<li>2022: Work on a smarter plant brought key steps into traceable control.</li>'
-            .'</ul>';
+            .'<p>The range includes glycine and its chelates, pharma intermediates, cosmetic ingredients and feed additives. Quality work follows incoming, in-process and outgoing checks; batch files can be shared as agreed.</p>';
     }
 
     private static function aboutBodyEs(): string
     {
         return '<p>Donghua Jinlong trabaja desde un campus de demostración y se dedica a aditivos alimentarios y química fina. El perfil público cubre I+D, fabricación, calidad y cifras que se pueden contrastar.</p>'
-            .'<p>La gama incluye glicina y sus quelatos, intermedios, ingredientes cosméticos y aditivos para piensos. La calidad sigue controles de entrada, proceso y salida.</p>'
-            .'<h2>Normas y certificados</h2>'
-            .'<p>La empresa ha participado en debates sobre normas sectoriales y de seguridad alimentaria. Las especificaciones pueden contrastarse con GMP y referencias como FCC, USP, BP y EP. También se mencionan ISO, BRC, HALAL, KOSHER y REACH. Los certificados valen solo en su texto vigente.</p>'
-            .'<h2>Historia</h2><ul>'
-            .'<li>1979: Arranque de la planta y producción relacionada con aminoácidos.</li>'
-            .'<li>2000: Constitución de la empresa.</li>'
-            .'<li>2009: Puesta en marcha de la primera fase del parque.</li>'
-            .'<li>2015: Taller de productos refinados.</li>'
-            .'<li>2019: Cuarenta aniversario.</li>'
-            .'<li>2022: Avance hacia una planta más inteligente y trazable.</li>'
-            .'</ul>';
+            .'<p>La gama incluye glicina y sus quelatos, intermedios, ingredientes cosméticos y aditivos para piensos. La calidad sigue controles de entrada, proceso y salida.</p>';
     }
 
     private static function aboutBodyFr(): string
     {
         return '<p>Donghua Jinlong opère depuis un campus de démonstration et se consacre aux additifs alimentaires et à la chimie fine. Le profil public présente R&D, fabrication, qualité et chiffres vérifiables.</p>'
-            .'<p>La gamme comprend la glycine et ses chélates, des intermédiaires, des ingrédients cosmétiques et des additifs pour l’aliment animal. La qualité suit les contrôles d’entrée, de process et de sortie.</p>'
-            .'<h2>Normes et certificats</h2>'
-            .'<p>L’entreprise a participé à des échanges sur des normes sectorielles et de sécurité alimentaire. Les specs peuvent être discutées selon les GMP et des références comme FCC, USP, BP et EP. Les notes publiques citent aussi ISO, BRC, HALAL, KOSHER et REACH. Les certificats ne valent que dans leur version en cours.</p>'
-            .'<h2>Historique</h2><ul>'
-            .'<li>1979 : démarrage de l’usine et production liée aux acides aminés.</li>'
-            .'<li>2000 : création de la société.</li>'
-            .'<li>2009 : mise en service de la première phase du parc.</li>'
-            .'<li>2015 : atelier de produits raffinés.</li>'
-            .'<li>2019 : quarantième année.</li>'
-            .'<li>2022 : usine plus intelligente et étapes traçables.</li>'
-            .'</ul>';
+            .'<p>La gamme comprend la glycine et ses chélates, des intermédiaires, des ingrédients cosmétiques et des additifs pour l’aliment animal. La qualité suit les contrôles d’entrée, de process et de sortie.</p>';
     }
 
     private static function aboutBodyDe(): string
     {
         return '<p>Donghua Jinlong arbeitet von einem Demo-Campus aus und fertigt Lebensmittelzusatzstoffe und Feinchemikalien. Das öffentliche Profil nennt Entwicklung, Produktion, Qualität und prüfbare Kennzahlen.</p>'
-            .'<p>Das Sortiment umfasst Glycin und dessen Chelate, Zwischenprodukte, Kosmetikrohstoffe und Futtermittelzusätze. Die Qualität folgt Eingangs-, Prozess- und Ausgangsprüfung.</p>'
-            .'<h2>Normen und Zertifikate</h2>'
-            .'<p>Das Unternehmen hat an Diskussionen zu Branchen- und Lebensmittelsicherheitsnormen mitgewirkt. Spezifikationen lassen sich an GMP sowie FCC, USP, BP und EP ausrichten. Öffentliche Hinweise nennen auch ISO, BRC, HALAL, KOSHER und REACH. Zertifikate gelten nur in der jeweils gültigen Fassung.</p>'
-            .'<h2>Zeitlinie</h2><ul>'
-            .'<li>1979: Werksstart und aminosäurebezogene Produktion.</li>'
-            .'<li>2000: Gründung der Gesellschaft.</li>'
-            .'<li>2009: Erste Parkphase in Betrieb.</li>'
-            .'<li>2015: Werkstatt für raffinierte Qualitäten.</li>'
-            .'<li>2019: Vierzig Jahre.</li>'
-            .'<li>2022: Smart Factory und nachverfolgbare Kernschritte.</li>'
-            .'</ul>';
+            .'<p>Das Sortiment umfasst Glycin und dessen Chelate, Zwischenprodukte, Kosmetikrohstoffe und Futtermittelzusätze. Die Qualität folgt Eingangs-, Prozess- und Ausgangsprüfung.</p>';
     }
 
     private static function aboutBodyJa(): string
     {
         return '<p>東華金龍はデモキャンパスを拠点に、食品添加物と精密化学品を手がけます。公開情報では研究開発、生産、品質体制、確認できる経営数値を示します。</p>'
-            .'<p>製品はグリシンとそのキレート、医薬中間体、化粧品原料、飼料添加物を含みます。品質は受入、工程、出荷の検査に沿って進め、ロット資料は合意に応じて提供します。</p>'
-            .'<h2>規格と認証</h2>'
-            .'<p>業界および食品安全の国家標準に関する議論に参加してきました。仕様は GMP や FCC、USP、BP、EP などの一般的な基準に沿って相談できます。ISO、BRC、HALAL、KOSHER、REACH など顧客がよく確認する項目も公開説明に含めます。証明書は当期の有効文書を正とします。</p>'
-            .'<h2>沿革</h2><ul>'
-            .'<li>1979年：工場を立ち上げ、アミノ酸関連の生産を開始。</li>'
-            .'<li>2000年：会社を設立。</li>'
-            .'<li>2009年：園区一期が稼働。</li>'
-            .'<li>2015年：精製品工場が完成。</li>'
-            .'<li>2019年：創業四十周年。</li>'
-            .'<li>2022年：スマート工場を進め、重要工程を追跡可能に。</li>'
-            .'</ul>';
+            .'<p>製品はグリシンとそのキレート、医薬中間体、化粧品原料、飼料添加物を含みます。品質は受入、工程、出荷の検査に沿って進め、ロット資料は合意に応じて提供します。</p>';
     }
 
     private static function sustainBodyTw(): string

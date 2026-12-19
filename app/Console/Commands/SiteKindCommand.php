@@ -9,9 +9,9 @@ use Illuminate\Console\Command;
 
 class SiteKindCommand extends Command
 {
-    protected $signature = 'jalen:site-kind {kind? : starter|official|landing} {--no-seed : 切换后不写入演示内容}';
+    protected $signature = 'jalen:site-kind {kind? : starter|official|landing|shop} {--no-seed : 切换后不写入演示内容}';
 
-    protected $description = '查看或切换站点类型（演示底座 / 官网 / 落地页）';
+    protected $description = '查看或切换站点类型（演示底座 / 官网 / 落地页 / 电商）';
 
     public function handle(): int
     {

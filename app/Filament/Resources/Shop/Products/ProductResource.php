@@ -9,6 +9,7 @@ use App\Filament\Resources\Shop\Products\Pages\CreateProduct;
 use App\Filament\Resources\Shop\Products\Pages\EditProduct;
 use App\Filament\Resources\Shop\Products\Pages\ListProducts;
 use App\Filament\Resources\Shop\Products\RelationManagers\CommentsRelationManager;
+use App\Filament\Resources\Shop\Products\RelationManagers\SkusRelationManager;
 use App\Filament\Resources\Shop\Products\Schemas\ProductForm;
 use App\Filament\Resources\Shop\Products\Tables\ProductsTable;
 use App\Filament\Resources\Shop\Products\Widgets\ProductStats;
@@ -63,6 +64,7 @@ class ProductResource extends Resource
     {
         return [
             CommentsRelationManager::class,
+            SkusRelationManager::class,
         ];
     }
 

@@ -13,6 +13,8 @@ final class SiteKind
 
     public const LANDING = 'landing';
 
+    public const SHOP = 'shop';
+
     /** @return list<string> */
     public static function implemented(): array
     {

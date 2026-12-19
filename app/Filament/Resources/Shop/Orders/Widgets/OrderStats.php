@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shop\Orders\Widgets;
 
 use App\Filament\Resources\Shop\Orders\Pages\ListOrders;
+use App\Support\ShopMoney;
 use Filament\Widgets\Concerns\InteractsWithPageTable;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
@@ -60,7 +61,7 @@ class OrderStats extends BaseWidget
                         ->map(fn (TrendValue $value) => $value->aggregate)
                         ->toArray()
                 ),
-            Stat::make(__('admin.stats.average_order_value'), Number::currency((float) (clone $tableQuery)->avg('total_price'), in: 'USD'))
+            Stat::make(__('admin.stats.average_order_value'), Number::currency((float) (clone $tableQuery)->avg('total_price'), in: ShopMoney::code()))
                 ->chart(
                     $averagePriceData
                         ->map(fn (TrendValue $value) => (float) $value->aggregate)

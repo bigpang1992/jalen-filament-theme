@@ -38,13 +38,14 @@ class SiteModulesTest extends TestCase
         $this->assertTrue(CmsPageResource::isDiscovered());
         $this->assertFalse(BrandResource::isDiscovered());
 
-        $this->get('/zh_CN')->assertOk()->assertSee('css/front.css', false)->assertSee('专业的甘氨酸研发生产地');
+        $this->get('/zh_CN')->assertOk()->assertSee('css/front.css', false)->assertSee('专业的甘氨酸研发生产地')->assertDontSee('金桥优选演示商城', false);
         $this->get('/zh_CN/news')->assertOk();
         $this->get('/zh_CN/products')->assertOk();
         $this->get('/zh_CN/cases')->assertOk();
         $this->get('/zh_CN/contact')->assertOk()->assertSee('演示园区科创路18号')->assertSee('400-000-1979')->assertSee('donghua@example.com')->assertDontSee('glycine.com.cn')->assertDontSee('合作伙伴示例');
         $this->get('/en/contact')->assertOk()->assertSee('We receive visits and written inquiries on weekdays', false);
-        $this->get('/zh_CN/about')->assertOk()->assertSee('关于我们')->assertSee('1979');
+        $this->get('/zh_CN/about')->assertOk()->assertSee('关于我们')->assertSee('1979')->assertSee('ISO 9001');
+        $this->get('/zh_CN/pages/careers')->assertOk()->assertSee('加入我们');
         $this->get('/zh_CN/pages/sustainability')->assertOk()->assertSee('可持续发展');
         $this->get('/zh_CN/pages/services')->assertOk();
     }

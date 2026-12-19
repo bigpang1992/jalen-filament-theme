@@ -21,6 +21,7 @@ final class OfficialCatalog
             'phone' => '400-000-1979',
             'email' => 'donghua@example.com',
             'contact_note' => '工作日接待来访与书面咨询，留言后我们会尽快回复。',
+            'announcement' => '',
         ];
     }
 
@@ -87,7 +88,8 @@ final class OfficialCatalog
             ['title' => '产品中心', 'slug' => 'products', 'type' => 'products', 'target' => null, 'sort' => 3, 'is_visible' => true],
             ['title' => '可持续发展', 'slug' => 'sustainability', 'type' => 'page', 'target' => 'sustainability', 'sort' => 4, 'is_visible' => true],
             ['title' => '新闻中心', 'slug' => 'news', 'type' => 'news', 'target' => null, 'sort' => 5, 'is_visible' => true],
-            ['title' => '联系我们', 'slug' => 'contact', 'type' => 'contact', 'target' => null, 'sort' => 6, 'is_visible' => true],
+            ['title' => '加入我们', 'slug' => 'careers', 'type' => 'page', 'target' => 'careers', 'sort' => 6, 'is_visible' => true],
+            ['title' => '联系我们', 'slug' => 'contact', 'type' => 'contact', 'target' => null, 'sort' => 7, 'is_visible' => true],
             ['title' => '案例', 'slug' => 'cases', 'type' => 'cases', 'target' => null, 'sort' => 90, 'is_visible' => false],
         ];
     }
@@ -137,6 +139,16 @@ final class OfficialCatalog
                 'seo_title' => '服务说明',
                 'seo_description' => '索样、验厂与沟通方式。',
                 'sort' => 4,
+            ],
+            [
+                'title' => '加入我们',
+                'slug' => 'careers',
+                'kind' => 'custom',
+                'excerpt' => '生产、质量、研发与职能岗位持续开放。投递后我们按岗位回复。',
+                'body' => self::careersBody(),
+                'seo_title' => '加入东华金龙',
+                'seo_description' => '演示园区招聘岗位与投递方式。',
+                'sort' => 5,
             ],
         ];
     }
@@ -216,18 +228,209 @@ final class OfficialCatalog
     public static function aboutBody(): string
     {
         return '<p>东华金龙扎根演示园区，主营食品添加剂与精细化工。公开介绍侧重研发生产、质量体系和可核验的经营数据，方便客户在来访前建立基本判断。</p>'
-            .'<p>产品线覆盖甘氨酸及其螯合物、医药中间体、化妆品原料和饲料添加剂。质量工作围绕原料、过程与出厂检验展开，批次资料可按约定提供。</p>'
-            .'<h2>标准与认证</h2>'
-            .'<p>公司参与多项行业与食品安全国家标准的制修订讨论。产品规格可对照 GMP，以及 FCC、USP、BP、EP 等常见标准进行沟通。体系与合规方面，公开说明涵盖 ISO、BRC、HALAL、KOSHER、REACH 等客户常查项目，具体证书以当期有效文本为准。</p>'
-            .'<h2>发展历程</h2>'
-            .'<ul>'
-            .'<li>1979 年：建厂起步，开始氨基酸相关生产。</li>'
-            .'<li>2000 年：公司成立，经营主体与对外合作逐步规范。</li>'
-            .'<li>2009 年：园区一期投入使用，产能与配套完善。</li>'
-            .'<li>2015 年：精制品车间建成，提升精制与分级能力。</li>'
-            .'<li>2019 年：走过四十周年，继续扩充质量与研发投入。</li>'
-            .'<li>2022 年：推进智慧工厂，把关键工序纳入可追溯管理。</li>'
-            .'</ul>';
+            .'<p>产品线覆盖甘氨酸及其螯合物、医药中间体、化妆品原料和饲料添加剂。质量工作围绕原料、过程与出厂检验展开，批次资料可按约定提供。</p>';
+    }
+
+    public static function careersBody(): string
+    {
+        return '<p>我们欢迎把质量、安全和协作放在日常工作里的同事。以下岗位为演示信息，可在后台页面中继续改写。投递请在本页留言，或通过联系页说明意向岗位。</p>';
+    }
+
+    /**
+     * @return list<array{code: string, title: string, note: string}>
+     */
+    public static function certs(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        $rows = [
+            'zh_TW' => [
+                ['ISO 9001', '質量管理體系', '過程與出廠檢驗按體系文件執行。'],
+                ['ISO 14001', '環境管理體系', '排放與廢棄物按公開要求管理。'],
+                ['HALAL / KOSHER', '飲食合規', '原料、生產與倉儲分開說明。'],
+                ['GMP 對照', '規格溝通', '可按用途對照常見藥典與食品標準。'],
+            ],
+            'en' => [
+                ['ISO 9001', 'Quality system', 'Incoming, in-process and outgoing checks follow documented procedures.'],
+                ['ISO 14001', 'Environmental system', 'Emissions and waste are managed against published rules.'],
+                ['HALAL / KOSHER', 'Dietary compliance', 'Raw materials, production and storage are described separately.'],
+                ['GMP notes', 'Spec talks', 'Specs can be discussed against common pharmacopeia and food standards.'],
+            ],
+            'es' => [
+                ['ISO 9001', 'Sistema de calidad', 'Los controles siguen procedimientos documentados.'],
+                ['ISO 14001', 'Sistema ambiental', 'Emisiones y residuos se gestionan según normas publicadas.'],
+                ['HALAL / KOSHER', 'Cumplimiento dietético', 'Materias, producción y almacén se explican por separado.'],
+                ['Notas GMP', 'Especificaciones', 'Las specs pueden contrastarse con farmacopeas y normas alimentarias.'],
+            ],
+            'fr' => [
+                ['ISO 9001', 'Système qualité', 'Les contrôles suivent des procédures écrites.'],
+                ['ISO 14001', 'Système environnemental', 'Émissions et déchets suivent des règles publiées.'],
+                ['HALAL / KOSHER', 'Conformité alimentaire', 'Matières, production et stockage sont décrits séparément.'],
+                ['Notes GMP', 'Spécifications', 'Les specs peuvent être discutées selon les pharmacopées et normes alimentaires.'],
+            ],
+            'de' => [
+                ['ISO 9001', 'Qualitätssystem', 'Prüfungen folgen dokumentierten Abläufen.'],
+                ['ISO 14001', 'Umweltsystem', 'Emissionen und Abfälle folgen veröffentlichten Regeln.'],
+                ['HALAL / KOSHER', 'Ernährungsvorgaben', 'Rohstoffe, Produktion und Lager werden getrennt beschrieben.'],
+                ['GMP-Hinweise', 'Spezifikationen', 'Specs lassen sich an Arzneibücher und Lebensmittelstandards anlehnen.'],
+            ],
+            'ja' => [
+                ['ISO 9001', '品質マネジメント', '受入・工程・出荷検査は文書手順に沿います。'],
+                ['ISO 14001', '環境マネジメント', '排出と廃棄物は公開ルールで管理します。'],
+                ['HALAL / KOSHER', '食事適合', '原料、生産、保管を分けて説明します。'],
+                ['GMP 対照', '仕様の相談', '用途に応じて一般的な薬局方や食品規格と対照できます。'],
+            ],
+        ];
+
+        $fallback = [
+            ['ISO 9001', '质量管理体系', '过程与出厂检验按体系文件执行。'],
+            ['ISO 14001', '环境管理体系', '排放与废弃物按公开要求管理。'],
+            ['HALAL / KOSHER', '饮食合规', '原料、生产与仓储分开说明。'],
+            ['GMP 对照', '规格沟通', '可按用途对照常见药典与食品标准。'],
+        ];
+
+        $picked = $rows[$locale] ?? $fallback;
+        $out = [];
+        foreach ($picked as [$code, $title, $note]) {
+            $out[] = ['code' => $code, 'title' => $title, 'note' => $note];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return list<array{year: string, text: string}>
+     */
+    public static function timeline(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        $rows = [
+            'zh_TW' => [
+                ['1979', '建廠起步，開始氨基酸相關生產。'],
+                ['2000', '公司成立，經營主體與對外合作逐步規範。'],
+                ['2009', '園區一期投入使用，產能與配套完善。'],
+                ['2015', '精製車間建成，提升精製與分級能力。'],
+                ['2019', '走過四十週年，繼續擴充質量與研發投入。'],
+                ['2022', '推進智慧工廠，把關鍵工序納入可追溯管理。'],
+            ],
+            'en' => [
+                ['1979', 'The plant started amino-acid related production.'],
+                ['2000', 'The company was established and cooperation became more formal.'],
+                ['2009', 'Phase one of the park went into use.'],
+                ['2015', 'The refined-products workshop was completed.'],
+                ['2019', 'The fortieth year, with continued quality and R&D investment.'],
+                ['2022', 'Key plant steps moved into traceable control.'],
+            ],
+            'es' => [
+                ['1979', 'Arranque de la planta y producción de aminoácidos.'],
+                ['2000', 'Constitución de la empresa.'],
+                ['2009', 'Puesta en marcha de la primera fase del parque.'],
+                ['2015', 'Taller de productos refinados.'],
+                ['2019', 'Cuarenta aniversario.'],
+                ['2022', 'Pasos clave de planta bajo control trazable.'],
+            ],
+            'fr' => [
+                ['1979', 'Démarrage de l’usine et production liée aux acides aminés.'],
+                ['2000', 'Création de la société.'],
+                ['2009', 'Mise en service de la première phase du parc.'],
+                ['2015', 'Atelier de produits raffinés.'],
+                ['2019', 'Quarantième année.'],
+                ['2022', 'Étapes clés de l’usine sous suivi traçable.'],
+            ],
+            'de' => [
+                ['1979', 'Werksstart und aminosäurebezogene Produktion.'],
+                ['2000', 'Gründung der Gesellschaft.'],
+                ['2009', 'Erste Parkphase in Betrieb.'],
+                ['2015', 'Werkstatt für raffinierte Qualitäten.'],
+                ['2019', 'Vierzig Jahre.'],
+                ['2022', 'Kernschritte der Anlage nachverfolgbar.'],
+            ],
+            'ja' => [
+                ['1979', '工場を立ち上げ、アミノ酸関連の生産を開始。'],
+                ['2000', '会社を設立。'],
+                ['2009', '園区一期が稼働。'],
+                ['2015', '精製品工場が完成。'],
+                ['2019', '創業四十周年。'],
+                ['2022', '重要工程を追跡可能な管理へ。'],
+            ],
+        ];
+
+        $fallback = [
+            ['1979', '建厂起步，开始氨基酸相关生产。'],
+            ['2000', '公司成立，经营主体与对外合作逐步规范。'],
+            ['2009', '园区一期投入使用，产能与配套完善。'],
+            ['2015', '精制品车间建成，提升精制与分级能力。'],
+            ['2019', '走过四十周年，继续扩充质量与研发投入。'],
+            ['2022', '推进智慧工厂，把关键工序纳入可追溯管理。'],
+        ];
+
+        $picked = $rows[$locale] ?? $fallback;
+        $out = [];
+        foreach ($picked as [$year, $text]) {
+            $out[] = ['year' => $year, 'text' => $text];
+        }
+
+        return $out;
+    }
+
+    /**
+     * @return list<array{title: string, dept: string, type: string, note: string}>
+     */
+    public static function jobs(?string $locale = null): array
+    {
+        $locale ??= app()->getLocale();
+        $rows = [
+            'zh_TW' => [
+                ['生產操作員', '生產', '全職', '按崗位規程完成配料、巡檢與記錄。'],
+                ['質量檢驗員', '質量', '全職', '負責來料、過程與出廠檢驗。'],
+                ['工藝工程師', '研發', '全職', '跟進工藝穩定與批次偏差分析。'],
+                ['客戶協調', '銷售支持', '全職', '接待諮詢、索樣與資料溝通。'],
+            ],
+            'en' => [
+                ['Production operator', 'Production', 'Full time', 'Follow batch steps, checks and records.'],
+                ['QC inspector', 'Quality', 'Full time', 'Incoming, in-process and outgoing tests.'],
+                ['Process engineer', 'R&D', 'Full time', 'Keep processes stable and review batch drift.'],
+                ['Customer coordinator', 'Sales support', 'Full time', 'Handle inquiries, samples and documents.'],
+            ],
+            'es' => [
+                ['Operario de producción', 'Producción', 'Jornada completa', 'Sigue pasos, controles y registros.'],
+                ['Inspector de calidad', 'Calidad', 'Jornada completa', 'Ensayos de entrada, proceso y salida.'],
+                ['Ingeniero de proceso', 'I+D', 'Jornada completa', 'Mantiene el proceso estable.'],
+                ['Coordinación de clientes', 'Soporte comercial', 'Jornada completa', 'Consultas, muestras y documentos.'],
+            ],
+            'fr' => [
+                ['Opérateur de production', 'Production', 'Temps plein', 'Suit les étapes, contrôles et relevés.'],
+                ['Contrôleur qualité', 'Qualité', 'Temps plein', 'Essais d’entrée, de process et de sortie.'],
+                ['Ingénieur process', 'R&D', 'Temps plein', 'Stabilise le procédé et analyse les écarts.'],
+                ['Coordination clients', 'Support commercial', 'Temps plein', 'Demandes, échantillons et dossiers.'],
+            ],
+            'de' => [
+                ['Produktionsmitarbeiter', 'Produktion', 'Vollzeit', 'Folgt Schritten, Prüfungen und Aufzeichnungen.'],
+                ['Qualitätsprüfer', 'Qualität', 'Vollzeit', 'Eingangs-, Prozess- und Ausgangsprüfung.'],
+                ['Prozessingenieur', 'Entwicklung', 'Vollzeit', 'Hält Prozesse stabil und prüft Abweichungen.'],
+                ['Kundenkoordination', 'Vertrieb', 'Vollzeit', 'Anfragen, Muster und Unterlagen.'],
+            ],
+            'ja' => [
+                ['製造オペレーター', '生産', '正社員', '手順に沿って配合、巡回、記録を行います。'],
+                ['品質検査員', '品質', '正社員', '受入、工程、出荷の検査を担当します。'],
+                ['工程エンジニア', '研究開発', '正社員', '工程の安定とロット差の分析を担当します。'],
+                ['顧客コーディネーター', '営業支援', '正社員', '問い合わせ、サンプル、資料対応を行います。'],
+            ],
+        ];
+
+        $fallback = [
+            ['生产操作员', '生产', '全职', '按岗位规程完成配料、巡检与记录。'],
+            ['质量检验员', '质量', '全职', '负责来料、过程与出厂检验。'],
+            ['工艺工程师', '研发', '全职', '跟进工艺稳定与批次偏差分析。'],
+            ['客户协调', '销售支持', '全职', '接待咨询、索样与资料沟通。'],
+        ];
+
+        $picked = $rows[$locale] ?? $fallback;
+        $out = [];
+        foreach ($picked as [$title, $dept, $type, $note]) {
+            $out[] = ['title' => $title, 'dept' => $dept, 'type' => $type, 'note' => $note];
+        }
+
+        return $out;
     }
 
     public static function sustainBody(): string
@@ -249,6 +452,7 @@ final class OfficialCatalog
             'products' => self::titles('产品中心', '產品中心', 'Products', 'Productos', 'Produits', 'Produkte', '製品情報'),
             'sustainability' => self::titles('可持续发展', '可持續發展', 'Sustainability', 'Sostenibilidad', 'Développement durable', 'Nachhaltigkeit', '持続可能性'),
             'news' => self::titles('新闻中心', '新聞中心', 'News', 'Noticias', 'Actualités', 'News', 'ニュース'),
+            'careers' => self::titles('加入我们', '加入我們', 'Careers', 'Empleo', 'Carrières', 'Karriere', '採用情報'),
             'contact' => self::titles('联系我们', '聯繫我們', 'Contact', 'Contacto', 'Contact', 'Kontakt', 'お問い合わせ'),
             'cases' => self::titles('案例', '案例', 'Cases', 'Casos', 'Réalisations', 'Referenzen', '事例'),
         ];

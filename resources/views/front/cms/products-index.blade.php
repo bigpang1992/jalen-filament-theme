@@ -40,9 +40,7 @@
     <div class="jf-site-grid">
         @forelse ($products as $product)
             <a class="jf-site-card" href="{{ route('front.cms.products.show', ['slug' => $product->slug]) }}">
-                @if ($cover = \App\Support\CmsMedia::url($product->cover))
-                    <img src="{{ $cover }}" alt="">
-                @endif
+                <img src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug) }}" alt="">
                 @if ($product->category)
                     <p class="jf-site-kicker">{{ $product->category->t('title') }}</p>
                 @endif

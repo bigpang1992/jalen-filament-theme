@@ -79,6 +79,28 @@ class SiteKindTemplatesTest extends TestCase
 
         $this->get('/zh_CN/templates/official-corp')->assertNotFound();
         $this->get('/zh_CN/templates/tech-aurora')->assertNotFound();
+        $this->get('/zh_CN/templates/shop-mall')->assertNotFound();
+    }
+
+    public function test_shop_templates_are_mall_shaped(): void
+    {
+        SiteRuntime::setKind(SiteKind::SHOP);
+        Once::flush();
+
+        $this->get('/zh_CN/templates')
+            ->assertOk()
+            ->assertSee('综合商城', false)
+            ->assertSee('挑选一套电商形态的模板', false)
+            ->assertDontSee('制造企业官网', false)
+            ->assertDontSee('产品试用落地页', false);
+
+        $this->get('/zh_CN/templates/shop-mall')
+            ->assertOk()
+            ->assertSee('金桥优选', false)
+            ->assertSee('热销榜单', false);
+
+        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
+        $this->get('/zh_CN/templates/landing-trial')->assertNotFound();
     }
 
     public function test_applying_official_template_rewrites_live_home(): void

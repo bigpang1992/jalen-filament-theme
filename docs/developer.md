@@ -146,23 +146,26 @@ php artisan serve --host=127.0.0.1 --port=8002
 php artisan jalen:site-kind
 php artisan jalen:site-kind official
 php artisan jalen:site-kind landing
+php artisan jalen:site-kind shop
 php artisan jalen:site-kind starter
 php artisan jalen:site-skin tech-aurora
 php artisan jalen:site-skin official-corp
 php artisan jalen:site-skin landing-trial
+php artisan jalen:site-skin shop-mall
 ```
 
 也可改 `.env` 的 `JALEN_SITE_KIND`，或登录后台打开「站点类型」。后台「站点类型」与 artisan 会写入运行时表，优先生效。
 
-- `official`：打开内容模块（栏目、页面、文章、产品、产品分类、案例、留言、友情链接），关闭商店 / 人事 / 项目 / 博客演示。默认官网演示对标制造型化工企业：首页、关于我们、产品中心、可持续发展、新闻中心、联系我们。对外品牌用短名「东华金龙 / Donghua Jinlong」，地址、电话、邮箱均为虚构演示信息（演示园区科创路18号、400-000-1979、donghua@example.com），不要写成对方工商全称或真实联系方式。默认皮肤是 `official-corp`（白顶栏、居中标志、圆角主视觉、金色数据与分类产品卡）。前台 `/zh_CN`、`/zh_CN/products`、`/zh_CN/news`、`/zh_CN/pages/sustainability`、`/zh_CN/contact`、`/zh_CN/search`。案例仍可在后台维护，默认导航不突出。产品不要复用演示商店商品；后台菜单是「产品」「产品分类」。已有库切到 official 时 seeder 会覆盖为这套演示内容；未另选皮肤时写入 `official-corp`。样式在 `public/css/front-corp.css`。
+- `official`：打开内容模块（栏目、页面、文章、产品、产品分类、案例、留言、友情链接），关闭商店 / 人事 / 项目 / 博客演示。默认官网演示对标制造型化工企业：首页、关于我们、产品中心、可持续发展、新闻中心、加入我们、联系我们。关于页含证书区块与发展历程，占位图在 `public/images/official/`。对外品牌用短名「东华金龙 / Donghua Jinlong」，地址、电话、邮箱均为虚构演示信息（演示园区科创路18号、400-000-1979、donghua@example.com），不要写成对方工商全称或真实联系方式。默认皮肤是 `official-corp`（白顶栏、居中标志、圆角主视觉、金色数据与分类产品卡）。前台 `/zh_CN`、`/zh_CN/products`、`/zh_CN/news`、`/zh_CN/pages/sustainability`、`/zh_CN/pages/careers`、`/zh_CN/contact`、`/zh_CN/search`。案例仍可在后台维护，默认导航不突出。产品不要复用演示商店商品；后台菜单是「产品」「产品分类」。已有库切到 official 时 seeder 会覆盖为这套演示内容；未另选皮肤时写入 `official-corp`。样式在 `public/css/front-corp.css`。
 - `landing`：打开内容 + 落地页。前台首页为已设首页的落地页；其它页 `/zh_CN/lp/{slug}`。线索在后台「落地页 → 线索」。
+- `shop`：打开商店模块，关闭官网 CMS 与人事 / 项目 / 博客。前台是完整 PC 商城：分类、规格、搜索、购物车、会员注册登录、地址簿、收藏、优惠券、积分、货到付款与演示支付、发票、订单、物流轨迹、取消/确认收货、售后、评价、秒杀、拼团、邀请码。演示店名「金桥优选 / Jinqiao Select」，电话 400-000-2608、邮箱 shop@example.com，均为虚构。演示会员 `buyer@example.com` / `Shop@1234`，优惠券 `JQ10`。游客结账若填写已注册会员邮箱，必须先登录，不能把订单绑到该会员并改其资料。有规格的商品只扣规格库存。取消未发货订单、后台取消、售后通过时，回滚库存、已用积分和优惠券。商品走现有 `products` 表和 `product_skus`，不要复用官网 CMS 产品。后台登录后进入商店仪表盘，可管分类、商品规格、库存、订单发货填运单、客户积分、优惠券、售后、运费模板、秒杀、拼团、轮播和财务概览；金额按人民币显示。前台展示 `is_visible` 的商品。切入 shop 时种子会写入演示分类/商品/券/运费/秒杀，并把其它商店商品和分类设为未上架。默认皮肤 `shop-mall`，样式 `public/css/front-mall.css`。前台 `/zh_CN`、`/zh_CN/products`、`/zh_CN/cart`、`/zh_CN/checkout`、`/zh_CN/orders`、`/zh_CN/login`、`/zh_CN/help`。不接真实支付密钥，演示支付即时记已付。参考公开商城的流程与版式即可，禁止搬对方 Logo、商品图、CSS/JS 或整仓源码。`kind=shop` 时商店不再受演示总闸关闭。
 - 前台语言：`zh_CN`、`zh_TW`、`en`、`es`、`fr`、`de`、`ja`（另保留 `ar`）。无前缀地址仍 302 到 `/{locale}/...`。界面文案在 `lang/{locale}/front.php`；内容译文写在各条记录的 `i18n` JSON，缺语言时回退默认字段，不会因切换语言报错。
-- 模板中心 `/templates` 按当前站点类型列出不同目录：`starter` 仍是原行业风格演示模板；`official` 只列官网形态（默认推荐 `official-corp` 制造企业官网版式：主视觉、关于、数据、分类产品、可持续发展、新闻、联系）；`landing` 只列落地页形态（试用、活动、课程报名、表单 CTA）。详情预览与「应用到网站」也只接受当前类型的 slug。应用 `official-corp` 后真实官网首页与内页都会换上这套皮肤，内容仍走 CMS。
+- 模板中心 `/templates` 按当前站点类型列出不同目录：`starter` 仍是原行业风格演示模板；`official` 只列官网形态（默认推荐 `official-corp` 制造企业官网版式：主视觉、关于、数据、分类产品、可持续发展、新闻、联系）；`landing` 只列落地页形态（试用、活动、课程报名、表单 CTA）；`shop` 只列商城形态（默认 `shop-mall`）。详情预览与「应用到网站」也只接受当前类型的 slug。应用 `official-corp` 后真实官网首页与内页都会换上这套皮肤，内容仍走 CMS。
 - 官网 / 落地页应用模板时，除换皮肤外还会改写对应演示内容（官网首页、栏目、产品与新闻案例、落地页首页文案与表单标题），后台仍可继续改。`starter` 应用仍主要换演示皮肤。
 - 皮肤命令须使用当前类型下的 slug，例如官网 `official-corp`、落地页 `landing-trial`；演示底座仍可用 `tech-aurora`。
-- 切回 `starter` 后原演示模块仍可用。`jalen:demo:strip` 仍只删演示代码，不删官网 / 落地页。
+- 切回 `starter` 后原演示模块仍可用。`jalen:demo:strip` 仍只删演示代码，不删官网 / 落地页；电商站点依赖商店代码，不要在 `shop` 类型下执行 strip。
 
-切换后执行 `php artisan optimize:clear`。种子在首次切入 official / landing 时自动写入可演示内容。
+切换后执行 `php artisan optimize:clear`。种子在首次切入 official / landing / shop 时自动写入可演示内容。
 
 ## 加前台页
 

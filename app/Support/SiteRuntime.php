@@ -36,6 +36,10 @@ final class SiteRuntime
             self::setSkin(FrontSkin::CORP);
         }
 
+        if ($kind === SiteKind::SHOP && (self::skin() === null || self::skin() === '')) {
+            self::setSkin(FrontSkin::MALL);
+        }
+
         self::syncPermissions();
     }
 

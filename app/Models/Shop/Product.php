@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -39,6 +40,9 @@ class Product extends Model implements HasMedia
         'backorder' => 'boolean',
         'requires_shipping' => 'boolean',
         'published_at' => 'date',
+        'group_enabled' => 'boolean',
+        'group_size' => 'integer',
+        'group_price' => 'float',
     ];
 
     /** @return BelongsTo<Brand, $this> */
@@ -57,6 +61,18 @@ class Product extends Model implements HasMedia
     public function comments(): MorphMany
     {
         return $this->morphMany(Comment::class, 'commentable');
+    }
+
+    /** @return HasMany<ProductSku, $this> */
+    public function skus(): HasMany
+    {
+        return $this->hasMany(ProductSku::class, 'product_id');
+    }
+
+    /** @return HasMany<ShopSeckill, $this> */
+    public function seckills(): HasMany
+    {
+        return $this->hasMany(ShopSeckill::class, 'product_id');
     }
 
     public function registerMediaCollections(): void

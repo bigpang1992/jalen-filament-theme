@@ -8,7 +8,9 @@ use App\Models\Cms\CmsCase;
 use App\Models\Cms\CmsPage;
 use App\Models\Cms\CmsProduct;
 use App\Models\Landing\LandingPage;
+use App\Models\Shop\Product;
 use App\Support\AppModules;
+use App\Support\SiteKind;
 use App\Support\FrontLocale;
 use App\Support\FrontTemplates;
 use Illuminate\Http\Response;
@@ -61,6 +63,17 @@ class SitemapController extends Controller
                 foreach (CmsProduct::query()->published()->get(['slug']) as $product) {
                     $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
                 }
+            }
+        }
+
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop') && Schema::hasTable('products')) {
+            $pages[] = ['front.cms.products', []];
+            $pages[] = ['front.cms.search', []];
+            $pages[] = ['front.shop.cart', []];
+            $pages[] = ['front.shop.orders', []];
+            $pages[] = ['front.shop.help', []];
+            foreach (Product::query()->where('is_visible', true)->get(['slug']) as $product) {
+                $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
             }
         }
 

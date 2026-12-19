@@ -112,12 +112,14 @@ class OfficialCmsTest extends TestCase
             ->assertSee('产品中心', false)
             ->assertSee('可持续发展', false)
             ->assertSee('新闻中心', false)
+            ->assertSee('加入我们', false)
             ->assertSee('1979', false)
             ->assertSee('工业用氨基乙酸', false)
             ->assertSee('建设项目环境影响评价公示', false)
             ->assertSee('演示园区科创路18号', false)
             ->assertSee('400-000-1979', false)
             ->assertSee('donghua@example.com', false)
+            ->assertDontSee('金桥优选演示商城', false)
             ->assertDontSee('化工中路100号', false)
             ->assertDontSee('glycine.com.cn', false)
             ->assertDontSee('0311-66619688', false)
@@ -125,6 +127,7 @@ class OfficialCmsTest extends TestCase
             ->assertDontSee('66619688', false)
             ->assertDontSee('66619888', false)
             ->assertSee('css/front-corp.css', false)
+            ->assertSee('images/official/hero.svg', false)
             ->assertSee('jf-skin-corp', false)
             ->assertSee('探索更多', false)
             ->assertSee('始于1979年', false)
@@ -168,6 +171,41 @@ class OfficialCmsTest extends TestCase
             ->assertOk()
             ->assertSee('产品中心', false)
             ->assertSee('专业的甘氨酸研发生产地', false);
+    }
+
+    public function test_about_shows_certs_timeline_and_careers_accepts_apply(): void
+    {
+        $this->becomeOfficial();
+
+        $this->get('/zh_CN/about')
+            ->assertOk()
+            ->assertSee('标准与认证', false)
+            ->assertSee('ISO 9001', false)
+            ->assertSee('发展历程', false)
+            ->assertSee('images/official/about.svg', false)
+            ->assertSee('建厂起步', false);
+
+        $this->get('/zh_CN/pages/careers')
+            ->assertOk()
+            ->assertSee('加入我们', false)
+            ->assertSee('生产操作员', false)
+            ->assertSee('投递意向', false);
+
+        $this->from('/zh_CN/pages/careers')
+            ->post('/zh_CN/contact', [
+                'name' => '求职者甲',
+                'phone' => '13700000000',
+                'email' => 'job@example.com',
+                'subject' => '生产操作员',
+                'message' => '希望了解岗位安排。',
+                'source' => 'careers',
+            ])
+            ->assertRedirect('/zh_CN/pages/careers');
+
+        $this->assertDatabaseHas('cms_inquiries', [
+            'name' => '求职者甲',
+            'source' => 'careers',
+        ]);
     }
 
     public function test_unprefixed_products_redirect_to_locale(): void

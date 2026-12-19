@@ -29,6 +29,10 @@ class HomeController extends Controller
             }
         }
 
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+            return app(ShopController::class)->home();
+        }
+
         if (SiteKind::is(SiteKind::OFFICIAL) && AppModules::enabled('cms')) {
             $home = CmsPage::query()->published()->where('kind', 'home')->orderBy('sort')->first()
                 ?? CmsPage::query()->published()->where('slug', 'home')->first();

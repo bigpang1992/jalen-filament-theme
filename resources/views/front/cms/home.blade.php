@@ -23,7 +23,7 @@
 @include('front.cms.partials-flash')
 
 @if ($corpUi)
-    <section class="jf-corp-hero">
+    <section class="jf-corp-hero" style="background-image: linear-gradient(90deg, rgba(18, 32, 40, 0.48), rgba(18, 32, 40, 0.16) 55%, transparent), url('{{ \App\Support\OfficialPlaceholder::hero() }}');">
         <div class="jf-corp-hero__copy">
             <h1>{{ $page?->t('title') ?: $siteName }}</h1>
             @if ($page?->t('excerpt'))
@@ -37,6 +37,7 @@
             <div>
                 <h2>{{ __('front.cms.about_block') }}</h2>
                 <p class="jf-corp-kicker">{{ __('front.cms.since') }}</p>
+                <img class="jf-corp-about__photo" src="{{ \App\Support\OfficialPlaceholder::about() }}" alt="">
             </div>
             <div>
                 <p class="jf-corp-claim">{{ $page?->t('title') ?: __('front.cms.about_claim') }}</p>
@@ -64,7 +65,7 @@
             <h2>{{ __('front.cms.products') }}</h2>
             <div class="jf-corp-cats">
                 @foreach ($categories as $category)
-                    <a class="jf-corp-cat jf-corp-cat--{{ $loop->index % 5 }}" href="{{ route('front.cms.products', ['category' => $category->slug]) }}">
+                    <a class="jf-corp-cat jf-corp-cat--{{ $loop->index % 5 }}" href="{{ route('front.cms.products', ['category' => $category->slug]) }}" style="background-image: linear-gradient(180deg, rgba(20, 28, 32, 0.18), rgba(20, 28, 32, 0.62)), url('{{ \App\Support\OfficialPlaceholder::category($category->slug) }}');">
                         <strong>{{ $category->t('title') }} ›</strong>
                         <ul>
                             @foreach ($category->products->take(4) as $product)
@@ -78,7 +79,7 @@
     @endif
 
     @if ($sustainability)
-        <section class="jf-corp-sustain">
+        <section class="jf-corp-sustain" style="background-image: linear-gradient(90deg, rgba(30, 55, 28, 0.35), rgba(30, 55, 28, 0.08)), url('{{ \App\Support\OfficialPlaceholder::sustain() }}');">
             <div class="jf-corp-sustain__top">
                 <h2>{{ $sustainability->t('title') }}</h2>
                 <a class="jf-corp-btn" href="{{ route('front.cms.page', ['slug' => 'sustainability']) }}">{{ __('front.cms.explore') }} <i aria-hidden="true">›</i></a>
@@ -97,7 +98,7 @@
             </div>
             <div class="jf-corp-news">
                 @if ($newsFeature)
-                    <a class="jf-corp-news__feature" href="{{ route('front.cms.news.show', ['slug' => $newsFeature->slug]) }}">
+                    <a class="jf-corp-news__feature" href="{{ route('front.cms.news.show', ['slug' => $newsFeature->slug]) }}" style="background-image: linear-gradient(180deg, rgba(20, 28, 32, 0.1), rgba(20, 28, 32, 0.55)), url('{{ \App\Support\OfficialPlaceholder::news() }}');">
                         <time>{{ optional($newsFeature->published_at)->format('Y / m / d') }}</time>
                         <h3>{{ $newsFeature->t('title') }}</h3>
                     </a>

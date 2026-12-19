@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Filament\Resources\Shop\Banners;
+
+use App\Filament\Concerns\HasDemoResourceLabels;
+use App\Filament\Resources\Shop\Banners\Pages\CreateShopBanner;
+use App\Filament\Resources\Shop\Banners\Pages\EditShopBanner;
+use App\Filament\Resources\Shop\Banners\Pages\ListShopBanners;
+use App\Models\Shop\ShopBanner;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use BackedEnum;
+use Illuminate\Contracts\Support\Htmlable;
+
+class ShopBannerResource extends Resource
+{
+    use HasDemoResourceLabels;
+
+    protected static string $demoNavKey = 'shop_banners';
+
+    protected static string $demoGroupKey = 'shop';
+
+    protected static string $permissionPrefix = 'shop';
+
+    protected static ?string $model = ShopBanner::class;
+
+    protected static ?string $slug = 'shop/banners';
+
+    protected static ?int $navigationSort = 10;
+
+    public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
+    {
+        return Heroicon::OutlinedPhoto;
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return $schema->components([
+            TextInput::make('title')->label(__('admin.fields.title'))->required()->maxLength(80),
+            TextInput::make('image')->label(__('admin.fields.image'))->maxLength(255),
+            TextInput::make('url')->label(__('admin.fields.url'))->maxLength(255),
+            TextInput::make('sort')->label(__('admin.fields.sort'))->numeric()->default(0),
+            Toggle::make('is_visible')->label(__('admin.fields.is_visible'))->default(true),
+        ]);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return $table
+            ->columns([
+                TextColumn::make('title')->label(__('admin.fields.title')),
+                TextColumn::make('url')->label(__('admin.fields.url')),
+                TextColumn::make('sort')->label(__('admin.fields.sort')),
+                IconColumn::make('is_visible')->boolean()->label(__('admin.fields.is_visible')),
+            ])
+            ->defaultSort('sort')
+            ->recordActions([EditAction::make()]);
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListShopBanners::route('/'),
+            'create' => CreateShopBanner::route('/create'),
+            'edit' => EditShopBanner::route('/{record}/edit'),
+        ];
+    }
+}

@@ -122,6 +122,22 @@ class OrderForm
             AddressForm::make('address')
                 ->columnSpan('full'),
 
+            TextInput::make('payment_method')
+                ->label(__('admin.fields.payment_method'))
+                ->maxLength(40),
+
+            TextInput::make('express_company')
+                ->label(__('admin.fields.express_company'))
+                ->maxLength(80),
+
+            TextInput::make('express_no')
+                ->label(__('admin.fields.express_no'))
+                ->maxLength(80),
+
+            TextInput::make('invoice_title')
+                ->label(__('admin.fields.invoice_title'))
+                ->maxLength(120),
+
             RichEditor::make('notes')
                 ->label(__('admin.fields.notes'))
                 ->columnSpan('full'),

@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Shop\Orders\Tables;
 use App\Enums\OrderStatus;
 use App\Filament\DemoIconAlias;
 use App\Models\Shop\Order;
+use App\Support\ShopCheckout;
+use App\Support\ShopMoney;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Actions\DeleteAction;
@@ -12,6 +14,7 @@ use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Support\Facades\FilamentIcon;
@@ -47,19 +50,19 @@ class OrdersTable
                     ->badge(),
                 TextColumn::make('total_price')
                     ->label(__('admin.fields.total_price'))
-                    ->money()
+                    ->money(ShopMoney::code())
                     ->alignEnd()
                     ->searchable()
                     ->sortable()
-                    ->summarize(Sum::make()->money()),
+                    ->summarize(Sum::make()->money(ShopMoney::code())),
                 TextColumn::make('shipping_price')
                     ->label(__('admin.fields.shipping_price'))
-                    ->money()
+                    ->money(ShopMoney::code())
                     ->alignEnd()
                     ->searchable()
                     ->sortable()
                     ->toggleable()
-                    ->summarize(Sum::make()->money()),
+                    ->summarize(Sum::make()->money(ShopMoney::code())),
                 TextColumn::make('created_at')
                     ->label(__('admin.fields.ordered_at'))
                     ->date()
@@ -130,6 +133,14 @@ class OrdersTable
                         ->slideOver()
                         ->modalSubmitActionLabel(__('admin.actions.ship'))
                         ->schema([
+                            TextInput::make('express_company')
+                                ->label(__('admin.fields.express_company'))
+                                ->required()
+                                ->maxLength(80),
+                            TextInput::make('express_no')
+                                ->label(__('admin.fields.express_no'))
+                                ->required()
+                                ->maxLength(80),
                             Textarea::make('notes')
                                 ->label(__('admin.fields.notes'))
                                 ->rows(3),
@@ -142,7 +153,10 @@ class OrdersTable
                                     $record->update([
                                         'status' => OrderStatus::Shipped,
                                         'notes' => $data['notes'] ?? null,
+                                        'express_company' => $data['express_company'] ?? $record->express_company,
+                                        'express_no' => $data['express_no'] ?? $record->express_no,
                                     ]);
+                                    ShopCheckout::addTrace($record, 'shipped', '已发货 '.($data['express_company'] ?? '').' '.($data['express_no'] ?? ''));
 
                                     Notification::make()
                                         ->title(__('admin.notifications.order_shipped_notified'))
@@ -154,7 +168,10 @@ class OrdersTable
                             $record->update([
                                 'status' => OrderStatus::Shipped,
                                 'notes' => $data['notes'] ?? null,
+                                'express_company' => $data['express_company'] ?? null,
+                                'express_no' => $data['express_no'] ?? null,
                             ]);
+                            ShopCheckout::addTrace($record, 'shipped', '已发货 '.($data['express_company'] ?? '').' '.($data['express_no'] ?? ''));
 
                             Notification::make()
                                 ->title(__('admin.notifications.order_shipped'))
@@ -169,6 +186,8 @@ class OrdersTable
                         ->requiresConfirmation()
                         ->action(function (Order $record): void {
                             $record->update(['status' => OrderStatus::Delivered]);
+                            ShopCheckout::addTrace($record, 'delivered', '已送达');
+                            ShopCheckout::rewardOnDelivered($record);
 
                             Notification::make()
                                 ->title(__('admin.notifications.order_delivered'))
@@ -184,7 +203,7 @@ class OrdersTable
                         ->disabled(fn (Order $record): bool => $record->status === OrderStatus::Shipped)
                         ->requiresConfirmation()
                         ->action(function (Order $record): void {
-                            $record->update(['status' => OrderStatus::Cancelled]);
+                            ShopCheckout::cancel($record);
 
                             Notification::make()
                                 ->title(__('admin.notifications.order_cancelled'))

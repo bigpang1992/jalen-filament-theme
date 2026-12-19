@@ -23,6 +23,7 @@ use App\Models\HR\Expense;
 use App\Models\HR\Project;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
+use App\Support\AppModules;
 use App\Support\DemoModules;
 use Filament\Widgets\Widget;
 use Illuminate\Database\Eloquent\Model;
@@ -37,7 +38,11 @@ class FeaturesOverview extends Widget
 
     public static function canView(): bool
     {
-        return DemoModules::enabled();
+        return DemoModules::enabled()
+            && AppModules::enabled('shop')
+            && AppModules::enabled('hr')
+            && AppModules::enabled('projects')
+            && AppModules::enabled('blog');
     }
 
     /**

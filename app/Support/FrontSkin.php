@@ -9,11 +9,16 @@ final class FrontSkin
 {
     public const CORP = 'official-corp';
 
+    public const MALL = 'shop-mall';
+
     public static function currentSlug(): ?string
     {
         $slug = SiteRuntime::skin();
         if ($slug === null && SiteKind::is(SiteKind::OFFICIAL)) {
             $slug = self::CORP;
+        }
+        if ($slug === null && SiteKind::is(SiteKind::SHOP)) {
+            $slug = self::MALL;
         }
         if ($slug === null) {
             return null;
@@ -25,6 +30,11 @@ final class FrontSkin
     public static function usesCorpUi(): bool
     {
         return self::currentSlug() === self::CORP;
+    }
+
+    public static function usesMallUi(): bool
+    {
+        return SiteKind::is(SiteKind::SHOP);
     }
 
     /**

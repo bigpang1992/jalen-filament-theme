@@ -127,6 +127,21 @@ class ProductForm
                             ])
                             ->columns(2),
 
+                        Section::make(__('admin.sections.group_buy'))
+                            ->schema([
+                                Toggle::make('group_enabled')
+                                    ->label(__('admin.fields.group_enabled')),
+                                TextInput::make('group_size')
+                                    ->label(__('admin.fields.group_size'))
+                                    ->numeric()
+                                    ->minValue(2)
+                                    ->default(2),
+                                TextInput::make('group_price')
+                                    ->label(__('admin.fields.group_price'))
+                                    ->numeric(),
+                            ])
+                            ->columns(3),
+
                         Section::make(__('admin.sections.shipping'))
                             ->schema([
                                 Checkbox::make('backorder')

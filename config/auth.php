@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Shop\Customer;
 use App\Models\User;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 
@@ -48,6 +49,11 @@ return [
             'driver' => 'session',
             'provider' => 'admin_users',
         ],
+
+        'shop' => [
+            'driver' => 'session',
+            'provider' => 'shop_customers',
+        ],
     ],
 
     /*
@@ -76,6 +82,11 @@ return [
         'admin_users' => [
             'driver' => 'eloquent',
             'model' => AdminUser::class,
+        ],
+
+        'shop_customers' => [
+            'driver' => 'eloquent',
+            'model' => Customer::class,
         ],
 
         // 'users' => [
