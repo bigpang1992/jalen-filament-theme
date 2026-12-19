@@ -2,7 +2,7 @@
 
 开箱即用的 **Laravel 12 + Filament 5** 后台 starter（主题与 Foundation 在 `packages/jalen-filament-theme/`）。
 
-根目录 `README.md` 只给不会编程的使用者看，里面没有命令。使用者用白话提需求后，模型必须改读 [`docs/developer.md`](docs/developer.md)，按其中步骤自己执行，再用大白话回报。不要把命令转交给使用者。
+根目录 `README.md` 只给不会编程的使用者看，里面没有命令。使用者可能只提供项目地址 `https://github.com/bigpang1992/jalen-filament-theme`。这时先获取并打开仓库，再读 [`docs/developer.md`](docs/developer.md)，按其中步骤自己执行，再用大白话回报。不要把命令转交给使用者。不要把 README 里的白话步骤当成操作手册。
 
 ## 智能体约定
 
