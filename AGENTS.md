@@ -2,6 +2,8 @@
 
 开箱即用的 **Laravel 12 + Filament 5** 后台 starter（主题与 Foundation 在 `packages/jalen-filament-theme/`）。
 
+根目录 `README.md` 只给不会编程的使用者看，里面没有命令。使用者用白话提需求后，模型必须改读 [`docs/developer.md`](docs/developer.md)，按其中步骤自己执行，再用大白话回报。不要把命令转交给使用者。
+
 ## 智能体约定
 
 | 项 | 说明 |
@@ -58,6 +60,7 @@ php artisan serve --host=127.0.0.1 --port=8002
 
 - 应用根：`app/`、`routes/`、`public/`、`resources/views/front/`
 - 主题包：`packages/jalen-filament-theme/`（组件库、Foundation、上传压缩、文档浏览、会员 Resource）
+- 给模型的操作说明：`docs/developer.md`（启动、部署、改站、排障）
 - 部署：`update.sh`（生产更新真源）、`docs/deployment.md`（手册含宝塔）
 - 离线文档桩：`docs/filament/5.x/` 默认只有桩；完整同步：`php artisan filament:docs:sync`。后台 `filament-docs` 读该目录；前台 `/docs` 是 Starter 入口页。
 

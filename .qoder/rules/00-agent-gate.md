@@ -22,6 +22,7 @@ alwaysApply: true
 
 | 任务 | 先读 |
 |------|------|
+| 本地启动 / 部署 / 改站 / 排障 | `docs/developer.md`（给模型的操作说明；使用者只看根目录 README） |
 | 仓库地图 / 改哪 | `.qoder/rules/project-structure.md`、`.qoder/rules/ai-change-map.md` |
 | Panel / 登录 / 资料页 | `app/Providers/Filament/`、`app/Filament/Pages/Auth/`、`config/auth.php` |
 | 公共前台 | `.qoder/rules/front-blade.md`、`resources/views/front/`、`routes/web.php`、`config/security.php`（CSP） |
