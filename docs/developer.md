@@ -148,14 +148,18 @@ php artisan jalen:site-kind official
 php artisan jalen:site-kind landing
 php artisan jalen:site-kind starter
 php artisan jalen:site-skin tech-aurora
+php artisan jalen:site-skin official-corp
+php artisan jalen:site-skin landing-trial
 ```
 
 也可改 `.env` 的 `JALEN_SITE_KIND`，或登录后台打开「站点类型」。后台「站点类型」与 artisan 会写入运行时表，优先生效。
 
-- `official`：打开内容模块（栏目、页面、文章、案例、留言、友情链接），关闭商店 / 人事 / 项目 / 博客演示。前台 `/zh_CN`、`/zh_CN/news`、`/zh_CN/cases`、`/zh_CN/contact`。
+- `official`：打开内容模块（栏目、页面、文章、产品、产品分类、案例、留言、友情链接），关闭商店 / 人事 / 项目 / 博客演示。默认官网演示对标制造型化工企业：首页、关于我们、产品中心、可持续发展、新闻中心、联系我们。对外品牌用短名「东华金龙 / Donghua Jinlong」，地址、电话、邮箱均为虚构演示信息（演示园区科创路18号、400-000-1979、donghua@example.com），不要写成对方工商全称或真实联系方式。默认皮肤是 `official-corp`（白顶栏、居中标志、圆角主视觉、金色数据与分类产品卡）。前台 `/zh_CN`、`/zh_CN/products`、`/zh_CN/news`、`/zh_CN/pages/sustainability`、`/zh_CN/contact`、`/zh_CN/search`。案例仍可在后台维护，默认导航不突出。产品不要复用演示商店商品；后台菜单是「产品」「产品分类」。已有库切到 official 时 seeder 会覆盖为这套演示内容；未另选皮肤时写入 `official-corp`。样式在 `public/css/front-corp.css`。
 - `landing`：打开内容 + 落地页。前台首页为已设首页的落地页；其它页 `/zh_CN/lp/{slug}`。线索在后台「落地页 → 线索」。
 - 前台语言：`zh_CN`、`zh_TW`、`en`、`es`、`fr`、`de`、`ja`（另保留 `ar`）。无前缀地址仍 302 到 `/{locale}/...`。界面文案在 `lang/{locale}/front.php`；内容译文写在各条记录的 `i18n` JSON，缺语言时回退默认字段，不会因切换语言报错。
-- 模板中心 `/templates` 仍可预览；登录管理员后可把皮肤应用到真实站点。
+- 模板中心 `/templates` 按当前站点类型列出不同目录：`starter` 仍是原行业风格演示模板；`official` 只列官网形态（默认推荐 `official-corp` 制造企业官网版式：主视觉、关于、数据、分类产品、可持续发展、新闻、联系）；`landing` 只列落地页形态（试用、活动、课程报名、表单 CTA）。详情预览与「应用到网站」也只接受当前类型的 slug。应用 `official-corp` 后真实官网首页与内页都会换上这套皮肤，内容仍走 CMS。
+- 官网 / 落地页应用模板时，除换皮肤外还会改写对应演示内容（官网首页、栏目、产品与新闻案例、落地页首页文案与表单标题），后台仍可继续改。`starter` 应用仍主要换演示皮肤。
+- 皮肤命令须使用当前类型下的 slug，例如官网 `official-corp`、落地页 `landing-trial`；演示底座仍可用 `tech-aurora`。
 - 切回 `starter` 后原演示模块仍可用。`jalen:demo:strip` 仍只删演示代码，不删官网 / 落地页。
 
 切换后执行 `php artisan optimize:clear`。种子在首次切入 official / landing 时自动写入可演示内容。
@@ -218,7 +222,7 @@ AdminUpload::applyImageLimits(
 | 个人资料、自己的头像 | `app/Filament/Pages/Auth/EditProfile.php` |
 | 站点名、左上角 Logo | 站点设置 |
 | 前台页面 | `resources/views/front/`、`routes/web.php`、`public/css/front.css` |
-| 站点类型 / 皮肤 / 官网 / 落地页 | `config/jalen-site.php`、`App\Support\Site*`、`app/Filament/Resources/Cms`、`Landing` |
+| 站点类型 / 皮肤 / 官网 / 落地页 | `config/jalen-site.php`、`App\Support\Site*`、`App\Support\FrontTemplates`、`App\Support\Templates\*`、`app/Filament/Resources/Cms`、`Landing` |
 | 主题、权限、系统页、上传压缩 | `packages/jalen-filament-theme/` |
 | 安全头、白名单、限流 | `config/security.php` 与对应中间件 |
 | 部署 | `docs/deployment.md`、`update.sh` |

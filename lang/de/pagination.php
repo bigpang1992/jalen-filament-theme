@@ -1,6 +1,8 @@
 <?php
 
 return [
-    'previous' => '&laquo; Zurück',
-    'next' => 'Weiter &raquo;',
+    'previous' => 'Zurück',
+    'next' => 'Weiter',
+    'showing' => ':first bis :last von :total Ergebnissen',
+    'navigation' => 'Seitennummerierung',
 ];

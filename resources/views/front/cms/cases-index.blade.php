@@ -3,15 +3,25 @@
 @php
     $title = __('front.cms.cases');
     $description = __('front.cms.cases_lead');
+    $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
+    @if ($corpUi)
+        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
+    @endif
 @endpush
 
 @section('content')
+@include('front.cms.partials-banner', [
+    'bannerTitle' => __('front.cms.cases'),
+    'bannerCrumbs' => [['label' => __('front.cms.cases')]],
+])
 <section class="jf-container jf-site-section">
-    <h1>{{ __('front.cms.cases') }}</h1>
+    @unless ($corpUi)
+        <h1>{{ __('front.cms.cases') }}</h1>
+    @endunless
     <p class="jf-site-lead">{{ __('front.cms.cases_lead') }}</p>
     <div class="jf-site-grid">
         @forelse ($cases as $case)

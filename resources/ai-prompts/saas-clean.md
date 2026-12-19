@@ -1,5 +1,5 @@
-你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 先遵循本仓「AI 快速开发」三步工作流：选模板 → 复制提示词 → 本地验收 / 内容管理改品牌（入口 /ai）。
+你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 请基于预览 /templates/saas-clean ，把公共前台改成「SaaS」场景下「清爽」风格的站点。
 参考标题：SaaS · 清爽介绍。定位：浅蓝清爽布局，突出模块与「免费开始」。
 

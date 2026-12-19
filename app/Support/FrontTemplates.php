@@ -2,15 +2,40 @@
 
 namespace App\Support;
 
+use App\Support\Templates\LandingTemplates;
+use App\Support\Templates\OfficialTemplates;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Lang;
 
 final class FrontTemplates
 {
     /**
+     * 当前站点类型可见的模板。
+     *
      * @return list<array<string, mixed>>
      */
-    public static function all(): array
+    public static function all(?string $kind = null): array
+    {
+        $kind ??= SiteKind::current();
+        $rows = [];
+
+        foreach (self::definitions() as $row) {
+            $kinds = is_array($row['kinds'] ?? null) ? $row['kinds'] : [SiteKind::STARTER];
+            if (! in_array($kind, $kinds, true)) {
+                continue;
+            }
+            $rows[] = self::localize(self::normalize($row));
+        }
+
+        return $rows;
+    }
+
+    /**
+     * 全部站点类型的模板（脚本 / 提示词生成用）。
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function every(): array
     {
         return array_values(array_map(
             static fn (array $row): array => self::localize(self::normalize($row)),
@@ -36,15 +61,31 @@ final class FrontTemplates
     /**
      * @return array<string, mixed>|null
      */
-    public static function find(string $slug): ?array
+    public static function find(string $slug, ?string $kind = null): ?array
     {
-        foreach (self::all() as $template) {
+        foreach (self::all($kind) as $template) {
             if ($template['slug'] === $slug) {
                 return $template;
             }
         }
 
         return null;
+    }
+
+    public static function findAny(string $slug): ?array
+    {
+        foreach (self::every() as $template) {
+            if ($template['slug'] === $slug) {
+                return $template;
+            }
+        }
+
+        return null;
+    }
+
+    public static function belongsToCurrentKind(string $slug): bool
+    {
+        return self::find($slug) !== null;
     }
 
     public static function prompt(string $slug): string
@@ -62,6 +103,18 @@ final class FrontTemplates
      * @return list<array<string, mixed>>
      */
     private static function definitions(): array
+    {
+        return array_merge(
+            self::starterDefinitions(),
+            OfficialTemplates::definitions(),
+            LandingTemplates::definitions(),
+        );
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    private static function starterDefinitions(): array
     {
         // 合计 20：每行业 1～3 套不同风格；preview 驱动可滚动成品页
         return [
@@ -781,9 +834,14 @@ final class FrontTemplates
      */
     private static function normalize(array $row): array
     {
+        $row['kinds'] = is_array($row['kinds'] ?? null) && $row['kinds'] !== []
+            ? array_values($row['kinds'])
+            : [SiteKind::STARTER];
         $row['category'] = $row['industry'];
         $row['accent'] = $row['tone'] ?? 'teal';
-        $row['preview_view'] = 'front.templates.previews.shell';
+        $row['preview_view'] = is_string($row['preview_view'] ?? null) && $row['preview_view'] !== ''
+            ? $row['preview_view']
+            : 'front.templates.previews.shell';
 
         $preview = is_array($row['preview'] ?? null) ? $row['preview'] : [];
         $preview['brand'] = $preview['brand'] ?? ((string) ($row['industry'] ?? '品牌').'示例');
@@ -811,19 +869,28 @@ final class FrontTemplates
 
         $locale = FrontLocale::normalize(app()->getLocale());
         if ($locale === 'zh_CN' || $locale === '') {
+            unset($row['locales']);
+
             return $row;
         }
         if ($locale === 'zh_TW') {
-            return self::convertTree($row);
+            $converted = self::convertTree($row);
+            unset($converted['locales']);
+
+            return $converted;
         }
 
+        $t = null;
         $key = 'front_templates.'.$slug;
-        if (! Lang::has($key)) {
-            return $row;
+        if (Lang::has($key)) {
+            $translated = trans($key);
+            $t = is_array($translated) ? $translated : null;
+        } elseif (isset($row['locales'][$locale]) && is_array($row['locales'][$locale])) {
+            $t = $row['locales'][$locale];
         }
 
-        /** @var mixed $t */
-        $t = trans($key);
+        unset($row['locales']);
+
         if (! is_array($t)) {
             return $row;
         }
@@ -842,6 +909,13 @@ final class FrontTemplates
             $row['preview'] = self::mergePreview(
                 is_array($row['preview'] ?? null) ? $row['preview'] : [],
                 $t['preview'],
+            );
+        }
+
+        if (isset($t['content']) && is_array($t['content'])) {
+            $row['content'] = self::mergeTree(
+                is_array($row['content'] ?? null) ? $row['content'] : [],
+                $t['content'],
             );
         }
 
@@ -899,6 +973,22 @@ final class FrontTemplates
                 continue;
             }
 
+            if (in_array($key, ['news', 'cases', 'products'], true) && is_array($value)) {
+                $items = is_array($base[$key] ?? null) ? $base[$key] : [];
+                foreach ($value as $i => $item) {
+                    if (! is_array($item)) {
+                        continue;
+                    }
+                    $items[$i] = array_merge(
+                        is_array($items[$i] ?? null) ? $items[$i] : [],
+                        $item,
+                    );
+                }
+                $base[$key] = $items;
+
+                continue;
+            }
+
             $base[$key] = $value;
         }
 
@@ -923,7 +1013,44 @@ final class FrontTemplates
         if (isset($row['preview']['visual'])) {
             $converted['preview']['visual'] = $row['preview']['visual'];
         }
+        if (isset($row['kinds'])) {
+            $converted['kinds'] = $row['kinds'];
+        }
+        if (isset($row['slug'])) {
+            $converted['slug'] = $row['slug'];
+        }
 
         return $converted;
+    }
+
+    /**
+     * @param  array<string, mixed>  $base
+     * @param  array<string, mixed>  $overlay
+     * @return array<string, mixed>
+     */
+    private static function mergeTree(array $base, array $overlay): array
+    {
+        foreach ($overlay as $key => $value) {
+            if (is_array($value) && isset($base[$key]) && is_array($base[$key]) && self::isAssoc($value)) {
+                $base[$key] = self::mergeTree($base[$key], $value);
+
+                continue;
+            }
+            $base[$key] = $value;
+        }
+
+        return $base;
+    }
+
+    /**
+     * @param  array<mixed>  $value
+     */
+    private static function isAssoc(array $value): bool
+    {
+        if ($value === []) {
+            return false;
+        }
+
+        return array_keys($value) !== range(0, count($value) - 1);
     }
 }

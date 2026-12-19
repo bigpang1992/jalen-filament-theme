@@ -9,10 +9,14 @@ use App\Models\Cms\CmsChannel;
 use App\Models\Cms\CmsInquiry;
 use App\Models\Cms\CmsLink;
 use App\Models\Cms\CmsPage;
+use App\Models\Cms\CmsProduct;
+use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
+use App\Support\FrontSearch;
 use App\Support\SiteKind;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
@@ -40,9 +44,10 @@ class CmsController extends Controller
         $channel = CmsChannel::query()->visible()->where('slug', $slug)->firstOrFail();
 
         return match ($channel->type) {
-            'news' => $this->news(),
+            'news' => $this->news(request()),
+            'products' => $this->products(request()),
             'cases' => $this->cases(),
-            'contact' => $this->contact(),
+            'contact' => $this->contact(request()),
             'home' => app(HomeController::class)(),
             default => $this->page($locale, $channel->target ?: $channel->slug),
         };
@@ -55,11 +60,33 @@ class CmsController extends Controller
         return $this->pageView($page);
     }
 
-    public function news(): View
+    public function news(Request $request): View
     {
+        $category = trim((string) $request->query('category', ''));
+        $query = CmsArticle::query()->published();
+        if ($category !== '') {
+            $locale = app()->getLocale();
+            $query->where(function ($inner) use ($category, $locale): void {
+                $inner->where('category', $category)
+                    ->orWhere('i18n->'.$locale.'->category', $category)
+                    ->orWhere('i18n->zh_CN->category', $category);
+            });
+        }
+
+        $categories = CmsArticle::query()
+            ->published()
+            ->get()
+            ->map(fn (CmsArticle $article): string => trim((string) $article->t('category')))
+            ->filter()
+            ->unique()
+            ->sort()
+            ->values();
+
         return view('front.cms.news-index', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
-            'articles' => CmsArticle::query()->published()->paginate(10),
+            'articles' => $query->paginate(10)->withQueryString(),
+            'categories' => $categories,
+            'category' => $category,
         ]);
     }
 
@@ -67,9 +94,92 @@ class CmsController extends Controller
     {
         $article = CmsArticle::query()->published()->where('slug', $slug)->firstOrFail();
 
+        $prev = CmsArticle::query()
+            ->published()
+            ->where(function ($query) use ($article): void {
+                $query->where('published_at', '>', $article->published_at)
+                    ->orWhere(function ($inner) use ($article): void {
+                        $inner->where('published_at', $article->published_at)->where('id', '>', $article->id);
+                    });
+            })
+            ->reorder()
+            ->orderBy('published_at')
+            ->orderBy('id')
+            ->first();
+
+        $next = CmsArticle::query()
+            ->published()
+            ->where(function ($query) use ($article): void {
+                $query->where('published_at', '<', $article->published_at)
+                    ->orWhere(function ($inner) use ($article): void {
+                        $inner->where('published_at', $article->published_at)->where('id', '<', $article->id);
+                    });
+            })
+            ->reorder()
+            ->orderByDesc('published_at')
+            ->orderByDesc('id')
+            ->first();
+
         return view('front.cms.news-show', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'article' => $article,
+            'prev' => $prev,
+            'next' => $next,
+        ]);
+    }
+
+    public function products(Request $request): View
+    {
+        abort_unless(Schema::hasTable('cms_products'), 404);
+
+        $categorySlug = trim((string) $request->query('category', ''));
+        $query = CmsProduct::query()->published()->with('category');
+        $activeCategory = null;
+
+        if ($categorySlug !== '') {
+            $activeCategory = CmsProductCategory::query()->visible()->where('slug', $categorySlug)->first();
+            if (! $activeCategory) {
+                abort(404);
+            }
+            $query->where('category_id', $activeCategory->id);
+        }
+
+        return view('front.cms.products-index', [
+            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
+            'products' => $query->paginate(12)->withQueryString(),
+            'categories' => CmsProductCategory::query()->visible()->get(),
+            'category' => $activeCategory,
+        ]);
+    }
+
+    public function productShow(string $locale, string $slug): View
+    {
+        abort_unless(Schema::hasTable('cms_products'), 404);
+
+        $product = CmsProduct::query()->published()->with('category')->where('slug', $slug)->firstOrFail();
+
+        $related = CmsProduct::query()
+            ->published()
+            ->where('id', '!=', $product->id)
+            ->when($product->category_id, fn ($query) => $query->where('category_id', $product->category_id))
+            ->limit(3)
+            ->get();
+
+        return view('front.cms.product-show', [
+            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
+            'product' => $product,
+            'related' => $related,
+        ]);
+    }
+
+    public function search(Request $request): View
+    {
+        $term = trim((string) $request->query('q', ''));
+
+        return view('front.cms.search', [
+            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
+            'term' => $term,
+            'results' => FrontSearch::query($term),
         ]);
     }
 
@@ -91,15 +201,17 @@ class CmsController extends Controller
         ]);
     }
 
-    public function contact(): View
+    public function contact(Request $request): View
     {
         $site = SiteSetting::current();
+        $subject = trim((string) $request->query('subject', $request->query('product', '')));
 
         return view('front.cms.contact', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'site' => $site,
             'profile' => CmsProfile::current(),
             'links' => CmsLink::query()->visible()->get(),
+            'prefillSubject' => $subject,
         ]);
     }
 
@@ -125,9 +237,13 @@ class CmsController extends Controller
 
     private function pageView(CmsPage $page): View
     {
+        $profile = CmsProfile::current();
+        $showStats = $page->kind === 'about' || $page->slug === 'about';
+
         return view('front.cms.page', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'page' => $page,
+            'stats' => $showStats ? $profile->statItems() : [],
         ]);
     }
 }

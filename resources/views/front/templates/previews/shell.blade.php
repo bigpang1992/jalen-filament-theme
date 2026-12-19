@@ -15,6 +15,13 @@
     $visual = (string) ($p['visual'] ?? $layout);
     $live = (bool) ($live ?? ($template['live'] ?? false));
     $brand = $live ? (string) ($siteName ?: $brand) : $brand;
+    $kind = \App\Support\SiteKind::current();
+    $isOfficial = ($template['layout'] ?? '') === 'official' || $kind === \App\Support\SiteKind::OFFICIAL;
+    $news = is_array($p['news'] ?? null) ? $p['news'] : [];
+    $cases = is_array($p['cases'] ?? null) ? $p['cases'] : [];
+    $products = is_array($p['products'] ?? null) ? $p['products'] : [];
+    $ctaHref = $isOfficial && $live ? route('front.cms.contact') : '#jf-landing-form';
+    $secondaryHref = $isOfficial && $live ? route('front.about') : route('front.about');
 @endphp
 
 <div class="jf-pv jf-pv--{{ $tone }} jf-pv-layout--{{ $layout }}" data-visual="{{ $visual }}">
@@ -25,17 +32,23 @@
             <span>{{ $brand }}</span>
         </div>
         <nav class="jf-pv-nav__links" aria-label="{{ __('front.templates.preview_nav') }}">
-            @foreach ($nav as $item)
-                @if ($live)
-                    <a href="{{ route('front.home') }}">{{ $item }}</a>
-                @else
-                    <span>{{ $item }}</span>
-                @endif
-            @endforeach
+            @if ($live && $isOfficial)
+                @foreach (\App\Support\FrontNav::items() as $item)
+                    <a href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+                @endforeach
+            @else
+                @foreach ($nav as $item)
+                    @if ($live)
+                        <a href="{{ route('front.home') }}">{{ $item }}</a>
+                    @else
+                        <span>{{ $item }}</span>
+                    @endif
+                @endforeach
+            @endif
         </nav>
         @if (! empty($p['cta_primary']))
             @if ($live)
-                <a class="jf-pv-nav__cta" href="#jf-landing-form">{{ $p['cta_primary'] }}</a>
+                <a class="jf-pv-nav__cta" href="{{ $ctaHref }}">{{ $p['cta_primary'] }}</a>
             @else
                 <span class="jf-pv-nav__cta">{{ $p['cta_primary'] }}</span>
             @endif
@@ -57,14 +70,14 @@
                 <div class="jf-pv__actions">
                     @if (! empty($p['cta_primary']))
                         @if ($live)
-                            <a class="jf-btn jf-btn--primary" href="#jf-landing-form">{{ $p['cta_primary'] }}</a>
+                            <a class="jf-btn jf-btn--primary" href="{{ $ctaHref }}">{{ $p['cta_primary'] }}</a>
                         @else
                             <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
                         @endif
                     @endif
                     @if (! empty($p['cta_secondary']))
                         @if ($live)
-                            <a class="jf-btn jf-btn--ghost" href="{{ route('front.about') }}">{{ $p['cta_secondary'] }}</a>
+                            <a class="jf-btn jf-btn--ghost" href="{{ $secondaryHref }}">{{ $p['cta_secondary'] }}</a>
                         @else
                             <span class="jf-btn jf-btn--ghost">{{ $p['cta_secondary'] }}</span>
                         @endif
@@ -141,6 +154,92 @@
         </section>
     @endif
 
+    @if (! empty($p['about_text']))
+        <section class="jf-pv-section jf-pv-section--about">
+            <div class="jf-pv-section__head">
+                <h3>{{ $p['about_title'] ?? __('front.nav.about') }}</h3>
+                <p>{{ $p['about_text'] }}</p>
+            </div>
+        </section>
+    @endif
+
+    @if ($products !== [])
+        <section class="jf-pv-section jf-pv-section--products">
+            <div class="jf-pv-section__head">
+                <h3>{{ $p['products_title'] ?? __('front.cms.products') }}</h3>
+            </div>
+            <div class="jf-pv__blocks jf-pv__blocks--cases">
+                @foreach ($products as $item)
+                    <article>
+                        <span class="jf-pv__thumb" aria-hidden="true"></span>
+                        <div>
+                            <h4>{{ $item['title'] ?? '' }}</h4>
+                            <p>{{ $item['text'] ?? '' }}</p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($news !== [])
+        <section class="jf-pv-section jf-pv-section--news">
+            <div class="jf-pv-section__head">
+                <h3>{{ $p['news_title'] ?? __('front.cms.news') }}</h3>
+            </div>
+            <div class="jf-pv__blocks jf-pv__blocks--news">
+                @foreach ($news as $item)
+                    <article>
+                        <div>
+                            <h4>{{ $item['title'] ?? '' }}</h4>
+                            <p>{{ $item['text'] ?? '' }}</p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if ($cases !== [])
+        <section class="jf-pv-section jf-pv-section--cases">
+            <div class="jf-pv-section__head">
+                <h3>{{ $p['cases_title'] ?? __('front.cms.cases') }}</h3>
+            </div>
+            <div class="jf-pv__blocks jf-pv__blocks--cases">
+                @foreach ($cases as $item)
+                    <article>
+                        <span class="jf-pv__thumb" aria-hidden="true"></span>
+                        <div>
+                            <h4>{{ $item['title'] ?? '' }}</h4>
+                            <p>{{ $item['text'] ?? '' }}</p>
+                        </div>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if (! empty($p['contact_text']))
+        <section class="jf-pv-section jf-pv-section--contact">
+            <div class="jf-pv-section__head">
+                <h3>{{ $p['contact_title'] ?? __('front.cms.contact') }}</h3>
+                <p>{{ $p['contact_text'] }}</p>
+            </div>
+        </section>
+    @endif
+
+    @if (! empty($p['form_title']))
+        <section class="jf-pv-form" aria-label="{{ $p['form_title'] }}">
+            <h3>{{ $p['form_title'] }}</h3>
+            @if (! empty($p['form_hint']))
+                <p>{{ $p['form_hint'] }}</p>
+            @endif
+            <div class="jf-pv-form__fields" aria-hidden="true">
+                <span></span><span></span><span></span>
+            </div>
+        </section>
+    @endif
+
     @if (is_array($quote) && (! empty($quote['text']) || ! empty($quote['name'])))
         <figure class="jf-pv-quote">
             <blockquote>{{ $quote['text'] ?? '' }}</blockquote>
@@ -166,7 +265,7 @@
         </div>
         @if (! empty($p['cta_primary']))
             @if ($live)
-                <a class="jf-btn jf-btn--primary" href="#jf-landing-form">{{ $p['cta_primary'] }}</a>
+                <a class="jf-btn jf-btn--primary" href="{{ $ctaHref }}">{{ $p['cta_primary'] }}</a>
             @else
                 <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
             @endif

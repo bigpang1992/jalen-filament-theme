@@ -7,14 +7,24 @@ namespace App\Support;
  */
 final class FrontSkin
 {
+    public const CORP = 'official-corp';
+
     public static function currentSlug(): ?string
     {
         $slug = SiteRuntime::skin();
+        if ($slug === null && SiteKind::is(SiteKind::OFFICIAL)) {
+            $slug = self::CORP;
+        }
         if ($slug === null) {
             return null;
         }
 
-        return FrontTemplates::find($slug) ? $slug : null;
+        return FrontTemplates::belongsToCurrentKind($slug) ? $slug : null;
+    }
+
+    public static function usesCorpUi(): bool
+    {
+        return self::currentSlug() === self::CORP;
     }
 
     /**
@@ -30,6 +40,7 @@ final class FrontSkin
     public static function apply(string $slug): void
     {
         SiteRuntime::setSkin($slug);
+        TemplateApplier::apply($slug);
     }
 
     public static function clear(): void

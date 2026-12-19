@@ -1,5 +1,5 @@
-你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 先遵循本仓「AI 快速开发」三步工作流：选模板 → 复制提示词 → 本地验收 / 内容管理改品牌（入口 /ai）。
+你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 请基于预览 /templates/saas-dark ，把公共前台改成「SaaS」场景下「商务暗色」风格的站点。
 参考标题：SaaS · 商务暗色。定位：暗色商务风，适合企业级/数据向产品。
 

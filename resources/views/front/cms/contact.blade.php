@@ -3,16 +3,29 @@
 @php
     $title = __('front.cms.contact');
     $description = __('front.cms.contact_lead');
+    $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
+    @if ($corpUi)
+        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
+    @endif
 @endpush
 
 @section('content')
+@include('front.cms.partials-banner', [
+    'bannerTitle' => __('front.cms.contact'),
+    'bannerCrumbs' => [['label' => __('front.cms.contact')]],
+])
 <section class="jf-container jf-site-contact">
     @include('front.cms.partials-flash')
-    <h1>{{ __('front.cms.contact') }}</h1>
+    @unless ($corpUi)
+        <h1>{{ __('front.cms.contact') }}</h1>
+    @endunless
+    @if ($corpUi)
+        <p class="jf-corp-claim">{{ $siteName }}</p>
+    @endif
     <p class="jf-site-lead">{{ __('front.cms.contact_lead') }}</p>
 
     <div class="jf-site-contact__grid">
@@ -23,6 +36,9 @@
             @if (filled($site->email))
                 <p><strong>{{ __('front.cms.email') }}</strong> {{ $site->email }}</p>
             @endif
+            @if (filled($profile->wechat))
+                <p><strong>{{ __('front.cms.wechat') }}</strong> {{ $profile->wechat }}</p>
+            @endif
             @if (filled($profile->t('address')))
                 <p><strong>{{ __('front.cms.address') }}</strong> {{ $profile->t('address') }}</p>
             @endif
@@ -32,8 +48,12 @@
             @if (filled($site->contact_note))
                 @php
                     $contactNote = $site->contact_note;
-                    if ($contactNote === '工作日 9:00–18:00 回复留言。' && app()->getLocale() !== 'zh_CN') {
-                        $contactNote = __('front.cms.contact_note_default');
+                    if (app()->getLocale() !== 'zh_CN') {
+                        $contactNote = match ($contactNote) {
+                            '工作日 9:00–18:00 回复留言。' => __('front.cms.contact_note_default'),
+                            '工作日接待来访与书面咨询，留言后我们会尽快回复。' => __('front.cms.contact_note_corp'),
+                            default => $contactNote,
+                        };
                     }
                 @endphp
                 <p>{{ $contactNote }}</p>
@@ -60,7 +80,7 @@
                 <input type="email" name="email" value="{{ old('email') }}" maxlength="120">
             </label>
             <label>{{ __('front.cms.subject') }}
-                <input type="text" name="subject" value="{{ old('subject') }}" maxlength="160">
+                <input type="text" name="subject" value="{{ old('subject', $prefillSubject ?? '') }}" maxlength="160">
             </label>
             <label>{{ __('front.cms.message') }}
                 <textarea name="message" rows="5" required maxlength="4000">{{ old('message') }}</textarea>

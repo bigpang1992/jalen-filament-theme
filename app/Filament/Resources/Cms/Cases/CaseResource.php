@@ -47,7 +47,7 @@ class CaseResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
     {

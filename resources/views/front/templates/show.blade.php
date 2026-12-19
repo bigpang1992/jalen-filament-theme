@@ -8,6 +8,9 @@
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
+    @if (($template['slug'] ?? '') === 'official-corp')
+        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
+    @endif
 @endpush
 
 @push('scripts')
@@ -117,11 +120,21 @@
         </div>
     </details>
 
-    <p class="jf-tpl-show__foot">
-        {!! __('front.templates.foot', [
+    @php
+        $footKey = 'front.templates.foot_'.\App\Support\SiteKind::current();
+        $foot = __($footKey, [
             'count' => count($templates),
             'list' => '<a href="'.e(route('front.templates.index')).'">'.e(__('front.templates.list')).'</a>',
-        ]) !!}
+        ]);
+        if ($foot === $footKey) {
+            $foot = __('front.templates.foot', [
+                'count' => count($templates),
+                'list' => '<a href="'.e(route('front.templates.index')).'">'.e(__('front.templates.list')).'</a>',
+            ]);
+        }
+    @endphp
+    <p class="jf-tpl-show__foot">
+        {!! $foot !!}
     </p>
 </div>
 @endsection

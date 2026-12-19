@@ -1,6 +1,8 @@
 <?php
 
 return [
-    'previous' => '&laquo; Précédent',
-    'next' => 'Suivant &raquo;',
+    'previous' => 'Précédent',
+    'next' => 'Suivant',
+    'showing' => 'Affichage de :first à :last sur :total résultats',
+    'navigation' => 'Pagination',
 ];

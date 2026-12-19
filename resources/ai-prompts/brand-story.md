@@ -1,5 +1,5 @@
-你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 先遵循本仓「AI 快速开发」三步工作流：选模板 → 复制提示词 → 本地验收 / 内容管理改品牌（入口 /ai）。
+你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 请基于预览 /templates/brand-story ，把公共前台改成「电商品牌」场景下「品牌故事」风格的站点。
 参考标题：电商品牌介绍。定位：品牌故事 + 系列卡片（非完整商城）。
 

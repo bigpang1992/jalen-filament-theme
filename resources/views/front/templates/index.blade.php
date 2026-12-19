@@ -1,19 +1,32 @@
 @extends('front.layouts.app')
 
 @php
+    $kind = \App\Support\SiteKind::current();
     $title = __('front.templates.title');
-    $description = __('front.meta.templates_description');
+    $description = __('front.meta.templates_description_'.$kind);
+    if ($description === 'front.meta.templates_description_'.$kind) {
+        $description = __('front.meta.templates_description');
+    }
+    $heroTitle = __('front.templates.hero_title_'.$kind);
+    $heroLead = __('front.templates.hero_lead_'.$kind, ['count' => count($templates)]);
+    if ($heroTitle === 'front.templates.hero_title_'.$kind) {
+        $heroTitle = __('front.templates.hero_title');
+        $heroLead = __('front.templates.hero_lead', ['count' => count($templates)]);
+    }
 @endphp
 
 @push('head')
     <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
+    @if (collect($templates)->contains(fn (array $item): bool => ($item['slug'] ?? '') === 'official-corp'))
+        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
+    @endif
 @endpush
 
 @section('content')
 <section class="jf-tpl-hero">
     <div class="jf-container">
-        <h1 class="jf-tpl-hero__title">{{ __('front.templates.hero_title') }}</h1>
-        <p class="jf-tpl-hero__lead">{{ __('front.templates.hero_lead', ['count' => count($templates)]) }}</p>
+        <h1 class="jf-tpl-hero__title">{{ $heroTitle }}</h1>
+        <p class="jf-tpl-hero__lead">{{ $heroLead }}</p>
         <ol class="jf-tpl-steps" aria-label="{{ __('front.templates.steps_label') }}">
             <li>{{ __('front.templates.step_1') }}</li>
             <li>{{ __('front.templates.step_2') }}</li>
@@ -40,7 +53,7 @@
                     @endphp
                     <a class="jf-tpl-card" href="{{ route('front.templates.show', $item['slug']) }}">
                         <div
-                            class="jf-tpl-card__thumb jf-tpl-card__thumb--{{ $item['accent'] }} jf-tpl-card__thumb--{{ $item['layout'] }}"
+                            class="jf-tpl-card__thumb jf-tpl-card__thumb--{{ $item['accent'] }} jf-tpl-card__thumb--{{ $item['layout'] }}{{ ($item['slug'] ?? '') === 'official-corp' ? ' jf-tpl-card__thumb--corp' : '' }}"
                             aria-hidden="true"
                         >
                             <div class="jf-tpl-card__thumb-chrome">

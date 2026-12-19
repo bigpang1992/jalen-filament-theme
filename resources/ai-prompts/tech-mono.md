@@ -1,5 +1,5 @@
-你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 先遵循本仓「AI 快速开发」三步工作流：选模板 → 复制提示词 → 本地验收 / 内容管理改品牌（入口 /ai）。
+你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 请基于预览 /templates/tech-mono ，把公共前台改成「科技」场景下「极简」风格的站点。
 参考标题：科技产品 · 极简。定位：留白克制、单列叙事，适合工具型产品站。
 

@@ -22,8 +22,18 @@ final class SiteRuntime
         self::ensureRow()->update(['site_kind' => $kind]);
         self::refresh();
 
+        $skin = self::skin();
+        if (is_string($skin) && $skin !== '' && FrontTemplates::find($skin, $kind) === null) {
+            self::ensureRow()->update(['front_skin' => null]);
+            self::refresh();
+        }
+
         if ($seed) {
             SiteSeeder::seedForCurrentKind();
+        }
+
+        if ($kind === SiteKind::OFFICIAL && (self::skin() === null || self::skin() === '')) {
+            self::setSkin(FrontSkin::CORP);
         }
 
         self::syncPermissions();

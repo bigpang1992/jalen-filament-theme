@@ -68,6 +68,7 @@ class CmsProfileSettings extends Page
             'hours' => $profile->hours,
             'wechat' => $profile->wechat,
             'about_lead' => $profile->about_lead,
+            'stats_text' => self::statsToText($profile->stats),
             'i18n' => $profile->i18n,
         ]);
     }
@@ -84,6 +85,7 @@ class CmsProfileSettings extends Page
                         TextInput::make('hours')->label(__('admin.cms.hours'))->maxLength(120),
                         TextInput::make('wechat')->label(__('admin.cms.wechat'))->maxLength(80),
                         Textarea::make('about_lead')->label(__('admin.cms.about_lead'))->rows(3)->columnSpanFull(),
+                        Textarea::make('stats_text')->label(__('admin.cms.stats'))->helperText(__('admin.cms.stats_help'))->rows(5)->columnSpanFull(),
                     ]),
                 FrontI18nForm::jsonSection(),
             ])
@@ -97,12 +99,50 @@ class CmsProfileSettings extends Page
 
         $data = $this->form->getState();
         $profile = CmsProfile::query()->first() ?? new CmsProfile();
+        $statsText = (string) ($data['stats_text'] ?? '');
+        unset($data['stats_text']);
         $profile->fill($data);
+        $profile->stats = self::textToStats($statsText);
         $profile->save();
 
         Notification::make()
             ->title(__('admin.site.saved'))
             ->success()
             ->send();
+    }
+
+    private static function statsToText(mixed $stats): string
+    {
+        if (! is_array($stats)) {
+            return '';
+        }
+
+        $lines = [];
+        foreach ($stats as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $lines[] = trim((string) ($row['value'] ?? '')).' | '.trim((string) ($row['label'] ?? ''));
+        }
+
+        return implode("\n", $lines);
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    private static function textToStats(string $text): array
+    {
+        $items = [];
+        foreach (preg_split('/\r\n|\r|\n/', $text) ?: [] as $line) {
+            $line = trim($line);
+            if ($line === '') {
+                continue;
+            }
+            [$value, $label] = array_pad(explode('|', $line, 2), 2, '');
+            $items[] = ['value' => trim($value), 'label' => trim($label)];
+        }
+
+        return $items;
     }
 }

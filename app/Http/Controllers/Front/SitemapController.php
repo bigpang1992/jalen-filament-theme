@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cms\CmsArticle;
 use App\Models\Cms\CmsCase;
 use App\Models\Cms\CmsPage;
+use App\Models\Cms\CmsProduct;
 use App\Models\Landing\LandingPage;
 use App\Support\AppModules;
 use App\Support\FrontLocale;
@@ -36,6 +37,10 @@ class SitemapController extends Controller
             $pages[] = ['front.cms.news', []];
             $pages[] = ['front.cms.cases', []];
             $pages[] = ['front.cms.contact', []];
+            $pages[] = ['front.cms.search', []];
+            if (Schema::hasTable('cms_products')) {
+                $pages[] = ['front.cms.products', []];
+            }
 
             foreach (CmsPage::query()->published()->get(['slug', 'kind']) as $page) {
                 if (in_array($page->kind, ['home', 'about'], true) || in_array($page->slug, ['home', 'about'], true)) {
@@ -50,6 +55,12 @@ class SitemapController extends Controller
 
             foreach (CmsCase::query()->published()->get(['slug']) as $case) {
                 $pages[] = ['front.cms.cases.show', ['slug' => $case->slug]];
+            }
+
+            if (Schema::hasTable('cms_products')) {
+                foreach (CmsProduct::query()->published()->get(['slug']) as $product) {
+                    $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
+                }
             }
         }
 

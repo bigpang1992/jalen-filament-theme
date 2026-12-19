@@ -17,7 +17,7 @@ if (! is_dir($dir)) {
 $common = <<<'MD'
 硬约束（本仓必须遵守）：
 - 视图放 resources/views/front/（可改 home 或新建页并挂 routes/web.php）
-- 样式写本地 public/css/front.css 或 public/css/front-templates.css，类名 jf- 前缀
+- 样式写本地 public/css/front.css、public/css/front-templates.css 或官网皮肤 public/css/front-corp.css，类名 jf- 前缀
 - 遵守 CSP：禁止 Tailwind CDN、Google Fonts、未授权外链 CSS/JS；脚本仅 public/js/ 自托管
 - 品牌用 SiteSetting / $siteName，不要写死「Jalen Admin」；内容管理入口用 config('jalen-foundation.admin_path')
 - 能进包的进 packages/jalen-filament-theme，项目壳（品牌、本站页、路由）留 app/ / resources/views/front/ / .env
@@ -31,9 +31,10 @@ $common = <<<'MD'
 - 触及 PHP：php -l（PHP 8.3+）
 MD;
 
-foreach (FrontTemplates::all() as $t) {
+foreach (FrontTemplates::every() as $t) {
     $slug = (string) $t['slug'];
-    $body = '你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。'."\n";
+    $body = '先遵循本仓「AI 快速开发」三步工作流：选模板 → 复制提示词 → 本地验收 / 内容管理改品牌（入口 /ai）。'."\n";
+    $body .= '你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。'."\n";
     $body .= '请基于预览 /templates/'.$slug.' ，把公共前台改成「'.$t['industry'].'」场景下「'.$t['style'].'」风格的站点。'."\n";
     $body .= '参考标题：'.$t['title'].'。定位：'.$t['summary']."\n\n";
     $body .= '风格要求：保持预览中的色板/排版节奏（tone='.$t['tone'].'，layout='.$t['layout'].'），文案按我的真实品牌与业务重写，不要照搬占位句。'."\n\n";
@@ -42,4 +43,4 @@ foreach (FrontTemplates::all() as $t) {
     echo $slug.PHP_EOL;
 }
 
-echo 'count='.count(FrontTemplates::all()).PHP_EOL;
+echo 'count='.count(FrontTemplates::every()).PHP_EOL;

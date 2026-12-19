@@ -69,14 +69,15 @@ class FrontLocaleTest extends TestCase
         Once::flush();
 
         $this->get('/zh_CN/news')->assertOk()->assertSee('新闻');
-        $this->get('/zh_TW/news')->assertOk()->assertSee('新聞')->assertSee('春季開放日回顧');
-        $this->get('/en/news')->assertOk()->assertSee('News')->assertSee('Spring open day recap');
-        $this->get('/ja/news')->assertOk()->assertSee('ニュース')->assertSee('春のオープンデー振り返り');
+        $this->get('/zh_TW/news')->assertOk()->assertSee('新聞')->assertSee('建設項目環境影響評價公示');
+        $this->get('/en/news')->assertOk()->assertSee('News')->assertSee('Notice on environmental impact assessment');
+        $this->get('/ja/news')->assertOk()->assertSee('ニュース')->assertSee('建設項目の環境影響評価公示');
         $this->get('/zh_TW/about')->assertOk()->assertSee('關於我們');
         $this->get('/ja/contact')->assertOk()->assertSee('お問い合わせ')->assertSee('氏名');
         $this->get('/es/cases')->assertOk()->assertSee('Casos');
         $this->get('/fr/pages/services')->assertOk()->assertSee('Notre façon de travailler');
-        $this->get('/de')->assertOk()->assertSee('Eine Website, die das Geschäft erklärt');
+        $this->get('/de')->assertOk()->assertSee('Ein Glycin-Hersteller mit Fokus auf Entwicklung und Produktion');
+        $this->get('/en')->assertOk()->assertSee('Donghua Jinlong')->assertDontSee('Shijiazhuang Donghua Jinlong Chemical');
     }
 
     public function test_missing_content_translation_falls_back_without_500(): void

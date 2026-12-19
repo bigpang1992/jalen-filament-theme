@@ -75,9 +75,10 @@ final class FrontNav
     {
         return [
             ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
-            ['label' => __('front.nav.about'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
+            ['label' => __('front.cms.about_nav'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
+            ['label' => __('front.cms.products'), 'url' => route('front.cms.products'), 'active' => request()->routeIs('front.cms.products*')],
+            ['label' => __('front.cms.sustainability'), 'url' => route('front.cms.page', ['slug' => 'sustainability']), 'active' => request()->routeIs('front.cms.page') && request()->route('slug') === 'sustainability'],
             ['label' => __('front.cms.news'), 'url' => route('front.cms.news'), 'active' => request()->routeIs('front.cms.news*')],
-            ['label' => __('front.cms.cases'), 'url' => route('front.cms.cases'), 'active' => request()->routeIs('front.cms.cases*')],
             ['label' => __('front.cms.contact'), 'url' => route('front.cms.contact'), 'active' => request()->routeIs('front.cms.contact')],
         ];
     }
@@ -87,6 +88,7 @@ final class FrontNav
         return match ($type) {
             'home' => route('front.home'),
             'news' => route('front.cms.news'),
+            'products' => route('front.cms.products'),
             'cases' => route('front.cms.cases'),
             'contact' => route('front.cms.contact'),
             'page' => $slug === 'about' || $target === 'about'

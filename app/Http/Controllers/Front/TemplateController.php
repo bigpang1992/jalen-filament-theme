@@ -57,8 +57,10 @@ class TemplateController extends Controller
 
         FrontSkin::apply($slug);
 
+        $home = route('front.home');
+
         return redirect()
-            ->route('front.home')
+            ->to($home)
             ->with('cms_ok', __('front.templates.applied'));
     }
 }

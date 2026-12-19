@@ -4,14 +4,17 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Models\Cms\CmsArticle;
-use App\Models\Cms\CmsCase;
 use App\Models\Cms\CmsPage;
+use App\Models\Cms\CmsProductCategory;
+use App\Models\Cms\CmsProfile;
 use App\Models\Landing\LandingPage;
 use App\Support\AppModules;
 use App\Support\FrontSkin;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
+use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
 class HomeController extends Controller
 {
@@ -30,11 +33,29 @@ class HomeController extends Controller
             $home = CmsPage::query()->published()->where('kind', 'home')->orderBy('sort')->first()
                 ?? CmsPage::query()->published()->where('slug', 'home')->first();
 
+            $about = CmsPage::query()->published()->where(function ($query): void {
+                $query->where('kind', 'about')->orWhere('slug', 'about');
+            })->first();
+
+            $sustainability = CmsPage::query()->published()->where('slug', 'sustainability')->first();
+
+            $categories = collect();
+            if (Schema::hasTable('cms_product_categories')) {
+                $categories = CmsProductCategory::query()
+                    ->visible()
+                    ->with(['products' => fn ($query) => $query->published()->orderByDesc('is_featured')->orderBy('sort')])
+                    ->get();
+            }
+
             return view('front.cms.home', [
                 'adminPath' => $adminPath,
                 'page' => $home,
-                'articles' => CmsArticle::query()->published()->limit(3)->get(),
-                'cases' => CmsCase::query()->published()->limit(3)->get(),
+                'about' => $about,
+                'sustainability' => $sustainability,
+                'categories' => $categories,
+                'articles' => CmsArticle::query()->published()->limit(6)->get(),
+                'profile' => CmsProfile::current(),
+                'site' => SiteSetting::current(),
                 'skin' => FrontSkin::current(),
             ]);
         }

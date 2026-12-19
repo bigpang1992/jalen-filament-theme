@@ -1,5 +1,5 @@
-你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 先遵循本仓「AI 快速开发」三步工作流：选模板 → 复制提示词 → 本地验收 / 内容管理改品牌（入口 /ai）。
+你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。
 请基于预览 /templates/portfolio-editorial ，把公共前台改成「作品集」场景下「编辑风」风格的站点。
 参考标题：个人作品集 · 编辑风。定位：大标题长文案节奏，适合写作者/策略人。
 

@@ -11,6 +11,7 @@ class LandingSiteSeeder extends Seeder
     public function run(): void
     {
         if (LandingPage::query()->exists()) {
+            $this->remapLegacySkins();
             $home = LandingPage::query()->where('is_home', true)->first()
                 ?? LandingPage::query()->orderBy('id')->first();
             if ($home) {
@@ -24,7 +25,7 @@ class LandingSiteSeeder extends Seeder
             [
                 'title' => '产品试用落地页',
                 'slug' => 'trial',
-                'skin' => 'tech-aurora',
+                'skin' => 'landing-trial',
                 'is_home' => true,
                 'hero' => [
                     'kicker' => '产品试用',
@@ -43,7 +44,7 @@ class LandingSiteSeeder extends Seeder
             [
                 'title' => '活动报名落地页',
                 'slug' => 'event',
-                'skin' => 'event-stage',
+                'skin' => 'landing-event',
                 'is_home' => false,
                 'hero' => [
                     'kicker' => '线下分享',
@@ -62,7 +63,7 @@ class LandingSiteSeeder extends Seeder
             [
                 'title' => '到店预约落地页',
                 'slug' => 'visit',
-                'skin' => 'restaurant-warm',
+                'skin' => 'landing-booking',
                 'is_home' => false,
                 'hero' => [
                     'kicker' => '到店预约',
@@ -106,6 +107,22 @@ class LandingSiteSeeder extends Seeder
 
         if ($homeId) {
             SiteRuntime::setLandingHome($homeId);
+        }
+    }
+
+    private function remapLegacySkins(): void
+    {
+        $map = [
+            'tech-aurora' => 'landing-trial',
+            'event-stage' => 'landing-event',
+            'restaurant-warm' => 'landing-booking',
+        ];
+
+        foreach (LandingPage::query()->get() as $page) {
+            $skin = (string) $page->skin;
+            if (isset($map[$skin])) {
+                $page->update(['skin' => $map[$skin]]);
+            }
         }
     }
 }

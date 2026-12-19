@@ -44,6 +44,11 @@ $front = static function () use ($adminPath): void {
         Route::get('/news/{slug}', [CmsController::class, 'newsShow'])
             ->where('slug', '[a-z0-9\-]+')
             ->name('front.cms.news.show');
+        Route::get('/products', [CmsController::class, 'products'])->name('front.cms.products');
+        Route::get('/products/{slug}', [CmsController::class, 'productShow'])
+            ->where('slug', '[a-z0-9\-]+')
+            ->name('front.cms.products.show');
+        Route::get('/search', [CmsController::class, 'search'])->name('front.cms.search');
         Route::get('/cases', [CmsController::class, 'cases'])->name('front.cms.cases');
         Route::get('/cases/{slug}', [CmsController::class, 'caseShow'])
             ->where('slug', '[a-z0-9\-]+')
@@ -76,7 +81,7 @@ Route::get('/', static function () {
     return redirect('/'.FrontLocale::preferred());
 });
 
-foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact'] as $legacy) {
+foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact', 'products', 'search'] as $legacy) {
     Route::get('/'.$legacy, static function () use ($legacy) {
         return redirect('/'.FrontLocale::preferred().'/'.$legacy);
     });
@@ -88,6 +93,10 @@ Route::get('/templates/{slug}', static function (string $slug) {
 
 Route::get('/news/{slug}', static function (string $slug) {
     return redirect('/'.FrontLocale::preferred().'/news/'.$slug);
+})->where('slug', '[a-z0-9\-]+');
+
+Route::get('/products/{slug}', static function (string $slug) {
+    return redirect('/'.FrontLocale::preferred().'/products/'.$slug);
 })->where('slug', '[a-z0-9\-]+');
 
 Route::get('/cases/{slug}', static function (string $slug) {

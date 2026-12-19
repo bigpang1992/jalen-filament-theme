@@ -1188,6 +1188,63 @@ html[dir="rtl"] .jf-tpl-browser__url {
   text-align: left;
 }
 
+.jf-pv-form {
+  margin: 0 clamp(1rem, 3vw, 1.75rem) 1.25rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: 14px;
+  border: 1px dashed rgba(0, 0, 0, 0.16);
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.jf-pv-form h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.jf-pv-form p {
+  margin: 0 0 0.75rem;
+  opacity: 0.8;
+  font-size: 0.9rem;
+}
+
+.jf-pv-form__fields {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.jf-pv-form__fields span {
+  display: block;
+  height: 2rem;
+  border-radius: 8px;
+  background: rgba(0, 0, 0, 0.06);
+}
+
+.jf-pv-section--contact,
+.jf-pv-section--about {
+  padding-bottom: 1.1rem;
+}
+
+.jf-pv--dark .jf-pv-form,
+.jf-pv--dark .jf-pv-section--contact {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.jf-pv--dark .jf-pv-form__fields span {
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.jf-tpl-card__thumb--corp {
+  color: #333;
+  background: linear-gradient(180deg, #fff 0 28%, #8fb4c4 28% 62%, #fbfaf6 62%);
+}
+
+.jf-tpl-card__thumb--corp .jf-tpl-card__thumb-blocks > div {
+  background: #c7a038;
+  border-color: #c7a038;
+  color: #fff;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .jf-tpl-card,
   .jf-tpl-steps a,

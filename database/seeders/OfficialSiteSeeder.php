@@ -7,118 +7,170 @@ use App\Models\Cms\CmsCase;
 use App\Models\Cms\CmsChannel;
 use App\Models\Cms\CmsLink;
 use App\Models\Cms\CmsPage;
+use App\Models\Cms\CmsProduct;
+use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
+use App\Support\OfficialCatalog;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
 class OfficialSiteSeeder extends Seeder
 {
     public function run(): void
     {
-        if (CmsPage::query()->exists()) {
+        $this->ensureCatalog();
+    }
+
+    private function ensureCatalog(): void
+    {
+        if (! Schema::hasTable('cms_pages') || ! Schema::hasTable('cms_products')) {
             return;
         }
 
+        $this->ensureSite();
+        $this->ensureProfile();
+        $this->ensureChannels();
+        $this->ensurePages();
+        $this->ensureArticles();
+        $this->ensureCases();
+        $this->ensureLinks();
+        $this->ensureProducts();
+        $this->retireLegacyDemo();
+    }
+
+    private function ensureSite(): void
+    {
         $site = SiteSetting::query()->first() ?? new SiteSetting();
-        if (blank($site->phone)) {
-            $site->phone = '400-800-2026';
-        }
-        if (blank($site->email)) {
-            $site->email = 'hello@example.com';
-        }
-        if (blank($site->contact_note)) {
-            $site->contact_note = '工作日 9:00–18:00 回复留言。';
-        }
+        $data = OfficialCatalog::site();
+        $site->site_name = $data['site_name'];
+        $site->phone = $data['phone'];
+        $site->email = $data['email'];
+        $site->contact_note = $data['contact_note'];
         $site->save();
+    }
 
-        CmsProfile::query()->create([
-            'address' => '上海市徐汇区示例路 88 号',
-            'hours' => '周一至周五 9:00–18:00',
-            'wechat' => 'jalen-demo',
-            'about_lead' => '我们帮团队把介绍、案例和线索收进同一套可管理的官网。',
-        ]);
+    private function ensureProfile(): void
+    {
+        $profile = CmsProfile::query()->first() ?? new CmsProfile();
+        $profile->fill(OfficialCatalog::profile());
+        $profile->save();
+    }
 
-        $channels = [
-            ['title' => '首页', 'slug' => 'home', 'type' => 'home', 'sort' => 1],
-            ['title' => '关于', 'slug' => 'about', 'type' => 'page', 'target' => 'about', 'sort' => 2],
-            ['title' => '新闻', 'slug' => 'news', 'type' => 'news', 'sort' => 3],
-            ['title' => '案例', 'slug' => 'cases', 'type' => 'cases', 'sort' => 4],
-            ['title' => '联系', 'slug' => 'contact', 'type' => 'contact', 'sort' => 5],
-        ];
-        foreach ($channels as $channel) {
-            CmsChannel::query()->create($channel + ['is_visible' => true]);
+    private function ensureChannels(): void
+    {
+        $i18n = OfficialCatalog::channelI18n();
+        foreach (OfficialCatalog::channels() as $channel) {
+            CmsChannel::query()->updateOrCreate(
+                ['slug' => $channel['slug']],
+                $channel + ['i18n' => $i18n[$channel['slug']] ?? []],
+            );
         }
+    }
 
-        CmsPage::query()->create([
-            'title' => '把业务讲清楚的官网',
-            'slug' => 'home',
-            'kind' => 'home',
-            'excerpt' => '栏目、页面、新闻、案例和留言都可在后台维护，前台按已发布内容展示。',
-            'body' => '<p>这是官网演示首页。你可以在后台「内容」里改标题、正文和封面，发布后前台立即可见。</p>',
-            'status' => 'published',
-            'sort' => 1,
-            'published_at' => now(),
-            'seo_title' => '官网首页',
-            'seo_description' => '可后台维护的企业官网演示。',
-        ]);
-
-        CmsPage::query()->create([
-            'title' => '关于我们',
-            'slug' => 'about',
-            'kind' => 'about',
-            'excerpt' => '一支把内容管理和前台展示放在同一套底座上的团队。',
-            'body' => '<p>我们提供可开关的官网模块：页面支持草稿与发布，新闻和案例可配 SEO，留言进入后台处理。</p>',
-            'status' => 'published',
-            'sort' => 2,
-            'published_at' => now(),
-        ]);
-
-        CmsPage::query()->create([
-            'title' => '服务说明',
-            'slug' => 'services',
-            'kind' => 'custom',
-            'excerpt' => '从需求沟通到上线维护的合作方式。',
-            'body' => '<p>先对齐目标与范围，再按栏目把页面、新闻和案例填进后台。上线后日常改内容不必改代码。</p>',
-            'status' => 'published',
-            'sort' => 3,
-            'published_at' => now(),
-        ]);
-
-        foreach ([
-            ['春季开放日回顾', 'open-day', '公司动态', '开放日当天演示了内容发布与前台同步。'],
-            ['新站点栏目上线', 'channels-live', '产品更新', '导航栏目支持排序与显隐，前台按配置输出。'],
-            ['案例库开始接受投稿', 'cases-open', '案例', '欢迎把已交付项目整理进案例栏目。'],
-        ] as $i => [$title, $slug, $category, $excerpt]) {
-            CmsArticle::query()->create([
-                'title' => $title,
-                'slug' => $slug,
-                'category' => $category,
-                'excerpt' => $excerpt,
-                'body' => '<p>'.$excerpt.'</p><p>本文为官网演示新闻，可在后台继续编辑或下架。</p>',
-                'status' => 'published',
-                'sort' => $i + 1,
-                'published_at' => now()->subDays(3 - $i),
-            ]);
+    private function ensurePages(): void
+    {
+        foreach (OfficialCatalog::pages() as $page) {
+            CmsPage::query()->updateOrCreate(
+                ['slug' => $page['slug']],
+                $page + [
+                    'status' => 'published',
+                    'published_at' => now(),
+                ],
+            );
         }
+    }
 
+    private function ensureArticles(): void
+    {
+        foreach (OfficialCatalog::articles() as $i => $article) {
+            CmsArticle::query()->updateOrCreate(
+                ['slug' => $article['slug']],
+                [
+                    'title' => $article['title'],
+                    'category' => $article['category'],
+                    'excerpt' => $article['excerpt'],
+                    'body' => '<p>'.$article['excerpt'].'</p><p>本文为官网演示新闻，正文为简短说明，可在后台继续编辑或下架。</p>',
+                    'status' => 'published',
+                    'sort' => $i + 1,
+                    'published_at' => now()->subDays((int) $article['days']),
+                    'seo_title' => $article['title'],
+                    'seo_description' => $article['excerpt'],
+                ],
+            );
+        }
+    }
+
+    private function ensureCases(): void
+    {
         foreach ([
-            ['社区咖啡品牌站', 'cafe-brand', '邻里咖啡', '把门店故事、菜单亮点和到店指引做成可更新的官网。'],
-            ['工作室作品集', 'studio-folio', '北岸工作室', '用案例栏目展示项目过程与交付结果。'],
-            ['培训机构招生页', 'edu-site', '明径学堂', '课程介绍与报名入口分栏维护，减少静态页反复改稿。'],
+            ['食品添加剂客户验厂接待', 'cafe-brand', '食品客户', '按约定路线参观公开区域，并核对规格资料。'],
+            ['饲料原料供货说明', 'studio-folio', '饲料客户', '把包装、批次与索样流程写成可更新的说明。'],
+            ['医药中间体资料对接', 'edu-site', '医药客户', '按用途提供目录与沟通窗口，不做夸大承诺。'],
         ] as $i => [$title, $slug, $client, $excerpt]) {
-            CmsCase::query()->create([
-                'title' => $title,
-                'slug' => $slug,
-                'client' => $client,
-                'excerpt' => $excerpt,
-                'body' => '<p>'.$excerpt.'</p><p>这是演示案例，封面可在后台上传。</p>',
-                'status' => 'published',
-                'sort' => $i + 1,
-                'published_at' => now(),
-            ]);
+            CmsCase::query()->updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'title' => $title,
+                    'client' => $client,
+                    'excerpt' => $excerpt,
+                    'body' => '<p>'.$excerpt.'</p><p>案例能力仍保留在后台，默认官网导航不突出该栏目。</p>',
+                    'status' => 'published',
+                    'sort' => $i + 1,
+                    'published_at' => now(),
+                ],
+            );
+        }
+    }
+
+    private function ensureLinks(): void
+    {
+        CmsLink::query()
+            ->whereIn('title', ['合作伙伴示例', '行业资讯示例'])
+            ->update(['is_visible' => false]);
+    }
+
+    private function ensureProducts(): void
+    {
+        if (! Schema::hasTable('cms_product_categories')) {
+            return;
         }
 
-        CmsLink::query()->create(['title' => '合作伙伴示例', 'url' => 'https://example.com', 'sort' => 1, 'is_visible' => true]);
-        CmsLink::query()->create(['title' => '行业资讯示例', 'url' => 'https://example.org', 'sort' => 2, 'is_visible' => true]);
+        foreach (OfficialCatalog::categories() as $row) {
+            CmsProductCategory::query()->updateOrCreate(
+                ['slug' => $row['slug']],
+                $row + ['is_visible' => true],
+            );
+        }
+
+        $ids = CmsProductCategory::query()->pluck('id', 'slug');
+
+        foreach (OfficialCatalog::products() as $row) {
+            CmsProduct::query()->updateOrCreate(
+                ['slug' => $row['slug']],
+                [
+                    'title' => $row['title'],
+                    'category_id' => $ids[$row['category']] ?? null,
+                    'excerpt' => $row['excerpt'],
+                    'body' => $row['body'],
+                    'specs' => $row['specs'],
+                    'status' => 'published',
+                    'sort' => $row['sort'],
+                    'published_at' => now(),
+                    'is_featured' => $row['is_featured'],
+                    'seo_title' => $row['title'],
+                    'seo_description' => $row['excerpt'],
+                ],
+            );
+        }
+    }
+
+    private function retireLegacyDemo(): void
+    {
+        CmsArticle::query()->whereIn('slug', ['open-day', 'channels-live', 'cases-open'])->update(['status' => 'draft']);
+        CmsProduct::query()->whereIn('slug', ['atlas-unit', 'field-kit', 'care-plan', 'starter-pack'])->update(['status' => 'draft']);
+        if (Schema::hasTable('cms_product_categories')) {
+            CmsProductCategory::query()->whereIn('slug', ['line-main', 'line-support'])->update(['is_visible' => false]);
+        }
     }
 }

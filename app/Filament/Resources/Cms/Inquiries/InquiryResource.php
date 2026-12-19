@@ -36,7 +36,7 @@ class InquiryResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?int $navigationSort = 7;
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
     {

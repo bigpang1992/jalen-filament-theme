@@ -62,6 +62,7 @@ class ChannelResource extends Resource
                     'home' => __('admin.cms.channel_home'),
                     'page' => __('admin.cms.channel_page'),
                     'news' => __('admin.cms.channel_news'),
+                    'products' => __('admin.cms.channel_products'),
                     'cases' => __('admin.cms.channel_cases'),
                     'contact' => __('admin.cms.channel_contact'),
                     'custom' => __('admin.cms.channel_custom'),

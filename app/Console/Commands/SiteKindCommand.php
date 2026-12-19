@@ -36,6 +36,7 @@ class SiteKindCommand extends Command
         SiteRuntime::setKind($kind, ! $this->option('no-seed'));
         $this->info('已切换为 '.$kind.'（'.SiteKind::label($kind).'）');
         $this->line('已启用模块：'.(implode(', ', AppModules::enabledList()) ?: '无'));
+        $this->line('当前皮肤：'.(SiteRuntime::skin() ?: '未设置'));
 
         return self::SUCCESS;
     }

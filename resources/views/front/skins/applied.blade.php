@@ -12,6 +12,7 @@
 @endpush
 
 @section('content')
+@include('front.cms.partials-flash')
 <div class="jf-container jf-skin-live">
     @include('front.templates.previews.shell', [
         'template' => $live,

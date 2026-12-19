@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Support\AppModules;
+use App\Support\FrontSkin;
 use App\Support\FrontTemplates;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
@@ -100,7 +101,11 @@ class SiteKindSettings extends Page
         $skin = (string) ($data['front_skin'] ?? '');
 
         SiteRuntime::setKind($kind, true);
-        SiteRuntime::setSkin($skin !== '' ? $skin : null);
+        if ($skin !== '' && FrontTemplates::find($skin) !== null) {
+            FrontSkin::apply($skin);
+        } else {
+            FrontSkin::clear();
+        }
 
         Notification::make()
             ->title(__('admin.site.saved'))
