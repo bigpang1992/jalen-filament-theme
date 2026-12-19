@@ -22,20 +22,24 @@ final class FrontLocale
     /** @var array<string, string> code => native label */
     public const OPTIONS = [
         'zh_CN' => '简体中文',
+        'zh_TW' => '繁體中文',
         'en' => 'English',
         'es' => 'Español',
         'fr' => 'Français',
         'de' => 'Deutsch',
+        'ja' => '日本語',
         'ar' => 'العربية',
     ];
 
     /** @var array<string, string> code => compact trigger label */
     public const SHORT = [
-        'zh_CN' => '中文',
+        'zh_CN' => '简中',
+        'zh_TW' => '繁中',
         'en' => 'EN',
         'es' => 'ES',
         'fr' => 'FR',
         'de' => 'DE',
+        'ja' => 'JA',
         'ar' => 'AR',
     ];
 
@@ -46,6 +50,7 @@ final class FrontLocale
         'es' => 'es',
         'fr' => 'fr',
         'de' => 'de',
+        'ja' => 'ja',
         'ar' => 'ar',
     ];
 
@@ -67,13 +72,24 @@ final class FrontLocale
         }
 
         $locale = str_replace('-', '_', $locale);
+        $lower = strtolower($locale);
 
-        if ($locale === 'zh') {
+        if (in_array($lower, ['zh', 'zh_cn', 'zh_hans', 'zh_sg'], true)) {
             return 'zh_CN';
+        }
+
+        if (in_array($lower, ['zh_tw', 'zh_hk', 'zh_mo', 'zh_hant'], true)) {
+            return 'zh_TW';
         }
 
         if (self::isSupported($locale)) {
             return $locale;
+        }
+
+        foreach (self::codes() as $code) {
+            if (strtolower($code) === $lower) {
+                return $code;
+            }
         }
 
         $short = strtolower(explode('_', $locale)[0] ?? '');
@@ -140,6 +156,10 @@ final class FrontLocale
             $tag = strtolower(trim(explode(';', $part)[0] ?? ''));
             if ($tag === '') {
                 continue;
+            }
+
+            if (in_array($tag, ['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'], true) || str_starts_with($tag, 'zh-hant')) {
+                return 'zh_TW';
             }
 
             $short = explode('-', $tag)[0] ?? '';

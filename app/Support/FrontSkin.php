@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Support;
+
+/**
+ * 把模板中心的预览样例提升为可应用到真实站点的皮肤。
+ */
+final class FrontSkin
+{
+    public static function currentSlug(): ?string
+    {
+        $slug = SiteRuntime::skin();
+        if ($slug === null) {
+            return null;
+        }
+
+        return FrontTemplates::find($slug) ? $slug : null;
+    }
+
+    /**
+     * @return array<string, mixed>|null
+     */
+    public static function current(): ?array
+    {
+        $slug = self::currentSlug();
+
+        return $slug ? FrontTemplates::find($slug) : null;
+    }
+
+    public static function apply(string $slug): void
+    {
+        SiteRuntime::setSkin($slug);
+    }
+
+    public static function clear(): void
+    {
+        SiteRuntime::setSkin(null);
+    }
+
+    /**
+     * 用站点品牌覆盖预览文案，供真实首页 / 落地页渲染。
+     *
+     * @param  array<string, mixed>  $overrides
+     * @return array<string, mixed>
+     */
+    public static function liveTemplate(?array $template = null, array $overrides = []): array
+    {
+        $template ??= self::current() ?? [];
+        $preview = is_array($template['preview'] ?? null) ? $template['preview'] : [];
+
+        foreach ($overrides as $key => $value) {
+            if ($value === null || $value === '') {
+                continue;
+            }
+            $preview[$key] = $value;
+        }
+
+        $template['preview'] = $preview;
+        $template['live'] = true;
+
+        return $template;
+    }
+}

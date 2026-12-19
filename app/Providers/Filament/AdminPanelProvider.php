@@ -49,6 +49,8 @@ class AdminPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->navigationGroups([
+                NavigationGroup::make(fn (): string => __('admin.group.cms')),
+                NavigationGroup::make(fn (): string => __('admin.group.landing')),
                 NavigationGroup::make(fn (): string => __('admin.group.shop')),
                 NavigationGroup::make(fn (): string => __('admin.group.hr')),
                 NavigationGroup::make(fn (): string => __('admin.group.projects')),

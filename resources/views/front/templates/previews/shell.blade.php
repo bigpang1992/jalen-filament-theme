@@ -13,6 +13,8 @@
     $ctaBand = (string) ($p['cta_band'] ?? '准备好了？从这一步开始。');
     $quote = $p['quote'] ?? null;
     $visual = (string) ($p['visual'] ?? $layout);
+    $live = (bool) ($live ?? ($template['live'] ?? false));
+    $brand = $live ? (string) ($siteName ?: $brand) : $brand;
 @endphp
 
 <div class="jf-pv jf-pv--{{ $tone }} jf-pv-layout--{{ $layout }}" data-visual="{{ $visual }}">
@@ -24,11 +26,19 @@
         </div>
         <nav class="jf-pv-nav__links" aria-label="{{ __('front.templates.preview_nav') }}">
             @foreach ($nav as $item)
-                <span>{{ $item }}</span>
+                @if ($live)
+                    <a href="{{ route('front.home') }}">{{ $item }}</a>
+                @else
+                    <span>{{ $item }}</span>
+                @endif
             @endforeach
         </nav>
         @if (! empty($p['cta_primary']))
-            <span class="jf-pv-nav__cta">{{ $p['cta_primary'] }}</span>
+            @if ($live)
+                <a class="jf-pv-nav__cta" href="#jf-landing-form">{{ $p['cta_primary'] }}</a>
+            @else
+                <span class="jf-pv-nav__cta">{{ $p['cta_primary'] }}</span>
+            @endif
         @endif
     </header>
 
@@ -46,10 +56,18 @@
             @if (! empty($p['cta_primary']) || ! empty($p['cta_secondary']))
                 <div class="jf-pv__actions">
                     @if (! empty($p['cta_primary']))
-                        <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
+                        @if ($live)
+                            <a class="jf-btn jf-btn--primary" href="#jf-landing-form">{{ $p['cta_primary'] }}</a>
+                        @else
+                            <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
+                        @endif
                     @endif
                     @if (! empty($p['cta_secondary']))
-                        <span class="jf-btn jf-btn--ghost">{{ $p['cta_secondary'] }}</span>
+                        @if ($live)
+                            <a class="jf-btn jf-btn--ghost" href="{{ route('front.about') }}">{{ $p['cta_secondary'] }}</a>
+                        @else
+                            <span class="jf-btn jf-btn--ghost">{{ $p['cta_secondary'] }}</span>
+                        @endif
                     @endif
                 </div>
             @endif
@@ -144,15 +162,19 @@
     <section class="jf-pv-cta">
         <div>
             <h3>{{ $ctaBand }}</h3>
-            <p>基于 {{ $siteName }} 动态站模板，用配套提示词交给 AI 改成你的品牌站。</p>
+            <p>{{ $live ? $siteName : '基于 '.$siteName.' 动态站模板，用配套提示词交给 AI 改成你的品牌站。' }}</p>
         </div>
         @if (! empty($p['cta_primary']))
-            <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
+            @if ($live)
+                <a class="jf-btn jf-btn--primary" href="#jf-landing-form">{{ $p['cta_primary'] }}</a>
+            @else
+                <span class="jf-btn jf-btn--primary">{{ $p['cta_primary'] }}</span>
+            @endif
         @endif
     </section>
 
     <footer class="jf-pv-foot">
         <span>{{ $brand }}</span>
-        <span>预览样例 · 非真实业务站</span>
+        <span>{{ $live ? $siteName : '预览样例 · 非真实业务站' }}</span>
     </footer>
 </div>

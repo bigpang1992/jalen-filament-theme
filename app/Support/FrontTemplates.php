@@ -809,6 +809,14 @@ final class FrontTemplates
             return $row;
         }
 
+        $locale = FrontLocale::normalize(app()->getLocale());
+        if ($locale === 'zh_CN' || $locale === '') {
+            return $row;
+        }
+        if ($locale === 'zh_TW') {
+            return self::convertTree($row);
+        }
+
         $key = 'front_templates.'.$slug;
         if (! Lang::has($key)) {
             return $row;
@@ -895,5 +903,27 @@ final class FrontTemplates
         }
 
         return $base;
+    }
+
+    /**
+     * @param  array<string, mixed>  $row
+     * @return array<string, mixed>
+     */
+    private static function convertTree(array $row): array
+    {
+        /** @var array<string, mixed> $converted */
+        $converted = ZhTw::convert($row);
+        $converted['slug'] = $row['slug'] ?? ($converted['slug'] ?? '');
+        if (isset($row['layout'])) {
+            $converted['layout'] = $row['layout'];
+        }
+        if (isset($row['tone'])) {
+            $converted['tone'] = $row['tone'];
+        }
+        if (isset($row['preview']['visual'])) {
+            $converted['preview']['visual'] = $row['preview']['visual'];
+        }
+
+        return $converted;
     }
 }

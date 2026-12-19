@@ -39,6 +39,8 @@
 | 改成我的品牌、店名、介绍 | 改品牌 |
 | 加一页、加导航 | 加前台页 |
 | 后台能管理某类内容 | 加后台内容管理 |
+| 做成官网、公司介绍站 | 切换官网 |
+| 做成落地页、报名页、试用页 | 切换落地页 |
 | 打不开、没样式、密码不对、找不到后台 | 排障 |
 | 把主题接到已有 Laravel 项目 | 作为库接入 |
 
@@ -136,6 +138,28 @@ php artisan serve --host=127.0.0.1 --port=8002
 
 可先让使用者在已启动的站点打开模板页挑选风格。有匹配模板时，读取 `resources/ai-prompts/` 里对应提示词并执行。
 
+## 切换站点类型
+
+一次运行一种主站点类型。默认 `starter` 保持演示商店 / 人事 / 项目 / 博客。不要把官网模块和全部演示模块同时打开。
+
+```bash
+php artisan jalen:site-kind
+php artisan jalen:site-kind official
+php artisan jalen:site-kind landing
+php artisan jalen:site-kind starter
+php artisan jalen:site-skin tech-aurora
+```
+
+也可改 `.env` 的 `JALEN_SITE_KIND`，或登录后台打开「站点类型」。后台「站点类型」与 artisan 会写入运行时表，优先生效。
+
+- `official`：打开内容模块（栏目、页面、文章、案例、留言、友情链接），关闭商店 / 人事 / 项目 / 博客演示。前台 `/zh_CN`、`/zh_CN/news`、`/zh_CN/cases`、`/zh_CN/contact`。
+- `landing`：打开内容 + 落地页。前台首页为已设首页的落地页；其它页 `/zh_CN/lp/{slug}`。线索在后台「落地页 → 线索」。
+- 前台语言：`zh_CN`、`zh_TW`、`en`、`es`、`fr`、`de`、`ja`（另保留 `ar`）。无前缀地址仍 302 到 `/{locale}/...`。界面文案在 `lang/{locale}/front.php`；内容译文写在各条记录的 `i18n` JSON，缺语言时回退默认字段，不会因切换语言报错。
+- 模板中心 `/templates` 仍可预览；登录管理员后可把皮肤应用到真实站点。
+- 切回 `starter` 后原演示模块仍可用。`jalen:demo:strip` 仍只删演示代码，不删官网 / 落地页。
+
+切换后执行 `php artisan optimize:clear`。种子在首次切入 official / landing 时自动写入可演示内容。
+
 ## 加前台页
 
 1. 在 `resources/views/front/` 新增页面，继承 `front.layouts.app`。
@@ -183,6 +207,7 @@ AdminUpload::applyImageLimits(
 | 迁移失败 | 检查 MySQL 是否启动、库和账号是否与 `.env` 一致 |
 | 正式环境拒绝启动 | 检查是否仍在使用演示 `APP_KEY` 或演示配置，按生产要求更换 |
 | 使用者不要演示模块 | `.env` 设 `JALEN_DEMO_MODULES=false` 只隐藏；要删代码时先预览再执行 `php artisan jalen:demo:strip --force` |
+| 做成官网或落地页 | 见下文「切换站点类型」；不要把演示商店和官网模块同时全开 |
 
 ## 改代码时
 
@@ -193,6 +218,7 @@ AdminUpload::applyImageLimits(
 | 个人资料、自己的头像 | `app/Filament/Pages/Auth/EditProfile.php` |
 | 站点名、左上角 Logo | 站点设置 |
 | 前台页面 | `resources/views/front/`、`routes/web.php`、`public/css/front.css` |
+| 站点类型 / 皮肤 / 官网 / 落地页 | `config/jalen-site.php`、`App\Support\Site*`、`app/Filament/Resources/Cms`、`Landing` |
 | 主题、权限、系统页、上传压缩 | `packages/jalen-filament-theme/` |
 | 安全头、白名单、限流 | `config/security.php` 与对应中间件 |
 | 部署 | `docs/deployment.md`、`update.sh` |

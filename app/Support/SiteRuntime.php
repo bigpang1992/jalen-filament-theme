@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Landing\LandingPage;
+use App\Models\SiteRuntime as SiteRuntimeModel;
+use Illuminate\Support\Facades\Schema;
+use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
+
+/**
+ * 切换站点类型 / 皮肤 / 落地页首页，并同步权限点。
+ */
+final class SiteRuntime
+{
+    public static function setKind(string $kind, bool $seed = true): void
+    {
+        $kind = strtolower(trim($kind));
+        if (! in_array($kind, SiteKind::implemented(), true)) {
+            throw new \InvalidArgumentException('不支持的站点类型：'.$kind);
+        }
+
+        self::ensureRow()->update(['site_kind' => $kind]);
+        self::refresh();
+
+        if ($seed) {
+            SiteSeeder::seedForCurrentKind();
+        }
+
+        self::syncPermissions();
+    }
+
+    public static function setSkin(?string $slug): void
+    {
+        $slug = is_string($slug) ? trim($slug) : '';
+        if ($slug !== '' && FrontTemplates::find($slug) === null) {
+            throw new \InvalidArgumentException('未知皮肤：'.$slug);
+        }
+
+        self::ensureRow()->update(['front_skin' => $slug !== '' ? $slug : null]);
+        self::refresh();
+    }
+
+    public static function setLandingHome(?int $pageId): void
+    {
+        if ($pageId !== null && class_exists(LandingPage::class) && Schema::hasTable('landing_pages')) {
+            LandingPage::query()->update(['is_home' => false]);
+            $page = LandingPage::query()->find($pageId);
+            if ($page) {
+                $page->update(['is_home' => true]);
+            }
+        }
+
+        self::ensureRow()->update(['landing_home_id' => $pageId]);
+        self::refresh();
+    }
+
+    public static function landingHomeId(): ?int
+    {
+        $id = SiteRuntimeModel::current()->landing_home_id;
+
+        return $id ? (int) $id : null;
+    }
+
+    public static function skin(): ?string
+    {
+        $skin = SiteRuntimeModel::current()->front_skin;
+        if (is_string($skin) && $skin !== '') {
+            return $skin;
+        }
+
+        $fallback = (string) config('jalen-site.skin', '');
+
+        return $fallback !== '' ? $fallback : null;
+    }
+
+    public static function refresh(): void
+    {
+        SiteRuntimeModel::forgetCurrent();
+        once(fn (): null => null);
+        AppModules::applyRuntimeConfig();
+    }
+
+    public static function syncPermissions(): void
+    {
+        AppModules::applyRuntimeConfig();
+
+        if (! Schema::hasTable('admin_permissions')) {
+            return;
+        }
+
+        AdminPermissions::sync();
+    }
+
+    private static function ensureRow(): SiteRuntimeModel
+    {
+        $row = SiteRuntimeModel::query()->first();
+        if ($row) {
+            return $row;
+        }
+
+        return SiteRuntimeModel::query()->create([
+            'site_kind' => SiteKind::current(),
+            'front_skin' => self::skin(),
+        ]);
+    }
+}

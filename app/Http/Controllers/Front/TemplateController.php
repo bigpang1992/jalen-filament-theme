@@ -3,7 +3,10 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Support\FrontSkin;
 use App\Support\FrontTemplates;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class TemplateController extends Controller
@@ -17,6 +20,7 @@ class TemplateController extends Controller
             'adminPath' => $adminPath,
             'templates' => $templates,
             'groups' => FrontTemplates::groupedByIndustry(),
+            'currentSkin' => FrontSkin::currentSlug(),
         ]);
     }
 
@@ -35,6 +39,26 @@ class TemplateController extends Controller
             'template' => $template,
             'prompt' => FrontTemplates::prompt($slug),
             'templates' => FrontTemplates::all(),
+            'currentSkin' => FrontSkin::currentSlug(),
         ]);
+    }
+
+    public function apply(Request $request, string $locale, string $slug): RedirectResponse
+    {
+        if (! auth('admin')->check()) {
+            $adminPath = trim((string) config('jalen-foundation.admin_path', 'j7p3w8'), '/');
+
+            return redirect('/'.$adminPath.'/login');
+        }
+
+        if (FrontTemplates::find($slug) === null) {
+            abort(404);
+        }
+
+        FrontSkin::apply($slug);
+
+        return redirect()
+            ->route('front.home')
+            ->with('cms_ok', __('front.templates.applied'));
     }
 }

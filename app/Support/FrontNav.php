@@ -1,0 +1,99 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Cms\CmsChannel;
+use Illuminate\Support\Facades\Schema;
+
+final class FrontNav
+{
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    public static function items(): array
+    {
+        $kind = SiteKind::current();
+
+        if ($kind === SiteKind::OFFICIAL || ($kind === SiteKind::LANDING && AppModules::enabled('cms'))) {
+            $cms = self::cmsItems();
+            if ($cms !== []) {
+                return $cms;
+            }
+        }
+
+        return self::starterItems();
+    }
+
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    private static function starterItems(): array
+    {
+        return [
+            ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
+            ['label' => __('front.nav.templates'), 'url' => route('front.templates.index'), 'active' => request()->routeIs('front.templates.*')],
+            ['label' => __('front.nav.ai'), 'url' => route('front.ai'), 'active' => request()->routeIs('front.ai')],
+            ['label' => __('front.nav.about'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
+            ['label' => __('front.nav.docs'), 'url' => route('front.docs'), 'active' => request()->routeIs('front.docs')],
+        ];
+    }
+
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    private static function cmsItems(): array
+    {
+        if (! Schema::hasTable('cms_channels')) {
+            return self::cmsFallback();
+        }
+
+        $channels = CmsChannel::query()->visible()->get();
+        if ($channels->isEmpty()) {
+            return self::cmsFallback();
+        }
+
+        $items = [];
+        foreach ($channels as $channel) {
+            $url = self::channelUrl($channel->type, (string) $channel->target, (string) $channel->slug);
+            if ($url === null) {
+                continue;
+            }
+            $items[] = [
+                'label' => (string) $channel->t('title'),
+                'url' => $url,
+                'active' => url()->current() === $url,
+            ];
+        }
+
+        return $items !== [] ? $items : self::cmsFallback();
+    }
+
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    private static function cmsFallback(): array
+    {
+        return [
+            ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
+            ['label' => __('front.nav.about'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
+            ['label' => __('front.cms.news'), 'url' => route('front.cms.news'), 'active' => request()->routeIs('front.cms.news*')],
+            ['label' => __('front.cms.cases'), 'url' => route('front.cms.cases'), 'active' => request()->routeIs('front.cms.cases*')],
+            ['label' => __('front.cms.contact'), 'url' => route('front.cms.contact'), 'active' => request()->routeIs('front.cms.contact')],
+        ];
+    }
+
+    private static function channelUrl(string $type, string $target, string $slug): ?string
+    {
+        return match ($type) {
+            'home' => route('front.home'),
+            'news' => route('front.cms.news'),
+            'cases' => route('front.cms.cases'),
+            'contact' => route('front.cms.contact'),
+            'page' => $slug === 'about' || $target === 'about'
+                ? route('front.about')
+                : route('front.cms.page', ['slug' => $target !== '' ? $target : $slug]),
+            'custom' => $target !== '' ? $target : route('front.cms.page', ['slug' => $slug]),
+            default => route('front.cms.page', ['slug' => $slug]),
+        };
+    }
+}

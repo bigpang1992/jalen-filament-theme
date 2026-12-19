@@ -29,6 +29,10 @@
     <meta name="twitter:card" content="summary">
     <x-favicons />
     <link rel="stylesheet" href="{{ asset('css/front.css') }}">
+    @if (\App\Support\FrontSkin::currentSlug())
+        <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
+        <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
+    @endif
     @stack('head')
 </head>
 <body class="jf-body">
@@ -47,12 +51,14 @@
         </a>
         <div class="jf-header__tools">
             <nav class="jf-nav" aria-label="{{ __('front.nav.main') }}">
-                <a class="jf-nav__link {{ request()->routeIs('front.home') ? 'is-active' : '' }}" href="{{ route('front.home') }}">{{ __('front.nav.home') }}</a>
-                <a class="jf-nav__link {{ request()->routeIs('front.templates.*') ? 'is-active' : '' }}" href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
-                <a class="jf-nav__link {{ request()->routeIs('front.ai') ? 'is-active' : '' }}" href="{{ route('front.ai') }}">{{ __('front.nav.ai') }}</a>
-                <a class="jf-nav__link {{ request()->routeIs('front.about') ? 'is-active' : '' }}" href="{{ route('front.about') }}">{{ __('front.nav.about') }}</a>
-                <a class="jf-nav__link {{ request()->routeIs('front.docs') ? 'is-active' : '' }}" href="{{ route('front.docs') }}">{{ __('front.nav.docs') }}</a>
-                <a class="jf-nav__cta" href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                @foreach (\App\Support\FrontNav::items() as $item)
+                    <a class="jf-nav__link {{ ! empty($item['active']) ? 'is-active' : '' }}" href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+                @endforeach
+                @if (\App\Support\SiteKind::is(\App\Support\SiteKind::STARTER))
+                    <a class="jf-nav__cta" href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                @else
+                    <a class="jf-nav__cta" href="{{ route('front.cms.contact') }}">{{ __('front.cms.contact') }}</a>
+                @endif
             </nav>
             <details class="jf-locale" data-jf-locale>
                 <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
@@ -113,16 +119,29 @@
                 </div>
             </div>
             <nav class="jf-footer__cols" aria-label="{{ __('front.nav.main') }}">
-                <div class="jf-footer__col">
-                    <p class="jf-footer__heading">{{ __('front.nav.templates') }}</p>
-                    <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
-                    <a href="{{ route('front.ai') }}">{{ __('front.nav.ai') }}</a>
-                </div>
-                <div class="jf-footer__col">
-                    <p class="jf-footer__heading">{{ __('front.nav.docs') }}</p>
-                    <a href="{{ route('front.docs') }}">{{ __('front.footer.docs') }}</a>
-                    <a href="{{ route('front.about') }}">{{ __('front.nav.about') }}</a>
-                </div>
+                @if (\App\Support\SiteKind::is(\App\Support\SiteKind::STARTER))
+                    <div class="jf-footer__col">
+                        <p class="jf-footer__heading">{{ __('front.nav.templates') }}</p>
+                        <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
+                        <a href="{{ route('front.ai') }}">{{ __('front.nav.ai') }}</a>
+                    </div>
+                    <div class="jf-footer__col">
+                        <p class="jf-footer__heading">{{ __('front.nav.docs') }}</p>
+                        <a href="{{ route('front.docs') }}">{{ __('front.footer.docs') }}</a>
+                        <a href="{{ route('front.about') }}">{{ __('front.nav.about') }}</a>
+                    </div>
+                @else
+                    <div class="jf-footer__col">
+                        <p class="jf-footer__heading">{{ __('front.nav.main') }}</p>
+                        @foreach (\App\Support\FrontNav::items() as $item)
+                            <a href="{{ $item['url'] }}">{{ $item['label'] }}</a>
+                        @endforeach
+                    </div>
+                    <div class="jf-footer__col">
+                        <p class="jf-footer__heading">{{ __('front.nav.templates') }}</p>
+                        <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
+                    </div>
+                @endif
                 <div class="jf-footer__col">
                     <p class="jf-footer__heading">{{ __('front.nav.admin') }}</p>
                     <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>

@@ -3,7 +3,9 @@
 use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
 
 // jalen:demo:strip 删掉演示代码后目录不在，自动视为关闭
-$demoModules = (bool) env('JALEN_DEMO_MODULES', true) && is_dir(dirname(__DIR__).'/app/Filament/Resources/Shop');
+$demoModules = (bool) env('JALEN_DEMO_MODULES', true)
+    && env('JALEN_SITE_KIND', 'starter') === 'starter'
+    && is_dir(dirname(__DIR__).'/app/Filament/Resources/Shop');
 
 return [
     // 面板 URL 相对路径（与 Filament Panel::path() 一致）

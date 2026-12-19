@@ -1,0 +1,110 @@
+<?php
+
+namespace App\Support;
+
+use Illuminate\Support\Facades\Config;
+
+/**
+ * 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约束。
+ */
+final class AppModules
+{
+    /** @var list<string> */
+    public const DEMO = ['shop', 'hr', 'projects', 'blog'];
+
+    public static function enabled(string $module): bool
+    {
+        $module = strtolower(trim($module));
+        if ($module === '') {
+            return false;
+        }
+
+        if (! in_array($module, self::enabledList(), true)) {
+            return false;
+        }
+
+        if (self::isDemo($module) && ! self::demoFilesPresent()) {
+            return false;
+        }
+
+        if (self::isDemo($module) && ! self::demoMasterSwitch()) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function enabledList(): array
+    {
+        $modules = SiteKind::modulesFor(SiteKind::current());
+
+        return array_values(array_filter(
+            $modules,
+            function (string $module): bool {
+                if (self::isDemo($module) && (! self::demoFilesPresent() || ! self::demoMasterSwitch())) {
+                    return false;
+                }
+
+                return true;
+            },
+        ));
+    }
+
+    public static function anyDemoEnabled(): bool
+    {
+        foreach (self::DEMO as $module) {
+            if (self::enabled($module)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static function isDemo(string $module): bool
+    {
+        return in_array($module, self::DEMO, true);
+    }
+
+    public static function demoMasterSwitch(): bool
+    {
+        return (bool) env('JALEN_DEMO_MODULES', true);
+    }
+
+    public static function demoFilesPresent(): bool
+    {
+        return is_dir(app_path('Filament/Resources/Shop'))
+            || is_dir(app_path('Filament/Resources/Blog'))
+            || is_dir(app_path('Filament/Resources/HR'));
+    }
+
+    /**
+     * @return array<string, array{label: string, order: int}>
+     */
+    public static function permissionModules(): array
+    {
+        $out = [];
+        $catalog = (array) config('jalen-site.modules', []);
+
+        foreach (self::enabledList() as $module) {
+            $meta = is_array($catalog[$module] ?? null) ? $catalog[$module] : [];
+            $permission = is_array($meta['permission'] ?? null) ? $meta['permission'] : [];
+            $out[$module] = [
+                'label' => (string) ($permission['label'] ?? ('admin.group.'.$module)),
+                'order' => (int) ($permission['order'] ?? 300),
+            ];
+        }
+
+        return $out;
+    }
+
+    public static function applyRuntimeConfig(): void
+    {
+        Config::set('jalen-foundation.demo_modules', self::anyDemoEnabled());
+        Config::set('jalen-foundation.permission_modules', self::permissionModules());
+        Config::set('jalen-site.kind', SiteKind::current());
+    }
+}

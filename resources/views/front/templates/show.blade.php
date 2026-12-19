@@ -43,6 +43,12 @@
         <div class="jf-tpl-bar__actions">
             <a class="jf-btn jf-btn--line" href="{{ route('front.templates.index') }}">{{ __('front.templates.all') }}</a>
             <a class="jf-btn jf-btn--line" href="#jf-prompt-panel">{{ __('front.templates.prompt') }}</a>
+            <form method="post" action="{{ route('front.templates.apply', ['slug' => $template['slug']]) }}">
+                @csrf
+                <button type="submit" class="jf-btn jf-btn--solid">
+                    {{ ($currentSkin ?? null) === $template['slug'] ? __('front.templates.applied_now') : __('front.templates.apply') }}
+                </button>
+            </form>
             <button
                 type="button"
                 class="jf-btn jf-btn--solid"

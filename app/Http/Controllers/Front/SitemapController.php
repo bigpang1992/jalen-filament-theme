@@ -3,9 +3,15 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Models\Cms\CmsArticle;
+use App\Models\Cms\CmsCase;
+use App\Models\Cms\CmsPage;
+use App\Models\Landing\LandingPage;
+use App\Support\AppModules;
 use App\Support\FrontLocale;
 use App\Support\FrontTemplates;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Schema;
 
 /**
  * /sitemap.xml：每个前台页面 × 每种语言一条，附 xhtml:link hreflang 互指。
@@ -24,6 +30,33 @@ class SitemapController extends Controller
 
         foreach (FrontTemplates::all() as $template) {
             $pages[] = ['front.templates.show', ['slug' => $template['slug']]];
+        }
+
+        if (AppModules::enabled('cms') && Schema::hasTable('cms_pages')) {
+            $pages[] = ['front.cms.news', []];
+            $pages[] = ['front.cms.cases', []];
+            $pages[] = ['front.cms.contact', []];
+
+            foreach (CmsPage::query()->published()->get(['slug', 'kind']) as $page) {
+                if (in_array($page->kind, ['home', 'about'], true) || in_array($page->slug, ['home', 'about'], true)) {
+                    continue;
+                }
+                $pages[] = ['front.cms.page', ['slug' => $page->slug]];
+            }
+
+            foreach (CmsArticle::query()->published()->get(['slug']) as $article) {
+                $pages[] = ['front.cms.news.show', ['slug' => $article->slug]];
+            }
+
+            foreach (CmsCase::query()->published()->get(['slug']) as $case) {
+                $pages[] = ['front.cms.cases.show', ['slug' => $case->slug]];
+            }
+        }
+
+        if (AppModules::enabled('landing') && Schema::hasTable('landing_pages')) {
+            foreach (LandingPage::query()->published()->get(['slug']) as $landing) {
+                $pages[] = ['front.landing.show', ['slug' => $landing->slug]];
+            }
         }
 
         $entries = [];

@@ -2,7 +2,7 @@
 
 namespace App\Filament\Concerns;
 
-use App\Support\DemoModules;
+use App\Support\AppModules;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use UnitEnum;
@@ -14,7 +14,7 @@ trait GatesDemoDashboard
 {
     public static function isDiscovered(): bool
     {
-        return DemoModules::enabled() && parent::isDiscovered();
+        return AppModules::enabled((string) static::$demoGroupKey) && parent::isDiscovered();
     }
 
     public static function canAccess(): bool

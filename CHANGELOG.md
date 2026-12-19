@@ -4,6 +4,14 @@
 
 ## [未发布]
 
+### 新增
+
+- 站点类型 `JALEN_SITE_KIND`（starter / official / landing）与模块注册表：关闭的模块不注册前台路由、后台菜单与权限点。
+- 前台皮肤可从模板中心应用到真实站点；`php artisan jalen:site-kind`、`jalen:site-skin`。
+- 官网内容模块：栏目、页面、文章、案例、留言、友情链接与联系信息。
+- 落地页模块：可管理区块与皮肤、按 slug 访问、表单线索入库，并可设为首页。
+- 前台语言增加繁体中文与日语；官网、落地页、皮肤、表单与导航文案覆盖 zh_CN / zh_TW / en / es / fr / de / ja，内容可按语言存储并回退。
+
 ### 修复
 
 - Livewire `payload.max_nesting_depth` 调到 32，避免 Filament RichEditor 列表/加粗同步超过默认 10 层后后台提示「页面加载出错」。
