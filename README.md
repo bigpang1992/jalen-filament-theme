@@ -1,10 +1,129 @@
 # Jalen Filament Starter
 
-开箱即用的 **Laravel 12 + Filament 5** 后台：内置 **Jalen 主题**与 **Foundation**（仪表盘、会员、RBAC、站点设置、组件库、Filament 文档浏览器），并附带轻量公共前台页。
+用 AI **快速搭建带后台的动态站**：可改公共前台、Filament 内容管理、RBAC 与站点设置都已备好。克隆仓库后，把下面提示词整段复制给 Cursor / Trae / CodeBuddy / Qoder / Claude Code 等 Agent，让它按本仓约定部署和改站。
 
-主题与 Foundation 库代码在 [`packages/jalen-filament-theme/`](packages/jalen-filament-theme/)（Composer 包名 `jalen/filament-theme`）。仓库根目录是完整可运行的 Laravel 应用；克隆后按下文部署即可。
+人工逐步安装见后文「环境要求」；服务器手册见 [docs/deployment.md](docs/deployment.md)。主题与 Foundation 在 [`packages/jalen-filament-theme/`](packages/jalen-filament-theme/)（Composer 包名 `jalen/filament-theme`）。
 
 > **演示 `.env` 刻意入库并保持 git 跟踪**（MySQL、`APP_KEY`、默认后台路径与管理员口令）。`.gitignore` **不**忽略根目录 `.env`。仅用于本地/演示；**上线必须**更换数据库口令、`APP_KEY`、管理员密码、`ADMIN_PATH` 等，勿把生产机密写回仓库。`APP_ENV=production` 时若仍是演示 `APP_KEY`，网站会直接拒绝启动；上线前跑 `php artisan jalen:doctor`。
+
+## 给 AI 的提示词（先复制）
+
+打开本仓库对话，选一条复制。把提示词里的【】换成你的环境。Agent 应先读根目录 [`AGENTS.md`](AGENTS.md) 与 [`.cursor/rules/`](.cursor/rules/)，再动手。
+
+### 1. 本地跑起来
+
+```text
+你在仓库 jalen-filament-theme（Laravel 12 + Filament 5 Starter）工作。请把本站在本地跑起来并验收。
+
+先读 AGENTS.md、.cursor/rules/00-agent-gate.mdc、.cursor/skills/start-local-jalen-starter/SKILL.md。
+
+环境：
+- PHP 必须 8.3+（Windows 勿用系统自带 8.2 跑 php / composer；常见路径 C:\phpEnv\php\php-8.3）
+- 数据库默认 MySQL，连接信息以仓库内演示 .env 为准；勿 git rm --cached .env
+- 端口 8002；后台不是 /admin，而是 /{ADMIN_PATH}，默认 /j7p3w8
+
+步骤：
+1. composer install
+2. composer run setup
+3. php artisan storage:link
+4. php artisan serve --host=127.0.0.1 --port=8002（常驻用后台进程，Windows 禁止 Start-Process 脱离会话）
+5. 按技能做 curl 冒烟：/ 、/css/front.css 、/{ADMIN_PATH}/login 、jalen-style.css 等为 200
+6. 前台 HTML 不含 Tailwind CDN / Google Fonts
+
+访问：
+- 前台 http://127.0.0.1:8002/
+- AI 工作流 http://127.0.0.1:8002/zh_CN/ai
+- 模板 http://127.0.0.1:8002/zh_CN/templates
+- 后台登录 http://127.0.0.1:8002/j7p3w8/login
+- 账号 admin / Jl@9kW!4nPx7mQr（上线必改）
+
+约束：最小 diff；不要 git commit（除非我要求）；不要把生产密钥写入仓库。
+回报：各验收 URL 的状态码、后台路径、若失败则原因与已做处理。
+```
+
+跑起来之后，打开 [http://127.0.0.1:8002/zh_CN/ai](http://127.0.0.1:8002/zh_CN/ai) 选模板并复制改站提示词。
+
+### 2. 部署到服务器
+
+```text
+你在仓库 jalen-filament-theme 工作。请按 docs/deployment.md 把本站部署到生产服务器并验收。
+
+我的环境（没有的项先问我，不要猜生产口令）：
+- 系统 / 面板：【例如 Ubuntu 22.04 或 宝塔】
+- 域名：【https://example.com】
+- 站点目录：【/www/wwwroot/jalen-filament】
+- PHP：必须 8.3+，扩展含 pdo_mysql、mbstring、openssl、tokenizer、xml、curl、zip、gd、fileinfo
+- MySQL：库名 / 用户【填写】；口令由我提供或你生成后只写进服务器 .env，禁止写回 git
+
+硬约束：
+- Web 根目录必须指向 public/，不要指到仓库根
+- 后台路径用 ADMIN_PATH，默认演示值 j7p3w8；生产改成不易猜的路径
+- 生产必须：APP_ENV=production、APP_DEBUG=false、新的 APP_KEY、新的数据库口令、新的管理员口令
+- 演示 .env 可作起点，但禁止把生产机密提交进仓库；禁止 git rm --cached .env
+- composer install --no-dev；migrate；filament:assets；vendor:publish --tag=jalen-assets --force；storage:link
+- 权限只把 storage、bootstrap/cache、public/uploads 交给 Web 用户
+- 上线前跑 php artisan jalen:doctor，FAIL 必须处理完
+- 日常更新走仓库根 update.sh（先改脚本顶部 APP_DIR / PHP / SITE_URL）
+
+验收：
+- https://【域名】/ 与 /css/front.css 为 200，页面有布局样式，HTML 无未授权 CDN
+- https://【域名】/{ADMIN_PATH}/login 为 200，后台 CSS/JS 为 200
+- jalen:doctor 通过
+回报：站点 URL、后台路径、doctor 结果、未完成项。不要 git commit，除非我要求。
+```
+
+### 3. 站点已在跑：改成你的
+
+启动后优先打开 `/zh_CN/templates` 看预览，在模板详情复制配套提示词（源文件在 `resources/ai-prompts/`）。没有特定行业时，可用下面三条；完整说明见 `/zh_CN/ai`。
+
+**改品牌**
+
+```text
+你在仓库 jalen-filament-theme 工作。请按本仓「AI 快速开发」工作流（/ai）把演示站改成我的品牌表达。
+
+目标品牌名：【填写你的品牌】；一句话定位：【填写】。
+改动范围：
+- 前台首页 / 关于文案对齐品牌语气（resources/views/front/）
+- 样式仍用 public/css/front.css（jf-）；禁止外链 CDN / Google Fonts
+- 站点名与 Logo 优先走 SiteSetting / 内容管理，不要写死旧演示名
+- 不要改 ADMIN_PATH、不要动主题包登录皮肤，除非我明确要求
+- 最小 diff；不要 git commit
+
+验收：curl /、/about、css/front.css 为 200；无未授权 CDN；浏览器首屏品牌可读；php -l 触及 PHP。
+```
+
+**加前台页**
+
+```text
+你在仓库 jalen-filament-theme 工作。请按本仓「AI 快速开发」工作流（/ai）新增一页公共前台。
+
+目标：新增「案例」页（可改文案），路由 /cases，导航可点进。
+约束：
+- 视图 resources/views/front/cases.blade.php，继承 front.layouts.app
+- 样式只用本地 public/css/front.css（jf- 前缀）；禁止 Tailwind CDN / Google Fonts
+- routes/web.php 挂 front.cases；布局导航加链接
+- 品牌用 $siteName / SiteSetting；内容管理入口用 config('jalen-foundation.admin_path')
+- 最小 diff；不要 git commit
+
+验收：curl /cases 与 css/front.css 为 200；HTML 无未授权 CDN；浏览器有布局；触及 PHP 则 php -l。
+```
+
+**加后台 Resource**
+
+```text
+你在仓库 jalen-filament-theme 工作。请按本仓「AI 快速开发」工作流（/ai）新增一个业务 Resource。
+
+目标：在应用壳增加「案例 Case」CRUD（标题、摘要、封面图、是否发布），挂到 admin Panel，菜单可见。
+约束：
+- Resource 放 app/Filament/Resources/（本站业务，不进主题包）
+- 图片字段用主题 ImageUpload::style(...) + AdminUpload::applyImageLimits；勿叠 ->avatar()
+- 权限按 Foundation 惯例注册；最小 diff；不要大重构后台；不要 git commit
+- 前台列表可后补；本次先打通后台 CRUD
+
+验收：php -l 触及 PHP；登录内容管理可打开列表/新建；上传缩略图正常则更好。
+```
+
+---
 
 ## 能力总览
 
@@ -302,12 +421,13 @@ php artisan filament:docs:sync
 
 ### 给 AI / Agent
 
-Clone 后各主流 AI 编辑器可读同一套约定：
+可复制的部署与改站提示词见文首 **「给 AI 的提示词」**。Clone 后各主流 AI 编辑器可读同一套约定：
 
 - **总览**：[`AGENTS.md`](AGENTS.md)（另有 `CLAUDE.md` / `CODEBUDDY.md` 入口）
 - **真源**：[`.cursor/rules/`](.cursor/rules/) 与 [`.cursor/skills/`](.cursor/skills/)
 - **镜像**：`.trae/`、`.codebuddy/`、`.qoder/`、`.dsh/`、`.agents/`、`.claude/`（改真源后 `composer sync-ai`）
 - **矩阵与中英文版目录**：[`docs/ai-tooling.md`](docs/ai-tooling.md)
+- **模板提示词**：`resources/ai-prompts/`；站点起来后也可在 `/zh_CN/ai`、`/zh_CN/templates` 复制
 
 技能示例：`start-local-jalen-starter`、`publish-jalen-assets`、`zh-commit`。
 
