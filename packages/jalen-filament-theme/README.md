@@ -2,7 +2,7 @@
 
 可复用的 **Filament 5** 后台主题。可选 Foundation：仪表盘、RBAC、站点设置、组件库、离线文档页，以及一份会员骨架 Resource。
 
-本目录是库真源。仓库根是带前台的 Laravel 应用，通过 Composer path 引用本包。接到已有项目时，下面是最小步骤；清单细节见仓库根 [README.md](../../README.md) 的「作为库接入」与「Filament 离线文档」。
+本目录是库真源。仓库根是带前台的 Laravel 应用，通过 Composer path 引用本包。接到已有项目时，下面是最小步骤；清单细节见 [docs/developer.md](../../docs/developer.md) 的「作为库接入」与「Filament 离线文档」。不会编程的使用者请看仓库根 [README.md](../../README.md)。
 
 ## 依赖
 

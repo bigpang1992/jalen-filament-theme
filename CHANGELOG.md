@@ -36,7 +36,7 @@
 
 ### 变更
 
-- README 开头给出本地启动、服务器部署与改站的可复制 AI 提示词。
+- README 改为面向不会编程的使用者：全文白话，不含命令与代码；安装与接入说明移到 `docs/developer.md`。
 - `update.sh`：`reset --hard` 前后暂存/还原 `.env`（仓库跟踪的演示 `.env` 不再覆盖生产配置）；只把 `storage`、`bootstrap/cache`、`public/uploads` 交给 Web 用户；迁移期间 `artisan down`，失败自动 `up`；冒烟加 `jalen:doctor`。
 - `composer run setup` 增加 `db:seed`（演示数据幂等），发布 `jalen-foundation-config` 不再 `--force` 覆盖本项目配置。
 - 生产默认关闭启动时静态资源自动同步（`JALEN_AUTO_SYNC_ASSETS`）。
