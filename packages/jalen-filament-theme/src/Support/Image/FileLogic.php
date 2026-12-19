@@ -39,7 +39,12 @@ class FileLogic
             $size = (int) filesize($source);
         }
 
-        if ($size > 0 && $size <= self::SKIP_COMPRESS_MAX_BYTES) {
+        // 小图原可跳过压缩，但 JPEG 若带 Orientation≠1，原样拷贝会在无 EXIF 预览里方向错。
+        $canSkipCompress = $size > 0
+            && $size <= self::SKIP_COMPRESS_MAX_BYTES
+            && ! $this->images->needsExifOrientationFix($source);
+
+        if ($canSkipCompress) {
             $stripped = MetadataStripper::strip((string) file_get_contents($source), $sourceMime);
 
             if ($stripped !== null) {

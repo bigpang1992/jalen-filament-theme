@@ -422,3 +422,27 @@
     background: #1a1b22;
 }
 
+/*
+ * 富文本插图：编辑区按栏宽/视口缩放，避免原图像素撑满整屏。
+ * SoftCompact / native / Dcat 都挂本文件，不依赖 jalen-style.css。
+ */
+.fi-fo-rich-editor .fi-fo-rich-editor-content img,
+.fi-fo-rich-editor .ProseMirror img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    max-height: 22rem;
+    object-fit: contain;
+    margin: 0.75rem auto;
+    border-radius: 6px;
+}
+
+.fi-fo-rich-editor .ProseMirror [data-resize-wrapper] {
+    max-width: 100%;
+}
+
+.fi-fo-rich-editor .ProseMirror [data-resize-wrapper] img {
+    max-width: 100%;
+    max-height: 22rem;
+}
+

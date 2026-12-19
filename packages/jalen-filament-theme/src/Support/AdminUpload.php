@@ -65,6 +65,8 @@ final class AdminUpload
 
         return self::compressImages(
             $upload
+                // 方向转正一律由服务端 JpegExifOrientation 处理，避免 FilePond 预览与落盘不一致。
+                ->orientImagesFromExif(false)
                 ->maxSize($maxKb)
                 ->helperText(self::sizeHint($desiredKb))
                 ->validationMessages(self::validationMessages($desiredKb))

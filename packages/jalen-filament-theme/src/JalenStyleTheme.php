@@ -14,6 +14,7 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Forms\Components\RichEditor;
 use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\Enums\GlobalSearchPosition;
 use Filament\Enums\UserMenuPosition;
@@ -649,6 +650,14 @@ class JalenStyleTheme implements Plugin
             }
 
             $action->defaultSize(Buttons::SIZE);
+        });
+
+        RichEditor::configureUsing(function (RichEditor $editor) use ($panel): void {
+            if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                return;
+            }
+
+            $editor->resizableImages();
         });
 
         Table::configureUsing(function (Table $table) use ($panel, $mode, $dcatSkin): void {

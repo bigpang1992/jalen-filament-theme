@@ -4,6 +4,12 @@
 
 ## [未发布]
 
+### 修复
+
+- Livewire `payload.max_nesting_depth` 调到 32，避免 Filament RichEditor 列表/加粗同步超过默认 10 层后后台提示「页面加载出错」。
+- 上传图按 JPEG EXIF Orientation 转正，不依赖 php-exif；关闭 FilePond 客户端转向，避免预览与落盘不一致。
+- 后台富文本插图按栏宽和最大高度缩放，并支持拖拽调整宽度。
+
 ### 安全
 
 - 演示 Resource 全部接入 `HasResourcePermissions`；没写 `->authorize()` 的自定义 `Action` / `BulkAction` 默认要求 `update` 权限，堵住「只读角色能点表格自定义动作」的越权。

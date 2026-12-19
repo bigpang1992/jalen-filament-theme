@@ -41,7 +41,7 @@
 | `fileinfo` | 上传 MIME |
 | `intl` | 本地化（推荐） |
 | `bcmath` | 推荐 |
-| `exif` | 照片方向（推荐） |
+| `exif` | 照片方向（可选；上传管线已自解析 JPEG Orientation） |
 
 ```bash
 php -v   # 必须 8.3.x

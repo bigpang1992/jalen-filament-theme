@@ -25,16 +25,52 @@ class ImageLogic
 
     public function __construct()
     {
-        $this->manager = new ImageManager(new Driver());
+        // autoOrientation 依赖 php-exif；关掉后改由本类自解析 Orientation。
+        $this->manager = new ImageManager(new Driver(), autoOrientation: false);
     }
 
     public function open(string $absolutePath): ImageInterface
     {
         try {
-            return $this->manager->read($absolutePath)->orient();
+            $image = $this->manager->read($absolutePath);
+
+            return $this->applyExifOrientation($image, $absolutePath);
         } catch (\Throwable $e) {
             throw new RuntimeException('Unable to decode image: '.$e->getMessage(), 0, $e);
         }
+    }
+
+    /**
+     * JPEG 是否需要按 EXIF Orientation 转正（供 FileLogic 决定能否「小图原样拷贝」）。
+     */
+    public function needsExifOrientationFix(string $absolutePath): bool
+    {
+        $orientation = JpegExifOrientation::read($absolutePath);
+
+        return $orientation !== null && $orientation !== 1;
+    }
+
+    /**
+     * 按 JPEG EXIF Orientation 旋转/翻转；非 JPEG 或无标记则原样返回。
+     */
+    private function applyExifOrientation(ImageInterface $image, string $absolutePath): ImageInterface
+    {
+        if (! $this->needsExifOrientationFix($absolutePath)) {
+            return $image;
+        }
+
+        $orientation = JpegExifOrientation::read($absolutePath);
+
+        return match ($orientation) {
+            2 => $image->flop(),
+            3 => $image->rotate(180),
+            4 => $image->rotate(180)->flop(),
+            5 => $image->rotate(270)->flop(),
+            6 => $image->rotate(270),
+            7 => $image->rotate(90)->flop(),
+            8 => $image->rotate(90),
+            default => $image,
+        };
     }
 
     public function downscale(ImageInterface $image, int $maxEdge): ImageInterface
