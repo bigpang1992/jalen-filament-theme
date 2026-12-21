@@ -8,6 +8,7 @@ use App\Http\Controllers\Front\ShopAccountController;
 use App\Http\Controllers\Front\ShopController;
 use App\Http\Middleware\EnsureShopMember;
 use App\Http\Controllers\Front\LandingController;
+use App\Http\Controllers\Front\RobotsController;
 use App\Http\Controllers\Front\SitemapController;
 use App\Http\Controllers\Front\TemplateController;
 use App\Http\Middleware\EnsureFrontModule;
@@ -226,6 +227,7 @@ Route::get('/lp/{slug}', static function (string $slug) {
     return redirect('/'.FrontLocale::preferred().'/lp/'.$slug);
 })->where('slug', '[a-z0-9\-]+');
 
+Route::get('/robots.txt', RobotsController::class)->name('front.robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('front.sitemap');
 
 Route::prefix('{locale}')

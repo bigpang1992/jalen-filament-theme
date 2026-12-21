@@ -12,9 +12,10 @@ use App\Models\Shop\Brand;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopArticle;
 use App\Support\AppModules;
-use App\Support\SiteKind;
 use App\Support\FrontLocale;
+use App\Support\FrontSeo;
 use App\Support\FrontTemplates;
+use App\Support\SiteKind;
 use App\Support\TableExists;
 use Illuminate\Http\Response;
 
@@ -41,7 +42,6 @@ class SitemapController extends Controller
             $pages[] = ['front.cms.news', []];
             $pages[] = ['front.cms.cases', []];
             $pages[] = ['front.cms.contact', []];
-            $pages[] = ['front.cms.search', []];
             if (TableExists::has('cms_products')) {
                 $pages[] = ['front.cms.products', []];
             }
@@ -70,16 +70,11 @@ class SitemapController extends Controller
 
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop') && TableExists::has('products')) {
             $pages[] = ['front.cms.products', []];
-            $pages[] = ['front.cms.search', []];
-            $pages[] = ['front.shop.cart', []];
-            $pages[] = ['front.shop.orders', []];
             $pages[] = ['front.shop.help', []];
             $pages[] = ['front.shop.seckills', []];
             $pages[] = ['front.shop.coupon_center', []];
             $pages[] = ['front.cms.news', []];
             $pages[] = ['front.shop.groups', []];
-            $pages[] = ['front.shop.login', []];
-            $pages[] = ['front.shop.register', []];
             $pages[] = ['front.shop.brands', []];
             if (TableExists::has('brands')) {
                 foreach (Brand::query()->where('is_visible', true)->get(['slug']) as $brand) {
@@ -109,13 +104,22 @@ class SitemapController extends Controller
         $entries = [];
 
         foreach ($pages as [$name, $params]) {
+            if (! FrontSeo::shouldIndex($name)) {
+                continue;
+            }
+
             $alternates = [];
 
             foreach (FrontLocale::publicCodes() as $code) {
                 $alternates[FrontLocale::htmlLang($code)] = route($name, [...$params, 'locale' => $code]);
             }
 
-            foreach ($alternates as $url) {
+            $alternates = FrontSeo::withXDefault($alternates);
+
+            foreach ($alternates as $hreflang => $url) {
+                if ($hreflang === 'x-default') {
+                    continue;
+                }
                 $entries[] = ['loc' => $url, 'alternates' => $alternates];
             }
         }

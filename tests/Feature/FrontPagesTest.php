@@ -50,7 +50,12 @@ class FrontPagesTest extends TestCase
             ->assertSee('<link rel="canonical" href="'.url('/en/about').'">', false)
             ->assertSee('hreflang="x-default"', false)
             ->assertSee('href="'.url('/zh_CN/about').'"', false)
-            ->assertSee('property="og:title"', false);
+            ->assertSee('property="og:title"', false)
+            ->assertSee('property="og:locale" content="en_US"', false)
+            ->assertSee('property="og:locale:alternate"', false)
+            ->assertSee('name="robots" content="index, follow"', false)
+            ->assertSee('application/ld+json', false)
+            ->assertSee('name="twitter:title"', false);
     }
 
     public function test_sitemap_lists_localized_pages(): void
@@ -59,7 +64,23 @@ class FrontPagesTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertSee('<loc>'.url('/en/about').'</loc>', false)
-            ->assertSee('xhtml:link rel="alternate"', false);
+            ->assertSee('xhtml:link rel="alternate"', false)
+            ->assertSee('hreflang="x-default"', false)
+            ->assertDontSee('/cart', false)
+            ->assertDontSee('/login', false);
+    }
+
+    public function test_robots_txt_points_to_sitemap_and_blocks_admin(): void
+    {
+        $admin = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
+
+        $this->get('/robots.txt')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'text/plain; charset=UTF-8')
+            ->assertSee('Sitemap: '.url('/sitemap.xml'), false)
+            ->assertSee('Disallow: /'.$admin, false)
+            ->assertSee('Disallow: /zh_CN/cart', false)
+            ->assertSee('Disallow: /en/account', false);
     }
 
     public function test_announcement_bar_and_maintenance_mode(): void

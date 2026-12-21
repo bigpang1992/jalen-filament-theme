@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\Front;
+
+use App\Http\Controllers\Controller;
+use App\Support\FrontLocale;
+use Illuminate\Http\Response;
+
+/**
+ * /robots.txt：放行公开页，屏蔽后台与前台私有路径，并声明 sitemap。
+ */
+class RobotsController extends Controller
+{
+    public function __invoke(): Response
+    {
+        $admin = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
+        $sitemap = url('/sitemap.xml');
+        $lines = [
+            'User-agent: *',
+            'Allow: /',
+            '',
+            'Disallow: /'.$admin,
+            'Disallow: /'.$admin.'/',
+        ];
+
+        foreach (FrontLocale::codes() as $locale) {
+            $prefix = '/'.$locale;
+            foreach ([
+                '/cart',
+                '/checkout',
+                '/orders',
+                '/login',
+                '/register',
+                '/forgot',
+                '/account',
+                '/search',
+            ] as $path) {
+                $lines[] = 'Disallow: '.$prefix.$path;
+            }
+        }
+
+        $lines[] = '';
+        $lines[] = 'Sitemap: '.$sitemap;
+        $lines[] = '';
+
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+        ]);
+    }
+}

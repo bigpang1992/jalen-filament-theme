@@ -1,11 +1,15 @@
 @php
     use App\Support\FrontLocale;
+    use App\Support\FrontSeo;
 
     $pageTitle = trim(($title ?? '').' · '.$siteName, ' ·');
     $locale = FrontLocale::normalize(app()->getLocale());
     $isRtl = FrontLocale::isRtl($locale);
     $metaDescription = $description ?? __('front.meta.default_description');
-    $canonical = url()->current();
+    $canonical = FrontSeo::canonical($canonical ?? null);
+    $ogImage = isset($ogImage) && filled($ogImage) ? url($ogImage) : url($siteLogo);
+    $robots = FrontSeo::robots($robots ?? null);
+    $ogLocale = FrontSeo::ogLocale($locale);
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
     $mallUi = \App\Support\FrontSkin::usesMallUi();
     $skinSlug = \App\Support\FrontSkin::currentSlug();
@@ -24,6 +28,26 @@
     $corpProfile = $corpUi ? \App\Models\Cms\CmsProfile::current() : null;
     $corpSite = $corpUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
     $mallSite = $mallUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
+    $jsonLd = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                'name' => $siteName,
+                'url' => url('/'.FrontLocale::defaultCode()),
+                'logo' => url($siteLogo),
+            ],
+            [
+                '@type' => 'WebSite',
+                'name' => $siteName,
+                'url' => url('/'.FrontLocale::defaultCode()),
+                'inLanguage' => array_map(
+                    static fn (string $code): string => FrontLocale::htmlLang($code),
+                    FrontLocale::publicCodes()
+                ),
+            ],
+        ],
+    ];
 @endphp
 <!DOCTYPE html>
 <html lang="{{ FrontLocale::htmlLang($locale) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -31,6 +55,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="{{ $robots }}">
     <title>{{ $pageTitle }}</title>
     <link rel="canonical" href="{{ $canonical }}">
     @foreach (FrontLocale::publicCodes() as $code)
@@ -42,9 +67,16 @@
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $metaDescription }}">
     <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:locale" content="{{ $locale }}">
-    <meta property="og:image" content="{{ url($siteLogo) }}">
+    <meta property="og:locale" content="{{ $ogLocale }}">
+    @foreach (FrontSeo::ogLocaleAlternates($locale) as $altLocale)
+        <meta property="og:locale:alternate" content="{{ $altLocale }}">
+    @endforeach
+    <meta property="og:image" content="{{ $ogImage }}">
     <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
     <x-favicons />
     <link rel="preload" href="{{ asset('css/front.css') }}" as="style">
     <link rel="preload" href="{{ $siteLogo }}" as="image">
