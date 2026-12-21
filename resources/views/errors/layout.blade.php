@@ -3,11 +3,12 @@
      * 错误页公共布局（必须自包含）。
      *
      * 约束：不查库、样式内联、noindex；后台路径取自 config('jalen-foundation.admin_path')。
-     * 前台与全站一致使用中文文案（$front / $zh）。
+     * 前台按 URL 语言切换文案；后台保持中文。不查库。
      */
     $front = $front ?? [];
     $zh = $zh ?? [];
     $icon = $icon ?? null;
+    $code = $code ?? '500';
     $siteName = (string) config('app.name', 'Jalen');
 
     $adminPath = trim((string) config('jalen-foundation.admin_path', 'j7p3w8'), '/');
@@ -24,28 +25,67 @@
             || str_starts_with($refererPath, '/'.$adminPath.'/')
         );
 
+    $frontLocale = 'zh_CN';
+    $frontPacks = [];
+    if (! $isAdmin) {
+        $copyFile = resource_path('views/errors/front-copy.php');
+        $frontPacks = is_file($copyFile) ? (include $copyFile) : [];
+        $seg = explode('/', trim((string) request()->path(), '/'))[0] ?? '';
+        if (class_exists(\App\Support\FrontLocale::class)) {
+            $frontLocale = \App\Support\FrontLocale::isSupported($seg)
+                ? \App\Support\FrontLocale::normalize($seg)
+                : \App\Support\FrontLocale::preferred(request());
+        } elseif (in_array($seg, ['zh_CN', 'zh_TW', 'en', 'es', 'fr', 'de', 'ja', 'ar'], true)) {
+            $frontLocale = $seg;
+        }
+        $pack = is_array($frontPacks[$frontLocale] ?? null) ? $frontPacks[$frontLocale] : ($frontPacks['en'] ?? []);
+        $pageCopy = is_array($pack['pages'][$code] ?? null) ? $pack['pages'][$code] : [];
+        if ($pageCopy !== []) {
+            $front = $pageCopy;
+        }
+        $docsUrl = '/'.$frontLocale.'/docs';
+        if (isset($front['actions']) && is_array($front['actions'])) {
+            foreach ($front['actions'] as $i => $action) {
+                if (($action['url'] ?? '') === '/docs') {
+                    $front['actions'][$i]['url'] = $docsUrl;
+                }
+            }
+        }
+    } else {
+        $pack = [];
+        $docsUrl = '/docs';
+    }
+
     $defaults = ['heading' => '出错了', 'lead' => '', 'actions' => []];
     $copy = array_merge($defaults, $isAdmin ? $zh : ($front ?: $zh));
 
-    $homeUrl = $isAdmin ? $adminHome : '/';
+    $homeUrl = $isAdmin ? $adminHome : '/'.$frontLocale;
     $currentUrl = url()->current();
     $previousUrl = url()->previous();
     $backUrl = ($previousUrl !== '' && $previousUrl !== $currentUrl) ? $previousUrl : $homeUrl;
+    $aboutUrl = $isAdmin ? '/about' : '/'.$frontLocale.'/about';
+    $htmlLang = $isAdmin ? 'zh-CN' : (string) ($pack['html_lang'] ?? 'zh-CN');
+    $skipLabel = $isAdmin ? '跳到主要内容' : (string) ($pack['skip'] ?? '跳到主要内容');
+    $navAria = $isAdmin ? '后台导航' : (string) ($pack['nav'] ?? '主导航');
+    $linksAria = $isAdmin ? '快捷入口' : (string) ($pack['links'] ?? '推荐链接');
+    $retryBusy = $isAdmin ? '正在重试…' : (string) ($pack['retry'] ?? '正在重试…');
+    $refLabel = $isAdmin ? '参考编号' : (string) ($pack['ref'] ?? '参考编号');
+    $homeAria = $isAdmin ? '返回仪表盘' : (string) ($pack['back_home'] ?? '返回首页');
 
     $resolve = static fn (?string $url): string => match ($url) {
-        ':home' => '/',
+        ':home' => $homeUrl,
         ':admin' => $adminHome,
         ':admin-login' => $adminLogin,
         ':current' => $currentUrl,
-        default => ($url !== null && $url !== '') ? $url : '/',
+        default => ($url !== null && $url !== '') ? $url : $homeUrl,
     };
 
     $navLinks = $isAdmin
         ? [['label' => '仪表盘', 'url' => $adminHome], ['label' => '前台首页', 'url' => '/']]
         : [
-            ['label' => '首页', 'url' => '/'],
-            ['label' => '关于', 'url' => '/about'],
-            ['label' => '文档', 'url' => '/docs'],
+            ['label' => (string) ($pack['home'] ?? '首页'), 'url' => $homeUrl],
+            ['label' => (string) ($pack['about'] ?? '关于'), 'url' => $aboutUrl],
+            ['label' => (string) ($pack['docs'] ?? '文档'), 'url' => $docsUrl],
         ];
 
     $quickLinks = $isAdmin
@@ -55,13 +95,13 @@
             ['label' => '重新登录', 'url' => $adminLogin, 'icon' => 'login'],
         ]
         : [
-            ['label' => '返回首页', 'url' => '/', 'icon' => 'home'],
-            ['label' => '开发文档', 'url' => '/docs', 'icon' => 'book'],
-            ['label' => '进入后台', 'url' => $adminHome, 'icon' => 'grid'],
+            ['label' => (string) ($pack['back_home'] ?? '返回首页'), 'url' => $homeUrl, 'icon' => 'home'],
+            ['label' => (string) ($pack['docs_link'] ?? '开发文档'), 'url' => $docsUrl, 'icon' => 'book'],
+            ['label' => (string) ($pack['admin'] ?? '进入后台'), 'url' => $adminHome, 'icon' => 'grid'],
         ];
 @endphp
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="{{ $htmlLang }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -372,7 +412,7 @@
     </style>
 </head>
 <body>
-<a class="ec-skip" href="#ec-main">跳到主要内容</a>
+<a class="ec-skip" href="#ec-main">{{ $skipLabel }}</a>
 <div class="ec-app">
     <header class="ec-header">
         <div class="ec-header__inner">
@@ -380,13 +420,13 @@
                 {{ $siteName }}@if ($isAdmin)<em>内容管理</em>@endif
             </a>
 
-            <nav class="ec-nav" aria-label="{{ $isAdmin ? '后台导航' : '主导航' }}">
+            <nav class="ec-nav" aria-label="{{ $navAria }}">
                 @foreach ($navLinks as $link)
                     <a href="{{ $link['url'] }}">{{ $link['label'] }}</a>
                 @endforeach
             </nav>
 
-            <a class="ec-header__home" href="{{ $homeUrl }}" aria-label="{{ $isAdmin ? '返回仪表盘' : '返回首页' }}">
+            <a class="ec-header__home" href="{{ $homeUrl }}" aria-label="{{ $homeAria }}">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
                      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3.5 10.5 12 3.5l8.5 7"/>
@@ -456,7 +496,7 @@
                         <a class="ec-btn ec-btn--primary"
                            href="{{ $resolve($action['url'] ?? ':current') }}"
                            data-ec-retry
-                           data-ec-busy="正在重试…"
+                           data-ec-busy="{{ $retryBusy }}"
                            @if (!empty($copy['cooldown'])) data-ec-retry-gated @endif>
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
                                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -531,7 +571,7 @@
             @endif
         </section>
 
-        <nav class="ec-links" aria-label="{{ $isAdmin ? '快捷入口' : '推荐链接' }}">
+        <nav class="ec-links" aria-label="{{ $linksAria }}">
             @foreach ($quickLinks as $link)
                 <a class="ec-link" href="{{ $link['url'] }}">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
@@ -574,7 +614,7 @@
 
         @if (!empty($copy['ref']))
             <p class="ec-ref">
-                参考编号 <b>{{ $code }}</b>
+                {{ $refLabel }} <b>{{ $code }}</b>
                 · {{ now()->format('Y-m-d H:i') }}
                 · {{ request()->path() }}
             </p>
@@ -618,7 +658,7 @@
 
                 var label = link.querySelector('[data-ec-retry-label]');
                 if (label) {
-                    label.textContent = link.getAttribute('data-ec-busy') || '正在重试…';
+                    label.textContent = link.getAttribute('data-ec-busy') || @json($retryBusy);
                 }
 
                 link.classList.add('is-busy');

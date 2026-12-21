@@ -2,6 +2,7 @@
 
 namespace App\Models\Shop;
 
+use App\Support\ShopPlaceholder;
 use Illuminate\Database\Eloquent\Model;
 
 class ShopBanner extends Model
@@ -13,4 +14,9 @@ class ShopBanner extends Model
     protected $casts = [
         'is_visible' => 'boolean',
     ];
+
+    public function imageUrl(): string
+    {
+        return ShopPlaceholder::bannerUrl($this->image);
+    }
 }

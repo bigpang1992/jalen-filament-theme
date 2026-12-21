@@ -6,13 +6,6 @@
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => __('front.cms.cases'),
@@ -27,7 +20,7 @@
         @forelse ($cases as $case)
             <a class="jf-site-card" href="{{ route('front.cms.cases.show', ['slug' => $case->slug]) }}">
                 @if ($cover = \App\Support\CmsMedia::url($case->cover))
-                    <img src="{{ $cover }}" alt="">
+                    <img src="{{ $cover }}" alt="" loading="lazy" decoding="async">
                 @endif
                 <h2>{{ $case->t('title') }}</h2>
                 <p>{{ $case->t('excerpt') }}</p>

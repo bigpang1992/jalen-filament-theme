@@ -49,12 +49,15 @@ $front = static function () use ($adminPath): void {
         ->where('slug', '[a-z0-9\-]+')
         ->name('front.cms.products.show');
     Route::get('/search', [CatalogController::class, 'search'])->name('front.cms.search');
+    Route::get('/pages/{slug}', [CmsController::class, 'page'])
+        ->where('slug', '[a-z0-9\-]+')
+        ->name('front.cms.page');
+    Route::get('/news', [CmsController::class, 'news'])->name('front.cms.news');
+    Route::get('/news/{slug}', [CmsController::class, 'newsShow'])
+        ->where('slug', '[a-z0-9\-]+')
+        ->name('front.cms.news.show');
 
     Route::middleware(EnsureFrontModule::class.':cms')->group(function (): void {
-        Route::get('/news', [CmsController::class, 'news'])->name('front.cms.news');
-        Route::get('/news/{slug}', [CmsController::class, 'newsShow'])
-            ->where('slug', '[a-z0-9\-]+')
-            ->name('front.cms.news.show');
         Route::get('/cases', [CmsController::class, 'cases'])->name('front.cms.cases');
         Route::get('/cases/{slug}', [CmsController::class, 'caseShow'])
             ->where('slug', '[a-z0-9\-]+')
@@ -63,9 +66,6 @@ $front = static function () use ($adminPath): void {
         Route::post('/contact', [CmsController::class, 'submitContact'])
             ->middleware('throttle:10,1')
             ->name('front.cms.contact.submit');
-        Route::get('/pages/{slug}', [CmsController::class, 'page'])
-            ->where('slug', '[a-z0-9\-]+')
-            ->name('front.cms.page');
         Route::get('/c/{slug}', [CmsController::class, 'channel'])
             ->where('slug', '[a-z0-9\-]+')
             ->name('front.cms.channel');
@@ -79,6 +79,9 @@ $front = static function () use ($adminPath): void {
         Route::post('/cart/update', [ShopController::class, 'updateCart'])
             ->middleware('throttle:30,1')
             ->name('front.shop.cart.update');
+        Route::post('/cart/select', [ShopController::class, 'selectCart'])
+            ->middleware('throttle:30,1')
+            ->name('front.shop.cart.select');
         Route::get('/checkout', [ShopController::class, 'checkout'])->name('front.shop.checkout');
         Route::post('/checkout', [ShopController::class, 'placeOrder'])
             ->middleware('throttle:10,1')
@@ -90,10 +93,22 @@ $front = static function () use ($adminPath): void {
             ->where('number', '[A-Za-z0-9]+')
             ->name('front.shop.order');
         Route::get('/help', [ShopController::class, 'help'])->name('front.shop.help');
+        Route::get('/help/{slug}', [ShopController::class, 'helpShow'])
+            ->where('slug', '[a-z0-9\-]+')
+            ->name('front.shop.help.show');
+        Route::get('/coupons', [ShopController::class, 'couponCenter'])->name('front.shop.coupon_center');
+        Route::get('/groups', [ShopController::class, 'groups'])->name('front.shop.groups');
         Route::get('/seckills', [ShopController::class, 'seckills'])->name('front.shop.seckills');
         Route::get('/groups/{number}', [ShopController::class, 'groupShow'])
             ->where('number', '[A-Za-z0-9]+')
             ->name('front.shop.group');
+        Route::get('/brands', [ShopController::class, 'brands'])->name('front.shop.brands');
+        Route::get('/brands/{slug}', [ShopController::class, 'brandShow'])
+            ->where('slug', '[a-z0-9\-]+')
+            ->name('front.shop.brand');
+        Route::get('/checkout/success/{number}', [ShopController::class, 'checkoutSuccess'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.checkout.success');
         Route::post('/orders/{number}/cancel', [ShopController::class, 'cancelOrder'])
             ->where('number', '[A-Za-z0-9]+')
             ->name('front.shop.order.cancel');
@@ -106,6 +121,13 @@ $front = static function () use ($adminPath): void {
         Route::post('/orders/{number}/after-sale', [ShopController::class, 'applyAfterSale'])
             ->where('number', '[A-Za-z0-9]+')
             ->name('front.shop.order.after_sale');
+        Route::post('/orders/{number}/after-sale/return', [ShopController::class, 'submitReturnExpress'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->name('front.shop.order.after_sale.return');
+        Route::post('/orders/{number}/after-sale/{id}/cancel', [ShopController::class, 'cancelAfterSale'])
+            ->where('number', '[A-Za-z0-9]+')
+            ->whereNumber('id')
+            ->name('front.shop.order.after_sale.cancel');
         Route::post('/orders/{number}/review', [ShopController::class, 'review'])
             ->where('number', '[A-Za-z0-9]+')
             ->name('front.shop.order.review');
@@ -113,6 +135,10 @@ $front = static function () use ($adminPath): void {
             ->middleware('throttle:30,1')
             ->name('front.shop.favorite');
 
+        Route::get('/forgot', [ShopAccountController::class, 'forgotForm'])->name('front.shop.forgot');
+        Route::post('/forgot', [ShopAccountController::class, 'resetPassword'])
+            ->middleware('throttle:8,1')
+            ->name('front.shop.forgot.submit');
         Route::get('/login', [ShopAccountController::class, 'loginForm'])->name('front.shop.login');
         Route::post('/login', [ShopAccountController::class, 'login'])
             ->middleware('throttle:10,1')
@@ -125,13 +151,26 @@ $front = static function () use ($adminPath): void {
 
         Route::middleware(EnsureShopMember::class)->group(function (): void {
             Route::get('/account', [ShopAccountController::class, 'account'])->name('front.shop.account');
+            Route::get('/account/profile', [ShopAccountController::class, 'profile'])->name('front.shop.profile');
+            Route::post('/account/profile', [ShopAccountController::class, 'saveProfile'])->name('front.shop.profile.save');
+            Route::post('/account/password', [ShopAccountController::class, 'savePassword'])->name('front.shop.password.save');
             Route::get('/account/addresses', [ShopAccountController::class, 'addresses'])->name('front.shop.addresses');
             Route::post('/account/addresses', [ShopAccountController::class, 'saveAddress'])->name('front.shop.addresses.save');
+            Route::post('/account/addresses/{id}', [ShopAccountController::class, 'updateAddress'])
+                ->whereNumber('id')
+                ->name('front.shop.addresses.update');
             Route::post('/account/addresses/{id}/delete', [ShopAccountController::class, 'deleteAddress'])
                 ->whereNumber('id')
                 ->name('front.shop.addresses.delete');
             Route::get('/account/favorites', [ShopAccountController::class, 'favorites'])->name('front.shop.favorites');
             Route::get('/account/points', [ShopAccountController::class, 'points'])->name('front.shop.points');
+            Route::get('/account/wallet', [ShopAccountController::class, 'wallet'])->name('front.shop.wallet');
+            Route::post('/account/wallet', [ShopAccountController::class, 'rechargeWallet'])
+                ->middleware('throttle:10,1')
+                ->name('front.shop.wallet.recharge');
+            Route::get('/account/after-sales', [ShopAccountController::class, 'afterSales'])->name('front.shop.after_sales');
+            Route::get('/account/reviews', [ShopAccountController::class, 'reviews'])->name('front.shop.reviews');
+            Route::get('/account/history', [ShopAccountController::class, 'history'])->name('front.shop.history');
             Route::get('/account/coupons', [ShopAccountController::class, 'coupons'])->name('front.shop.coupons');
             Route::post('/account/coupons', [ShopAccountController::class, 'claimCoupon'])->name('front.shop.coupons.claim');
         });
@@ -153,7 +192,7 @@ Route::get('/', static function () {
     return redirect('/'.FrontLocale::preferred());
 });
 
-foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact', 'products', 'search', 'cart', 'checkout', 'orders', 'help', 'login', 'register', 'account', 'seckills'] as $legacy) {
+foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact', 'products', 'search', 'cart', 'checkout', 'orders', 'help', 'login', 'register', 'account', 'seckills', 'coupons', 'groups', 'forgot', 'brands'] as $legacy) {
     Route::get('/'.$legacy, static function () use ($legacy) {
         return redirect('/'.FrontLocale::preferred().'/'.$legacy);
     });
@@ -177,6 +216,10 @@ Route::get('/cases/{slug}', static function (string $slug) {
 
 Route::get('/pages/{slug}', static function (string $slug) {
     return redirect('/'.FrontLocale::preferred().'/pages/'.$slug);
+})->where('slug', '[a-z0-9\-]+');
+
+Route::get('/brands/{slug}', static function (string $slug) {
+    return redirect('/'.FrontLocale::preferred().'/brands/'.$slug);
 })->where('slug', '[a-z0-9\-]+');
 
 Route::get('/lp/{slug}', static function (string $slug) {

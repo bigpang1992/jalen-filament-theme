@@ -43,6 +43,9 @@ class Product extends Model implements HasMedia
         'group_enabled' => 'boolean',
         'group_size' => 'integer',
         'group_price' => 'float',
+        'member_price' => 'float',
+        'sales_count' => 'integer',
+        'view_count' => 'integer',
     ];
 
     /** @return BelongsTo<Brand, $this> */
@@ -73,6 +76,12 @@ class Product extends Model implements HasMedia
     public function seckills(): HasMany
     {
         return $this->hasMany(ShopSeckill::class, 'product_id');
+    }
+
+    /** @return HasMany<ShopProductAttribute, $this> */
+    public function productAttributes(): HasMany
+    {
+        return $this->hasMany(ShopProductAttribute::class, 'product_id');
     }
 
     public function registerMediaCollections(): void

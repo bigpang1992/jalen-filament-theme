@@ -432,6 +432,8 @@ final class TemplateApplier
                     'excerpt' => (string) ($src['excerpt'] ?? ''),
                     'body' => (string) ($src['body'] ?? ''),
                     'specs' => (string) ($src['specs'] ?? ''),
+                    'seo_title' => (string) ($src['seo_title'] ?? ($src['title'] ?? '')),
+                    'seo_description' => (string) ($src['seo_description'] ?? ($src['excerpt'] ?? '')),
                 ];
             });
             $product->save();
@@ -475,12 +477,12 @@ final class TemplateApplier
         }
         $hero = is_array($zh['hero'] ?? null) ? $zh['hero'] : [];
         $page->seo_description = (string) ($hero['lead'] ?? $page->seo_description);
-        $page->blocks = self::landingBlocks($zh);
-        $page->i18n = self::localeMap($byLocale, static function (array $row) use ($renameHome): array {
+        $page->blocks = LandingDemo::enrich(self::landingBlocks($zh), $skin);
+        $page->i18n = self::localeMap($byLocale, static function (array $row) use ($renameHome, $skin): array {
             $src = is_array($row['content'] ?? null) ? $row['content'] : [];
             $hero = is_array($src['hero'] ?? null) ? $src['hero'] : [];
             $payload = [
-                'blocks' => self::landingBlocks($src),
+                'blocks' => LandingDemo::enrich(self::landingBlocks($src), $skin),
                 'seo_description' => (string) ($hero['lead'] ?? ''),
             ];
             if ($renameHome && isset($src['title']) && is_string($src['title']) && $src['title'] !== '') {
@@ -500,7 +502,7 @@ final class TemplateApplier
      */
     private static function landingBlocks(array $src): array
     {
-        return [
+        $blocks = [
             'hero' => is_array($src['hero'] ?? null) ? $src['hero'] : [],
             'features_title' => (string) ($src['features_title'] ?? ''),
             'features' => is_array($src['features'] ?? null) ? $src['features'] : [],
@@ -513,6 +515,14 @@ final class TemplateApplier
                 'button' => (string) ($src['cta_button'] ?? ''),
             ],
         ];
+
+        foreach (['stats', 'process_title', 'process', 'cases_title', 'cases', 'faq_title', 'faq', 'gallery_title', 'gallery'] as $key) {
+            if (isset($src[$key])) {
+                $blocks[$key] = $src[$key];
+            }
+        }
+
+        return $blocks;
     }
 
     private static function landingHome(): ?LandingPage

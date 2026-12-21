@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\Cms\CmsChannel;
-use Illuminate\Support\Facades\Schema;
 
 final class FrontNav
 {
@@ -11,6 +10,14 @@ final class FrontNav
      * @return list<array{label: string, url: string, active: bool}>
      */
     public static function items(): array
+    {
+        return self::resolveItems();
+    }
+
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    private static function resolveItems(): array
     {
         $kind = SiteKind::current();
 
@@ -50,12 +57,15 @@ final class FrontNav
         return [
             ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
             ['label' => __('front.shop.all_products'), 'url' => route('front.cms.products'), 'active' => request()->routeIs('front.cms.products') && ! request()->filled('sort')],
-            ['label' => __('front.shop.hot'), 'url' => route('front.cms.products'), 'active' => false],
+            ['label' => __('front.shop.hot'), 'url' => route('front.cms.products', ['sort' => 'hot']), 'active' => request()->query('sort') === 'hot'],
             ['label' => __('front.shop.newest'), 'url' => route('front.cms.products', ['sort' => 'new']), 'active' => request()->query('sort') === 'new'],
+            ['label' => __('front.shop.pick'), 'url' => route('front.cms.products', ['sort' => 'pick']), 'active' => request()->query('sort') === 'pick'],
             ['label' => __('front.shop.seckill'), 'url' => route('front.shop.seckills'), 'active' => request()->routeIs('front.shop.seckills')],
-            ['label' => __('front.shop.cart'), 'url' => route('front.shop.cart'), 'active' => request()->routeIs('front.shop.cart')],
-            ['label' => __('front.shop.orders'), 'url' => route('front.shop.orders'), 'active' => request()->routeIs('front.shop.order*')],
-            ['label' => __('front.shop.help'), 'url' => route('front.shop.help'), 'active' => request()->routeIs('front.shop.help')],
+            ['label' => __('front.shop.group'), 'url' => route('front.shop.groups'), 'active' => request()->routeIs('front.shop.groups*')],
+            ['label' => __('front.shop.coupon_center'), 'url' => route('front.shop.coupon_center'), 'active' => request()->routeIs('front.shop.coupon_center')],
+            ['label' => __('front.shop.news'), 'url' => route('front.cms.news'), 'active' => request()->routeIs('front.cms.news*')],
+            ['label' => __('front.shop.brands'), 'url' => route('front.shop.brands'), 'active' => request()->routeIs('front.shop.brands', 'front.shop.brand')],
+            ['label' => __('front.shop.help'), 'url' => route('front.shop.help'), 'active' => request()->routeIs('front.shop.help*')],
         ];
     }
 
@@ -64,7 +74,7 @@ final class FrontNav
      */
     private static function cmsItems(): array
     {
-        if (! Schema::hasTable('cms_channels')) {
+        if (! TableExists::has('cms_channels')) {
             return self::cmsFallback();
         }
 

@@ -2,6 +2,7 @@
 
 namespace Jalen\FilamentTheme\Foundation\Support;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
@@ -123,6 +124,32 @@ final class AdminMenus
         'updated_at' => now(),
       ]);
     }
+  }
+
+  public static function moduleExtension(string $module): string
+  {
+    return 'module:'.$module;
+  }
+
+  /**
+   * @param  Builder<AdminMenu>  $query
+   * @return Builder<AdminMenu>
+   */
+  public static function constrainActiveModules(Builder $query): Builder
+  {
+    $inactive = AdminPermissions::inactiveModuleKeys();
+
+    if ($inactive === []) {
+      return $query;
+    }
+
+    $tags = array_map(fn (string $key): string => self::moduleExtension($key), $inactive);
+
+    return $query->where(function (Builder $inner) use ($tags): void {
+      $inner->whereNull('extension')
+        ->orWhere('extension', '')
+        ->orWhereNotIn('extension', $tags);
+    });
   }
 
   /** @param  array{title: string, icon: ?string, uri: ?string, show: int}  $node */

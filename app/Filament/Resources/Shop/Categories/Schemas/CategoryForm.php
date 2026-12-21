@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shop\Categories\Schemas;
 
 use App\Models\Shop\ProductCategory;
+use App\Support\FrontSlug;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -13,7 +14,6 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Str;
 
 class CategoryForm
 {
@@ -30,12 +30,10 @@ class CategoryForm
                                     ->required()
                                     ->maxLength(255)
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
+                                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', FrontSlug::from((string) $state, 'category')) : null),
 
                                 TextInput::make('slug')
                                     ->label(__('admin.fields.slug'))
-                                    ->disabled()
-                                    ->dehydrated()
                                     ->required()
                                     ->maxLength(255)
                                     ->unique(ProductCategory::class, 'slug', ignoreRecord: true),

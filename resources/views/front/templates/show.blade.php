@@ -7,8 +7,7 @@
 @endphp
 
 @push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
-    @if (($template['slug'] ?? '') === 'official-corp')
+    @if (! \App\Support\FrontSkin::usesCorpUi() && ($template['slug'] ?? '') === 'official-corp')
         <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
     @endif
 @endpush

@@ -125,7 +125,7 @@ return array (
       array (
         0 => 
         array (
-          'value' => '1 行',
+          'value' => 'سطر واحد',
           'label' => 'أمر التثبيت',
         ),
         1 => 
@@ -204,7 +204,7 @@ return array (
         ),
         1 => 
         array (
-          'value' => '5 分钟',
+          'value' => '5 دقائق',
           'label' => 'إنشاء مساحة عمل',
         ),
         2 => 
@@ -268,12 +268,12 @@ return array (
       array (
         0 => 
         array (
-          'value' => '14 天',
+          'value' => '14 يوماً',
           'label' => 'تجربة مجانية',
         ),
         1 => 
         array (
-          'value' => '3 分钟',
+          'value' => '3 دقائق',
           'label' => 'دعوة الزملاء',
         ),
         2 => 
@@ -419,7 +419,7 @@ return array (
       array (
         0 => 
         array (
-          'value' => '12 年',
+          'value' => '12 سنة',
           'label' => 'سنوات مفتوح',
         ),
         1 => 
@@ -429,7 +429,7 @@ return array (
         ),
         2 => 
         array (
-          'value' => '地铁 5 分',
+          'value' => 'مترو 5 دقائق',
           'label' => 'مشي من المترو',
         ),
       ),
@@ -497,7 +497,7 @@ return array (
         ),
         2 => 
         array (
-          'value' => '预约优先',
+          'value' => 'الحجز أولاً',
           'label' => 'نهاية الأسبوع',
         ),
       ),
@@ -556,17 +556,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '提前 1 天',
+          'value' => 'قبل يوم',
           'label' => 'احجز مسبقًا',
         ),
         1 => 
         array (
-          'value' => '60–90 分',
+          'value' => '60–90 دقيقة',
           'label' => 'مدة معتادة',
         ),
         2 => 
         array (
-          'value' => '私密舱',
+          'value' => 'جناح خاص',
           'label' => 'مساحة العناية',
         ),
       ),
@@ -630,17 +630,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '12 周',
+          'value' => '12 أسبوعاً',
           'label' => 'فصل قياسي',
         ),
         1 => 
         array (
-          'value' => '小班',
+          'value' => 'مجموعة صغيرة',
           'label' => 'حجم الصف',
         ),
         2 => 
         array (
-          'value' => '作品集',
+          'value' => 'معرض أعمال',
           'label' => 'مخرجات التخرج',
         ),
       ),
@@ -704,17 +704,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '工作日',
+          'value' => 'أيام العمل',
           'label' => 'عيادات منتظمة',
         ),
         1 => 
         array (
-          'value' => '提前预约',
+          'value' => 'حجز مسبق',
           'label' => 'توصية',
         ),
         2 => 
         array (
-          'value' => '无夸大宣传',
+          'value' => 'بلا مبالغة',
           'label' => 'مبدأ المحتوى',
         ),
       ),
@@ -778,12 +778,12 @@ return array (
         ),
         1 => 
         array (
-          'value' => '同城',
+          'value' => 'نفس المدينة',
           'label' => 'منطقة الخدمة',
         ),
         2 => 
         array (
-          'value' => '专人',
+          'value' => 'بمرافقة',
           'label' => 'جولات مرافقة',
         ),
       ),
@@ -849,17 +849,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '初咨预约',
+          'value' => 'استشارة أولى',
           'label' => 'أول حديث',
         ),
         1 => 
         array (
-          'value' => '书面确认',
+          'value' => 'تأكيد مكتوب',
           'label' => 'نطاق مكتوب',
         ),
         2 => 
         array (
-          'value' => '阶段汇报',
+          'value' => 'تقارير مرحلية',
           'label' => 'تقدم مرئي',
         ),
       ),
@@ -923,12 +923,12 @@ return array (
         ),
         1 => 
         array (
-          'value' => '8 年',
+          'value' => '8 سنوات',
           'label' => 'خبرة',
         ),
         2 => 
         array (
-          'value' => '远程友好',
+          'value' => 'عن بُعد',
           'label' => 'تعاون',
         ),
       ),
@@ -986,17 +986,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '长文',
+          'value' => 'نص طويل',
           'label' => 'الشكل الرئيسي',
         ),
         1 => 
         array (
-          'value' => '季度',
+          'value' => 'ربع سنوي',
           'label' => 'الإيقاع',
         ),
         2 => 
         array (
-          'value' => '约稿开放',
+          'value' => 'مساهمات مفتوحة',
           'label' => 'تعاون',
         ),
       ),
@@ -1062,17 +1062,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '2–6 周',
+          'value' => '2–6 أسابيع',
           'label' => 'مدة معتادة',
         ),
         1 => 
         array (
-          'value' => '书面范围',
+          'value' => 'نطاق مكتوب',
           'label' => 'قبل الانطلاق',
         ),
         2 => 
         array (
-          'value' => '远程 / 到场',
+          'value' => 'عن بُعد / حضور',
           'label' => 'اختياري',
         ),
       ),
@@ -1136,17 +1136,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '自有工厂',
+          'value' => 'مصنع خاص',
           'label' => 'ضبط الجودة',
         ),
         1 => 
         array (
-          'value' => '7 天',
+          'value' => '7 أيام',
           'label' => 'إرجاع سهل',
         ),
         2 => 
         array (
-          'value' => '外链下单',
+          'value' => 'طلب خارجي',
           'label' => 'الدفع',
         ),
       ),
@@ -1205,7 +1205,7 @@ return array (
       array (
         0 => 
         array (
-          'value' => '1 天',
+          'value' => 'يوم واحد',
           'label' => 'المدة',
         ),
         1 => 
@@ -1215,7 +1215,7 @@ return array (
         ),
         2 => 
         array (
-          'value' => '早鸟',
+          'value' => 'حجز مبكر',
           'label' => 'مبكر',
         ),
       ),
@@ -1273,17 +1273,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '公开报告',
+          'value' => 'تقارير علنية',
           'label' => 'سنوي',
         ),
         1 => 
         array (
-          'value' => '多地',
+          'value' => 'عدة مواقع',
           'label' => 'عمل محلي',
         ),
         2 => 
         array (
-          'value' => '可小额',
+          'value' => 'تبرعات صغيرة',
           'label' => 'عتبة الدخول',
         ),
       ),
@@ -1349,17 +1349,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '同城',
+          'value' => 'نفس المدينة',
           'label' => 'منطقة الخدمة',
         ),
         1 => 
         array (
-          'value' => '当日',
+          'value' => 'نفس اليوم',
           'label' => 'فترات',
         ),
         2 => 
         array (
-          'value' => '回访',
+          'value' => 'متابعة',
           'label' => 'ما بعد البيع',
         ),
       ),
@@ -1417,17 +1417,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '含早',
+          'value' => 'إفطار',
           'label' => 'اختياري',
         ),
         1 => 
         array (
-          'value' => '停车',
+          'value' => 'موقف',
           'label' => 'في الموقع',
         ),
         2 => 
         array (
-          'value' => '延迟退房',
+          'value' => 'مغادرة متأخرة',
           'label' => 'إن توفر',
         ),
       ),

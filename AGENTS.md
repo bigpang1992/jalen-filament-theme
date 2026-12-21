@@ -28,6 +28,7 @@
 | `dev-runtime` | PHP/冒烟/composer |
 | `filament-jalen-foundation` | Panel、登录、上传压缩、文档页 |
 | `front-blade` | 公共前台 Blade |
+| `site-kind` | 站点类型、模块开关、皮肤与新增类型顺序 |
 
 后台运行时 AI 文案（BYOK）：[`docs/ai-admin.md`](docs/ai-admin.md)（`packages/.../src/Ai/` + AI 设置页）。
 
@@ -46,7 +47,6 @@
 ```bash
 composer install
 composer run setup
-php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 

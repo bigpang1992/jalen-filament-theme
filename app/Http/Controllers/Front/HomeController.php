@@ -12,7 +12,7 @@ use App\Support\AppModules;
 use App\Support\FrontSkin;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableExists;
 use Illuminate\View\View;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
@@ -44,7 +44,7 @@ class HomeController extends Controller
             $sustainability = CmsPage::query()->published()->where('slug', 'sustainability')->first();
 
             $categories = collect();
-            if (Schema::hasTable('cms_product_categories')) {
+            if (TableExists::has('cms_product_categories')) {
                 $categories = CmsProductCategory::query()
                     ->visible()
                     ->with(['products' => fn ($query) => $query->published()->orderByDesc('is_featured')->orderBy('sort')])

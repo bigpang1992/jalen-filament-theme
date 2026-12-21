@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Models\SiteRuntime;
-use Illuminate\Support\Facades\Schema;
 
 final class SiteKind
 {
@@ -35,14 +34,16 @@ final class SiteKind
 
     public static function current(): string
     {
-        $runtime = self::runtimeKind();
-        if ($runtime !== null) {
-            return $runtime;
-        }
+        return once(function (): string {
+            $runtime = self::runtimeKind();
+            if ($runtime !== null) {
+                return $runtime;
+            }
 
-        $kind = (string) config('jalen-site.kind', self::STARTER);
+            $kind = (string) config('jalen-site.kind', self::STARTER);
 
-        return in_array($kind, self::implemented(), true) ? $kind : self::STARTER;
+            return in_array($kind, self::implemented(), true) ? $kind : self::STARTER;
+        });
     }
 
     public static function is(string $kind): bool
@@ -73,11 +74,7 @@ final class SiteKind
 
     private static function runtimeKind(): ?string
     {
-        try {
-            if (! Schema::hasTable('jalen_site_runtime')) {
-                return null;
-            }
-        } catch (\Throwable) {
+        if (! TableExists::has('jalen_site_runtime')) {
             return null;
         }
 

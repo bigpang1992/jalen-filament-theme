@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Models\Shop\Customer;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Schema;
 
 final class ShopMember
 {
@@ -22,5 +23,19 @@ final class ShopMember
     public static function id(): ?int
     {
         return self::user()?->id;
+    }
+
+    public static function groupPayRate(): float
+    {
+        $member = self::user();
+        if (! $member || ! TableExists::has('shop_customer_groups') || ! Schema::hasColumn('customers', 'customer_group_id')) {
+            return 1.0;
+        }
+        $group = $member->customerGroup;
+        if (! $group || ! $group->is_active) {
+            return 1.0;
+        }
+
+        return $group->payRate();
     }
 }

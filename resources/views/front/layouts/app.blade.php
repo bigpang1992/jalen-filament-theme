@@ -8,6 +8,14 @@
     $canonical = url()->current();
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
     $mallUi = \App\Support\FrontSkin::usesMallUi();
+    $skinSlug = \App\Support\FrontSkin::currentSlug();
+    $needSiteCss = \App\Support\AppModules::enabled('cms')
+        || \App\Support\AppModules::enabled('landing')
+        || filled($skinSlug)
+        || request()->routeIs('front.templates.*');
+    $needTemplatesCss = request()->routeIs('front.templates.*')
+        || \App\Support\SiteKind::is(\App\Support\SiteKind::LANDING)
+        || (filled($skinSlug) && ! $corpUi && ! $mallUi);
     $cartCount = (int) ($cartCount ?? 0);
     $navItems = \App\Support\FrontNav::items();
     $navHalf = $corpUi ? min(4, count($navItems)) : (int) ceil(max(count($navItems), 1) / 2);
@@ -15,6 +23,7 @@
     $navRight = $corpUi ? array_slice($navItems, $navHalf) : [];
     $corpProfile = $corpUi ? \App\Models\Cms\CmsProfile::current() : null;
     $corpSite = $corpUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
+    $mallSite = $mallUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
 @endphp
 <!DOCTYPE html>
 <html lang="{{ FrontLocale::htmlLang($locale) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -24,10 +33,10 @@
     <meta name="description" content="{{ $metaDescription }}">
     <title>{{ $pageTitle }}</title>
     <link rel="canonical" href="{{ $canonical }}">
-    @foreach (FrontLocale::codes() as $code)
+    @foreach (FrontLocale::publicCodes() as $code)
         <link rel="alternate" hreflang="{{ FrontLocale::htmlLang($code) }}" href="{{ FrontLocale::switchUrl($code) }}">
     @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ FrontLocale::switchUrl(FrontLocale::DEFAULT) }}">
+    <link rel="alternate" hreflang="x-default" href="{{ FrontLocale::switchUrl(FrontLocale::defaultCode()) }}">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:title" content="{{ $pageTitle }}">
@@ -37,18 +46,21 @@
     <meta property="og:image" content="{{ url($siteLogo) }}">
     <meta name="twitter:card" content="summary">
     <x-favicons />
+    <link rel="preload" href="{{ asset('css/front.css') }}" as="style">
+    <link rel="preload" href="{{ $siteLogo }}" as="image">
     <link rel="stylesheet" href="{{ asset('css/front.css') }}">
-    @if (\App\Support\AppModules::enabled('cms'))
+    @if ($needSiteCss)
         <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
     @endif
-    @if (\App\Support\FrontSkin::currentSlug())
+    @if ($needTemplatesCss)
         <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
-        <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
     @endif
     @if ($corpUi)
+        <link rel="preload" href="{{ asset('css/front-corp.css') }}" as="style">
         <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
     @endif
     @if ($mallUi)
+        <link rel="preload" href="{{ asset('css/front-mall.css') }}" as="style">
         <link rel="stylesheet" href="{{ asset('css/front-mall.css') }}">
     @endif
     @stack('head')
@@ -65,7 +77,12 @@
     @if ($mallUi)
         <div class="jf-mall-top">
             <div class="jf-container jf-mall-top__inner">
-                <span>{{ __('front.shop.welcome') }}</span>
+                <div class="jf-mall-top__meta">
+                    <span>{{ __('front.shop.welcome') }}</span>
+                    @if (filled($mallSite?->phone))
+                        <span>{{ $mallSite->phone }}</span>
+                    @endif
+                </div>
                 <nav>
                     @if (\App\Support\ShopMember::check())
                         <a href="{{ route('front.shop.account') }}">{{ \App\Support\ShopMember::user()?->name }}</a>
@@ -78,8 +95,51 @@
                         <a href="{{ route('front.shop.register') }}">{{ __('front.shop.register') }}</a>
                     @endif
                     <a href="{{ route('front.shop.orders') }}">{{ __('front.shop.orders') }}</a>
+                    <a href="{{ \App\Support\ShopMember::check() ? route('front.shop.account') : route('front.shop.login') }}">{{ __('front.shop.account') }}</a>
                     <a href="{{ route('front.shop.help') }}">{{ __('front.shop.help') }}</a>
                     <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                    @if (FrontLocale::showSwitcher())
+                    <details class="jf-locale" data-jf-locale>
+                        <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
+                            <span class="jf-locale__globe" aria-hidden="true">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="9"/>
+                                    <path d="M3 12h18"/>
+                                    <path d="M12 3a14 14 0 0 1 0 18"/>
+                                    <path d="M12 3a14 14 0 0 0 0 18"/>
+                                </svg>
+                            </span>
+                            <span class="jf-locale__short">{{ FrontLocale::short($locale) }}</span>
+                            <span class="jf-locale__chevron" aria-hidden="true">
+                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 4.5 6 7.5 9 4.5"/>
+                                </svg>
+                            </span>
+                        </summary>
+                        <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
+                            @foreach (FrontLocale::switcherOptions() as $code => $label)
+                                <li role="none">
+                                    @if ($code === $locale)
+                                        <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
+                                            <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
+                                            <span class="jf-locale__label">{{ $label }}</span>
+                                            <span class="jf-locale__check" aria-hidden="true">
+                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M5 12.5 10 17.5 19 7"/>
+                                                </svg>
+                                            </span>
+                                        </span>
+                                    @else
+                                        <a class="jf-locale__option" role="option" aria-selected="false" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">
+                                            <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
+                                            <span class="jf-locale__label">{{ $label }}</span>
+                                        </a>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </details>
+                    @endif
                 </nav>
             </div>
         </div>
@@ -93,27 +153,15 @@
                 <input id="jf-mall-q" type="search" name="q" value="{{ request('q') }}" maxlength="80" placeholder="{{ __('front.shop.search_placeholder') }}">
                 <button type="submit">{{ __('front.cms.search_submit') }}</button>
             </form>
-            <a class="jf-mall-cart" href="{{ route('front.shop.cart') }}">{{ __('front.shop.cart') }} ({{ $cartCount }})</a>
-            <details class="jf-locale" data-jf-locale>
-                <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
-                    <span class="jf-locale__short">{{ FrontLocale::short($locale) }}</span>
-                </summary>
-                <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
-                    @foreach (FrontLocale::OPTIONS as $code => $label)
-                        <li role="none">
-                            @if ($code === $locale)
-                                <span class="jf-locale__option is-active" role="option" aria-selected="true">{{ $label }}</span>
-                            @else
-                                <a class="jf-locale__option" role="option" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">{{ $label }}</a>
-                            @endif
-                        </li>
-                    @endforeach
-                </ul>
-            </details>
+            <div class="jf-mall-tools">
+                <a class="jf-mall-tool" href="{{ \App\Support\ShopMember::check() ? route('front.shop.favorites') : route('front.shop.login') }}">{{ __('front.shop.favorites') }}</a>
+                <a class="jf-mall-tool" href="{{ \App\Support\ShopMember::check() ? route('front.shop.account') : route('front.shop.login') }}">{{ __('front.shop.account') }}</a>
+                <a class="jf-mall-cart" href="{{ route('front.shop.cart') }}">{{ __('front.shop.cart') }} ({{ $cartCount }})</a>
+            </div>
         </div>
         <nav class="jf-mall-nav" aria-label="{{ __('front.nav.main') }}">
             <div class="jf-container jf-mall-nav__inner">
-                <a class="jf-mall-nav__all" href="{{ route('front.cms.products') }}">{{ __('front.shop.all_categories') }}</a>
+                <a class="jf-mall-nav__all {{ request()->routeIs('front.cms.products') && ! request()->filled('category') && ! request()->filled('sort') ? 'is-active' : '' }}" href="{{ route('front.cms.products') }}">{{ __('front.shop.all_categories') }}</a>
                 @foreach ($navItems as $item)
                     <a class="{{ ! empty($item['active']) ? 'is-active' : '' }}" href="{{ $item['url'] }}">{{ $item['label'] }}</a>
                 @endforeach
@@ -143,6 +191,7 @@
                         <button type="submit">{{ __('front.cms.search_submit') }}</button>
                     </form>
                 @endif
+                @if (FrontLocale::showSwitcher())
                 <details class="jf-locale" data-jf-locale>
                     <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
                         <span class="jf-locale__globe" aria-hidden="true">
@@ -161,7 +210,7 @@
                         </span>
                     </summary>
                     <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
-                        @foreach (FrontLocale::OPTIONS as $code => $label)
+                        @foreach (FrontLocale::switcherOptions() as $code => $label)
                             <li role="none">
                                 @if ($code === $locale)
                                     <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
@@ -183,6 +232,7 @@
                         @endforeach
                     </ul>
                 </details>
+                @endif
                 <details class="jf-corp-menu">
                     <summary>{{ __('front.nav.main') }}</summary>
                     <div class="jf-corp-menu__panel">
@@ -217,6 +267,7 @@
                         <button type="submit">{{ __('front.cms.search_submit') }}</button>
                     </form>
                 @endif
+                @if (FrontLocale::showSwitcher())
                 <details class="jf-locale" data-jf-locale>
                     <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
                         <span class="jf-locale__globe" aria-hidden="true">
@@ -235,7 +286,7 @@
                         </span>
                     </summary>
                     <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
-                        @foreach (FrontLocale::OPTIONS as $code => $label)
+                        @foreach (FrontLocale::switcherOptions() as $code => $label)
                             <li role="none">
                                 @if ($code === $locale)
                                     <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
@@ -257,13 +308,41 @@
                         @endforeach
                     </ul>
                 </details>
+                @endif
             </div>
         </div>
     @endif
 </header>
 
 <main class="jf-main" id="jf-main">
+    @if ($mallUi && ! request()->routeIs('front.home'))
+        <nav class="jf-container jf-mall-crumb" aria-label="{{ __('front.nav.home') }}">
+            <a href="{{ route('front.home') }}">{{ __('front.nav.home') }}</a>
+            <span aria-hidden="true">/</span>
+            <span>{{ $title ?? __('front.shop.all_products') }}</span>
+        </nav>
+    @endif
     @yield('content')
+    @if ($mallUi)
+        <section class="jf-container jf-mall-services" aria-label="{{ __('front.shop.help') }}">
+            <article>
+                <strong>{{ __('front.shop.service_promo') }}</strong>
+                <p>{{ __('front.shop.service_promo_text') }}</p>
+            </article>
+            <article>
+                <strong>{{ __('front.shop.service_care') }}</strong>
+                <p>{{ __('front.shop.service_care_text') }}</p>
+            </article>
+            <article>
+                <strong>{{ __('front.shop.service_ship') }}</strong>
+                <p>{{ __('front.shop.service_ship_text') }}</p>
+            </article>
+            <article>
+                <strong>{{ __('front.shop.service_return') }}</strong>
+                <p>{{ __('front.shop.service_return_text') }}</p>
+            </article>
+        </section>
+    @endif
 </main>
 
 <footer class="jf-footer">
@@ -284,6 +363,16 @@
                             @endif
                             @if (filled($corpSite?->phone))
                                 <span>{{ $corpSite->phone }}</span>
+                            @endif
+                        </div>
+                    @endif
+                    @if ($mallUi)
+                        <div class="jf-mall-foot-contact">
+                            @if (filled($mallSite?->email))
+                                <span>{{ $mallSite->email }}</span>
+                            @endif
+                            @if (filled($mallSite?->phone))
+                                <span>{{ $mallSite->phone }}</span>
                             @endif
                         </div>
                     @endif
@@ -319,10 +408,15 @@
                             <a href="{{ route('front.cms.search') }}">{{ __('front.cms.search') }}</a>
                         @elseif (\App\Support\SiteKind::is(\App\Support\SiteKind::SHOP))
                             <a href="{{ route('front.cms.products') }}">{{ __('front.shop.all_products') }}</a>
+                            <a href="{{ route('front.shop.brands') }}">{{ __('front.shop.brands') }}</a>
                             <a href="{{ route('front.shop.cart') }}">{{ __('front.shop.cart') }}</a>
                             <a href="{{ route('front.shop.seckills') }}">{{ __('front.shop.seckill') }}</a>
                             <a href="{{ route('front.shop.orders') }}">{{ __('front.shop.orders') }}</a>
                             <a href="{{ \App\Support\ShopMember::check() ? route('front.shop.account') : route('front.shop.login') }}">{{ __('front.shop.account') }}</a>
+                            <a href="{{ route('front.cms.page', ['slug' => 'about']) }}">{{ __('front.shop.about') }}</a>
+                            <a href="{{ route('front.cms.page', ['slug' => 'shipping']) }}">{{ __('front.shop.shipping_info') }}</a>
+                            <a href="{{ route('front.cms.page', ['slug' => 'privacy']) }}">{{ __('front.shop.privacy') }}</a>
+                            <a href="{{ route('front.cms.page', ['slug' => 'terms']) }}">{{ __('front.shop.terms') }}</a>
                             <a href="{{ route('front.shop.help') }}">{{ __('front.shop.help') }}</a>
                         @endif
                         <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>

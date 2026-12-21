@@ -63,6 +63,10 @@ class OrdersTable
                     ->sortable()
                     ->toggleable()
                     ->summarize(Sum::make()->money(ShopMoney::code())),
+                TextColumn::make('invoice_title')
+                    ->label(__('admin.fields.invoice_title'))
+                    ->toggleable(isToggledHiddenByDefault: true)
+                    ->placeholder('—'),
                 TextColumn::make('created_at')
                     ->label(__('admin.fields.ordered_at'))
                     ->date()
@@ -125,11 +129,55 @@ class OrdersTable
                                 ->success()
                                 ->send();
                         }),
+                    Action::make('ready_pickup')
+                        ->label(__('admin.actions.ready_pickup'))
+                        ->icon(Heroicon::OutlinedBuildingStorefront)
+                        ->color('success')
+                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing && $record->isPickup())
+                        ->requiresConfirmation()
+                        ->action(function (Order $record): void {
+                            $record->update(['status' => OrderStatus::Shipped]);
+                            ShopCheckout::addTrace($record, 'shipped', '待自提 '.$record->pickup_code);
+
+                            Notification::make()
+                                ->title(__('admin.notifications.order_ready_pickup'))
+                                ->success()
+                                ->send();
+                        }),
+                    Action::make('verify_pickup')
+                        ->label(__('admin.actions.verify_pickup'))
+                        ->icon(Heroicon::OutlinedCheckBadge)
+                        ->color('success')
+                        ->visible(fn (Order $record): bool => $record->isPickup() && in_array($record->status, [OrderStatus::Processing, OrderStatus::Shipped], true))
+                        ->schema([
+                            TextInput::make('pickup_code')
+                                ->label(__('admin.fields.pickup_code'))
+                                ->required()
+                                ->maxLength(12),
+                        ])
+                        ->action(function (Order $record, array $data): void {
+                            if ((string) $data['pickup_code'] !== (string) $record->pickup_code) {
+                                Notification::make()
+                                    ->title(__('admin.notifications.pickup_code_mismatch'))
+                                    ->danger()
+                                    ->send();
+
+                                return;
+                            }
+                            $record->update(['status' => OrderStatus::Delivered]);
+                            ShopCheckout::addTrace($record, 'delivered', '已自提核销');
+                            ShopCheckout::rewardOnDelivered($record);
+
+                            Notification::make()
+                                ->title(__('admin.notifications.order_delivered'))
+                                ->success()
+                                ->send();
+                        }),
                     Action::make('ship')
                         ->label(__('admin.actions.ship'))
                         ->icon(FilamentIcon::resolve(DemoIconAlias::RESOURCES_SHOP_ORDERS_ACTIONS_SHIP) ?? Heroicon::Truck)
                         ->color('success')
-                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing)
+                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing && ! $record->isPickup())
                         ->slideOver()
                         ->modalSubmitActionLabel(__('admin.actions.ship'))
                         ->schema([

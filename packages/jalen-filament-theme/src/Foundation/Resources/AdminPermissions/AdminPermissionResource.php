@@ -10,6 +10,9 @@ use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\Pages\EditAdminPer
 use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\Pages\ListAdminPermissions;
 use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
+use Jalen\FilamentTheme\TableColumnFilter;
+use Jalen\FilamentTheme\TableCopyable;
+use Jalen\FilamentTheme\TableQuickSearch;
 use Alareqi\FilamentTree\Columns\TreeColumn;
 use Jalen\FilamentTheme\Forms\Components\TreeSelect;
 use BackedEnum;
@@ -20,7 +23,9 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 /**
@@ -74,7 +79,7 @@ class AdminPermissionResource extends Resource
                     TreeSelect::make('parent_id')
                         ->label('父级权限')
                         ->treeOptions(function (?AdminPermission $record): array {
-                            return AdminPermission::query()
+                            return AdminPermissions::constrainActiveQuery(AdminPermission::query())
                                 ->orderBy('order')
                                 ->orderBy('id')
                                 ->get()
@@ -114,32 +119,81 @@ class AdminPermissionResource extends Resource
 
     public static function table(Table $table): Table
     {
-        return $table
+        $table = $table
             ->columns([
                 TreeColumn::make('name')
-                    ->label('权限名称')
-                    ->formatStateUsing(fn (?string $state, AdminPermission $record): string => AdminPermissions::displayName((string) $record->slug, (string) $state))
+                    ->label(__('jalen-filament-theme::foundation.permissions.name'))
+                    ->formatStateUsing(fn (?string $state, AdminPermission $record): string => AdminPermissions::listName($record))
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->where(function (Builder $inner) use ($search): void {
+                            $inner->where('name', 'like', '%'.$search.'%')
+                                ->orWhere('slug', 'like', '%'.$search.'%');
+                        });
+                    }),
+                TableCopyable::make('slug', __('jalen-filament-theme::foundation.permissions.slug'))
                     ->searchable(),
-                TextColumn::make('slug')
-                    ->label('标识')
-                    ->searchable()
+                TextColumn::make('kind')
+                    ->label(__('jalen-filament-theme::foundation.permissions.type'))
+                    ->badge()
+                    ->state(fn (AdminPermission $record): string => AdminPermissions::isGroupRecord($record)
+                        ? (string) __('jalen-filament-theme::foundation.permissions.type_group')
+                        : (string) __('jalen-filament-theme::foundation.permissions.type_action'))
+                    ->color(fn (AdminPermission $record): string => AdminPermissions::isGroupRecord($record) ? 'gray' : 'info'),
+                TextColumn::make('order')
+                    ->label(__('jalen-filament-theme::foundation.permissions.order'))
+                    ->toggleable(isToggledHiddenByDefault: true),
+                TextColumn::make('updated_at')
+                    ->label(__('jalen-filament-theme::foundation.permissions.updated_at'))
+                    ->dateTime('Y-m-d H:i')
                     ->toggleable(),
-                TextColumn::make('order')->label('排序')->toggleable(isToggledHiddenByDefault: true),
-                TextColumn::make('updated_at')->label('更新时间')->dateTime('Y-m-d H:i')->toggleable(isToggledHiddenByDefault: true),
+            ])
+            ->filters([
+                TableColumnFilter::equal('kind', __('jalen-filament-theme::foundation.permissions.filter_type'), [
+                    'group' => __('jalen-filament-theme::foundation.permissions.type_group'),
+                    'action' => __('jalen-filament-theme::foundation.permissions.type_action'),
+                ])->query(function (Builder $query, array $data): Builder {
+                    $value = (string) ($data['value'] ?? '');
+                    if ($value === 'group') {
+                        return $query->where(function (Builder $inner): void {
+                            $inner->where('parent_id', 0)
+                                ->orWhere('slug', 'like', 'mod.%');
+                        });
+                    }
+                    if ($value === 'action') {
+                        return $query->where('parent_id', '!=', 0)
+                            ->where('slug', 'not like', 'mod.%');
+                    }
+
+                    return $query;
+                }),
+                SelectFilter::make('module')
+                    ->label(__('jalen-filament-theme::foundation.permissions.filter_module'))
+                    ->options(fn (): array => AdminPermissions::moduleFilterOptions())
+                    ->query(function (Builder $query, array $data): Builder {
+                        $value = trim((string) ($data['value'] ?? ''));
+                        if ($value === '') {
+                            return $query;
+                        }
+
+                        return $query->where(function (Builder $inner) use ($value): void {
+                            $inner->where('slug', AdminPermissions::moduleSlug($value))
+                                ->orWhere('slug', 'like', $value.'.%');
+                        });
+                    }),
             ])
             ->reorderable('order')
             ->tree(
                 parentColumn: 'parent_id',
                 treeColumn: 'name',
                 rootValue: 0,
-                defaultExpanded: true,
-                expandLabel: '展开',
-                collapseLabel: '收起',
+                defaultExpanded: false,
+                expandLabel: __('jalen-filament-theme::foundation.permissions.expand'),
+                collapseLabel: __('jalen-filament-theme::foundation.permissions.collapse'),
             )
             ->recordActions([
                 EditAction::make()
                     ->iconButton()
-                    ->tooltip('编辑')
+                    ->tooltip(__('filament-actions::edit.single.label'))
                     ->authorize(fn ($record): bool => static::canEdit($record)),
             ])
             ->toolbarActions(\Jalen\FilamentTheme\TableToolbar::actions([
@@ -147,6 +201,15 @@ class AdminPermissionResource extends Resource
                     ->label('批量删除')
                     ->authorize(fn (): bool => static::canDeleteAny()),
             ]));
+
+        $table = TableQuickSearch::apply($table, (string) __('jalen-filament-theme::foundation.permissions.search'));
+
+        return TableColumnFilter::applyLayout($table);
+    }
+
+    public static function getEloquentQuery(): Builder
+    {
+        return AdminPermissions::constrainActiveQuery(parent::getEloquentQuery());
     }
 
     public static function canDelete(Model $record): bool

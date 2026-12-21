@@ -4,13 +4,13 @@
     $layout = $template['layout'] ?? 'hero';
     $tone = $template['tone'] ?? 'teal';
     $blocks = is_array($p['blocks'] ?? null) ? $p['blocks'] : [];
-    $nav = is_array($p['nav'] ?? null) ? $p['nav'] : ['首页', '亮点', '联系'];
+    $nav = is_array($p['nav'] ?? null) ? $p['nav'] : [__('front.templates.preview_home'), __('front.templates.preview_highlights'), __('front.templates.preview_contact')];
     $stats = is_array($p['stats'] ?? null) ? $p['stats'] : [];
-    $brand = (string) ($p['brand'] ?? $template['industry'] ?? '品牌');
+    $brand = (string) ($p['brand'] ?? $template['industry'] ?? __('front.templates.preview_brand'));
     $siteName = $siteName ?? config('app.name', 'Jalen');
-    $sectionTitle = (string) ($p['section_title'] ?? '为什么选择我们');
+    $sectionTitle = (string) ($p['section_title'] ?? __('front.templates.preview_why'));
     $sectionLead = (string) ($p['section_lead'] ?? '');
-    $ctaBand = (string) ($p['cta_band'] ?? '准备好了？从这一步开始。');
+    $ctaBand = (string) ($p['cta_band'] ?? __('front.templates.preview_cta'));
     $quote = $p['quote'] ?? null;
     $visual = (string) ($p['visual'] ?? $layout);
     $live = (bool) ($live ?? ($template['live'] ?? false));
@@ -86,7 +86,11 @@
             @endif
         </div>
 
-        @if ($layout !== 'split' || $visual === 'split-media')
+        @if (! empty($p['hero_image']))
+            <div class="jf-pv-hero__visual jf-pv-hero__visual--photo">
+                <img src="{{ asset(ltrim((string) $p['hero_image'], '/')) }}" alt="" width="960" height="640" loading="lazy" decoding="async">
+            </div>
+        @elseif ($layout !== 'split' || $visual === 'split-media')
             <div class="jf-pv-hero__visual jf-pv-hero__visual--{{ $visual }}" aria-hidden="true">
                 <div class="jf-pv-hero__panel">
                     <span class="jf-pv-hero__panel-bar"></span>
@@ -141,9 +145,9 @@
     @if (! empty($p['flow']) && is_array($p['flow']))
         <section class="jf-pv-section jf-pv-section--flow">
             <div class="jf-pv-section__head">
-                <h3>{{ $p['flow_title'] ?? '合作流程' }}</h3>
+                <h3>{{ $p['flow_title'] ?? __('front.templates.preview_flow') }}</h3>
             </div>
-            <ul class="jf-pv__flow" aria-label="流程">
+            <ul class="jf-pv__flow" aria-label="{{ __('front.templates.preview_flow') }}">
                 @foreach ($p['flow'] as $step)
                     <li>
                         <em>{{ $loop->iteration }}</em>
@@ -261,7 +265,7 @@
     <section class="jf-pv-cta">
         <div>
             <h3>{{ $ctaBand }}</h3>
-            <p>{{ $live ? $siteName : '基于 '.$siteName.' 动态站模板，用配套提示词交给 AI 改成你的品牌站。' }}</p>
+            <p>{{ $live ? $siteName : __('front.templates.preview_built', ['name' => $siteName]) }}</p>
         </div>
         @if (! empty($p['cta_primary']))
             @if ($live)
@@ -274,6 +278,6 @@
 
     <footer class="jf-pv-foot">
         <span>{{ $brand }}</span>
-        <span>{{ $live ? $siteName : '预览样例 · 非真实业务站' }}</span>
+        <span>{{ $live ? $siteName : __('front.templates.preview_sample_note') }}</span>
     </footer>
 </div>

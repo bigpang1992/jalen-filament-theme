@@ -11,6 +11,7 @@ use App\Models\Cms\CmsProduct;
 use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
 use App\Support\OfficialCatalog;
+use App\Support\OfficialPlaceholder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
@@ -72,11 +73,13 @@ class OfficialSiteSeeder extends Seeder
     private function ensurePages(): void
     {
         foreach (OfficialCatalog::pages() as $page) {
+            $cover = OfficialPlaceholder::pagePath((string) $page['slug']);
             CmsPage::query()->updateOrCreate(
                 ['slug' => $page['slug']],
                 $page + [
                     'status' => 'published',
                     'published_at' => now(),
+                    'cover' => $cover,
                 ],
             );
         }
@@ -97,6 +100,7 @@ class OfficialSiteSeeder extends Seeder
                     'published_at' => now()->subDays((int) $article['days']),
                     'seo_title' => $article['title'],
                     'seo_description' => $article['excerpt'],
+                    'cover' => OfficialPlaceholder::articlePath((string) $article['slug']),
                 ],
             );
         }
@@ -161,6 +165,7 @@ class OfficialSiteSeeder extends Seeder
                     'is_featured' => $row['is_featured'],
                     'seo_title' => $row['title'],
                     'seo_description' => $row['excerpt'],
+                    'cover' => OfficialPlaceholder::productPath((string) $row['slug']),
                 ],
             );
         }

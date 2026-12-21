@@ -3,6 +3,7 @@
 namespace App\Models\Cms;
 
 use App\Models\Concerns\HasFrontI18n;
+use App\Support\OfficialCatalog;
 use Illuminate\Database\Eloquent\Model;
 
 class CmsProfile extends Model
@@ -23,10 +24,13 @@ class CmsProfile extends Model
      */
     public function statItems(): array
     {
-        $raw = $this->t('stats', $this->stats);
+        $raw = $this->t('stats');
         if (is_string($raw) && $raw !== '') {
             $decoded = json_decode($raw, true);
             $raw = is_array($decoded) ? $decoded : [];
+        }
+        if ((! is_array($raw) || $raw === []) && is_array($this->stats)) {
+            $raw = OfficialCatalog::localizedStats($this->stats);
         }
         if (! is_array($raw)) {
             return [];

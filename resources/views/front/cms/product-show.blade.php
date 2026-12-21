@@ -7,13 +7,6 @@
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $product->t('title'),
@@ -31,12 +24,12 @@
     @if ($product->t('excerpt'))
         <p class="jf-site-lead">{{ $product->t('excerpt') }}</p>
     @endif
-    <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug) }}" alt="">
+    <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug, $product->slug) }}" alt="" fetchpriority="high" decoding="async">
     @if ($gallery !== [])
         <div class="jf-site-gallery">
             @foreach ($gallery as $path)
                 @if ($url = \App\Support\CmsMedia::url(is_string($path) ? $path : null))
-                    <img src="{{ $url }}" alt="">
+                    <img src="{{ $url }}" alt="" loading="lazy" decoding="async">
                 @endif
             @endforeach
         </div>
@@ -66,9 +59,7 @@
         <div class="jf-site-grid">
             @foreach ($related as $item)
                 <a class="jf-site-card" href="{{ route('front.cms.products.show', ['slug' => $item->slug]) }}">
-                    @if ($cover = \App\Support\CmsMedia::url($item->cover))
-                        <img src="{{ $cover }}" alt="">
-                    @endif
+                    <img src="{{ \App\Support\OfficialPlaceholder::productCover($item->cover, $item->category?->slug, $item->slug) }}" alt="" loading="lazy" decoding="async">
                     <h3>{{ $item->t('title') }}</h3>
                     <p>{{ $item->t('excerpt') }}</p>
                 </a>

@@ -211,6 +211,13 @@ final class OfficialTemplateCorpLocales
                 'cases_title' => $casesTitle,
                 'cases' => $caseRows,
                 'contact_title' => $contactTitle,
+                'contact_claim' => match ($locale) {
+                    'es' => 'Un productor de glicina centrado en I+D y fabricación',
+                    'fr' => 'Un producteur de glycine axé sur la R&D et la fabrication',
+                    'de' => 'Ein Glycin-Hersteller mit Fokus auf Forschung und Produktion',
+                    'ja' => 'グリシンの研究開発・生産拠点',
+                    default => 'A glycine producer focused on R&D and manufacturing',
+                },
                 'contact_text' => $contactText,
                 'stats' => $statRows,
                 'cta_band' => $ctaBand,

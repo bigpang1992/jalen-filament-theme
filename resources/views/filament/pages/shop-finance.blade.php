@@ -18,4 +18,15 @@
             <p>{{ $stats['orders'] }}</p>
         </x-filament::section>
     </div>
+    @php $viewed = $this->topViewed(); @endphp
+    @if ($viewed->isNotEmpty())
+        <x-filament::section class="mt-6">
+            <p>{{ __('admin.fields.view_rank') }}</p>
+            <ul>
+                @foreach ($viewed as $product)
+                    <li>{{ $product->name }} · {{ (int) $product->view_count }} / {{ (int) $product->sales_count }}</li>
+                @endforeach
+            </ul>
+        </x-filament::section>
+    @endif
 </x-filament-panels::page>

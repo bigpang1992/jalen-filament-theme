@@ -86,8 +86,16 @@ class CaseResource extends Resource
                 TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
                 TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
             ]),
-            FrontI18nForm::jsonSection(),
+            FrontI18nForm::section(self::frontI18nSpec()),
         ]);
+    }
+
+    /**
+     * @return list<array{name: string, type: string, label: string, max?: int, rows?: int, helper?: string}>
+     */
+    public static function frontI18nSpec(): array
+    {
+        return FrontI18nForm::caseSpec();
     }
 
     public static function table(Table $table): Table

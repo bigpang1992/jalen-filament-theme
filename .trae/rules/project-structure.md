@@ -15,8 +15,9 @@ alwaysApply: true
 |------|------|
 | `app/Providers/Filament/` | `AdminPanelProvider`（路径、品牌 Logo、profile、Foundation 插件） |
 | `app/Filament/Pages/Auth/` | `Login`（username）、`EditProfile`（头像/改密） |
-| `resources/views/front/` | 公共前台 Blade（首页 / 关于 / 文档入口） |
-| `public/css/front.css` | 前台轻量自包含样式（`jf-`；受 CSP 约束，**勿**挂 Tailwind CDN） |
+| `resources/views/front/` | 公共前台 Blade（starter / 官网 cms / 落地页 / 商城 shop） |
+| `public/css/front.css` | 前台基础样式（`jf-`；受 CSP 约束，**勿**挂 Tailwind CDN） |
+| `public/css/front-site.css` `front-corp.css` `front-mall.css` | 官网内页、制造企业皮肤、商城皮肤 |
 | `public/css/filament/` | Filament 核心 CSS + `jalen-*.css` / `admin-login-jalen.css` / `filament-docs.css` / 仪表盘样式 |
 | `public/js/filament/` | `admin-login-screensaver.js`、`jalen-metrics.js` 等 |
 | `public/images/` | 默认 `jalen-logo.svg`、登录插画等（由包资源同步） |
@@ -32,7 +33,8 @@ alwaysApply: true
 
 - Filament：`admin` guard + `admin_users`（Foundation `AdminUser`）。
 - 登录：username + password；失败后可出图形验证码（`CAPTCHA_DISABLE`）。
-- `web` guard：默认 `App\Models\User`（骨架；前台页暂不鉴权）。
+- `web` guard：默认 `App\Models\User`（骨架）。
+- `shop` guard：商城会员 `App\Models\Shop\Customer`；仅 `kind=shop` 使用。
 
 ## 定制边界
 
@@ -48,5 +50,5 @@ alwaysApply: true
 ```bash
 composer run setup
 # 或：php artisan filament:assets && php artisan vendor:publish --tag=jalen-assets --force
-php artisan storage:link   # 头像/站点 Logo 等 public disk 需要
+# setup 已含 storage:link；缺链接时再执行 php artisan storage:link
 ```

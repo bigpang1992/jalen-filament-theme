@@ -16,9 +16,9 @@ globs: "resources/views/front/**,public/css/front.css,public/js/**,routes/web.ph
 
 | 内容 | 路径 |
 |------|------|
-| 布局 / 页面 | `resources/views/front/`（布局在 `layouts/`） |
-| 样式 | `public/css/front.css`（类名 `jf-` 前缀） |
-| 路由 | `routes/web.php`（`front.*` 命名） |
+| 布局 / 页面 | `resources/views/front/`（布局在 `layouts/`；官网 `cms/`、落地页 `landing/`、商城 `shop/`） |
+| 样式 | `public/css/front.css` 为底；官网加 `front-site.css` / `front-corp.css`，商城加 `front-mall.css`（类名 `jf-`） |
+| 路由 | `routes/web.php`（`front.*` 命名，带 `/{locale}` 前缀） |
 
 ## 硬性禁止（CSP / 外链样式）
 
@@ -62,6 +62,7 @@ globs: "resources/views/front/**,public/css/front.css,public/js/**,routes/web.ph
 - 含中文的 Blade/CSS/Markdown 用编辑器写入，保证 UTF-8。
 - **最小 diff**：不借机重构后台、不拷贝业务仓电商页面。
 - 样式用 `jf-` 前缀，避免与 Filament / Jalen 后台类名冲突。
+- 表单 `input` / `textarea` / `select` 和搜索框保持近直角（约 `2px`），不要做成胶囊或大圆角；卡片、按钮、标签可以圆润。多行框要够高，文字完整可见。
 
 ## 验收（前台样式必做视觉断言）
 

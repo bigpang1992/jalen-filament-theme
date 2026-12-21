@@ -11,13 +11,6 @@
     $jobs = $jobs ?? [];
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $page->t('title'),
@@ -48,9 +41,9 @@
         </section>
     @endif
     @if ($cover = \App\Support\CmsMedia::url($page->cover))
-        <img class="jf-site-cover" src="{{ $cover }}" alt="">
+        <img class="jf-site-cover" src="{{ $cover }}" alt="" fetchpriority="high" decoding="async">
     @elseif ($isAbout)
-        <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::about() }}" alt="">
+        <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::about() }}" alt="" fetchpriority="high" decoding="async">
     @endif
     <div class="jf-site-body">{!! $page->t('body') !!}</div>
 

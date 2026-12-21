@@ -96,7 +96,7 @@ class SiteKindTemplatesTest extends TestCase
 
         $this->get('/zh_CN/templates/shop-mall')
             ->assertOk()
-            ->assertSee('金桥优选', false)
+            ->assertSee('Jalen优选', false)
             ->assertSee('热销榜单', false);
 
         $this->get('/zh_CN/templates/official-corp')->assertNotFound();

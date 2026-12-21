@@ -92,12 +92,25 @@ final class FrontTemplates
     public static function prompt(string $slug): string
     {
         $path = resource_path('ai-prompts/'.$slug.'.md');
+        $raw = File::isFile($path) ? trim((string) File::get($path)) : '';
+        $locale = FrontLocale::normalize(app()->getLocale());
 
-        if (! File::isFile($path)) {
-            return '';
+        if ($locale === 'zh_CN') {
+            return $raw;
+        }
+        if ($locale === 'zh_TW') {
+            return $raw === '' ? '' : (string) ZhTw::convert($raw);
         }
 
-        return trim((string) File::get($path));
+        $template = self::findAny($slug) ?? [];
+
+        return trim((string) __('front.templates.prompt_body', [
+            'slug' => $slug,
+            'title' => (string) ($template['title'] ?? $slug),
+            'industry' => (string) ($template['industry'] ?? ''),
+            'style' => (string) ($template['style'] ?? ''),
+            'summary' => (string) ($template['summary'] ?? ''),
+        ]));
     }
 
     /**
@@ -857,7 +870,7 @@ final class FrontTemplates
     }
 
     /**
-     * 非 zh_CN 时用 lang/{locale}/front_templates.php 覆盖文案（缺键保留中文源）。
+     * 非 zh_CN 时用 lang/{locale}/front_templates.php 覆盖文案；缺键时回退英文。
      *
      * @param  array<string, mixed>  $row
      * @return array<string, mixed>
@@ -883,15 +896,29 @@ final class FrontTemplates
         }
 
         $t = null;
+        $locales = is_array($row['locales'] ?? null) ? $row['locales'] : [];
         $key = 'front_templates.'.$slug;
         if (Lang::has($key)) {
             $translated = trans($key);
             $t = is_array($translated) ? $translated : null;
-        } elseif (isset($row['locales'][$locale]) && is_array($row['locales'][$locale])) {
-            $t = $row['locales'][$locale];
+        } elseif (isset($locales[$locale]) && is_array($locales[$locale])) {
+            $t = $locales[$locale];
         }
 
         unset($row['locales']);
+
+        if (! is_array($t) && $locale !== 'en') {
+            if (Lang::has($key, 'en')) {
+                $translated = trans($key, [], 'en');
+                $t = is_array($translated) ? $translated : null;
+            } elseif (isset($locales['en']) && is_array($locales['en'])) {
+                $t = $locales['en'];
+            }
+        }
+
+        if (! is_array($t) && $locale === 'en' && isset($locales['en']) && is_array($locales['en'])) {
+            $t = $locales['en'];
+        }
 
         if (! is_array($t)) {
             return $row;
@@ -975,7 +1002,7 @@ final class FrontTemplates
                 continue;
             }
 
-            if (in_array($key, ['news', 'cases', 'products'], true) && is_array($value)) {
+            if (in_array($key, ['news', 'cases', 'products', 'product_categories'], true) && is_array($value)) {
                 $items = is_array($base[$key] ?? null) ? $base[$key] : [];
                 foreach ($value as $i => $item) {
                     if (! is_array($item)) {

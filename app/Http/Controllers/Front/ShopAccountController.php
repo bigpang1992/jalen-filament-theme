@@ -3,10 +3,19 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Models\Comment;
 use App\Models\Shop\Customer;
+use App\Models\Shop\Order;
+use App\Models\Shop\Product;
+use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
 use App\Support\ShopCouponBook;
 use App\Support\ShopMember;
+use App\Support\ShopRecent;
+use App\Support\ShopWallet;
+use App\Support\TableExists;
+use App\Models\Shop\ShopCustomerGroup;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -77,10 +86,19 @@ class ShopAccountController extends Controller
             ]);
         }
 
+        if (TableExists::has('shop_customer_groups') && empty($customer->customer_group_id)) {
+            $groupId = ShopCustomerGroup::query()->where('is_default', true)->where('is_active', true)->value('id');
+            if ($groupId) {
+                $customer->forceFill(['customer_group_id' => $groupId])->save();
+            }
+        }
+
         Auth::guard('shop')->login($customer, true);
         $request->session()->regenerate();
+        $gifted = ShopCouponBook::giftOnRegister($customer);
+        $ok = $gifted > 0 ? __('front.shop.register_ok_gift') : __('front.shop.register_ok');
 
-        return redirect()->route('front.shop.account')->with('shop_ok', __('front.shop.register_ok'));
+        return redirect()->route('front.shop.account')->with('shop_ok', $ok);
     }
 
     public function logout(Request $request): RedirectResponse
@@ -168,5 +186,144 @@ class ShopAccountController extends Controller
         }
 
         return back()->with('shop_ok', __('front.shop.coupon_ok'));
+    }
+
+    public function forgotForm(): View
+    {
+        return view('front.shop.forgot');
+    }
+
+    public function resetPassword(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'phone' => ['required', 'string', 'max:40'],
+            'password' => ['required', 'string', 'min:6', 'max:80', 'confirmed'],
+        ]);
+
+        $customer = Customer::query()
+            ->where('email', $data['email'])
+            ->where('phone', $data['phone'])
+            ->first();
+        if (! $customer || ! $customer->isMember()) {
+            return back()->withInput()->with('shop_error', __('front.shop.reset_mismatch'));
+        }
+
+        $customer->forceFill(['password' => $data['password']])->save();
+
+        return redirect()->route('front.shop.login')->with('shop_ok', __('front.shop.reset_ok'));
+    }
+
+    public function profile(): View
+    {
+        return view('front.shop.profile', [
+            'member' => ShopMember::user(),
+        ]);
+    }
+
+    public function saveProfile(Request $request): RedirectResponse
+    {
+        $member = ShopMember::user();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['required', 'string', 'max:40'],
+        ]);
+        $member->forceFill($data)->save();
+
+        return back()->with('shop_ok', __('front.shop.profile_saved'));
+    }
+
+    public function savePassword(Request $request): RedirectResponse
+    {
+        $member = ShopMember::user();
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'password' => ['required', 'string', 'min:6', 'max:80', 'confirmed'],
+        ]);
+        if (! Hash::check($data['current_password'], (string) $member->password)) {
+            return back()->with('shop_error', __('front.shop.password_wrong'));
+        }
+        $member->forceFill(['password' => $data['password']])->save();
+
+        return back()->with('shop_ok', __('front.shop.password_saved'));
+    }
+
+    public function updateAddress(Request $request, string $locale, int $id): RedirectResponse
+    {
+        $address = ShopMember::user()->shopAddresses()->whereKey($id)->firstOrFail();
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:80'],
+            'phone' => ['required', 'string', 'max:40'],
+            'city' => ['required', 'string', 'max:80'],
+            'street' => ['required', 'string', 'max:160'],
+            'is_default' => ['nullable', 'boolean'],
+        ]);
+        if (! empty($data['is_default'])) {
+            ShopMember::user()->shopAddresses()->update(['is_default' => false]);
+        }
+        $address->fill($data + ['is_default' => (bool) ($data['is_default'] ?? false)])->save();
+
+        return back()->with('shop_ok', __('front.shop.address_saved'));
+    }
+
+    public function afterSales(): View
+    {
+        return view('front.shop.after-sales', [
+            'sales' => ShopAfterSale::query()->with('order')->where('customer_id', ShopMember::id())->latest()->paginate(10),
+        ]);
+    }
+
+    public function history(): View
+    {
+        return view('front.shop.history', [
+            'products' => ShopRecent::products(),
+        ]);
+    }
+
+    public function reviews(): View
+    {
+        $memberId = ShopMember::id();
+        $done = Comment::query()
+            ->where('customer_id', $memberId)
+            ->where('commentable_type', Product::class)
+            ->latest()
+            ->get();
+        $reviewed = $done->map(fn (Comment $comment): string => $comment->order_id.'-'.$comment->commentable_id);
+        $pending = Order::query()
+            ->with('orderItems')
+            ->where('customer_id', $memberId)
+            ->where('status', 'delivered')
+            ->latest()
+            ->get()
+            ->flatMap(function (Order $order) use ($reviewed) {
+                return $order->orderItems
+                    ->filter(fn ($item): bool => ! $reviewed->contains($order->id.'-'.$item->product_id))
+                    ->map(fn ($item): array => ['order' => $order, 'item' => $item]);
+            });
+
+        return view('front.shop.reviews', [
+            'pending' => $pending,
+            'done' => $done,
+        ]);
+    }
+
+    public function wallet(): View
+    {
+        $member = ShopMember::user();
+
+        return view('front.shop.wallet', [
+            'member' => $member,
+            'logs' => $member->walletLogs()->latest()->paginate(20),
+        ]);
+    }
+
+    public function rechargeWallet(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:1', 'max:5000'],
+        ]);
+        ShopWallet::add(ShopMember::user(), (float) $data['amount'], 'recharge');
+
+        return back()->with('shop_ok', __('front.shop.wallet_recharged'));
     }
 }

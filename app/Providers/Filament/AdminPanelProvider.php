@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard as AppDashboard;
+use App\Support\FrontBrand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -40,7 +41,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn (): string => SiteSetting::current()->brandName('Jalen'))
             ->brandLogo(function (): string {
                 return SiteSetting::current()->brandLogoUrl()
-                    ?? asset('images/jalen-logo.png');
+                    ?? FrontBrand::defaultLogoUrl();
             })
             ->brandLogoHeight('2.75rem')
             // 前后台共用 <x-favicons />（HEAD_START）；不走 Panel::favicon 单链，避免与前台选中文件不一致

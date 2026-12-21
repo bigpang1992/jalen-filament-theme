@@ -126,6 +126,14 @@ class OrderForm
                 ->label(__('admin.fields.payment_method'))
                 ->maxLength(40),
 
+            TextInput::make('delivery_type')
+                ->label(__('admin.fields.delivery_type'))
+                ->maxLength(20),
+
+            TextInput::make('pickup_code')
+                ->label(__('admin.fields.pickup_code'))
+                ->maxLength(12),
+
             TextInput::make('express_company')
                 ->label(__('admin.fields.express_company'))
                 ->maxLength(80),
@@ -134,9 +142,21 @@ class OrderForm
                 ->label(__('admin.fields.express_no'))
                 ->maxLength(80),
 
+            Select::make('invoice_type')
+                ->label(__('admin.fields.invoice_type'))
+                ->options([
+                    'none' => __('admin.fields.invoice_none'),
+                    'personal' => __('admin.fields.invoice_personal'),
+                    'company' => __('admin.fields.invoice_company'),
+                ]),
+
             TextInput::make('invoice_title')
                 ->label(__('admin.fields.invoice_title'))
                 ->maxLength(120),
+
+            TextInput::make('invoice_tax_no')
+                ->label(__('admin.fields.invoice_tax_no'))
+                ->maxLength(40),
 
             RichEditor::make('notes')
                 ->label(__('admin.fields.notes'))

@@ -461,11 +461,13 @@ class JalenStyleTheme implements Plugin
             // Soft+Compact 登录也挂左栏品牌插画（样式由 admin-login-soft-compact.css 接管）
             $this->registerAuthBrandRenderHook($panel);
             $this->registerLoginAuroraRenderHook($panel);
+            $this->registerLoginParticleRenderHook($panel);
         } elseif (! $this->nativeAppearance) {
             $this->registerThemeStylesRenderHook($panel);
             $this->registerLoginStylesRenderHook($panel);
             $this->registerLoginScreensaverRenderHook($panel);
             $this->registerAuthBrandRenderHook($panel);
+            $this->registerLoginParticleRenderHook($panel);
             $this->registerTokenStyleRenderHook($panel);
         }
 
@@ -611,6 +613,14 @@ class JalenStyleTheme implements Plugin
                     return '';
                 }
 
+                if ($this->isLoginRequest($panel) && in_array($relativePath, [
+                    'css/filament/admin-layout-jalen.css',
+                    'css/filament/jalen-image-upload.css',
+                    'css/filament/jalen-form-pickers.css',
+                ], true)) {
+                    return '';
+                }
+
                 return static::stylesheetTag($relativePath, $dataAttribute);
             },
             scopes: $scopes,
@@ -636,6 +646,11 @@ class JalenStyleTheme implements Plugin
         $loginScope = $panel->getLoginRouteAction();
 
         return is_string($loginScope) ? $loginScope : FilamentLogin::class;
+    }
+
+    protected function isLoginRequest(Panel $panel): bool
+    {
+        return (string) (request()->route()?->getActionName() ?? '') === $this->loginScope($panel);
     }
 
     public function boot(Panel $panel): void
@@ -751,6 +766,33 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
+     * 登录页左侧粒子点阵（仅登录 scope；脚本自检 .jalen-login-particles）。
+     */
+    protected function registerLoginParticleRenderHook(Panel $panel): void
+    {
+        $loginScope = $this->loginScope($panel);
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                $absolute = public_path('js/filament/admin-login-particles.js');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $src = asset('js/filament/admin-login-particles.js').'?v='.filemtime($absolute);
+
+                return '<script src="'.e($src).'" defer data-jalen-style="login-particles"></script>';
+            },
+            scopes: $loginScope,
+        );
+    }
+
+    /**
      * 登录页全屏极光氛围（挂 BODY_START，避免被 layout 的 backdrop-filter 裁成局部）。
      */
     protected function registerLoginAuroraRenderHook(Panel $panel): void
@@ -833,6 +875,10 @@ class JalenStyleTheme implements Plugin
             PanelsRenderHook::BODY_END,
             function () use ($panel): string {
                 if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                if ($this->isLoginRequest($panel)) {
                     return '';
                 }
 

@@ -27,6 +27,7 @@ alwaysApply: true
 | Panel / 登录 / 资料页 | `app/Providers/Filament/`、`app/Filament/Pages/Auth/`、`config/auth.php` |
 | 公共前台 | `.qoder/rules/front-blade.md`、`resources/views/front/`、`routes/web.php`、`config/security.php`（CSP） |
 | 主题 / Foundation / 上传 | `.qoder/rules/filament-jalen-foundation.md`、`packages/jalen-filament-theme/src/` |
+| 站点类型 / 模块 / 皮肤 | `.qoder/rules/site-kind.md`、`config/jalen-site.php`、`App\Support\Site*` |
 | 本地启停 | `.qoder/skills/start-local-jalen-starter/SKILL.md` |
 | 静态资源缺失 | `.qoder/skills/publish-jalen-assets/SKILL.md` |
 

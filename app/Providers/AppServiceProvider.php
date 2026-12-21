@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Support\AppModules;
+use App\Support\FrontBrand;
 use App\Support\FrontLocale;
 use App\Support\OfficialCatalog;
 use App\Support\ShopCart;
 use App\Support\ShopCatalog;
 use App\Support\SiteKind;
+use App\Support\SiteRuntime;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -29,6 +31,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AppModules::applyRuntimeConfig();
+        try {
+            SiteRuntime::syncPermissions();
+        } catch (\Throwable $e) {
+            report($e);
+        }
         Paginator::defaultView('front.pagination');
         Paginator::defaultSimpleView('front.pagination');
 
@@ -38,7 +45,7 @@ class AppServiceProvider extends ServiceProvider
 
             $data = $view->getData();
             $siteName = $site->brandName((string) config('app.name', 'Jalen'));
-            if (SiteKind::is(SiteKind::OFFICIAL)) {
+            if (SiteKind::is(SiteKind::OFFICIAL) || SiteKind::is(SiteKind::LANDING)) {
                 $siteName = OfficialCatalog::displaySiteName($siteName, FrontLocale::normalize(app()->getLocale()));
             }
             if (SiteKind::is(SiteKind::SHOP)) {
@@ -46,13 +53,16 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $announcement = (string) $site->announcement;
+            $frontLocale = FrontLocale::normalize(app()->getLocale());
             if (SiteKind::is(SiteKind::SHOP)) {
-                $announcement = ShopCatalog::displayAnnouncement($announcement, FrontLocale::normalize(app()->getLocale()));
+                $announcement = ShopCatalog::displayAnnouncement($announcement, $frontLocale);
+            } elseif (! in_array($frontLocale, ['zh_CN', 'zh_TW'], true) && preg_match('/\p{Han}/u', $announcement)) {
+                $announcement = '';
             }
 
             $view->with([
                 'siteName' => $siteName,
-                'siteLogo' => $site->brandLogoUrl() ?? asset('images/jalen-logo.png'),
+                'siteLogo' => $site->brandLogoUrl() ?? FrontBrand::defaultLogoUrl(),
                 'announcement' => $announcement,
                 'adminPath' => $data['adminPath'] ?? trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
                 'cartCount' => SiteKind::is(SiteKind::SHOP) ? ShopCart::count() : 0,

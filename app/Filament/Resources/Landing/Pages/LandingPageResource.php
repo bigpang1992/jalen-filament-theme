@@ -83,6 +83,18 @@ class LandingPageResource extends Resource
                 Textarea::make('blocks.hero.lead')->label(__('admin.landing.lead'))->rows(3)->columnSpanFull(),
                 TextInput::make('blocks.hero.cta_primary')->label(__('admin.landing.cta_primary'))->maxLength(40),
                 TextInput::make('blocks.hero.cta_secondary')->label(__('admin.landing.cta_secondary'))->maxLength(40),
+                TextInput::make('blocks.hero.image')->label(__('admin.landing.hero_image'))->maxLength(180)->helperText(__('admin.landing.media_path_help')),
+                TextInput::make('blocks.hero.video')->label(__('admin.landing.hero_video'))->maxLength(180),
+            ]),
+            Section::make(__('admin.landing.stats'))->schema([
+                Repeater::make('blocks.stats')
+                    ->label(__('admin.landing.stats'))
+                    ->schema([
+                        TextInput::make('value')->label(__('admin.landing.stat_value'))->maxLength(40),
+                        TextInput::make('label')->label(__('admin.landing.stat_label'))->maxLength(80),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(0),
             ]),
             Section::make(__('admin.landing.features'))->schema([
                 TextInput::make('blocks.features_title')->label(__('admin.fields.title'))->maxLength(120),
@@ -91,9 +103,56 @@ class LandingPageResource extends Resource
                     ->schema([
                         TextInput::make('title')->label(__('admin.fields.title'))->required()->maxLength(80),
                         Textarea::make('text')->label(__('admin.fields.description'))->rows(2),
+                        TextInput::make('image')->label(__('admin.landing.item_image'))->maxLength(180),
                     ])
                     ->defaultItems(3)
                     ->columns(2),
+            ]),
+            Section::make(__('admin.landing.process'))->schema([
+                TextInput::make('blocks.process_title')->label(__('admin.fields.title'))->maxLength(120),
+                Repeater::make('blocks.process')
+                    ->label(__('admin.landing.process'))
+                    ->schema([
+                        TextInput::make('title')->label(__('admin.fields.title'))->maxLength(80),
+                        Textarea::make('text')->label(__('admin.fields.description'))->rows(2),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(0),
+            ]),
+            Section::make(__('admin.landing.gallery'))->schema([
+                TextInput::make('blocks.gallery_title')->label(__('admin.fields.title'))->maxLength(120),
+                Repeater::make('blocks.gallery')
+                    ->label(__('admin.landing.gallery'))
+                    ->schema([
+                        TextInput::make('image')->label(__('admin.landing.item_image'))->maxLength(180),
+                        TextInput::make('caption')->label(__('admin.landing.caption'))->maxLength(120),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(0),
+            ]),
+            Section::make(__('admin.landing.cases'))->schema([
+                TextInput::make('blocks.cases_title')->label(__('admin.fields.title'))->maxLength(120),
+                Repeater::make('blocks.cases')
+                    ->label(__('admin.landing.cases'))
+                    ->schema([
+                        TextInput::make('title')->label(__('admin.fields.title'))->maxLength(80),
+                        Textarea::make('text')->label(__('admin.fields.description'))->rows(2),
+                        TextInput::make('name')->label(__('admin.fields.name'))->maxLength(80),
+                        TextInput::make('role')->label(__('admin.landing.role'))->maxLength(80),
+                        TextInput::make('image')->label(__('admin.landing.item_image'))->maxLength(180),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(0),
+            ]),
+            Section::make(__('admin.landing.faq'))->schema([
+                TextInput::make('blocks.faq_title')->label(__('admin.fields.title'))->maxLength(120),
+                Repeater::make('blocks.faq')
+                    ->label(__('admin.landing.faq'))
+                    ->schema([
+                        TextInput::make('q')->label(__('admin.landing.faq_q'))->maxLength(160),
+                        Textarea::make('a')->label(__('admin.landing.faq_a'))->rows(2),
+                    ])
+                    ->defaultItems(0),
             ]),
             Section::make(__('admin.landing.form'))->columns(2)->schema([
                 Toggle::make('blocks.form.enabled')->label(__('admin.landing.form_enabled'))->default(true),
@@ -105,8 +164,13 @@ class LandingPageResource extends Resource
                 TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
                 TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
             ]),
-            FrontI18nForm::jsonSection(),
+            FrontI18nForm::section(self::frontI18nSpec()),
         ]);
+    }
+
+    public static function frontI18nSpec(): string
+    {
+        return FrontI18nForm::SPEC_LANDING;
     }
 
     public static function table(Table $table): Table

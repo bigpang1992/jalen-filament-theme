@@ -28,10 +28,9 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 cd C:\code\2026\jalen-filament-theme
 $env:Path = "C:\phpEnv\php\php-8.3;" + $env:Path
 composer run setup
-php artisan storage:link
 ```
 
-`setup` 含：migrate → **filament:assets** → **jalen-assets** → foundation-config。
+`setup` 含：migrate → **db:seed** → **filament:assets** → **jalen-assets** → foundation-config → **storage:link**。链接已存在时再跑一次 `php artisan storage:link` 也可以。
 
 ## 启动
 

@@ -77,7 +77,8 @@
             "@php artisan db:seed --force --ansi",
             "@php artisan filament:assets --ansi",
             "@php artisan vendor:publish --tag=jalen-assets --force --ansi",
-            "@php artisan vendor:publish --tag=jalen-foundation-config --ansi"
+            "@php artisan vendor:publish --tag=jalen-foundation-config --ansi",
+            "@php artisan storage:link --ansi"
         ],
         "lint": "@php vendor/bin/pint --test",
         "check-assets": "@php scripts/check-jalen-assets.php",

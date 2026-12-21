@@ -1,0 +1,315 @@
+/* 落地页成品页：本地 jf- 样式，无外链 */
+
+.jf-land {
+  --jf-land-accent: #9a6438;
+  --jf-land-deep: #2a221a;
+  --jf-land-muted: #6b5e52;
+  --jf-land-paper: #f6f0e6;
+  --jf-land-card: #fffdf9;
+  background: #f7f3ec;
+}
+
+.jf-land--landing-event {
+  --jf-land-accent: #5b4b8a;
+  --jf-land-deep: #1d1830;
+}
+
+.jf-land--landing-booking {
+  --jf-land-accent: #8a4b32;
+  --jf-land-paper: #f4eadc;
+}
+
+.jf-land--landing-course,
+.jf-land--landing-download {
+  --jf-land-accent: #2f6f6a;
+}
+
+.jf-land--landing-launch,
+.jf-land--landing-webinar {
+  --jf-land-accent: #245b8a;
+}
+
+.jf-land-hero {
+  position: relative;
+  min-height: min(78vh, 720px);
+  display: grid;
+  align-items: end;
+  color: #fff;
+  overflow: hidden;
+  background: #1a1612;
+}
+
+.jf-land-hero__media,
+.jf-land-hero__media img,
+.jf-land-hero__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.jf-land-hero__media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(18, 14, 10, 0.78) 0%, rgba(18, 14, 10, 0.42) 48%, rgba(18, 14, 10, 0.18) 100%);
+}
+
+.jf-land-hero__copy {
+  position: relative;
+  z-index: 1;
+  padding: clamp(3.5rem, 8vw, 6.5rem) 0 3.2rem;
+  max-width: 52rem;
+}
+
+.jf-land-kicker {
+  margin: 0 0 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-size: 0.82rem;
+  color: #f0d7b0;
+}
+
+.jf-land-hero h1 {
+  margin: 0 0 0.9rem;
+  font-size: clamp(2rem, 4.6vw, 3.3rem);
+  line-height: 1.2;
+  color: #fff;
+  text-wrap: balance;
+}
+
+.jf-land-lead {
+  margin: 0 0 1.4rem;
+  max-width: 36rem;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.jf-land-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.jf-land-hero .jf-btn--ghost {
+  color: #fff;
+  border-color: rgba(255, 255, 255, 0.45);
+}
+
+.jf-land-stats {
+  background: var(--jf-land-deep);
+  color: #fff;
+}
+
+.jf-land-stats__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  padding: 1.35rem 0;
+}
+
+.jf-land-stats strong {
+  display: block;
+  font-size: 1.35rem;
+  color: #f0d7b0;
+}
+
+.jf-land-stats span {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 0.92rem;
+}
+
+.jf-land-section {
+  padding: 2.6rem 0 0.4rem;
+}
+
+.jf-land-section__head {
+  margin-bottom: 1.2rem;
+}
+
+.jf-land-section h2 {
+  margin: 0;
+  color: var(--jf-land-deep);
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+}
+
+.jf-land-features,
+.jf-land-gallery,
+.jf-land-cases {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.jf-land-card,
+.jf-land-quote,
+.jf-land-formcard {
+  background: var(--jf-land-card);
+  border: 1px solid rgba(154, 100, 56, 0.14);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.jf-land-card img,
+.jf-land-gallery img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+
+.jf-land-card h3,
+.jf-land-card p {
+  margin: 0;
+  padding: 0 1rem;
+}
+
+.jf-land-card h3 {
+  padding-top: 0.9rem;
+  color: var(--jf-land-deep);
+}
+
+.jf-land-card p {
+  padding: 0.45rem 1rem 1.1rem;
+  color: var(--jf-land-muted);
+  line-height: 1.65;
+}
+
+.jf-land-gallery figure {
+  margin: 0;
+  background: var(--jf-land-card);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(154, 100, 56, 0.12);
+}
+
+.jf-land-gallery figcaption {
+  padding: 0.7rem 0.9rem 0.9rem;
+  color: var(--jf-land-muted);
+  font-size: 0.92rem;
+}
+
+.jf-land-process {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.9rem;
+}
+
+.jf-land-process li {
+  display: flex;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: var(--jf-land-card);
+  border-radius: 14px;
+  border: 1px solid rgba(154, 100, 56, 0.12);
+}
+
+.jf-land-process em {
+  flex: 0 0 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: var(--jf-land-accent);
+  color: #fff;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.jf-land-process p {
+  margin: 0.3rem 0 0;
+  color: var(--jf-land-muted);
+  line-height: 1.55;
+}
+
+.jf-land-quote {
+  margin: 0;
+  padding: 1.1rem;
+}
+
+.jf-land-quote img {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 0.7rem;
+}
+
+.jf-land-quote blockquote {
+  margin: 0 0 0.8rem;
+  color: var(--jf-land-deep);
+  line-height: 1.65;
+}
+
+.jf-land-quote span {
+  display: block;
+  color: var(--jf-land-muted);
+  font-size: 0.88rem;
+}
+
+.jf-land-faq details {
+  background: var(--jf-land-card);
+  border: 1px solid rgba(154, 100, 56, 0.12);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 0.65rem;
+}
+
+.jf-land-faq summary {
+  cursor: pointer;
+  font-weight: 650;
+  color: var(--jf-land-deep);
+}
+
+.jf-land-faq p {
+  margin: 0.55rem 0 0;
+  color: var(--jf-land-muted);
+  line-height: 1.65;
+}
+
+.jf-land-formwrap {
+  padding-bottom: 3rem;
+}
+
+.jf-land-formcard {
+  padding: 1.4rem 1.3rem 1.5rem;
+  max-width: 40rem;
+}
+
+.jf-land-formcard h2 {
+  margin-bottom: 0.4rem;
+}
+
+.jf-land-formcard > p {
+  color: var(--jf-land-muted);
+}
+
+.jf-land-form input,
+.jf-land-form textarea,
+.jf-land-form select {
+  border-radius: 2px;
+}
+
+@media (max-width: 900px) {
+  .jf-land-stats__grid,
+  .jf-land-features,
+  .jf-land-gallery,
+  .jf-land-cases,
+  .jf-land-process {
+    grid-template-columns: 1fr;
+  }
+
+  .jf-land-hero {
+    min-height: 68vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jf-land-hero__video {
+    display: none;
+  }
+}

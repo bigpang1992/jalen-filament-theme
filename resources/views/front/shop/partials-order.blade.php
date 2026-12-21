@@ -1,42 +1,60 @@
 <article class="jf-mall-order">
     <h2>{{ __('front.shop.order_no') }} {{ $order->number }}</h2>
-    <p>{{ __('front.shop.status') }}：{{ $order->status?->getLabel() ?? $order->status }}</p>
-    <p>{{ __('front.shop.pay_method') }}：{{ $order->paid_at ? __('front.shop.paid') : __('front.shop.unpaid') }}
+    <p>{{ __('front.shop.status') }}: {{ $order->status?->getLabel() ?? $order->status }}</p>
+    <p>{{ __('front.shop.pay_method') }}: {{ $order->paid_at ? __('front.shop.paid') : __('front.shop.unpaid') }}
         @if ($order->payment_method)
-            · {{ $order->payment_method === 'demo_online' ? __('front.shop.pay_demo') : __('front.shop.cod') }}
+            · {{ match ($order->payment_method) {
+                'demo_online' => __('front.shop.pay_demo'),
+                'wallet' => __('front.shop.pay_wallet'),
+                default => __('front.shop.cod'),
+            } }}
         @endif
     </p>
-    <ul>
+    <ul class="jf-mall-lines jf-mall-lines--plain">
         @foreach ($order->orderItems as $item)
             <li>
-                {{ $item->product_name ?: \App\Support\ShopCatalog::productName($item->product?->slug ?? '', $item->product?->name) }}
-                @if ($item->specs_label)
-                    （{{ $item->specs_label }}）
-                @endif
-                × {{ $item->qty }}
-                · ¥{{ number_format((float) $item->unit_price, 2) }}
+                <div>
+                    {{ \App\Support\ShopCatalog::productName($item->product?->slug ?? '', $item->product_name ?: $item->product?->name) }}
+                    @if ($item->specs_label)
+                        （{{ \App\Support\ShopCatalog::display($item->specs_label) }}）
+                    @endif
+                    <div class="jf-mall-muted">× {{ $item->qty }}</div>
+                </div>
+                <span class="jf-mall-price"><strong>¥{{ number_format((float) $item->unit_price, 2) }}</strong></span>
             </li>
         @endforeach
     </ul>
-    @if ((float) $order->discount_amount > 0)
-        <p>{{ __('front.shop.coupon') }}：-¥{{ number_format((float) $order->discount_amount, 2) }} {{ $order->coupon_code }}</p>
+    <div class="jf-mall-quote">
+        @if ((float) $order->discount_amount > 0)
+            <div><span>{{ __('front.shop.coupon') }} {{ $order->coupon_code }}</span><span>-¥{{ number_format((float) $order->discount_amount, 2) }}</span></div>
+        @endif
+        @if ((float) $order->points_discount > 0)
+            <div><span>{{ __('front.shop.points') }}</span><span>-¥{{ number_format((float) $order->points_discount, 2) }}</span></div>
+        @endif
+        <div><span>{{ __('front.shop.shipping') }}</span><span>¥{{ number_format((float) $order->shipping_price, 2) }}</span></div>
+        <div><span>{{ __('front.shop.payable') }}</span><strong>¥{{ number_format((float) $order->total_price, 2) }}</strong></div>
+    </div>
+    <p>{{ __('front.shop.delivery') }}: {{ $order->isPickup() ? __('front.shop.delivery_pickup') : __('front.shop.delivery_express') }}</p>
+    @if ($order->isPickup() && $order->pickupStore)
+        <p>{{ __('front.shop.pickup_store') }}: {{ \App\Support\ShopCatalog::display($order->pickupStore->name) }} · {{ \App\Support\ShopCatalog::display($order->pickupStore->city) }} {{ \App\Support\ShopCatalog::display($order->pickupStore->address) }} · {{ $order->pickupStore->phone }}</p>
+        @if ($order->pickupStore->hours)
+            <p>{{ __('front.shop.pickup_hours') }}: {{ $order->pickupStore->hours }}</p>
+        @endif
+        @if ($order->pickup_code)
+            <p>{{ __('front.shop.pickup_code') }}: {{ $order->pickup_code }}</p>
+        @endif
     @endif
-    @if ((float) $order->points_discount > 0)
-        <p>{{ __('front.shop.points') }}：-¥{{ number_format((float) $order->points_discount, 2) }}</p>
-    @endif
-    <p>{{ __('front.shop.shipping') }}：¥{{ number_format((float) $order->shipping_price, 2) }}</p>
-    <p><strong>{{ __('front.shop.payable') }}：¥{{ number_format((float) $order->total_price, 2) }}</strong></p>
     @if ($order->receiver_name)
         <p>{{ $order->receiver_name }} {{ $order->receiver_phone }}</p>
     @endif
-    @if ($order->address)
+    @if ($order->address && ! $order->isPickup())
         <p>{{ $order->address->city }} {{ $order->address->street }}</p>
     @endif
     @if ($order->invoice_type && $order->invoice_type !== 'none')
-        <p>{{ __('front.shop.invoice') }}：{{ $order->invoice_title }} {{ $order->invoice_tax_no }}</p>
+        <p>{{ __('front.shop.invoice') }}: {{ $order->invoice_title }} {{ $order->invoice_tax_no }}</p>
     @endif
     @if ($order->express_no)
-        <p>{{ __('front.shop.express') }}：{{ $order->express_company }} {{ $order->express_no }}</p>
+        <p>{{ __('front.shop.express') }}: {{ $order->express_company }} {{ $order->express_no }}</p>
     @endif
     @if ($order->relationLoaded('traces') && $order->traces->isNotEmpty())
         <h3>{{ __('front.shop.tracks') }}</h3>
@@ -61,7 +79,7 @@
             @if (in_array($order->status?->value, ['new', 'processing'], true))
                 <form method="post" action="{{ route('front.shop.order.cancel', ['number' => $order->number]) }}">
                     @csrf
-                    <button type="submit">{{ __('front.shop.cancel_order') }}</button>
+                    <button class="jf-mall-btn--text" type="submit">{{ __('front.shop.cancel_order') }}</button>
                 </form>
             @endif
             @if ($order->status?->value === 'shipped')
@@ -81,9 +99,20 @@
                         <option value="return">{{ __('front.shop.return_goods') }}</option>
                     </select>
                 </label>
-                <label>{{ __('front.shop.after_sale_reason') }}<input type="text" name="reason" required maxlength="200"></label>
+                <label>{{ __('front.shop.after_sale_reason') }}
+                    @if (($rmaReasons ?? collect())->isNotEmpty())
+                        <select name="reason" required>
+                            <option value="">{{ __('front.shop.pick_reason') }}</option>
+                            @foreach ($rmaReasons as $reason)
+                                <option value="{{ $reason->name }}">{{ \App\Support\ShopCatalog::display($reason->name) }}</option>
+                            @endforeach
+                        </select>
+                    @else
+                        <input type="text" name="reason" required maxlength="200">
+                    @endif
+                </label>
                 <label>{{ __('front.shop.notes') }}<textarea name="detail" rows="2" maxlength="400"></textarea></label>
-                <button type="submit">{{ __('front.shop.after_sale') }}</button>
+                <button class="jf-mall-btn" type="submit">{{ __('front.shop.after_sale') }}</button>
             </form>
         @endif
         @if ($order->status?->value === 'delivered')
@@ -91,7 +120,7 @@
                 <form method="post" action="{{ route('front.shop.order.review', ['number' => $order->number]) }}" class="jf-mall-form">
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $item->product_id }}">
-                    <h3>{{ __('front.shop.review') }} · {{ $item->product_name }}</h3>
+                    <h3>{{ __('front.shop.review') }} · {{ \App\Support\ShopCatalog::productName($item->product?->slug ?? '', $item->product_name) }}</h3>
                     <label>{{ __('front.shop.rating') }}
                         <select name="rating">
                             @for ($i = 5; $i >= 1; $i--)
@@ -100,7 +129,7 @@
                         </select>
                     </label>
                     <label>{{ __('front.shop.review') }}<textarea name="content" rows="2" required maxlength="400"></textarea></label>
-                    <button type="submit">{{ __('front.shop.review') }}</button>
+                    <button class="jf-mall-btn" type="submit">{{ __('front.shop.review') }}</button>
                 </form>
             @endforeach
         @endif
@@ -110,6 +139,20 @@
         <ul>
             @foreach ($order->afterSales as $sale)
                 <li>{{ $sale->number }} · {{ $sale->type }} · {{ $sale->status }} · {{ $sale->reason }}</li>
+                @if ($canAct && $sale->status === 'pending')
+                    <form method="post" action="{{ route('front.shop.order.after_sale.cancel', ['number' => $order->number, 'id' => $sale->id]) }}">
+                        @csrf
+                        <button class="jf-mall-btn--text" type="submit">{{ __('front.shop.after_sale_cancel') }}</button>
+                    </form>
+                @endif
+                @if ($canAct && $sale->type === 'return' && in_array($sale->status, ['approved', 'returning'], true))
+                    <form method="post" action="{{ route('front.shop.order.after_sale.return', ['number' => $order->number]) }}" class="jf-mall-form">
+                        @csrf
+                        <label>{{ __('front.shop.express') }}<input type="text" name="return_express_company" value="{{ $sale->return_express_company }}" required maxlength="80"></label>
+                        <label>{{ __('front.shop.return_express_no') }}<input type="text" name="return_express_no" value="{{ $sale->return_express_no }}" required maxlength="80"></label>
+                        <button class="jf-mall-btn" type="submit">{{ __('front.shop.return_sent') }}</button>
+                    </form>
+                @endif
             @endforeach
         </ul>
     @endif

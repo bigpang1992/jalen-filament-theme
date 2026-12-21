@@ -57,6 +57,11 @@ trait RegistersMetricsAssets
                     return '';
                 }
 
+                $loginAction = $panel->getLoginRouteAction();
+                if (is_string($loginAction) && request()->route()?->getActionName() === $loginAction) {
+                    return '';
+                }
+
                 $metricsSrc = self::versionedAsset('js/filament/jalen-metrics.js');
 
                 return '<script src="'.e($metricsSrc).'" data-jalen-style="metrics" data-jalen-apex="'.e($apexSrc()).'"></script>';

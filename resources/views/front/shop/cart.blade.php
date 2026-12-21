@@ -8,14 +8,27 @@
 @section('content')
 @include('front.shop.partials-flash')
 <section class="jf-container jf-mall-page">
-    <h1>{{ __('front.shop.cart') }}</h1>
+    <ol class="jf-mall-steps">
+        <li class="is-current">{{ __('front.shop.cart') }}</li>
+        <li>{{ __('front.shop.checkout') }}</li>
+        <li>{{ __('front.shop.place_order') }}</li>
+    </ol>
+    <div class="jf-mall-pagehead">
+        <h1>{{ __('front.shop.cart') }}</h1>
+    </div>
     @if ($lines->isEmpty())
-        <p>{{ __('front.shop.cart_empty') }}</p>
-        <a class="jf-mall-btn" href="{{ route('front.cms.products') }}">{{ __('front.shop.shop_now') }}</a>
+        <div class="jf-mall-empty">
+            <p>{{ __('front.shop.cart_empty') }}</p>
+            <a class="jf-mall-btn" href="{{ route('front.cms.products') }}">{{ __('front.shop.shop_now') }}</a>
+        </div>
     @else
+        <form method="post" action="{{ route('front.shop.cart.select') }}" id="jf-mall-cart-select">
+            @csrf
+        </form>
         <table class="jf-mall-table">
             <thead>
                 <tr>
+                    <th>{{ __('front.shop.select') }}</th>
                     <th>{{ __('front.shop.goods') }}</th>
                     <th>{{ __('front.shop.price') }}</th>
                     <th>{{ __('front.shop.qty') }}</th>
@@ -27,37 +40,50 @@
                     @php $product = $line['product']; @endphp
                     <tr>
                         <td>
-                            <a href="{{ route('front.cms.products.show', ['slug' => $product->slug]) }}">
-                                {{ \App\Support\ShopCatalog::productName($product->slug, $product->name) }}
-                            </a>
-                            @if ($line['specs_label'])
-                                <div>{{ $line['specs_label'] }}</div>
-                            @endif
-                            @if ($line['seckill'])
-                                <div>{{ __('front.shop.seckill') }}</div>
-                            @endif
-                            @if ($line['group_id'])
-                                <div>{{ __('front.shop.group') }}</div>
-                            @endif
+                            <input form="jf-mall-cart-select" type="checkbox" name="keys[]" value="{{ $line['key'] }}" @checked($line['selected'])>
                         </td>
-                        <td>¥{{ number_format((float) $line['price'], 2) }}</td>
                         <td>
-                            <form method="post" action="{{ route('front.shop.cart.update') }}">
+                            <div class="jf-mall-goods">
+                                <img src="{{ \App\Support\ShopPlaceholder::product($product) }}" alt="" loading="lazy" decoding="async">
+                                <div>
+                                    <a href="{{ route('front.cms.products.show', ['slug' => $product->slug]) }}">
+                                        {{ \App\Support\ShopCatalog::productName($product->slug, $product->name) }}
+                                    </a>
+                                    @if ($line['specs_label'])
+                                        <div class="jf-mall-muted">{{ \App\Support\ShopCatalog::display($line['specs_label']) }}</div>
+                                    @endif
+                                    @if ($line['seckill'])
+                                        <span class="jf-mall-tag">{{ __('front.shop.seckill') }}</span>
+                                    @endif
+                                    @if ($line['group_id'])
+                                        <span class="jf-mall-tag">{{ __('front.shop.group') }}</span>
+                                    @endif
+                                </div>
+                            </div>
+                        </td>
+                        <td class="jf-mall-price"><strong>¥{{ number_format((float) $line['price'], 2) }}</strong></td>
+                        <td>
+                            <form method="post" action="{{ route('front.shop.cart.update') }}" class="jf-mall-qty">
                                 @csrf
                                 <input type="hidden" name="key" value="{{ $line['key'] }}">
                                 <input type="number" name="qty" value="{{ $line['qty'] }}" min="0" max="99">
-                                <button type="submit">{{ __('front.shop.update') }}</button>
+                                <button class="jf-mall-btn--text" type="submit">{{ __('front.shop.update') }}</button>
                             </form>
                         </td>
-                        <td>¥{{ number_format($line['line'], 2) }}</td>
+                        <td class="jf-mall-price"><strong>¥{{ number_format($line['line'], 2) }}</strong></td>
                     </tr>
                 @endforeach
             </tbody>
         </table>
-        <p>{{ __('front.shop.subtotal') }}：¥{{ number_format($subtotal, 2) }}</p>
-        <p>{{ __('front.shop.shipping') }}：¥{{ number_format($shipping, 2) }}</p>
-        <p><strong>{{ __('front.shop.payable') }}：¥{{ number_format($subtotal + $shipping, 2) }}</strong></p>
-        <a class="jf-mall-btn" href="{{ route('front.shop.checkout') }}">{{ __('front.shop.checkout') }}</a>
+        <div class="jf-mall-summarybar">
+            <button form="jf-mall-cart-select" class="jf-mall-btn--text" type="submit">{{ __('front.shop.apply_select') }}</button>
+            <div class="jf-mall-summarybar__sum">
+                <span>{{ __('front.shop.subtotal') }}: ¥{{ number_format($subtotal, 2) }}</span>
+                <span>{{ __('front.shop.shipping') }}: ¥{{ number_format($shipping, 2) }}</span>
+                <strong>{{ __('front.shop.payable') }}: ¥{{ number_format($subtotal + $shipping, 2) }}</strong>
+                <a class="jf-mall-btn" href="{{ route('front.shop.checkout') }}">{{ __('front.shop.checkout') }}</a>
+            </div>
+        </div>
     @endif
 </section>
 @endsection

@@ -2,6 +2,7 @@
 
 namespace Jalen\FilamentTheme\Foundation\Support;
 
+use Illuminate\Database\Eloquent\Builder;
 use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 
@@ -201,10 +202,134 @@ final class AdminPermissions
     return str_starts_with($slug, 'mod.');
   }
 
+  public static function isGroupRecord(AdminPermission $permission): bool
+  {
+    return ((int) $permission->parent_id) === 0
+      || self::isModuleSlug((string) $permission->slug);
+  }
+
+  /**
+   * 列表行名称：分组用模块名；已知动作用动作名，避免和父级分组重复。
+   */
+  public static function listName(AdminPermission $permission): string
+  {
+    $slug = (string) $permission->slug;
+    $fallback = (string) $permission->name;
+
+    if (self::isGroupRecord($permission)) {
+      return self::displayName($slug, $fallback);
+    }
+
+    $parts = explode('.', $slug, 2);
+    if (count($parts) === 2) {
+      $actionLabel = self::translate('jalen-filament-theme::foundation.permission_actions.'.$parts[1], '');
+      if ($actionLabel !== '') {
+        return $actionLabel;
+      }
+    }
+
+    return self::displayName($slug, $fallback);
+  }
+
+  /**
+   * 列表「模块」筛选项：按库内顶级分组，含尚未从定义里摘掉的历史模块。
+   *
+   * @return array<string, string>
+   */
+  public static function moduleFilterOptions(): array
+  {
+    $options = [];
+
+    AdminPermission::query()
+      ->where('parent_id', 0)
+      ->orderBy('order')
+      ->orderBy('id')
+      ->get(['id', 'name', 'slug'])
+      ->each(function (AdminPermission $permission) use (&$options): void {
+        $slug = (string) $permission->slug;
+        $key = self::isModuleSlug($slug) ? substr($slug, 4) : $slug;
+        if ($key === '' || ! self::isActiveGroup($key)) {
+          return;
+        }
+
+        $options[$key] = self::displayName($slug, (string) $permission->name);
+      });
+
+    return $options;
+  }
+
+  /** @return list<string> */
+  public static function catalogModuleKeys(): array
+  {
+    $keys = [];
+
+    foreach ((array) config('jalen-foundation.site_module_catalog', []) as $key) {
+      if (is_string($key) && $key !== '') {
+        $keys[] = $key;
+      }
+    }
+
+    return array_values(array_unique($keys));
+  }
+
+  /** @return list<string> */
+  public static function inactiveModuleKeys(): array
+  {
+    return array_values(array_diff(self::catalogModuleKeys(), array_keys(self::modules())));
+  }
+
+  public static function isActiveGroup(string $group): bool
+  {
+    if (array_key_exists($group, self::BASELINE_GROUPS)) {
+      return true;
+    }
+
+    if (array_key_exists($group, self::modules())) {
+      return true;
+    }
+
+    return ! in_array($group, self::catalogModuleKeys(), true);
+  }
+
+  public static function isActiveSlug(string $slug): bool
+  {
+    if (self::isModuleSlug($slug)) {
+      return self::isActiveGroup(substr($slug, 4));
+    }
+
+    return self::isActiveGroup(self::groupKey($slug));
+  }
+
+  /**
+   * @param  Builder<AdminPermission>  $query
+   * @return Builder<AdminPermission>
+   */
+  public static function constrainActiveQuery(Builder $query): Builder
+  {
+    foreach (self::inactiveModuleKeys() as $key) {
+      $query->where('slug', '!=', self::moduleSlug($key))
+        ->where('slug', 'not like', $key.'.%');
+    }
+
+    return $query;
+  }
+
   public static function isBaselineSlug(string $slug): bool
   {
-    if (array_key_exists($slug, self::definitions())) {
+    if (array_key_exists($slug, self::definitions()) || array_key_exists($slug, self::BASELINE_DEFINITIONS)) {
       return true;
+    }
+
+    $group = self::isModuleSlug($slug) ? substr($slug, 4) : self::groupKey($slug);
+
+    if (in_array($group, self::catalogModuleKeys(), true)) {
+      if (self::isModuleSlug($slug)) {
+        return true;
+      }
+
+      $parts = explode('.', $slug, 2);
+
+      return count($parts) === 2 && in_array($parts[1], self::CRUD_ACTIONS, true);
     }
 
     if (! self::isModuleSlug($slug)) {
@@ -220,15 +345,19 @@ final class AdminPermissions
     $grouped = [];
     $groups = self::groups();
 
-    $permissions = AdminPermission::query()
-      ->where('slug', 'not like', 'mod.%')
-      ->orderBy('order')
-      ->orderBy('id')
-      ->get(['id', 'name', 'slug', 'parent_id']);
+    $permissions = self::constrainActiveQuery(
+      AdminPermission::query()
+        ->where('slug', 'not like', 'mod.%')
+        ->orderBy('order')
+        ->orderBy('id')
+    )->get(['id', 'name', 'slug', 'parent_id']);
 
     foreach ($permissions as $permission) {
       $slug = (string) $permission->slug;
       $key = self::groupKey($slug);
+      if (! self::isActiveGroup($key)) {
+        continue;
+      }
       if (! isset($grouped[$key])) {
         $grouped[$key] = [
           'label' => $groups[$key] ?? $key,

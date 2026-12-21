@@ -48,6 +48,11 @@ final class AdminMenuNavigation
     $menus = self::visibleMenus();
     $byParent = $menus->groupBy(fn (AdminMenu $menu): int => (int) $menu->parent_id);
 
+    /** @var list<array{label: string, items: list<NavigationItem>}> $groups */
+    $groups = [];
+    /** @var list<NavigationItem> $ungrouped */
+    $ungrouped = [];
+
     foreach ($byParent->get(0, collect()) as $root) {
       $children = $byParent->get((int) $root->id, collect());
 
@@ -67,7 +72,10 @@ final class AdminMenuNavigation
         }
 
         if ($items !== []) {
-          $builder->group(self::label($root), $items);
+          $groups[] = [
+            'label' => self::label($root),
+            'items' => $items,
+          ];
         }
 
         continue;
@@ -81,30 +89,34 @@ final class AdminMenuNavigation
         continue;
       }
 
-      $builder->item(self::item($root));
+      $ungrouped[] = self::item($root);
     }
 
-    return self::appendDiscoveredAppNavigation($builder);
+    return self::appendDiscoveredAppNavigation($builder, $groups, $ungrouped);
   }
 
   /**
    * 在库驱动菜单之后，追加 App\Filament 下自动发现的 Resource / Page（含徽章）。
    * 若 AdminMenu 已占用同一面板相对路径，则跳过，避免「仪表盘」等双写。
+   * NavigationBuilder::group() 同名也会另起一组，因此 App 页归入「系统」等已有分组时按标签合并。
+   *
+   * @param  list<array{label: string, items: list<NavigationItem>}>  $groups
+   * @param  list<NavigationItem>  $ungrouped
    */
-  private static function appendDiscoveredAppNavigation(NavigationBuilder $builder): NavigationBuilder
+  private static function appendDiscoveredAppNavigation(NavigationBuilder $builder, array $groups, array $ungrouped): NavigationBuilder
   {
     $panel = Filament::getCurrentOrDefaultPanel();
 
     if ($panel === null) {
-      return $builder;
+      return self::emitNavigation($builder, $groups, $ungrouped);
     }
 
     $occupied = self::occupiedPanelUris();
 
     /** @var array<string, list<NavigationItem>> $grouped */
     $grouped = [];
-    /** @var list<NavigationItem> $ungrouped */
-    $ungrouped = [];
+    /** @var list<NavigationItem> $discoveredUngrouped */
+    $discoveredUngrouped = [];
 
     foreach ($panel->getResources() as $resourceClass) {
       if (! is_subclass_of($resourceClass, Resource::class)) {
@@ -134,7 +146,7 @@ final class AdminMenuNavigation
 
       foreach ($resourceClass::getNavigationItems() as $item) {
         if ($groupKey === '') {
-          $ungrouped[] = $item;
+          $discoveredUngrouped[] = $item;
         } else {
           $grouped[$groupKey][] = $item;
         }
@@ -173,19 +185,54 @@ final class AdminMenuNavigation
 
       foreach ($pageClass::getNavigationItems() as $item) {
         if ($groupKey === '') {
-          $ungrouped[] = $item;
+          $discoveredUngrouped[] = $item;
         } else {
           $grouped[$groupKey][] = $item;
         }
       }
     }
 
+    foreach ($discoveredUngrouped as $item) {
+      $ungrouped[] = $item;
+    }
+
+    $indexByLabel = [];
+
+    foreach ($groups as $index => $group) {
+      $indexByLabel[$group['label']] = $index;
+    }
+
+    foreach ($grouped as $label => $items) {
+      if (isset($indexByLabel[$label])) {
+        $merged = array_merge($groups[$indexByLabel[$label]]['items'], $items);
+        usort($merged, fn (NavigationItem $left, NavigationItem $right): int => $left->getSort() <=> $right->getSort());
+        $groups[$indexByLabel[$label]]['items'] = $merged;
+
+        continue;
+      }
+
+      $indexByLabel[$label] = count($groups);
+      $groups[] = [
+        'label' => $label,
+        'items' => $items,
+      ];
+    }
+
+    return self::emitNavigation($builder, $groups, $ungrouped);
+  }
+
+  /**
+   * @param  list<array{label: string, items: list<NavigationItem>}>  $groups
+   * @param  list<NavigationItem>  $ungrouped
+   */
+  private static function emitNavigation(NavigationBuilder $builder, array $groups, array $ungrouped): NavigationBuilder
+  {
     foreach ($ungrouped as $item) {
       $builder->item($item);
     }
 
-    foreach ($grouped as $label => $items) {
-      $builder->group($label, $items);
+    foreach ($groups as $group) {
+      $builder->group($group['label'], $group['items']);
     }
 
     return $builder;
@@ -198,8 +245,9 @@ final class AdminMenuNavigation
    */
   private static function visibleMenus()
   {
-    return once(static fn () => AdminMenu::query()
-      ->where('show', true)
+    return once(static fn () => AdminMenus::constrainActiveModules(
+      AdminMenu::query()->where('show', true)
+    )
       ->orderBy('order')
       ->orderBy('id')
       ->get());

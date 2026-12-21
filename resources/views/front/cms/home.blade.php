@@ -12,12 +12,11 @@
     $newsRest = $articles->slice(2);
 @endphp
 
+@if ($corpUi)
 @push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($skin)
-        <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
-    @endif
+    <link rel="preload" href="{{ \App\Support\OfficialPlaceholder::hero() }}" as="image">
 @endpush
+@endif
 
 @section('content')
 @include('front.cms.partials-flash')
@@ -37,7 +36,7 @@
             <div>
                 <h2>{{ __('front.cms.about_block') }}</h2>
                 <p class="jf-corp-kicker">{{ __('front.cms.since') }}</p>
-                <img class="jf-corp-about__photo" src="{{ \App\Support\OfficialPlaceholder::about() }}" alt="">
+                <img class="jf-corp-about__photo" src="{{ \App\Support\OfficialPlaceholder::about() }}" alt="" width="640" height="420" loading="lazy" decoding="async">
             </div>
             <div>
                 <p class="jf-corp-claim">{{ $page?->t('title') ?: __('front.cms.about_claim') }}</p>
@@ -98,7 +97,7 @@
             </div>
             <div class="jf-corp-news">
                 @if ($newsFeature)
-                    <a class="jf-corp-news__feature" href="{{ route('front.cms.news.show', ['slug' => $newsFeature->slug]) }}" style="background-image: linear-gradient(180deg, rgba(20, 28, 32, 0.1), rgba(20, 28, 32, 0.55)), url('{{ \App\Support\OfficialPlaceholder::news() }}');">
+                    <a class="jf-corp-news__feature" href="{{ route('front.cms.news.show', ['slug' => $newsFeature->slug]) }}" style="background-image: linear-gradient(180deg, rgba(20, 28, 32, 0.1), rgba(20, 28, 32, 0.55)), url('{{ \App\Support\OfficialPlaceholder::articleCover($newsFeature->cover, $newsFeature->slug) }}');">
                         <time>{{ optional($newsFeature->published_at)->format('Y / m / d') }}</time>
                         <h3>{{ $newsFeature->t('title') }}</h3>
                     </a>
@@ -192,9 +191,7 @@
                     <div class="jf-site-grid">
                         @foreach ($category->products as $product)
                             <a class="jf-site-card" href="{{ route('front.cms.products.show', ['slug' => $product->slug]) }}">
-                                @if ($cover = \App\Support\CmsMedia::url($product->cover))
-                                    <img src="{{ $cover }}" alt="">
-                                @endif
+                                <img src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug, $product->slug) }}" alt="" loading="lazy" decoding="async">
                                 <h3>{{ $product->t('title') }}</h3>
                                 <p>{{ $product->t('excerpt') }}</p>
                                 <span class="jf-site-more">{{ __('front.cms.view_detail') }}</span>

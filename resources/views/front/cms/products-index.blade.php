@@ -10,13 +10,6 @@
     }
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $category?->t('title') ?: __('front.cms.products'),
@@ -40,7 +33,7 @@
     <div class="jf-site-grid">
         @forelse ($products as $product)
             <a class="jf-site-card" href="{{ route('front.cms.products.show', ['slug' => $product->slug]) }}">
-                <img src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug) }}" alt="">
+                <img src="{{ \App\Support\OfficialPlaceholder::productCover($product->cover, $product->category?->slug, $product->slug) }}" alt="" loading="lazy" decoding="async">
                 @if ($product->category)
                     <p class="jf-site-kicker">{{ $product->category->t('title') }}</p>
                 @endif

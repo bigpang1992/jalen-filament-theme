@@ -9,7 +9,6 @@ use App\Models\Cms\CmsProduct;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Schema;
 
 final class FrontSearch
 {
@@ -33,7 +32,7 @@ final class FrontSearch
         return [
             'pages' => self::match(CmsPage::query()->published(), $term, ['title', 'excerpt']),
             'articles' => self::match(CmsArticle::query()->published(), $term, ['title', 'excerpt']),
-            'products' => Schema::hasTable('cms_products')
+            'products' => TableExists::has('cms_products')
                 ? self::match(CmsProduct::query()->published(), $term, ['title', 'excerpt'])
                 : collect(),
             'cases' => self::match(CmsCase::query()->published(), $term, ['title', 'excerpt']),
@@ -55,7 +54,7 @@ final class FrontSearch
                 $outer->orWhere($field, 'like', $like);
             }
 
-            $codes = array_values(array_unique([$locale, 'zh_CN', FrontLocale::DEFAULT]));
+            $codes = array_values(array_unique([$locale, 'en', 'zh_CN', FrontLocale::DEFAULT]));
             foreach ($codes as $code) {
                 foreach ($fields as $field) {
                     $outer->orWhere('i18n->'.$code.'->'.$field, 'like', $like);

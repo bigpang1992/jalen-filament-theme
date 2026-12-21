@@ -6,13 +6,6 @@
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $case->t('title'),
@@ -27,7 +20,7 @@
         <h1>{{ $case->t('title') }}</h1>
     @endunless
     @if ($cover = \App\Support\CmsMedia::url($case->cover))
-        <img class="jf-site-cover" src="{{ $cover }}" alt="">
+        <img class="jf-site-cover" src="{{ $cover }}" alt="" fetchpriority="high" decoding="async">
     @endif
     <div class="jf-site-body">{!! $case->t('body') !!}</div>
     <p><a href="{{ route('front.cms.cases') }}">{{ __('front.cms.back_cases') }}</a></p>

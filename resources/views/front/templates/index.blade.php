@@ -16,8 +16,7 @@
 @endphp
 
 @push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
-    @if (collect($templates)->contains(fn (array $item): bool => ($item['slug'] ?? '') === 'official-corp'))
+    @if (! \App\Support\FrontSkin::usesCorpUi() && collect($templates)->contains(fn (array $item): bool => ($item['slug'] ?? '') === 'official-corp'))
         <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
     @endif
 @endpush

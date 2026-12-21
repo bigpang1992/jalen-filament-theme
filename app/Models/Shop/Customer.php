@@ -36,7 +36,14 @@ class Customer extends Model implements AuthenticatableContract
         'birthday' => 'date',
         'password' => 'hashed',
         'points' => 'integer',
+        'balance' => 'float',
     ];
+
+    /** @return HasMany<ShopWalletLog, $this> */
+    public function walletLogs(): HasMany
+    {
+        return $this->hasMany(ShopWalletLog::class, 'customer_id');
+    }
 
     protected static function booted(): void
     {
@@ -101,6 +108,12 @@ class Customer extends Model implements AuthenticatableContract
     public function pointLogs(): HasMany
     {
         return $this->hasMany(ShopPointLog::class, 'customer_id');
+    }
+
+    /** @return BelongsTo<ShopCustomerGroup, $this> */
+    public function customerGroup(): BelongsTo
+    {
+        return $this->belongsTo(ShopCustomerGroup::class, 'customer_group_id');
     }
 
     /** @return BelongsTo<Customer, $this> */

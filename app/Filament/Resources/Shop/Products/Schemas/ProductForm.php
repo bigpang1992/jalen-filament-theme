@@ -4,8 +4,11 @@ namespace App\Filament\Resources\Shop\Products\Schemas;
 
 use App\Filament\Resources\Shop\Brands\RelationManagers\ProductsRelationManager;
 use App\Models\Shop\Product;
+use App\Support\FrontSlug;
+use App\Models\Shop\ShopAttribute;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
@@ -15,7 +18,6 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Str;
 
 class ProductForm
 {
@@ -37,13 +39,11 @@ class ProductForm
                                             return;
                                         }
 
-                                        $set('slug', Str::slug($state));
+                                        $set('slug', FrontSlug::from((string) $state, 'product'));
                                     }),
 
                                 TextInput::make('slug')
                                     ->label(__('admin.fields.slug'))
-                                    ->disabled()
-                                    ->dehydrated()
                                     ->required()
                                     ->maxLength(255)
                                     ->unique(Product::class, 'slug', ignoreRecord: true),
@@ -61,7 +61,8 @@ class ProductForm
                                     ->multiple()
                                     ->maxFiles(5)
                                     ->reorderable()
-                                    ->acceptedFileTypes(['image/jpeg'])
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                    ->maxSize(2048)
                                     ->hiddenLabel(),
                             ])
                             ->collapsible(),
@@ -81,8 +82,14 @@ class ProductForm
                                     ->numeric()
                                     ->minValue(0)
                                     ->maxValue(99999999.99)
-                                    ->rules(['regex:/^\d{1,6}(\.\d{0,2})?$/'])
-                                    ->required(),
+                                    ->rules(['nullable', 'regex:/^\d{1,6}(\.\d{0,2})?$/']),
+
+                                TextInput::make('member_price')
+                                    ->label(__('admin.fields.member_price'))
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(99999999.99)
+                                    ->rules(['nullable', 'regex:/^\d{1,6}(\.\d{0,2})?$/']),
 
                                 TextInput::make('cost')
                                     ->label(__('admin.fields.cost'))
@@ -90,8 +97,8 @@ class ProductForm
                                     ->numeric()
                                     ->minValue(0)
                                     ->maxValue(99999999.99)
-                                    ->rules(['regex:/^\d{1,6}(\.\d{0,2})?$/'])
-                                    ->required(),
+                                    ->rules(['nullable', 'regex:/^\d{1,6}(\.\d{0,2})?$/'])
+                                    ->default(0),
                             ])
                             ->columns(2),
                         Section::make(__('admin.sections.inventory'))
@@ -106,7 +113,7 @@ class ProductForm
                                     ->label(__('admin.fields.barcode'))
                                     ->unique(Product::class, 'barcode', ignoreRecord: true)
                                     ->maxLength(255)
-                                    ->required(),
+                                    ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? $state : null),
 
                                 TextInput::make('qty')
                                     ->label(__('admin.fields.qty'))
@@ -126,6 +133,27 @@ class ProductForm
                                     ->required(),
                             ])
                             ->columns(2),
+
+                        Section::make(__('admin.sections.product_attributes'))
+                            ->schema([
+                                Repeater::make('productAttributes')
+                                    ->relationship()
+                                    ->schema([
+                                        Select::make('shop_attribute_id')
+                                            ->label(__('admin.fields.attribute'))
+                                            ->options(fn (): array => ShopAttribute::query()->orderBy('sort')->pluck('name', 'id')->all())
+                                            ->required()
+                                            ->searchable(),
+                                        TextInput::make('value')
+                                            ->label(__('admin.fields.value'))
+                                            ->required()
+                                            ->maxLength(160),
+                                    ])
+                                    ->columns(2)
+                                    ->defaultItems(0)
+                                    ->columnSpanFull(),
+                            ])
+                            ->collapsed(),
 
                         Section::make(__('admin.sections.group_buy'))
                             ->schema([

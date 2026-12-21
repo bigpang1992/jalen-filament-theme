@@ -1349,7 +1349,7 @@ a.fi-breadcrumbs-item-label:focus-visible {
 .jalen-quick-search.fi-ta .fi-ta-search-field .fi-input-wrp,
 .fi-ta.jalen-quick-search .fi-ta-search-field .fi-input-wrp {
     min-width: 14rem;
-    border-radius: 999px;
+    border-radius: 3px;
 }
 
 .jalen-table-inline--switch-group {

@@ -8,13 +8,15 @@ use App\Models\Cms\CmsCase;
 use App\Models\Cms\CmsPage;
 use App\Models\Cms\CmsProduct;
 use App\Models\Landing\LandingPage;
+use App\Models\Shop\Brand;
 use App\Models\Shop\Product;
+use App\Models\Shop\ShopArticle;
 use App\Support\AppModules;
 use App\Support\SiteKind;
 use App\Support\FrontLocale;
 use App\Support\FrontTemplates;
+use App\Support\TableExists;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Schema;
 
 /**
  * /sitemap.xml：每个前台页面 × 每种语言一条，附 xhtml:link hreflang 互指。
@@ -35,12 +37,12 @@ class SitemapController extends Controller
             $pages[] = ['front.templates.show', ['slug' => $template['slug']]];
         }
 
-        if (AppModules::enabled('cms') && Schema::hasTable('cms_pages')) {
+        if (AppModules::enabled('cms') && TableExists::has('cms_pages')) {
             $pages[] = ['front.cms.news', []];
             $pages[] = ['front.cms.cases', []];
             $pages[] = ['front.cms.contact', []];
             $pages[] = ['front.cms.search', []];
-            if (Schema::hasTable('cms_products')) {
+            if (TableExists::has('cms_products')) {
                 $pages[] = ['front.cms.products', []];
             }
 
@@ -59,25 +61,46 @@ class SitemapController extends Controller
                 $pages[] = ['front.cms.cases.show', ['slug' => $case->slug]];
             }
 
-            if (Schema::hasTable('cms_products')) {
+            if (TableExists::has('cms_products')) {
                 foreach (CmsProduct::query()->published()->get(['slug']) as $product) {
                     $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
                 }
             }
         }
 
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop') && Schema::hasTable('products')) {
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop') && TableExists::has('products')) {
             $pages[] = ['front.cms.products', []];
             $pages[] = ['front.cms.search', []];
             $pages[] = ['front.shop.cart', []];
             $pages[] = ['front.shop.orders', []];
             $pages[] = ['front.shop.help', []];
+            $pages[] = ['front.shop.seckills', []];
+            $pages[] = ['front.shop.coupon_center', []];
+            $pages[] = ['front.cms.news', []];
+            $pages[] = ['front.shop.groups', []];
+            $pages[] = ['front.shop.login', []];
+            $pages[] = ['front.shop.register', []];
+            $pages[] = ['front.shop.brands', []];
+            if (TableExists::has('brands')) {
+                foreach (Brand::query()->where('is_visible', true)->get(['slug']) as $brand) {
+                    $pages[] = ['front.shop.brand', ['slug' => $brand->slug]];
+                }
+            }
+            if (TableExists::has('shop_articles')) {
+                foreach (ShopArticle::query()->visible()->get(['slug', 'kind']) as $article) {
+                    $pages[] = match ($article->kind) {
+                        'help' => ['front.shop.help.show', ['slug' => $article->slug]],
+                        'page' => ['front.cms.page', ['slug' => $article->slug]],
+                        default => ['front.cms.news.show', ['slug' => $article->slug]],
+                    };
+                }
+            }
             foreach (Product::query()->where('is_visible', true)->get(['slug']) as $product) {
                 $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
             }
         }
 
-        if (AppModules::enabled('landing') && Schema::hasTable('landing_pages')) {
+        if (AppModules::enabled('landing') && TableExists::has('landing_pages')) {
             foreach (LandingPage::query()->published()->get(['slug']) as $landing) {
                 $pages[] = ['front.landing.show', ['slug' => $landing->slug]];
             }
@@ -88,7 +111,7 @@ class SitemapController extends Controller
         foreach ($pages as [$name, $params]) {
             $alternates = [];
 
-            foreach (FrontLocale::codes() as $code) {
+            foreach (FrontLocale::publicCodes() as $code) {
                 $alternates[FrontLocale::htmlLang($code)] = route($name, [...$params, 'locale' => $code]);
             }
 

@@ -12,7 +12,7 @@ final class ShopCart
     private const KEY = 'shop_cart';
 
     /**
-     * @return array<string, array{product_id: int, sku_id: int|null, qty: int, seckill_id: int|null, group_id: int|null}>
+     * @return array<string, array{product_id: int, sku_id: int|null, qty: int, seckill_id: int|null, group_id: int|null, selected: bool}>
      */
     public static function raw(): array
     {
@@ -33,6 +33,7 @@ final class ShopCart
                         'qty' => $qty,
                         'seckill_id' => null,
                         'group_id' => null,
+                        'selected' => true,
                     ];
                 }
                 continue;
@@ -51,6 +52,7 @@ final class ShopCart
                 'qty' => $qty,
                 'seckill_id' => isset($row['seckill_id']) ? (int) $row['seckill_id'] : null,
                 'group_id' => isset($row['group_id']) ? (int) $row['group_id'] : null,
+                'selected' => array_key_exists('selected', $row) ? (bool) $row['selected'] : true,
             ];
         }
 
@@ -79,8 +81,27 @@ final class ShopCart
             'qty' => min($next, $limit),
             'seckill_id' => $seckill?->id,
             'group_id' => $groupId,
+            'selected' => true,
         ];
         session([self::KEY => $cart]);
+    }
+
+    /**
+     * @param  list<string>  $keys
+     */
+    public static function select(array $keys): void
+    {
+        $wanted = array_fill_keys($keys, true);
+        $cart = self::raw();
+        foreach ($cart as $key => $row) {
+            $cart[$key]['selected'] = isset($wanted[$key]);
+        }
+        session([self::KEY => $cart]);
+    }
+
+    public static function selectOnly(string $key): void
+    {
+        self::select([$key]);
     }
 
     public static function update(string $key, int $qty): void
@@ -115,7 +136,7 @@ final class ShopCart
     /**
      * @return Collection<int, array<string, mixed>>
      */
-    public static function lines(): Collection
+    public static function lines(bool $selectedOnly = false): Collection
     {
         $cart = self::raw();
         if ($cart === []) {
@@ -131,6 +152,9 @@ final class ShopCart
 
         $lines = collect();
         foreach ($cart as $key => $row) {
+            if ($selectedOnly && empty($row['selected'])) {
+                continue;
+            }
             $product = $products->get($row['product_id']);
             if (! $product) {
                 continue;
@@ -162,20 +186,34 @@ final class ShopCart
                 'price' => $price,
                 'line' => round($price * $qty, 2),
                 'specs_label' => $sku?->specs_label,
+                'selected' => (bool) $row['selected'],
             ]);
         }
 
         return $lines;
     }
 
-    public static function subtotal(): float
+    public static function subtotal(bool $selectedOnly = false): float
     {
-        return round((float) self::lines()->sum('line'), 2);
+        return round((float) self::lines($selectedOnly)->sum('line'), 2);
     }
 
-    public static function shipping(?float $subtotal = null): float
+    public static function shipping(?float $subtotal = null, bool $selectedOnly = false): float
     {
-        return ShopFreight::fee($subtotal ?? self::subtotal());
+        return ShopFreight::fee($subtotal ?? self::subtotal($selectedOnly));
+    }
+
+    public static function removeSelected(): void
+    {
+        $cart = self::raw();
+        foreach ($cart as $key => $row) {
+            if (! empty($row['selected'])) {
+                unset($cart[$key]);
+            }
+        }
+        session([self::KEY => $cart]);
+        session()->forget('shop_coupon');
+        session()->forget('shop_points');
     }
 
     public static function lineKey(int $productId, ?int $skuId, ?int $seckillId, ?int $groupId): string
@@ -203,10 +241,15 @@ final class ShopCart
         if ($group && $product->group_enabled && $product->group_price) {
             return (float) $product->group_price;
         }
-        if ($sku) {
-            return (float) $sku->price;
+        $base = $sku ? (float) $sku->price : (float) $product->price;
+        if (ShopMember::check() && $product->member_price !== null && (float) $product->member_price > 0) {
+            $base = min($base, (float) $product->member_price);
+        }
+        $rate = ShopMember::groupPayRate();
+        if ($rate < 1) {
+            $base = round($base * $rate, 2);
         }
 
-        return (float) $product->price;
+        return $base;
     }
 }

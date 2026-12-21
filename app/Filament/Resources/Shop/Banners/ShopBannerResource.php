@@ -8,16 +8,21 @@ use App\Filament\Resources\Shop\Banners\Pages\EditShopBanner;
 use App\Filament\Resources\Shop\Banners\Pages\ListShopBanners;
 use App\Models\Shop\ShopBanner;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
+use Jalen\FilamentTheme\ImageUpload;
+use Jalen\FilamentTheme\Support\AdminUpload;
 
 class ShopBannerResource extends Resource
 {
@@ -44,7 +49,18 @@ class ShopBannerResource extends Resource
     {
         return $schema->components([
             TextInput::make('title')->label(__('admin.fields.title'))->required()->maxLength(80),
-            TextInput::make('image')->label(__('admin.fields.image'))->maxLength(255),
+            Hidden::make('current_image')->dehydrated(false),
+            AdminUpload::applyImageLimits(
+                ImageUpload::style(
+                    FileUpload::make('image')
+                        ->label(__('admin.fields.image'))
+                        ->disk('public')
+                        ->directory('shop/banners')
+                        ->nullable(),
+                    ImageUpload::VARIANT_COVER
+                ),
+                2048
+            ),
             TextInput::make('url')->label(__('admin.fields.url'))->maxLength(255),
             TextInput::make('sort')->label(__('admin.fields.sort'))->numeric()->default(0),
             Toggle::make('is_visible')->label(__('admin.fields.is_visible'))->default(true),
@@ -55,6 +71,7 @@ class ShopBannerResource extends Resource
     {
         return $table
             ->columns([
+                ImageColumn::make('image')->label(__('admin.fields.image'))->getStateUsing(fn (ShopBanner $record): string => $record->imageUrl()),
                 TextColumn::make('title')->label(__('admin.fields.title')),
                 TextColumn::make('url')->label(__('admin.fields.url')),
                 TextColumn::make('sort')->label(__('admin.fields.sort')),

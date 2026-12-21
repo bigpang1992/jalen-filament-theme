@@ -12,9 +12,15 @@ class EditShopAfterSale extends EditRecord
 
     protected function afterSave(): void
     {
-        $record = $this->record;
-        if ($record->status === 'approved' && $record->order) {
-            ShopCheckout::cancel($record->order, '售后已通过');
+        $record = $this->record->fresh(['order']);
+        if (! $record->order) {
+            return;
+        }
+        if ($record->status === 'approved' && $record->type === 'refund') {
+            ShopCheckout::settleAfterSale($record);
+        }
+        if ($record->status === 'completed') {
+            ShopCheckout::settleAfterSale($record);
         }
     }
 }

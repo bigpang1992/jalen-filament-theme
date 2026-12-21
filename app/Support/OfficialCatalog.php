@@ -7,6 +7,24 @@ namespace App\Support;
  */
 final class OfficialCatalog
 {
+    /**
+     * @param  array<string, list<mixed>>  $rows
+     * @param  list<mixed>  $fallback
+     * @return list<mixed>
+     */
+    private static function localeRows(array $rows, array $fallback, ?string $locale): array
+    {
+        $locale = FrontLocale::normalize($locale ?? app()->getLocale());
+        if (isset($rows[$locale])) {
+            return $rows[$locale];
+        }
+        if ($locale === 'zh_CN') {
+            return $fallback;
+        }
+
+        return $rows['en'] ?? $fallback;
+    }
+
     public const SITE_NAME = '东华金龙';
 
     public const SITE_NAME_EN = 'Donghua Jinlong';
@@ -37,6 +55,15 @@ final class OfficialCatalog
             '石家莊東華金龍化工有限公司',
             '石家荘東華金龍化工有限公司',
             'Shijiazhuang Donghua Jinlong Chemical Co., Ltd.',
+            'Jalen优选',
+            'Jalen Select',
+            'Jalen優選',
+            'Jalenセレクト',
+            'Jalen日用',
+            'Jalen Home',
+            '金桥优选',
+            'Jinqiao Select',
+            '金橋優選',
         ];
         if ($stored !== '' && ! in_array($stored, $known, true)) {
             return $stored;
@@ -75,6 +102,51 @@ final class OfficialCatalog
             ['value' => '11 万吨', 'label' => '年产量'],
             ['value' => '2 万吨', 'label' => '精制品'],
         ];
+    }
+
+    /**
+     * @param  list<array{value?: string, label?: string}>  $stats
+     * @return list<array{value: string, label: string}>
+     */
+    public static function localizedStats(array $stats, ?string $locale = null): array
+    {
+        $locale = FrontLocale::normalize($locale ?? app()->getLocale());
+        $labels = [
+            '年创立' => ['zh_TW' => '年創立', 'en' => 'Founded', 'es' => 'Fundación', 'fr' => 'Création', 'de' => 'Gegründet', 'ja' => '創業年'],
+            '项专利' => ['zh_TW' => '項專利', 'en' => 'Patents', 'es' => 'Patentes', 'fr' => 'Brevets', 'de' => 'Patente', 'ja' => '特許'],
+            '人' => ['zh_TW' => '人', 'en' => 'People', 'es' => 'Personas', 'fr' => 'Personnes', 'de' => 'Mitarbeitende', 'ja' => '人'],
+            '年产量' => ['zh_TW' => '年產量', 'en' => 'Annual output', 'es' => 'Producción anual', 'fr' => 'Production annuelle', 'de' => 'Jahresmenge', 'ja' => '年産量'],
+            '精制品' => ['zh_TW' => '精製品', 'en' => 'Refined grades', 'es' => 'Grados refinados', 'fr' => 'Grades raffinés', 'de' => 'Raffinierte Qualitäten', 'ja' => '精製品'],
+            '可到访' => ['zh_TW' => '可到訪', 'en' => 'Can visit', 'es' => 'Visitables', 'fr' => 'Visitables', 'de' => 'Besuchbar', 'ja' => '来店可'],
+            '公开' => ['zh_TW' => '公開', 'en' => 'Public', 'es' => 'Público', 'fr' => 'Public', 'de' => 'Öffentlich', 'ja' => '公開'],
+            '工作日回' => ['zh_TW' => '工作日回', 'en' => 'Weekday reply', 'es' => 'Respuesta laborable', 'fr' => 'Réponse en semaine', 'de' => 'Werktags', 'ja' => '平日返信'],
+        ];
+        $values = [
+            '11 万吨' => ['zh_TW' => '11 萬噸', 'en' => '110,000 t', 'es' => '110.000 t', 'fr' => '110 000 t', 'de' => '110.000 t', 'ja' => '11万トン'],
+            '2 万吨' => ['zh_TW' => '2 萬噸', 'en' => '20,000 t', 'es' => '20.000 t', 'fr' => '20 000 t', 'de' => '20.000 t', 'ja' => '2万トン'],
+            '直营店' => ['zh_TW' => '直營店', 'en' => 'Shops', 'es' => 'Tiendas', 'fr' => 'Boutiques', 'de' => 'Läden', 'ja' => '直営店'],
+            '工艺说明' => ['zh_TW' => '工藝說明', 'en' => 'Craft notes', 'es' => 'Oficio', 'fr' => 'Métier', 'de' => 'Handwerk', 'ja' => '工芸説明'],
+            '合作来信' => ['zh_TW' => '合作來信', 'en' => 'Partner mail', 'es' => 'Correo socio', 'fr' => 'Mail partenaire', 'de' => 'Partnerpost', 'ja' => '協業メール'],
+        ];
+
+        $out = [];
+        foreach ($stats as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $value = trim((string) ($row['value'] ?? ''));
+            $label = trim((string) ($row['label'] ?? ''));
+            if ($locale !== 'zh_CN') {
+                $value = $values[$value][$locale] ?? $values[$value]['en'] ?? $value;
+                $label = $labels[$label][$locale] ?? $labels[$label]['en'] ?? $label;
+            }
+            if ($value === '' && $label === '') {
+                continue;
+            }
+            $out[] = ['value' => $value, 'label' => $label];
+        }
+
+        return $out;
     }
 
     /**
@@ -288,7 +360,7 @@ final class OfficialCatalog
             ['GMP 对照', '规格沟通', '可按用途对照常见药典与食品标准。'],
         ];
 
-        $picked = $rows[$locale] ?? $fallback;
+        $picked = self::localeRows($rows, $fallback, $locale);
         $out = [];
         foreach ($picked as [$code, $title, $note]) {
             $out[] = ['code' => $code, 'title' => $title, 'note' => $note];
@@ -363,7 +435,7 @@ final class OfficialCatalog
             ['2022', '推进智慧工厂，把关键工序纳入可追溯管理。'],
         ];
 
-        $picked = $rows[$locale] ?? $fallback;
+        $picked = self::localeRows($rows, $fallback, $locale);
         $out = [];
         foreach ($picked as [$year, $text]) {
             $out[] = ['year' => $year, 'text' => $text];
@@ -424,7 +496,7 @@ final class OfficialCatalog
             ['客户协调', '销售支持', '全职', '接待咨询、索样与资料沟通。'],
         ];
 
-        $picked = $rows[$locale] ?? $fallback;
+        $picked = self::localeRows($rows, $fallback, $locale);
         $out = [];
         foreach ($picked as [$title, $dept, $type, $note]) {
             $out[] = ['title' => $title, 'dept' => $dept, 'type' => $type, 'note' => $note];

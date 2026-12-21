@@ -9,13 +9,20 @@
 @section('content')
 @include('front.shop.partials-flash')
 <section class="jf-container jf-mall-page">
-    <h1>{{ __('front.shop.group') }} {{ $group->number }}</h1>
+    <div class="jf-mall-pagehead">
+        <h1>{{ __('front.shop.group') }} {{ $group->number }}</h1>
+    </div>
     @if ($product)
-        <p>{{ \App\Support\ShopCatalog::productName($product->slug, $product->name) }}</p>
-        <p class="jf-mall-price"><strong>¥{{ number_format((float) $group->price, 2) }}</strong></p>
+        <div class="jf-mall-goods">
+            <img src="{{ \App\Support\ShopPlaceholder::product($product) }}" alt="" fetchpriority="high" decoding="async">
+            <div>
+                <p>{{ \App\Support\ShopCatalog::productName($product->slug, $product->name) }}</p>
+                <p class="jf-mall-price"><strong>¥{{ number_format((float) $group->price, 2) }}</strong></p>
+            </div>
+        </div>
     @endif
-    <p>{{ __('front.shop.group_progress') }}：{{ $group->members->count() }}/{{ $group->need_size }}</p>
-    <p>{{ __('front.shop.status') }}：{{ $group->status }}</p>
+    <p>{{ __('front.shop.group_progress') }}: {{ $group->members->count() }}/{{ $group->need_size }}</p>
+    <p>{{ __('front.shop.status') }}: {{ $group->status }}</p>
     @if ($group->isOpen() && $product)
         <form method="post" action="{{ route('front.shop.cart.add') }}" class="jf-mall-buy">
             @csrf

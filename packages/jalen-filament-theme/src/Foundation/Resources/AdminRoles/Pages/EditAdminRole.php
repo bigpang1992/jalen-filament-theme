@@ -3,7 +3,10 @@
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages;
 
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
+use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
+use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
+use Jalen\FilamentTheme\Foundation\Support\AdminMenus;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
@@ -23,6 +26,16 @@ class EditAdminRole extends EditRecord
      * @var array<int, int>
      */
     protected array $menuIds = [];
+
+    /**
+     * @var array<int, int>
+     */
+    protected array $preservedPermissionIds = [];
+
+    /**
+     * @var array<int, int>
+     */
+    protected array $preservedMenuIds = [];
 
     protected function getHeaderActions(): array
     {
@@ -62,6 +75,7 @@ class EditAdminRole extends EditRecord
     {
         $this->permissionIds = CreateAdminRole::flattenPermissionGroups($data['permission_groups'] ?? []);
         $this->menuIds = array_map('intval', $data['menu_ids'] ?? []);
+        $this->preserveInactiveAssignments();
 
         unset($data['permission_groups'], $data['menu_ids']);
 
@@ -74,7 +88,38 @@ class EditAdminRole extends EditRecord
             return;
         }
 
-        $this->record->permissions()->sync($this->permissionIds);
-        $this->record->menus()->sync($this->menuIds);
+        $this->record->permissions()->sync(array_values(array_unique(array_merge(
+            $this->permissionIds,
+            $this->preservedPermissionIds,
+        ))));
+        $this->record->menus()->sync(array_values(array_unique(array_merge(
+            $this->menuIds,
+            $this->preservedMenuIds,
+        ))));
+    }
+
+    private function preserveInactiveAssignments(): void
+    {
+        $activePermissionIds = AdminPermissions::constrainActiveQuery(AdminPermission::query())
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+        $activeMenuIds = AdminMenus::constrainActiveModules(AdminMenu::query())
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
+            ->all();
+
+        $this->preservedPermissionIds = $this->record->permissions()
+            ->pluck('admin_permissions.id')
+            ->map(fn ($id): int => (int) $id)
+            ->reject(fn (int $id): bool => in_array($id, $activePermissionIds, true))
+            ->values()
+            ->all();
+        $this->preservedMenuIds = $this->record->menus()
+            ->pluck('admin_menu.id')
+            ->map(fn ($id): int => (int) $id)
+            ->reject(fn (int $id): bool => in_array($id, $activeMenuIds, true))
+            ->values()
+            ->all();
     }
 }

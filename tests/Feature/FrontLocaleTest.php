@@ -80,6 +80,44 @@ class FrontLocaleTest extends TestCase
         $this->get('/en')->assertOk()->assertSee('Donghua Jinlong')->assertDontSee('Shijiazhuang Donghua Jinlong Chemical');
     }
 
+    public function test_english_official_pages_do_not_mix_chinese_copy(): void
+    {
+        SiteRuntime::setKind(SiteKind::OFFICIAL);
+        Once::flush();
+
+        $pages = [
+            '/en',
+            '/en/about',
+            '/en/products',
+            '/en/products/glycine-industrial',
+            '/en/news',
+            '/en/news/eia-notice',
+            '/en/contact',
+            '/en/search?q=glycine',
+            '/en/templates',
+            '/en/templates/official-corp',
+            '/en/templates/official-brand',
+            '/en/pages/careers',
+            '/en/pages/sustainability',
+            '/en/cases',
+        ];
+
+        foreach ($pages as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $this->assertStringNotContainsString('front.nav.', $html);
+            foreach (['首页', '关于我们', '产品中心', '新闻中心', '联系我们', '加入我们', '年创立', '项专利', '工业用氨基乙酸', '日常织物', '先遵循本仓', '预览样例', '基于', '专业的甘氨酸研发生产地', 'Jalen优选'] as $chinese) {
+                $this->assertStringNotContainsString($chinese, $html, $path.' still shows '.$chinese);
+            }
+        }
+
+        $this->get('/es')->assertOk()->assertDontSee('front.nav.home', false);
+        $this->get('/ja')->assertOk()->assertDontSee('front.nav.home', false)->assertSee('ホーム');
+
+        $missing = $this->get('/en/this-page-does-not-exist')->assertNotFound()->getContent();
+        $this->assertStringNotContainsString('页面不存在', $missing);
+        $this->assertStringContainsString('Page not found', $missing);
+    }
+
     public function test_missing_content_translation_falls_back_without_500(): void
     {
         SiteRuntime::setKind(SiteKind::OFFICIAL);
@@ -102,5 +140,41 @@ class FrontLocaleTest extends TestCase
         $this->get('/ja')->assertOk()->assertSee('要件を残してください。デモを手配します');
         $this->get('/ja/lp/event')->assertOk()->assertSee('次回の席を押さえる')->assertSee('css/front-site.css', false);
         $this->get('/es/lp/trial')->assertOk()->assertSee('Deja tu necesidad y agendamos una demo');
+
+        foreach (['/en', '/en/lp/trial', '/en/lp/event', '/en/lp/visit'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            foreach (['试用窗口', '客户怎么说', '留下联系方式', '林夏', '澄观团队'] as $chinese) {
+                $this->assertStringNotContainsString($chinese, $html, $path.' still shows '.$chinese);
+            }
+        }
+    }
+
+    public function test_disabled_i18n_does_not_serve_english_prefix(): void
+    {
+        SiteRuntime::setFrontLocales(false, 'zh_CN', FrontLocale::codes());
+        Once::flush();
+
+        $this->get('/en')->assertRedirect('/zh_CN');
+        $this->withHeader('Accept-Language', 'en')->get('/')->assertRedirect('/zh_CN');
+
+        $html = $this->get('/zh_CN')->assertOk()->getContent();
+        $this->assertStringNotContainsString('data-jf-locale', $html);
+        $this->assertStringNotContainsString('hreflang="en"', $html);
+        $this->get('/zh_CN')->assertSee('首页');
+    }
+
+    public function test_switcher_lists_only_enabled_locales(): void
+    {
+        SiteRuntime::setFrontLocales(true, 'zh_CN', ['zh_CN', 'en']);
+        Once::flush();
+
+        $html = $this->get('/zh_CN')->assertOk()->getContent();
+        $this->assertStringContainsString('English', $html);
+        $this->assertStringContainsString('简体中文', $html);
+        $this->assertStringNotContainsString('日本語', $html);
+        $this->assertStringNotContainsString('hreflang="ja"', $html);
+
+        $this->get('/ja')->assertRedirect('/zh_CN');
+        $this->get('/en')->assertOk()->assertSee('Home');
     }
 }

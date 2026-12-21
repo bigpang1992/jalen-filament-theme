@@ -125,7 +125,7 @@ return array (
       array (
         0 => 
         array (
-          'value' => '1 行',
+          'value' => '1 line',
           'label' => 'Install command',
         ),
         1 => 
@@ -204,7 +204,7 @@ return array (
         ),
         1 => 
         array (
-          'value' => '5 分钟',
+          'value' => '5 min',
           'label' => 'Create a workspace',
         ),
         2 => 
@@ -268,12 +268,12 @@ return array (
       array (
         0 => 
         array (
-          'value' => '14 天',
+          'value' => '14 days',
           'label' => 'Free trial',
         ),
         1 => 
         array (
-          'value' => '3 分钟',
+          'value' => '3 min',
           'label' => 'Invite teammates',
         ),
         2 => 
@@ -419,7 +419,7 @@ return array (
       array (
         0 => 
         array (
-          'value' => '12 年',
+          'value' => '12 yrs',
           'label' => 'Years open',
         ),
         1 => 
@@ -429,7 +429,7 @@ return array (
         ),
         2 => 
         array (
-          'value' => '地铁 5 分',
+          'value' => '5 min metro',
           'label' => 'Walk from metro',
         ),
       ),
@@ -497,7 +497,7 @@ return array (
         ),
         2 => 
         array (
-          'value' => '预约优先',
+          'value' => 'Book first',
           'label' => 'Weekends',
         ),
       ),
@@ -556,17 +556,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '提前 1 天',
+          'value' => '1 day ahead',
           'label' => 'Book ahead',
         ),
         1 => 
         array (
-          'value' => '60–90 分',
+          'value' => '60–90 min',
           'label' => 'Typical length',
         ),
         2 => 
         array (
-          'value' => '私密舱',
+          'value' => 'Private suite',
           'label' => 'Care space',
         ),
       ),
@@ -630,17 +630,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '12 周',
+          'value' => '12 weeks',
           'label' => 'Standard term',
         ),
         1 => 
         array (
-          'value' => '小班',
+          'value' => 'Small class',
           'label' => 'Class size',
         ),
         2 => 
         array (
-          'value' => '作品集',
+          'value' => 'Portfolio',
           'label' => 'Graduation output',
         ),
       ),
@@ -704,17 +704,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '工作日',
+          'value' => 'Weekdays',
           'label' => 'Regular clinics',
         ),
         1 => 
         array (
-          'value' => '提前预约',
+          'value' => 'Book ahead',
           'label' => 'Recommendation',
         ),
         2 => 
         array (
-          'value' => '无夸大宣传',
+          'value' => 'No hype',
           'label' => 'Content principle',
         ),
       ),
@@ -778,12 +778,12 @@ return array (
         ),
         1 => 
         array (
-          'value' => '同城',
+          'value' => 'Same city',
           'label' => 'Service area',
         ),
         2 => 
         array (
-          'value' => '专人',
+          'value' => 'Staffed',
           'label' => 'Accompanied tours',
         ),
       ),
@@ -849,17 +849,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '初咨预约',
+          'value' => 'First consult',
           'label' => 'First talk',
         ),
         1 => 
         array (
-          'value' => '书面确认',
+          'value' => 'Written OK',
           'label' => 'Scope in writing',
         ),
         2 => 
         array (
-          'value' => '阶段汇报',
+          'value' => 'Stage reports',
           'label' => 'Visible progress',
         ),
       ),
@@ -923,12 +923,12 @@ return array (
         ),
         1 => 
         array (
-          'value' => '8 年',
+          'value' => '8 yrs',
           'label' => 'Experience',
         ),
         2 => 
         array (
-          'value' => '远程友好',
+          'value' => 'Remote OK',
           'label' => 'Collaboration',
         ),
       ),
@@ -986,17 +986,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '长文',
+          'value' => 'Longform',
           'label' => 'Main form',
         ),
         1 => 
         array (
-          'value' => '季度',
+          'value' => 'Quarterly',
           'label' => 'Cadence',
         ),
         2 => 
         array (
-          'value' => '约稿开放',
+          'value' => 'Open pitches',
           'label' => 'Collaboration',
         ),
       ),
@@ -1062,17 +1062,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '2–6 周',
+          'value' => '2–6 weeks',
           'label' => 'Typical span',
         ),
         1 => 
         array (
-          'value' => '书面范围',
+          'value' => 'Written scope',
           'label' => 'Before kickoff',
         ),
         2 => 
         array (
-          'value' => '远程 / 到场',
+          'value' => 'Remote / on-site',
           'label' => 'Optional',
         ),
       ),
@@ -1136,17 +1136,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '自有工厂',
+          'value' => 'Own factory',
           'label' => 'Quality control',
         ),
         1 => 
         array (
-          'value' => '7 天',
+          'value' => '7 days',
           'label' => 'Easy returns',
         ),
         2 => 
         array (
-          'value' => '外链下单',
+          'value' => 'Off-site order',
           'label' => 'Checkout',
         ),
       ),
@@ -1205,7 +1205,7 @@ return array (
       array (
         0 => 
         array (
-          'value' => '1 天',
+          'value' => '1 day',
           'label' => 'Duration',
         ),
         1 => 
@@ -1215,7 +1215,7 @@ return array (
         ),
         2 => 
         array (
-          'value' => '早鸟',
+          'value' => 'Early bird',
           'label' => 'Early bird',
         ),
       ),
@@ -1273,17 +1273,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '公开报告',
+          'value' => 'Public reports',
           'label' => 'Annual',
         ),
         1 => 
         array (
-          'value' => '多地',
+          'value' => 'Multi-site',
           'label' => 'Local work',
         ),
         2 => 
         array (
-          'value' => '可小额',
+          'value' => 'Small gifts OK',
           'label' => 'Entry bar',
         ),
       ),
@@ -1349,17 +1349,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '同城',
+          'value' => 'Same city',
           'label' => 'Service area',
         ),
         1 => 
         array (
-          'value' => '当日',
+          'value' => 'Same day',
           'label' => 'Slots',
         ),
         2 => 
         array (
-          'value' => '回访',
+          'value' => 'Follow-up',
           'label' => 'Aftercare',
         ),
       ),
@@ -1417,17 +1417,17 @@ return array (
       array (
         0 => 
         array (
-          'value' => '含早',
+          'value' => 'Breakfast',
           'label' => 'Optional',
         ),
         1 => 
         array (
-          'value' => '停车',
+          'value' => 'Parking',
           'label' => 'On-site',
         ),
         2 => 
         array (
-          'value' => '延迟退房',
+          'value' => 'Late checkout',
           'label' => 'If available',
         ),
       ),

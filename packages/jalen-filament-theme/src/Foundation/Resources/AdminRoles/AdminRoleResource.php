@@ -10,6 +10,7 @@ use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages\EditAdminRole;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages\ListAdminRoles;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
+use Jalen\FilamentTheme\Foundation\Support\AdminMenus;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -122,10 +123,10 @@ class AdminRoleResource extends Resource
     public static function menuOptions(): array
     {
         $options = [];
-        $roots = AdminMenu::query()
+        $roots = AdminMenus::constrainActiveModules(AdminMenu::query())
             ->where('parent_id', 0)
             ->orderBy('order')
-            ->with(['children' => fn ($q) => $q->orderBy('order')])
+            ->with(['children' => fn ($q) => AdminMenus::constrainActiveModules($q)->orderBy('order')])
             ->get();
 
         foreach ($roots as $root) {

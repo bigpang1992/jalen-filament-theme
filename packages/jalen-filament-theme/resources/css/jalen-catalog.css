@@ -53,7 +53,7 @@
 .jalen-ui-textarea,
 .jalen-ui-select {
     border: 1px solid var(--jalen-line);
-    border-radius: var(--jalen-radius-ctl);
+    border-radius: 2px;
     background: color-mix(in oklab, var(--jalen-chalk) 55%, white);
     color: var(--jalen-graphite);
     font-size: 0.85rem;
@@ -1058,7 +1058,7 @@
     align-items: center;
     gap: 0.45rem;
     padding: 0.5rem 0.7rem;
-    border-radius: var(--jalen-radius-ctl);
+    border-radius: 2px;
     border: 1px solid var(--jalen-line);
     color: var(--jalen-muted);
     font-size: 0.82rem;

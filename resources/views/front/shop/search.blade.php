@@ -7,11 +7,17 @@
 
 @section('content')
 <section class="jf-container jf-mall-page">
-    <h1>{{ __('front.cms.search') }}</h1>
+    <div class="jf-mall-pagehead">
+        <h1>{{ __('front.cms.search') }}</h1>
+    </div>
     @if ($term === '')
-        <p>{{ __('front.cms.search_empty_query') }}</p>
+        <div class="jf-mall-empty">
+            <p>{{ __('front.cms.search_empty_query') }}</p>
+        </div>
     @elseif ($products instanceof \Illuminate\Contracts\Pagination\Paginator && $products->isEmpty())
-        <p>{{ __('front.cms.search_none') }}</p>
+        <div class="jf-mall-empty">
+            <p>{{ __('front.cms.search_none') }}</p>
+        </div>
     @else
         <div class="jf-mall-grid">
             @foreach ($products as $product)

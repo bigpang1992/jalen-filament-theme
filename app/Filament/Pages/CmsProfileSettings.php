@@ -63,14 +63,14 @@ class CmsProfileSettings extends Page
     {
         $profile = CmsProfile::current();
 
-        $this->form->fill([
+        $this->form->fill(FrontI18nForm::unpackFill([
             'address' => $profile->address,
             'hours' => $profile->hours,
             'wechat' => $profile->wechat,
             'about_lead' => $profile->about_lead,
             'stats_text' => self::statsToText($profile->stats),
             'i18n' => $profile->i18n,
-        ]);
+        ], FrontI18nForm::profileSpec()));
     }
 
     public function form(Schema $schema): Schema
@@ -84,10 +84,10 @@ class CmsProfileSettings extends Page
                         TextInput::make('address')->label(__('admin.cms.address'))->maxLength(255),
                         TextInput::make('hours')->label(__('admin.cms.hours'))->maxLength(120),
                         TextInput::make('wechat')->label(__('admin.cms.wechat'))->maxLength(80),
-                        Textarea::make('about_lead')->label(__('admin.cms.about_lead'))->rows(3)->columnSpanFull(),
-                        Textarea::make('stats_text')->label(__('admin.cms.stats'))->helperText(__('admin.cms.stats_help'))->rows(5)->columnSpanFull(),
+                        Textarea::make('about_lead')->label(__('admin.cms.about_lead'))->rows(6)->columnSpanFull(),
+                        Textarea::make('stats_text')->label(__('admin.cms.stats'))->helperText(__('admin.cms.stats_help'))->rows(8)->columnSpanFull(),
                     ]),
-                FrontI18nForm::jsonSection(),
+                FrontI18nForm::section(FrontI18nForm::profileSpec()),
             ])
             ->statePath('data');
     }
@@ -97,7 +97,11 @@ class CmsProfileSettings extends Page
         $user = FoundationConfig::authUser();
         abort_unless($user instanceof AdminUser && $user->hasPermission('cms.update'), 403);
 
-        $data = $this->form->getState();
+        $data = FrontI18nForm::packSave(
+            $this->form->getState(),
+            FrontI18nForm::profileSpec(),
+            CmsProfile::current()->i18n,
+        );
         $profile = CmsProfile::query()->first() ?? new CmsProfile();
         $statsText = (string) ($data['stats_text'] ?? '');
         unset($data['stats_text']);

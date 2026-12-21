@@ -80,4 +80,17 @@ final class ShopCouponBook
 
         return true;
     }
+
+    public static function giftOnRegister(Customer $customer): int
+    {
+        $gifted = 0;
+        $coupons = ShopCoupon::query()->where('is_register_gift', true)->where('is_active', true)->get();
+        foreach ($coupons as $coupon) {
+            if (self::claim($customer, $coupon)) {
+                $gifted++;
+            }
+        }
+
+        return $gifted;
+    }
 }

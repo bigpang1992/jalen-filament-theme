@@ -30,6 +30,23 @@ final class OfficialTemplateProducts
         $preview['nav'] = $nav;
         $preview['products_title'] = $pack['products_title'];
         $preview['products'] = $pack['preview'];
+        $previewCategories = [];
+        foreach ($pack['categories'] as $catSlug => $cat) {
+            $names = [];
+            foreach ($pack['products'] as $prod) {
+                if (($prod['category'] ?? '') === $catSlug) {
+                    $names[] = (string) ($prod['title'] ?? '');
+                }
+            }
+            $joiner = in_array($locale, ['zh_CN', 'zh_TW', 'ja'], true) ? '、' : ', ';
+            $previewCategories[] = [
+                'title' => (string) ($cat['title'] ?? ''),
+                'text' => implode($joiner, array_values(array_filter(array_slice($names, 0, 6)))),
+            ];
+        }
+        if ($previewCategories !== []) {
+            $preview['product_categories'] = $previewCategories;
+        }
         $row['preview'] = $preview;
 
         $content = is_array($row['content'] ?? null) ? $row['content'] : [];
@@ -62,7 +79,14 @@ final class OfficialTemplateProducts
             return null;
         }
 
-        return $all[$slug][$locale] ?? $all[$slug]['zh_CN'];
+        if (isset($all[$slug][$locale])) {
+            return $all[$slug][$locale];
+        }
+        if ($locale === 'zh_TW' || $locale === 'zh_CN') {
+            return $all[$slug]['zh_CN'] ?? null;
+        }
+
+        return $all[$slug]['en'] ?? $all[$slug]['zh_CN'] ?? null;
     }
 
     /**
@@ -274,11 +298,11 @@ final class OfficialTemplateProducts
                 'starter-pack' => ['title' => $p4, 'excerpt' => $p4.'与联系方式。', 'specs' => "参与方式\n回复时效\n联系页", 'category' => 'line-support'],
             ],
             [
-                'en' => [self::enNav($nav), 'Offerings', [[self::enTitle($p1), 'Public notes, still editable in the admin.'], [self::enTitle($p2), 'Scope and who it is for.'], [self::enTitle($p3), 'How it is described in public.'], [self::enTitle($p4), 'How to get in touch.']], ['Public offers', 'Main items visitors can read.'], ['Support notes', 'Process, notes and how to join.'], [[self::enTitle($p1), 'Public notes, still editable.', "Public scope\nAudience\nContact path", 'line-main'], [self::enTitle($p2), 'Scope and audience.', "Scope\nWhat to bring\nHow to book", 'line-main'], [self::enTitle($p3), 'How it is described.', "Wording\nUpdate rhythm\nWhere files live", 'line-support'], [self::enTitle($p4), 'How to get in touch.', "How to join\nReply time\nContact page", 'line-support']]],
-                'es' => [self::esNav($nav), 'Oferta', [[$p1, 'Notas públicas, editables en el admin.'], [$p2, 'Alcance y destinatarios.'], [$p3, 'Cómo se presenta.'], [$p4, 'Cómo contactar.']], ['Oferta pública', 'Entradas principales.'], ['Notas de apoyo', 'Proceso y participación.'], [[$p1, 'Notas públicas.', "Alcance\nPúblico\nContacto", 'line-main'], [$p2, 'Alcance.', "Alcance\nMateriales\nCita", 'line-main'], [$p3, 'Presentación.', "Tono\nRitmo\nArchivos", 'line-support'], [$p4, 'Contacto.', "Participar\nPlazo\nPágina", 'line-support']]],
-                'fr' => [self::frNav($nav), 'Offre', [[$p1, 'Notes publiques, encore éditables.'], [$p2, 'Périmètre et public.'], [$p3, 'Présentation publique.'], [$p4, 'Comment nous joindre.']], ['Offre publique', 'Entrées principales.'], ['Notes d’appui', 'Processus et participation.'], [[$p1, 'Notes publiques.', "Périmètre\nPublic\nContact", 'line-main'], [$p2, 'Périmètre.', "Périmètre\nPièces\nRendez-vous", 'line-main'], [$p3, 'Présentation.', "Ton\nRythme\nFichiers", 'line-support'], [$p4, 'Contact.', "Participer\nDélai\nPage", 'line-support']]],
-                'de' => [self::deNav($nav), 'Angebot', [[$p1, 'Öffentliche Hinweise, im Admin pflegbar.'], [$p2, 'Umfang und Zielgruppe.'], [$p3, 'Öffentliche Darstellung.'], [$p4, 'Kontaktweg.']], ['Öffentliches Angebot', 'Haupteinträge.'], ['Hinweise', 'Ablauf und Mitwirkung.'], [[$p1, 'Öffentliche Hinweise.', "Umfang\nZielgruppe\nKontakt", 'line-main'], [$p2, 'Umfang.', "Umfang\nUnterlagen\nTermin", 'line-main'], [$p3, 'Darstellung.', "Ton\nRhythmus\nAblage", 'line-support'], [$p4, 'Kontakt.', "Mitwirken\nAntwortzeit\nSeite", 'line-support']]],
-                'ja' => [self::jaNav($nav), '提供内容', [[$p1, '公開用の説明。管理画面で更新できます。'], [$p2, '範囲と対象。'], [$p3, '対外的な紹介の仕方。'], [$p4, '連絡方法。']], ['公開項目', '訪問者が読める主な項目。'], ['補足説明', '手順と参加方法。'], [[$p1, '公開用の説明。', "公開範囲\n対象\n問い合わせ", 'line-main'], [$p2, '範囲と対象。', "範囲\n持ち物\n予約", 'line-main'], [$p3, '紹介の仕方。', "口径\n更新\n資料", 'line-support'], [$p4, '連絡方法。', "参加方法\n返信\n連絡ページ", 'line-support']]],
+                'en' => [self::enNav($nav), 'Offerings', [[self::localeTitle($p1, 'en'), 'Public notes, still editable in the admin.'], [self::localeTitle($p2, 'en'), 'Scope and who it is for.'], [self::localeTitle($p3, 'en'), 'How it is described in public.'], [self::localeTitle($p4, 'en'), 'How to get in touch.']], ['Public offers', 'Main items visitors can read.'], ['Support notes', 'Process, notes and how to join.'], [[self::localeTitle($p1, 'en'), 'Public notes, still editable.', "Public scope\nAudience\nContact path", 'line-main'], [self::localeTitle($p2, 'en'), 'Scope and audience.', "Scope\nWhat to bring\nHow to book", 'line-main'], [self::localeTitle($p3, 'en'), 'How it is described.', "Wording\nUpdate rhythm\nWhere files live", 'line-support'], [self::localeTitle($p4, 'en'), 'How to get in touch.', "How to join\nReply time\nContact page", 'line-support']]],
+                'es' => [self::esNav($nav), 'Oferta', [[self::localeTitle($p1, 'es'), 'Notas públicas, editables en el admin.'], [self::localeTitle($p2, 'es'), 'Alcance y destinatarios.'], [self::localeTitle($p3, 'es'), 'Cómo se presenta.'], [self::localeTitle($p4, 'es'), 'Cómo contactar.']], ['Oferta pública', 'Entradas principales.'], ['Notas de apoyo', 'Proceso y participación.'], [[self::localeTitle($p1, 'es'), 'Notas públicas.', "Alcance\nPúblico\nContacto", 'line-main'], [self::localeTitle($p2, 'es'), 'Alcance.', "Alcance\nMateriales\nCita", 'line-main'], [self::localeTitle($p3, 'es'), 'Presentación.', "Tono\nRitmo\nArchivos", 'line-support'], [self::localeTitle($p4, 'es'), 'Contacto.', "Participar\nPlazo\nPágina", 'line-support']]],
+                'fr' => [self::frNav($nav), 'Offre', [[self::localeTitle($p1, 'fr'), 'Notes publiques, encore éditables.'], [self::localeTitle($p2, 'fr'), 'Périmètre et public.'], [self::localeTitle($p3, 'fr'), 'Présentation publique.'], [self::localeTitle($p4, 'fr'), 'Comment nous joindre.']], ['Offre publique', 'Entrées principales.'], ['Notes d’appui', 'Processus et participation.'], [[self::localeTitle($p1, 'fr'), 'Notes publiques.', "Périmètre\nPublic\nContact", 'line-main'], [self::localeTitle($p2, 'fr'), 'Périmètre.', "Périmètre\nPièces\nRendez-vous", 'line-main'], [self::localeTitle($p3, 'fr'), 'Présentation.', "Ton\nRythme\nFichiers", 'line-support'], [self::localeTitle($p4, 'fr'), 'Contact.', "Participer\nDélai\nPage", 'line-support']]],
+                'de' => [self::deNav($nav), 'Angebot', [[self::localeTitle($p1, 'de'), 'Öffentliche Hinweise, im Admin pflegbar.'], [self::localeTitle($p2, 'de'), 'Umfang und Zielgruppe.'], [self::localeTitle($p3, 'de'), 'Öffentliche Darstellung.'], [self::localeTitle($p4, 'de'), 'Kontaktweg.']], ['Öffentliches Angebot', 'Haupteinträge.'], ['Hinweise', 'Ablauf und Mitwirkung.'], [[self::localeTitle($p1, 'de'), 'Öffentliche Hinweise.', "Umfang\nZielgruppe\nKontakt", 'line-main'], [self::localeTitle($p2, 'de'), 'Umfang.', "Umfang\nUnterlagen\nTermin", 'line-main'], [self::localeTitle($p3, 'de'), 'Darstellung.', "Ton\nRhythmus\nAblage", 'line-support'], [self::localeTitle($p4, 'de'), 'Kontakt.', "Mitwirken\nAntwortzeit\nSeite", 'line-support']]],
+                'ja' => [self::jaNav($nav), '提供内容', [[self::localeTitle($p1, 'ja'), '公開用の説明。管理画面で更新できます。'], [self::localeTitle($p2, 'ja'), '範囲と対象。'], [self::localeTitle($p3, 'ja'), '対外的な紹介の仕方。'], [self::localeTitle($p4, 'ja'), '連絡方法。']], ['公開項目', '訪問者が読める主な項目。'], ['補足説明', '手順と参加方法。'], [[self::localeTitle($p1, 'ja'), '公開用の説明。', "公開範囲\n対象\n問い合わせ", 'line-main'], [self::localeTitle($p2, 'ja'), '範囲と対象。', "範囲\n持ち物\n予約", 'line-main'], [self::localeTitle($p3, 'ja'), '紹介の仕方。', "口径\n更新\n資料", 'line-support'], [self::localeTitle($p4, 'ja'), '連絡方法。', "参加方法\n返信\n連絡ページ", 'line-support']]],
             ],
         );
     }
@@ -338,8 +362,35 @@ final class OfficialTemplateProducts
         };
     }
 
-    private static function enTitle(string $title): string
+    private static function localeTitle(string $title, string $locale): string
     {
-        return $title;
+        $map = [
+            '日常织物' => ['en' => 'Everyday textiles', 'es' => 'Textiles cotidianos', 'fr' => 'Textiles du quotidien', 'de' => 'Alltagsstoffe', 'ja' => '日常の布'],
+            '季节木作' => ['en' => 'Seasonal woodwork', 'es' => 'Madera de temporada', 'fr' => 'Bois de saison', 'de' => 'Saisonholz', 'ja' => '季節の木工'],
+            '礼盒组合' => ['en' => 'Gift sets', 'es' => 'Estuches', 'fr' => 'Coffrets', 'de' => 'Geschenksets', 'ja' => 'ギフトセット'],
+            '保养说明' => ['en' => 'Care notes', 'es' => 'Notas de cuidado', 'fr' => 'Notes d’entretien', 'de' => 'Pflegehinweise', 'ja' => 'お手入れ説明'],
+            '品牌识别' => ['en' => 'Brand identity', 'es' => 'Identidad de marca', 'fr' => 'Identité de marque', 'de' => 'Markenidentität', 'ja' => 'ブランド識別'],
+            '空间导视' => ['en' => 'Wayfinding', 'es' => 'Señalética', 'fr' => 'Signalétique', 'de' => 'Leitsystem', 'ja' => '空間サイン'],
+            '内容策略' => ['en' => 'Content strategy', 'es' => 'Estrategia de contenido', 'fr' => 'Stratégie de contenu', 'de' => 'Content-Strategie', 'ja' => 'コンテンツ方針'],
+            '项目陪跑' => ['en' => 'Project pairing', 'es' => 'Acompañamiento', 'fr' => 'Accompagnement', 'de' => 'Projektbegleitung', 'ja' => 'プロジェクト伴走'],
+            '本科方向' => ['en' => 'Undergraduate tracks', 'es' => 'Grados', 'fr' => 'Licences', 'de' => 'Bachelor-Wege', 'ja' => '学部の方向'],
+            '实践课程' => ['en' => 'Practice courses', 'es' => 'Cursos prácticos', 'fr' => 'Cours pratiques', 'de' => 'Praxiskurse', 'ja' => '実践科目'],
+            '继续教育' => ['en' => 'Continuing education', 'es' => 'Formación continua', 'fr' => 'Formation continue', 'de' => 'Weiterbildung', 'ja' => '継続教育'],
+            '校园开放' => ['en' => 'Campus open day', 'es' => 'Jornada de campus', 'fr' => 'Journée campus', 'de' => 'Campus-Tag', 'ja' => 'キャンパス公開'],
+            '全科门诊说明' => ['en' => 'General clinic notes', 'es' => 'Consulta general', 'fr' => 'Consultation générale', 'de' => 'Allgemeinsprechstunde', 'ja' => '一般外来の案内'],
+            '慢病随访说明' => ['en' => 'Chronic follow-up', 'es' => 'Seguimiento crónico', 'fr' => 'Suivi chronique', 'de' => 'Chronische Nachsorge', 'ja' => '慢性疾患フォロー'],
+            '健康宣教' => ['en' => 'Health notes', 'es' => 'Educación sanitaria', 'fr' => 'Éducation santé', 'de' => 'Gesundheitsinfo', 'ja' => '健康啓発'],
+            '来访指引' => ['en' => 'Visit guide', 'es' => 'Guía de visita', 'fr' => 'Guide de visite', 'de' => 'Besuchsleitfaden', 'ja' => '来院案内'],
+            '公司与合规' => ['en' => 'Corporate and compliance', 'es' => 'Sociedades y cumplimiento', 'fr' => 'Sociétés et conformité', 'de' => 'Gesellschaft und Compliance', 'ja' => '会社とコンプライアンス'],
+            '争议解决' => ['en' => 'Dispute resolution', 'es' => 'Resolución de disputas', 'fr' => 'Règlement des litiges', 'de' => 'Streitbeilegung', 'ja' => '紛争解決'],
+            '劳动人事' => ['en' => 'Employment', 'es' => 'Laboral', 'fr' => 'Droit du travail', 'de' => 'Arbeitsrecht', 'ja' => '労働人事'],
+            '常年顾问说明' => ['en' => 'Retainer notes', 'es' => 'Asesoría permanente', 'fr' => 'Conseil permanent', 'de' => 'Dauermandat', 'ja' => '顧問契約の案内'],
+            '社区阅读' => ['en' => 'Community reading', 'es' => 'Lectura comunitaria', 'fr' => 'Lecture communautaire', 'de' => 'Gemeinschaftslesen', 'ja' => 'コミュニティ読書'],
+            '数字辅导' => ['en' => 'Digital tutoring', 'es' => 'Tutoría digital', 'fr' => 'Tutorat numérique', 'de' => 'Digitale Hilfe', 'ja' => 'デジタル支援'],
+            '教师支持' => ['en' => 'Teacher support', 'es' => 'Apoyo docente', 'fr' => 'Soutien enseignants', 'de' => 'Lehrerhilfe', 'ja' => '教員支援'],
+            '志愿参与说明' => ['en' => 'Volunteer notes', 'es' => 'Voluntariado', 'fr' => 'Bénévolat', 'de' => 'Ehrenamt', 'ja' => 'ボランティア参加案内'],
+        ];
+
+        return $map[$title][$locale] ?? $map[$title]['en'] ?? $title;
     }
 }

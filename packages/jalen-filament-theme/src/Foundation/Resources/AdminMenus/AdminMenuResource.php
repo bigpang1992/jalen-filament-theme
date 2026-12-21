@@ -15,6 +15,7 @@ use Jalen\FilamentTheme\TableQuickSearch;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Support\AdminLocale;
 use Jalen\FilamentTheme\Foundation\Support\AdminMenuNavigation;
+use Jalen\FilamentTheme\Foundation\Support\AdminMenus;
 use Alareqi\FilamentTree\Columns\TreeColumn;
 use Jalen\FilamentTheme\Forms\Components\TreeSelect;
 use BackedEnum;
@@ -118,7 +119,7 @@ class AdminMenuResource extends Resource
         return TreeSelect::make('parent_id')
             ->label(__('jalen-filament-theme::foundation.menus.parent'))
             ->treeOptions(function (?AdminMenu $record): array {
-                return AdminMenu::query()
+                return AdminMenus::constrainActiveModules(AdminMenu::query())
                     ->orderBy('order')
                     ->orderBy('id')
                     ->get()
@@ -191,7 +192,7 @@ class AdminMenuResource extends Resource
 
     public static function getEloquentQuery(): Builder
     {
-        return parent::getEloquentQuery()->with('parent');
+        return AdminMenus::constrainActiveModules(parent::getEloquentQuery()->with('parent'));
     }
 
     public static function getPages(): array

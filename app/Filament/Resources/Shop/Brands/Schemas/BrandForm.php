@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shop\Brands\Schemas;
 
 use App\Models\Shop\Brand;
+use App\Support\FrontSlug;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -11,7 +12,6 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Str;
 
 class BrandForm
 {
@@ -28,12 +28,10 @@ class BrandForm
                                     ->required()
                                     ->maxLength(255)
                                     ->live(onBlur: true)
-                                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug($state)) : null),
+                                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', FrontSlug::from((string) $state, 'brand')) : null),
 
                                 TextInput::make('slug')
                                     ->label(__('admin.fields.slug'))
-                                    ->disabled()
-                                    ->dehydrated()
                                     ->required()
                                     ->maxLength(255)
                                     ->unique(Brand::class, 'slug', ignoreRecord: true),

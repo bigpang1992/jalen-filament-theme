@@ -66,7 +66,7 @@ class DoctorCommand extends Command
 
         $this->check(
             'storage:link',
-            is_link(public_path('storage')) || is_dir(public_path('storage')),
+            self::storageLinked(),
             'public/storage 存在',
             'WARN',
             '缺少 public/storage → php artisan storage:link',
@@ -146,6 +146,14 @@ class DoctorCommand extends Command
             $level,
             implode(', ', $offenders).' 仍为开箱口令 → php artisan jalen:admin:reset-password',
         );
+    }
+
+    private static function storageLinked(): bool
+    {
+        $path = public_path('storage');
+
+        // Windows 目录联接上 is_link/is_dir 可能都为 false，但路径实际可用。
+        return is_link($path) || is_dir($path) || file_exists($path);
     }
 
     private function check(string $label, bool $ok, string $okDetail, string $failLevel, string $failDetail): void

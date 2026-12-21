@@ -6,11 +6,6 @@
     $live = \App\Support\FrontSkin::liveTemplate($template, ['brand' => $siteName]);
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-templates.css') }}">
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-@endpush
-
 @section('content')
 @include('front.cms.partials-flash')
 <div class="jf-container jf-skin-live">

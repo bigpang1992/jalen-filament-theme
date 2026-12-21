@@ -51,9 +51,14 @@ class ShopAfterSaleResource extends Resource
             Select::make('status')->label(__('admin.fields.status'))->options([
                 'pending' => __('admin.fields.after_pending'),
                 'approved' => __('admin.fields.after_approved'),
+                'returning' => __('admin.fields.after_returning'),
+                'completed' => __('admin.fields.after_completed'),
                 'rejected' => __('admin.fields.after_rejected'),
+                'cancelled' => __('admin.fields.after_cancelled'),
             ])->required(),
             TextInput::make('amount')->label(__('admin.fields.amount'))->numeric(),
+            TextInput::make('return_express_company')->label(__('admin.fields.express_company'))->maxLength(80),
+            TextInput::make('return_express_no')->label(__('admin.fields.express_no'))->maxLength(80),
             Textarea::make('admin_note')->label(__('admin.fields.notes')),
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use ArrayObject;
 use Illuminate\Support\Facades\Storage;
 
 final class CmsMedia
@@ -12,14 +13,29 @@ final class CmsMedia
             return null;
         }
 
+        $normalized = strtolower(parse_url($path, PHP_URL_PATH) ?: $path);
+        if (str_ends_with($normalized, '.svg')) {
+            return null;
+        }
+
+        $memo = once(fn (): ArrayObject => new ArrayObject());
+        if ($memo->offsetExists($path)) {
+            return $memo[$path];
+        }
+
         if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
-            return $path;
+            return $memo[$path] = $path;
         }
 
-        if (Storage::disk('public')->exists($path)) {
-            return Storage::disk('public')->url($path);
+        $relative = ltrim((string) (parse_url($path, PHP_URL_PATH) ?: $path), '/');
+        if ($relative !== '' && Storage::disk('public')->exists($relative)) {
+            return $memo[$path] = Storage::disk('public')->url($relative);
         }
 
-        return asset(ltrim($path, '/'));
+        if ($relative !== '' && is_file(public_path($relative))) {
+            return $memo[$path] = asset($relative);
+        }
+
+        return $memo[$path] = null;
     }
 }

@@ -5,10 +5,12 @@ namespace App\Filament\Resources\Shop\Orders\Pages;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\Shop\Orders\OrderResource;
 use App\Models\Shop\Order;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListOrders extends ListRecords
 {
@@ -19,8 +21,37 @@ class ListOrders extends ListRecords
     protected function getActions(): array
     {
         return [
+            Action::make('export')
+                ->label(__('admin.actions.export_orders'))
+                ->action(fn (): StreamedResponse => self::exportCsv()),
             CreateAction::make(),
         ];
+    }
+
+    private static function exportCsv(): StreamedResponse
+    {
+        $filename = 'shop-orders-'.now()->format('Ymd-His').'.csv';
+
+        return response()->streamDownload(function (): void {
+            $out = fopen('php://output', 'w');
+            fwrite($out, "\xEF\xBB\xBF");
+            fputcsv($out, ['number', 'status', 'total_price', 'payment_method', 'paid_at', 'receiver_name', 'receiver_phone', 'created_at']);
+            Order::query()->latest('id')->chunk(200, function ($orders) use ($out): void {
+                foreach ($orders as $order) {
+                    fputcsv($out, [
+                        $order->number,
+                        $order->status?->value ?? $order->status,
+                        $order->total_price,
+                        $order->payment_method,
+                        optional($order->paid_at)?->toDateTimeString(),
+                        $order->receiver_name,
+                        $order->receiver_phone,
+                        optional($order->created_at)?->toDateTimeString(),
+                    ]);
+                }
+            });
+            fclose($out);
+        }, $filename, ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
     protected function getHeaderWidgets(): array

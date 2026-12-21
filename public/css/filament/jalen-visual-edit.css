@@ -148,7 +148,7 @@ body.jalen-ve-active [data-ve-edit].jalen-ve-dirty {
   box-sizing: border-box;
   padding: 8px 10px;
   border: 1px solid #d1d5db;
-  border-radius: 8px;
+  border-radius: 2px;
   font-size: 13px;
   font-family: inherit;
   color: #111827;

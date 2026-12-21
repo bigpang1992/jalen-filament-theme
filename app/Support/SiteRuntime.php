@@ -47,7 +47,7 @@ final class SiteRuntime
     {
         $slug = is_string($slug) ? trim($slug) : '';
         if ($slug !== '' && FrontTemplates::find($slug) === null) {
-            throw new \InvalidArgumentException('未知皮肤：'.$slug);
+            throw new \InvalidArgumentException('当前站点类型不能使用该皮肤：'.$slug);
         }
 
         self::ensureRow()->update(['front_skin' => $slug !== '' ? $slug : null]);
@@ -87,9 +87,33 @@ final class SiteRuntime
         return $fallback !== '' ? $fallback : null;
     }
 
+    /**
+     * @param  list<string>  $locales
+     * @return array{enabled: bool, default: string, locales: list<string>, corrected: bool}
+     */
+    public static function setFrontLocales(bool $enabled, string $default, array $locales): array
+    {
+        $settings = FrontLocale::sanitizeSettings($enabled, $default, $locales);
+
+        if (! Schema::hasTable('jalen_site_runtime')
+            || ! Schema::hasColumn('jalen_site_runtime', 'front_i18n_enabled')) {
+            return $settings;
+        }
+
+        self::ensureRow()->update([
+            'front_i18n_enabled' => $settings['enabled'],
+            'front_default_locale' => $settings['default'],
+            'front_locales' => $settings['locales'],
+        ]);
+        self::refresh();
+
+        return $settings;
+    }
+
     public static function refresh(): void
     {
         SiteRuntimeModel::forgetCurrent();
+        TableExists::flush();
         once(fn (): null => null);
         AppModules::applyRuntimeConfig();
     }
@@ -98,11 +122,11 @@ final class SiteRuntime
     {
         AppModules::applyRuntimeConfig();
 
-        if (! Schema::hasTable('admin_permissions')) {
-            return;
+        if (Schema::hasTable('admin_permissions')) {
+            AdminPermissions::sync();
         }
 
-        AdminPermissions::sync();
+        SiteAdminMenus::sync();
     }
 
     private static function ensureRow(): SiteRuntimeModel

@@ -12,12 +12,13 @@ use App\Models\Cms\CmsPage;
 use App\Models\Cms\CmsProduct;
 use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
+use App\Support\AppModules;
 use App\Support\FrontSearch;
 use App\Support\OfficialCatalog;
 use App\Support\SiteKind;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use App\Support\TableExists;
 use Illuminate\View\View;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
@@ -25,6 +26,10 @@ class CmsController extends Controller
 {
     public function about(): View
     {
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+            return app(ShopController::class)->pageShow(app()->getLocale(), 'about');
+        }
+
         if (! SiteKind::is(SiteKind::STARTER)) {
             $page = CmsPage::query()->published()->where(function ($query): void {
                 $query->where('kind', 'about')->orWhere('slug', 'about');
@@ -56,6 +61,11 @@ class CmsController extends Controller
 
     public function page(string $locale, string $slug): View
     {
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+            return app(ShopController::class)->pageShow($locale, $slug);
+        }
+        abort_unless(AppModules::enabled('cms'), 404);
+
         $page = CmsPage::query()->published()->where('slug', $slug)->firstOrFail();
 
         return $this->pageView($page);
@@ -63,6 +73,11 @@ class CmsController extends Controller
 
     public function news(Request $request): View
     {
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+            return app(ShopController::class)->news();
+        }
+        abort_unless(AppModules::enabled('cms'), 404);
+
         $category = trim((string) $request->query('category', ''));
         $query = CmsArticle::query()->published();
         if ($category !== '') {
@@ -70,13 +85,14 @@ class CmsController extends Controller
             $query->where(function ($inner) use ($category, $locale): void {
                 $inner->where('category', $category)
                     ->orWhere('i18n->'.$locale.'->category', $category)
+                    ->orWhere('i18n->en->category', $category)
                     ->orWhere('i18n->zh_CN->category', $category);
             });
         }
 
         $categories = CmsArticle::query()
             ->published()
-            ->get()
+            ->get(['id', 'category', 'i18n'])
             ->map(fn (CmsArticle $article): string => trim((string) $article->t('category')))
             ->filter()
             ->unique()
@@ -93,6 +109,11 @@ class CmsController extends Controller
 
     public function newsShow(string $locale, string $slug): View
     {
+        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+            return app(ShopController::class)->newsShow($locale, $slug);
+        }
+        abort_unless(AppModules::enabled('cms'), 404);
+
         $article = CmsArticle::query()->published()->where('slug', $slug)->firstOrFail();
 
         $prev = CmsArticle::query()
@@ -131,7 +152,7 @@ class CmsController extends Controller
 
     public function products(Request $request): View
     {
-        abort_unless(Schema::hasTable('cms_products'), 404);
+        abort_unless(TableExists::has('cms_products'), 404);
 
         $categorySlug = trim((string) $request->query('category', ''));
         $query = CmsProduct::query()->published()->with('category');
@@ -155,7 +176,7 @@ class CmsController extends Controller
 
     public function productShow(string $locale, string $slug): View
     {
-        abort_unless(Schema::hasTable('cms_products'), 404);
+        abort_unless(TableExists::has('cms_products'), 404);
 
         $product = CmsProduct::query()->published()->with('category')->where('slug', $slug)->firstOrFail();
 

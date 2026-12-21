@@ -18,7 +18,10 @@ use App\Models\Shop\ShopGroup;
 use App\Models\Shop\ShopGroupMember;
 use App\Models\Shop\ShopOrderTrace;
 use App\Models\Shop\ShopPointLog;
+use App\Models\Shop\ShopAfterSale;
+use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopSeckill;
+use App\Models\Shop\ShopWalletLog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -29,10 +32,11 @@ final class ShopCheckout
     /**
      * @return array{subtotal: float, shipping: float, coupon: float, points: float, payable: float, coupon_code: string, points_used: int}
      */
-    public static function quote(?string $couponCode = null, int $points = 0): array
+    public static function quote(?string $couponCode = null, int $points = 0, ?string $deliveryType = null): array
     {
-        $subtotal = ShopCart::subtotal();
-        $shipping = ShopCart::shipping($subtotal);
+        $subtotal = ShopCart::subtotal(true);
+        $deliveryType = $deliveryType ?: (string) session('shop_delivery', 'express');
+        $shipping = $deliveryType === 'pickup' ? 0.0 : ShopCart::shipping($subtotal, true);
         $couponCode = strtoupper(trim((string) $couponCode));
         $couponOff = 0.0;
         $member = ShopMember::user();
@@ -71,9 +75,9 @@ final class ShopCheckout
      */
     public static function place(array $data): Order
     {
-        $lines = ShopCart::lines();
+        $lines = ShopCart::lines(true);
         if ($lines->isEmpty()) {
-            throw ValidationException::withMessages(['cart' => __('front.shop.cart_empty')]);
+            throw ValidationException::withMessages(['cart' => __('front.shop.cart_none_selected')]);
         }
 
         $groupIds = $lines->pluck('group_id')->filter()->unique();
@@ -95,16 +99,32 @@ final class ShopCheckout
         }
 
         $member = ShopMember::user();
-        $method = ($data['payment_method'] ?? '') === 'demo_online'
-            ? PaymentMethod::DemoOnline
-            : PaymentMethod::CashOnDelivery;
+        $requested = (string) ($data['payment_method'] ?? '');
+        $method = match ($requested) {
+            'demo_online' => PaymentMethod::DemoOnline,
+            'wallet' => PaymentMethod::Wallet,
+            default => PaymentMethod::CashOnDelivery,
+        };
+        if ($method === PaymentMethod::Wallet && ! $member) {
+            throw ValidationException::withMessages(['payment_method' => __('front.shop.wallet_login')]);
+        }
 
         return DB::transaction(function () use ($data, $lines, $member, $method) {
             if ($member) {
                 $member = Customer::query()->lockForUpdate()->find($member->id);
             }
 
-            $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)));
+            $deliveryType = (($data['delivery_type'] ?? session('shop_delivery', 'express')) === 'pickup') ? 'pickup' : 'express';
+            $store = null;
+            if ($deliveryType === 'pickup') {
+                $store = ShopPickupStore::query()->where('is_active', true)->find((int) ($data['pickup_store_id'] ?? 0));
+                if (! $store) {
+                    throw ValidationException::withMessages(['pickup_store_id' => __('front.shop.pickup_need_store')]);
+                }
+                $data['city'] = $store->city;
+                $data['street'] = $store->name.' '.$store->address;
+            }
+            $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), $deliveryType);
             $customer = $member;
             if (! $customer) {
                 $existing = Customer::query()->where('email', $data['email'])->lockForUpdate()->first();
@@ -127,7 +147,10 @@ final class ShopCheckout
                 'number' => self::nextNumber(),
                 'total_price' => $quote['payable'],
                 'shipping_price' => $quote['shipping'],
-                'shipping_method' => 'standard',
+                'shipping_method' => $deliveryType === 'pickup' ? 'pickup' : 'standard',
+                'delivery_type' => $deliveryType,
+                'pickup_store_id' => $store?->id,
+                'pickup_code' => $store ? (string) random_int(100000, 999999) : null,
                 'status' => $groupId ? OrderStatus::Processing : OrderStatus::New,
                 'notes' => $data['notes'] ?? null,
                 'discount_amount' => $quote['coupon'],
@@ -135,7 +158,7 @@ final class ShopCheckout
                 'points_used' => $quote['points_used'],
                 'points_discount' => $quote['points'],
                 'payment_method' => $method->value,
-                'paid_at' => $method === PaymentMethod::DemoOnline ? now() : null,
+                'paid_at' => in_array($method, [PaymentMethod::DemoOnline, PaymentMethod::Wallet], true) ? now() : null,
                 'invoice_type' => $data['invoice_type'] ?? 'none',
                 'invoice_title' => $data['invoice_title'] ?? null,
                 'invoice_tax_no' => $data['invoice_tax_no'] ?? null,
@@ -168,6 +191,12 @@ final class ShopCheckout
                     $product = Product::query()->lockForUpdate()->find($line['product']->id);
                     self::takeStock($product, (int) $line['qty'], (bool) $line['product']->backorder, $name);
                 }
+
+                Product::query()->whereKey($line['product']->id)->increment('sales_count', (int) $line['qty']);
+            }
+
+            if ($method === PaymentMethod::Wallet && $member) {
+                ShopWallet::add($member, -1 * (float) $quote['payable'], 'pay', $order->id);
             }
 
             $order->address()->create([
@@ -180,7 +209,11 @@ final class ShopCheckout
 
             Payment::query()->create([
                 'order_id' => $order->id,
-                'reference' => ($method === PaymentMethod::DemoOnline ? 'PAY-' : 'COD-').$order->number,
+                'reference' => match ($method) {
+                    PaymentMethod::DemoOnline => 'PAY-',
+                    PaymentMethod::Wallet => 'WAL-',
+                    default => 'COD-',
+                }.$order->number,
                 'provider' => 'demo',
                 'method' => $method,
                 'amount' => $order->total_price,
@@ -255,7 +288,7 @@ final class ShopCheckout
     public static function cancel(Order $order, string $trace = '订单已取消'): void
     {
         DB::transaction(function () use ($order, $trace): void {
-            $order = Order::query()->with('orderItems')->lockForUpdate()->find($order->id);
+            $order = Order::query()->with(['orderItems', 'customer'])->lockForUpdate()->find($order->id);
             if (! $order || $order->status === OrderStatus::Cancelled) {
                 return;
             }
@@ -267,6 +300,21 @@ final class ShopCheckout
                     ProductSku::query()->whereKey($item->sku_id)->increment('qty', (int) $item->qty);
                 } elseif ($item->product_id) {
                     Product::query()->whereKey($item->product_id)->increment('qty', (int) $item->qty);
+                }
+                if ($item->product_id) {
+                    Product::query()->whereKey($item->product_id)->where('sales_count', '>=', (int) $item->qty)->decrement('sales_count', (int) $item->qty);
+                }
+            }
+
+            if ($order->paid_at && $order->customer && $order->customer->isMember()) {
+                $paidByWallet = $order->payment_method === PaymentMethod::Wallet->value;
+                $paidByDemo = $order->payment_method === PaymentMethod::DemoOnline->value;
+                $alreadyRefunded = ShopWalletLog::query()
+                    ->where('order_id', $order->id)
+                    ->where('reason', 'refund')
+                    ->exists();
+                if (($paidByWallet || $paidByDemo) && ! $alreadyRefunded) {
+                    ShopWallet::add($order->customer, (float) $order->total_price, 'refund', $order->id);
                 }
             }
 
@@ -304,6 +352,21 @@ final class ShopCheckout
             $order->update(['status' => OrderStatus::Cancelled]);
             self::addTrace($order, 'cancelled', $trace);
         });
+    }
+
+    public static function settleAfterSale(ShopAfterSale $sale): void
+    {
+        $sale->loadMissing('order');
+        if (! $sale->order || $sale->status === 'rejected') {
+            return;
+        }
+
+        if ($sale->order->status !== OrderStatus::Cancelled) {
+            self::cancel($sale->order, '售后已完成');
+        }
+        if ($sale->status !== 'completed') {
+            $sale->forceFill(['status' => 'completed'])->save();
+        }
     }
 
     public static function addTrace(Order $order, string $status, string $content): void

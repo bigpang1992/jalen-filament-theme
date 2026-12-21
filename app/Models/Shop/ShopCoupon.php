@@ -15,6 +15,7 @@ class ShopCoupon extends Model
         'value' => 'float',
         'min_amount' => 'float',
         'is_active' => 'boolean',
+        'is_register_gift' => 'boolean',
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
     ];

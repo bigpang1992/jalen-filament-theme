@@ -9,6 +9,11 @@
 | `SESSION_DRIVER=file`、`CACHE_STORE=file` | 避免每请求读写 `sessions` / `cache` 表 | 本地 TTFB 常见降几十 ms |
 | 导航菜单 / 徽章 `once()` | Filament 同请求会多次重建侧栏 | 少十数次 count / 菜单查询 |
 | `SiteSetting::current()` 请求内缓存 | 去掉重复 `information_schema` | 少 2～3 次贵查询 |
+| `TableExists` / `SiteKind::current()` 请求内缓存 | 前台每页原先会打几十次 `information_schema` | 内核查询从约 40 次降到个位数业务查询 |
+| 前台 CSS 只由布局加载一次 | 官网内页曾重复挂 `front-site` / `front-corp` | 少 2～4 次阻塞请求 |
+| 官网 / 商城成品页不挂 `front-templates.css` | 模板预览样式约 25KB，成品页用不到 | 少 1 次阻塞请求 |
+| 默认 Logo 用 `jalen-logo-mark.png` | 原 `jalen-logo.png` 约 385KB，页头页脚各拉一次 | 标志约 15KB |
+| 登录页不挂上传/选择器/图表脚本 | 登录不需要这些后台资源 | 少几次 CSS/JS |
 | `EnsuresPublicAssets` 进程内短路 | mtime 已对齐后同 worker 不再扫盘 | php-fpm / serve worker 更稳 |
 
 ## 本地开发注意

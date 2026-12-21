@@ -5,7 +5,9 @@ namespace App\Filament\Pages;
 use App\Enums\OrderStatus;
 use App\Filament\Concerns\GatesDemoDashboard;
 use App\Models\Shop\Order;
+use App\Models\Shop\Product;
 use App\Models\Shop\ShopAfterSale;
+use Illuminate\Support\Facades\Schema;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
@@ -56,5 +58,17 @@ class ShopFinance extends Page
             'refund' => $refund,
             'orders' => Order::query()->count(),
         ];
+    }
+
+    /**
+     * @return \Illuminate\Support\Collection<int, Product>
+     */
+    public function topViewed()
+    {
+        if (! Schema::hasColumn('products', 'view_count')) {
+            return collect();
+        }
+
+        return Product::query()->orderByDesc('view_count')->limit(8)->get(['id', 'name', 'view_count', 'sales_count']);
     }
 }

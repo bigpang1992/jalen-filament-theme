@@ -3,6 +3,8 @@
 namespace App\Models\Landing;
 
 use App\Models\Concerns\HasFrontI18n;
+use App\Support\FrontLocale;
+use App\Support\LandingDemo;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -43,7 +45,16 @@ class LandingPage extends Model
     public function block(string $key, mixed $default = null): mixed
     {
         $translated = $this->t('blocks');
-        $blocks = is_array($translated) ? $translated : (is_array($this->blocks) ? $this->blocks : []);
+        $base = is_array($this->blocks) ? $this->blocks : [];
+        $locale = FrontLocale::normalize(app()->getLocale());
+        if (is_array($translated)) {
+            $blocks = LandingDemo::mergeMedia($base, $translated);
+        } elseif (in_array($locale, ['zh_CN', 'zh_TW'], true)) {
+            $blocks = $base;
+        } else {
+            $english = is_array($this->i18n['en']['blocks'] ?? null) ? $this->i18n['en']['blocks'] : [];
+            $blocks = $english !== [] ? LandingDemo::mergeMedia($base, $english) : [];
+        }
 
         return $blocks[$key] ?? $default;
     }

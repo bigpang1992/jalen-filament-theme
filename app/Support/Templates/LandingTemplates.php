@@ -33,6 +33,7 @@ final class LandingTemplates
             ['落地页', '试用', '表单'], 'hero', 'dark',
             [
                 'brand' => '澄观试用', 'visual' => 'aurora', 'nav' => ['收益', '流程', '问答'],
+                'hero_image' => 'images/landing/hero-trial.jpg',
                 'kicker' => '产品试用 · 表单转化',
                 'headline' => '留下需求，开通一次真实试用',
                 'lead' => '这一页只做一件事：让访客提交试用申请。卖点、流程和表单标题都为开通服务，不是企业官网栏目。',
@@ -61,6 +62,7 @@ final class LandingTemplates
             ['落地页', '报名', '活动'], 'event', 'violet',
             [
                 'brand' => '前沿分享会', 'visual' => 'stage', 'nav' => ['议程', '嘉宾', '报名'],
+                'hero_image' => 'images/landing/hero-event.jpg',
                 'kicker' => '线下活动 · 名额有限',
                 'headline' => '预留下一场分享会的席位',
                 'lead' => '把时间地点、你将听到什么、以及报名表单放在同一页。提交后短信确认，不做企业介绍站。',
@@ -89,6 +91,7 @@ final class LandingTemplates
             ['落地页', '课程', '报名'], 'docs', 'light',
             [
                 'brand' => '明径开课', 'visual' => 'cards', 'nav' => ['适合谁', '大纲', '报名'],
+                'hero_image' => 'images/landing/hero-course.jpg',
                 'kicker' => '课程报名 · 下期开课',
                 'headline' => '先看适不适合你，再提交报名意向',
                 'lead' => '这一页讲清对象、收获与开课时间，并用表单收集报名。不是学校官网，也不放新闻栏目。',
@@ -116,6 +119,7 @@ final class LandingTemplates
             ['落地页', '演示', 'B2B'], 'split', 'light',
             [
                 'brand' => '澄观演示', 'visual' => 'saas', 'nav' => ['场景', '准备', '预约'],
+                'hero_image' => 'images/landing/hero-demo.jpg',
                 'kicker' => '预约演示 · 对口讲解',
                 'headline' => '约一场按你流程走的演示',
                 'lead' => '留下角色与场景，我们准备对口演示。页面目标是预约，不是公司介绍。',
@@ -143,6 +147,7 @@ final class LandingTemplates
             ['落地页', '讲座', '预约'], 'hero', 'dark',
             [
                 'brand' => '晚间讲座', 'visual' => 'console', 'nav' => ['主题', '收获', '预约'],
+                'hero_image' => 'images/landing/hero-webinar.jpg',
                 'kicker' => '线上讲座 · 免费预约',
                 'headline' => '预约本周四的线上讲解',
                 'lead' => '一页说清讲什么、谁适合听、如何进场。提交表单后发送会议链接。',
@@ -171,6 +176,7 @@ final class LandingTemplates
             ['落地页', '资料', '表单'], 'hero', 'light',
             [
                 'brand' => '澄观资料', 'visual' => 'cards', 'nav' => ['内容', '适合谁', '领取'],
+                'hero_image' => 'images/landing/hero-download.jpg',
                 'kicker' => '资料领取 · 表单换取',
                 'headline' => '留下邮箱，领取实施检查清单',
                 'lead' => '这一页只为领取资料。说明清单里有什么、谁适合用，然后提交表单。',
@@ -198,6 +204,7 @@ final class LandingTemplates
             ['落地页', '预约', '到店'], 'services', 'warm',
             [
                 'brand' => '邻里小馆', 'visual' => 'menu', 'nav' => ['时段', '须知', '预约'],
+                'hero_image' => 'images/landing/hero-booking.jpg',
                 'kicker' => '到店预约 · 先留位',
                 'headline' => '先留位，到店少排队',
                 'lead' => '告诉我们人数与时段。这一页只做到店预约，不是餐厅品牌官网。',
@@ -225,6 +232,7 @@ final class LandingTemplates
             ['落地页', '发布', '预约'], 'hero', 'dark',
             [
                 'brand' => 'NovaPulse', 'visual' => 'aurora', 'nav' => ['卖点', '档期', '预约'],
+                'hero_image' => 'images/landing/hero-launch.jpg',
                 'kicker' => '新品发布 · 预约提醒',
                 'headline' => '预约发售提醒，不错过首发窗口',
                 'lead' => '首屏讲清新品差异与发售时间，表单收集提醒。不是品牌官网，也不放新闻栏目。',

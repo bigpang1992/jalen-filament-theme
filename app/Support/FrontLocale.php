@@ -2,12 +2,15 @@
 
 namespace App\Support;
 
+use App\Models\SiteRuntime as SiteRuntimeModel;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 
 /**
  * 前台独立 locale（与后台 AdminLocale / jalen_admin_locale 隔离）。
+ * 可选语言目录固定；运营开关、默认语言与启用列表读 jalen_site_runtime。
  */
 final class FrontLocale
 {
@@ -65,7 +68,135 @@ final class FrontLocale
         return is_string($locale) && array_key_exists($locale, self::OPTIONS);
     }
 
+    public static function i18nEnabled(): bool
+    {
+        return self::runtimeSettings()['enabled'];
+    }
+
+    public static function defaultCode(): string
+    {
+        return self::runtimeSettings()['default'];
+    }
+
+    /** @return list<string> */
+    public static function supportedCodes(): array
+    {
+        return self::runtimeSettings()['locales'];
+    }
+
+    /**
+     * 前台实际对外提供的语言。关闭多语言时只保留默认语言。
+     *
+     * @return list<string>
+     */
+    public static function publicCodes(): array
+    {
+        if (! self::i18nEnabled()) {
+            return [self::defaultCode()];
+        }
+
+        return self::supportedCodes();
+    }
+
+    public static function isActive(?string $locale): bool
+    {
+        return is_string($locale) && in_array($locale, self::publicCodes(), true);
+    }
+
+    public static function showSwitcher(): bool
+    {
+        return self::i18nEnabled() && count(self::publicCodes()) > 1;
+    }
+
+    /** @return array<string, string> */
+    public static function switcherOptions(): array
+    {
+        $out = [];
+        foreach (self::publicCodes() as $code) {
+            $out[$code] = self::OPTIONS[$code] ?? $code;
+        }
+
+        return $out;
+    }
+
+    public static function resolveActive(?string $locale): string
+    {
+        $normalized = self::normalize($locale);
+
+        return self::isActive($normalized) ? $normalized : self::defaultCode();
+    }
+
+    /**
+     * @param  list<string>|mixed  $locales
+     * @return array{enabled: bool, default: string, locales: list<string>, corrected: bool}
+     */
+    public static function sanitizeSettings(bool $enabled, mixed $default, mixed $locales): array
+    {
+        $corrected = false;
+        $picked = [];
+
+        if (is_array($locales)) {
+            foreach ($locales as $code) {
+                if (is_string($code) && self::isSupported($code) && ! in_array($code, $picked, true)) {
+                    $picked[] = $code;
+                }
+            }
+        }
+
+        $ordered = [];
+        foreach (self::codes() as $code) {
+            if (in_array($code, $picked, true)) {
+                $ordered[] = $code;
+            }
+        }
+
+        $default = is_string($default) ? self::catalogNormalize($default) : self::DEFAULT;
+        if (! self::isSupported($default)) {
+            $default = self::DEFAULT;
+            $corrected = true;
+        }
+
+        if ($ordered === []) {
+            $ordered = [$default];
+            $corrected = true;
+        }
+
+        if (! in_array($default, $ordered, true)) {
+            if ($enabled) {
+                $default = $ordered[0];
+            } else {
+                $ordered[] = $default;
+                $sorted = [];
+                foreach (self::codes() as $code) {
+                    if (in_array($code, $ordered, true)) {
+                        $sorted[] = $code;
+                    }
+                }
+                $ordered = $sorted;
+            }
+            $corrected = true;
+        }
+
+        return [
+            'enabled' => $enabled,
+            'default' => $default,
+            'locales' => $ordered,
+            'corrected' => $corrected,
+        ];
+    }
+
     public static function normalize(?string $locale): string
+    {
+        if (! is_string($locale) || $locale === '') {
+            return self::defaultCode();
+        }
+
+        $mapped = self::catalogNormalize($locale);
+
+        return $mapped !== '' ? $mapped : self::defaultCode();
+    }
+
+    private static function catalogNormalize(?string $locale): string
     {
         if (! is_string($locale) || $locale === '') {
             return self::DEFAULT;
@@ -122,27 +253,31 @@ final class FrontLocale
     }
 
     /**
-     * 持久化偏好：cookie > session > Accept-Language > 默认。
+     * 持久化偏好：关闭多语言时只用默认语言；否则 cookie > session > Accept-Language > 默认。
      */
     public static function preferred(?Request $request = null): string
     {
+        if (! self::i18nEnabled()) {
+            return self::defaultCode();
+        }
+
         $request ??= request();
 
         $cookie = $request->cookie(self::COOKIE_KEY);
-        if (self::isSupported($cookie)) {
+        if (self::isActive($cookie)) {
             return (string) $cookie;
         }
 
         if ($request->hasSession()) {
             $sessionLocale = $request->session()->get(self::SESSION_KEY);
-            if (self::isSupported($sessionLocale)) {
+            if (self::isActive($sessionLocale)) {
                 return (string) $sessionLocale;
             }
         }
 
         $negotiated = self::negotiate($request);
 
-        return $negotiated ?? self::DEFAULT;
+        return $negotiated ?? self::defaultCode();
     }
 
     public static function negotiate(Request $request): ?string
@@ -158,13 +293,18 @@ final class FrontLocale
                 continue;
             }
 
+            $mapped = null;
             if (in_array($tag, ['zh-tw', 'zh-hk', 'zh-mo', 'zh-hant'], true) || str_starts_with($tag, 'zh-hant')) {
-                return 'zh_TW';
+                $mapped = 'zh_TW';
+            } else {
+                $short = explode('-', $tag)[0] ?? '';
+                if (isset(self::ACCEPT_MAP[$short])) {
+                    $mapped = self::ACCEPT_MAP[$short];
+                }
             }
 
-            $short = explode('-', $tag)[0] ?? '';
-            if (isset(self::ACCEPT_MAP[$short])) {
-                return self::ACCEPT_MAP[$short];
+            if ($mapped !== null && self::isActive($mapped)) {
+                return $mapped;
             }
         }
 
@@ -173,7 +313,7 @@ final class FrontLocale
 
     public static function apply(string $locale): string
     {
-        $locale = self::normalize($locale);
+        $locale = self::resolveActive($locale);
         app()->setLocale($locale);
         URL::defaults(['locale' => $locale]);
 
@@ -182,7 +322,7 @@ final class FrontLocale
 
     public static function persist(string $locale, ?Request $request = null): string
     {
-        $locale = self::normalize($locale);
+        $locale = self::resolveActive($locale);
         $request ??= request();
 
         if ($request->hasSession()) {
@@ -209,7 +349,7 @@ final class FrontLocale
      */
     public static function switchUrl(string $locale): string
     {
-        $locale = self::normalize($locale);
+        $locale = self::resolveActive($locale);
         $route = request()->route();
 
         if ($route !== null) {
@@ -227,5 +367,51 @@ final class FrontLocale
         }
 
         return url('/'.$locale);
+    }
+
+    /**
+     * @return array{enabled: bool, default: string, locales: list<string>}
+     */
+    private static function runtimeSettings(): array
+    {
+        return once(function (): array {
+            $fallbackLocales = self::codes();
+            $defaults = [
+                'enabled' => true,
+                'default' => self::DEFAULT,
+                'locales' => $fallbackLocales,
+            ];
+
+            if (! TableExists::has('jalen_site_runtime')) {
+                return $defaults;
+            }
+
+            try {
+                if (! Schema::hasColumn('jalen_site_runtime', 'front_i18n_enabled')
+                    || ! Schema::hasColumn('jalen_site_runtime', 'front_default_locale')
+                    || ! Schema::hasColumn('jalen_site_runtime', 'front_locales')) {
+                    return $defaults;
+                }
+            } catch (\Throwable) {
+                return $defaults;
+            }
+
+            $row = SiteRuntimeModel::current();
+            $enabled = $row->front_i18n_enabled;
+            $default = $row->front_default_locale;
+            $locales = $row->front_locales;
+
+            $sanitized = self::sanitizeSettings(
+                $enabled === null ? true : (bool) $enabled,
+                is_string($default) && $default !== '' ? $default : self::DEFAULT,
+                is_array($locales) && $locales !== [] ? $locales : $fallbackLocales,
+            );
+
+            return [
+                'enabled' => $sanitized['enabled'],
+                'default' => $sanitized['default'],
+                'locales' => $sanitized['locales'],
+            ];
+        });
     }
 }

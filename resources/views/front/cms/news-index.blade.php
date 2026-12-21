@@ -6,13 +6,6 @@
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => __('front.cms.news'),
@@ -34,6 +27,9 @@
     <div class="jf-site-list">
         @forelse ($articles as $article)
             <a class="jf-site-row" href="{{ route('front.cms.news.show', ['slug' => $article->slug]) }}">
+                @if ($cover = \App\Support\OfficialPlaceholder::articleImage($article->cover, $article->slug))
+                    <img src="{{ $cover }}" alt="" loading="lazy" decoding="async">
+                @endif
                 <div>
                     @if ($article->t('category'))
                         <p class="jf-site-kicker">{{ $article->t('category') }}</p>

@@ -21,6 +21,10 @@ class OfficialCmsTest extends TestCase
         $this->get('/zh_CN/products')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false)
+            ->assertSee('images/official/products/glycine-industrial.jpg', false)
+            ->assertSee('images/official/products/glycine-food.jpg', false)
+            ->assertSee('images/official/products/hydantoin.jpg', false)
+            ->assertDontSee('images/official/cat-glycine.jpg', false)
             ->assertSee('css/front-site.css', false)
             ->assertDontSee('cdn.tailwindcss.com', false)
             ->assertDontSee('Showing', false)
@@ -29,6 +33,7 @@ class OfficialCmsTest extends TestCase
         $this->get('/zh_CN/products/glycine-industrial')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false)
+            ->assertSee('images/official/products/glycine-industrial.jpg', false)
             ->assertSee('咨询此产品', false);
 
         CmsProduct::query()->create([
@@ -119,7 +124,7 @@ class OfficialCmsTest extends TestCase
             ->assertSee('演示园区科创路18号', false)
             ->assertSee('400-000-1979', false)
             ->assertSee('donghua@example.com', false)
-            ->assertDontSee('金桥优选演示商城', false)
+            ->assertDontSee('Jalen优选演示商城', false)
             ->assertDontSee('化工中路100号', false)
             ->assertDontSee('glycine.com.cn', false)
             ->assertDontSee('0311-66619688', false)
@@ -127,7 +132,7 @@ class OfficialCmsTest extends TestCase
             ->assertDontSee('66619688', false)
             ->assertDontSee('66619888', false)
             ->assertSee('css/front-corp.css', false)
-            ->assertSee('images/official/hero.svg', false)
+            ->assertSee('images/official/hero.jpg', false)
             ->assertSee('jf-skin-corp', false)
             ->assertSee('探索更多', false)
             ->assertSee('始于1979年', false)
@@ -139,7 +144,17 @@ class OfficialCmsTest extends TestCase
             ->assertOk()
             ->assertSee('jf-skin-corp', false)
             ->assertSee('css/front-corp.css', false)
-            ->assertSee('Explore more', false);
+            ->assertSee('Explore more', false)
+            ->assertSee('Founded', false)
+            ->assertDontSee('年创立', false)
+            ->assertDontSee('工业用氨基乙酸', false)
+            ->assertDontSee('关于我们', false);
+
+        $this->get('/en/about')
+            ->assertOk()
+            ->assertSee('Quality system', false)
+            ->assertDontSee('质量管理体系', false)
+            ->assertDontSee('建厂起步', false);
     }
 
     public function test_applying_official_corp_writes_products(): void
@@ -182,7 +197,7 @@ class OfficialCmsTest extends TestCase
             ->assertSee('标准与认证', false)
             ->assertSee('ISO 9001', false)
             ->assertSee('发展历程', false)
-            ->assertSee('images/official/about.svg', false)
+            ->assertSee('images/official/about.jpg', false)
             ->assertSee('建厂起步', false);
 
         $this->get('/zh_CN/pages/careers')

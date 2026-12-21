@@ -39,18 +39,20 @@ final class AppModules
      */
     public static function enabledList(): array
     {
-        $modules = SiteKind::modulesFor(SiteKind::current());
+        return once(function (): array {
+            $modules = SiteKind::modulesFor(SiteKind::current());
 
-        return array_values(array_filter(
-            $modules,
-            function (string $module): bool {
-                if (self::isDemo($module) && (! self::demoFilesPresent() || ! self::demoMasterSwitch())) {
-                    return false;
-                }
+            return array_values(array_filter(
+                $modules,
+                function (string $module): bool {
+                    if (self::isDemo($module) && (! self::demoFilesPresent() || ! self::demoMasterSwitch())) {
+                        return false;
+                    }
 
-                return true;
-            },
-        ));
+                    return true;
+                },
+            ));
+        });
     }
 
     public static function anyDemoEnabled(): bool
@@ -109,6 +111,10 @@ final class AppModules
     {
         Config::set('jalen-foundation.demo_modules', self::anyDemoEnabled());
         Config::set('jalen-foundation.permission_modules', self::permissionModules());
+        Config::set('jalen-foundation.site_module_catalog', array_values(array_filter(
+            array_keys((array) config('jalen-site.modules', [])),
+            fn (mixed $key): bool => is_string($key) && $key !== '',
+        )));
         Config::set('jalen-site.kind', SiteKind::current());
     }
 }

@@ -4,11 +4,15 @@ namespace Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\Pages;
 
 use Jalen\FilamentTheme\Foundation\Concerns\ConfiguresAdminTreeToolbar;
 use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
+use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 use Alareqi\FilamentTree\Concerns\InteractsWithTreeTable;
+use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Database\Eloquent\Model;
 
 class ListAdminPermissions extends ListRecords
 {
@@ -20,6 +24,25 @@ class ListAdminPermissions extends ListRecords
     }
 
     protected static string $resource = AdminPermissionResource::class;
+
+    public function getTreeExpandedIcon(Model $record): string|BackedEnum
+    {
+        return Heroicon::OutlinedFolderOpen;
+    }
+
+    public function getTreeCollapsedIcon(Model $record): string|BackedEnum
+    {
+        return Heroicon::OutlinedFolder;
+    }
+
+    public function getTreeLeafIcon(Model $record): string|BackedEnum
+    {
+        if ($record instanceof AdminPermission && AdminPermissions::isGroupRecord($record)) {
+            return Heroicon::OutlinedFolder;
+        }
+
+        return Heroicon::OutlinedKey;
+    }
 
     protected function getHeaderActions(): array
     {

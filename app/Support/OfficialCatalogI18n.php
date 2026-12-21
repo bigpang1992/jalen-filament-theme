@@ -272,7 +272,7 @@ final class OfficialCatalogI18n
                 ['Formación de calidad y seguridad', 'Empresa', 'Calidad, almacén y turnos completaron la formación del periodo.'],
                 ['Formation qualité et sécurité', 'Entreprise', 'Contrôle, entrepôt et équipes ont suivi la formation du cycle.'],
                 ['Schulung zu Qualität und Sicherheit', 'Unternehmen', 'QS, Lager und Schichten haben die aktuelle Schulung abgeschlossen.'],
-                ['品質と安全の专项研修', '会社動向', '品質検査、倉庫、班組が当期の研修を修了しました。'],
+                ['品質と安全の専門研修', '会社動向', '品質検査、倉庫、班組が当期の研修を修了しました。'],
             ),
             'visit-exchange' => self::articleLocales(
                 ['接待客戶參觀與技術交流', '公司動態', '來訪團隊參觀公開區域，並就規格與交付交換意見。'],
@@ -555,6 +555,8 @@ final class OfficialCatalogI18n
                 'excerpt' => $excerpt,
                 'body' => '<p>'.$excerpt.'</p>',
                 'specs' => $excerpt,
+                'seo_title' => $title,
+                'seo_description' => $excerpt,
             ];
         }
 

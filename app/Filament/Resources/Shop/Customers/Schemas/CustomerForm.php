@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Shop\Customers\Schemas;
 
 use App\Models\Shop\Customer;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
@@ -33,6 +34,14 @@ class CustomerForm
                             ->label(__('admin.fields.phone'))
                             ->maxLength(255),
 
+                        TextInput::make('password')
+                            ->label(__('admin.fields.password'))
+                            ->password()
+                            ->revealable()
+                            ->maxLength(80)
+                            ->dehydrated(fn (?string $state): bool => filled($state))
+                            ->helperText(__('admin.helpers.customer_password')),
+
                         DatePicker::make('birthday')
                             ->label(__('admin.fields.birthday'))
                             ->maxDate('today'),
@@ -42,9 +51,20 @@ class CustomerForm
                             ->numeric()
                             ->default(0),
 
+                        TextInput::make('balance')
+                            ->label(__('admin.fields.balance'))
+                            ->numeric()
+                            ->default(0),
+
                         TextInput::make('invite_code')
                             ->label(__('admin.fields.invite_code'))
                             ->maxLength(16),
+
+                        Select::make('customer_group_id')
+                            ->label(__('admin.fields.customer_group'))
+                            ->relationship('customerGroup', 'name')
+                            ->searchable()
+                            ->preload(),
                     ])
                     ->columns(2)
                     ->columnSpan(['lg' => fn (?Customer $record) => $record === null ? 3 : 2]),

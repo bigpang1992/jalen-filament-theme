@@ -67,4 +67,15 @@ class Order extends Model
     {
         return $this->hasMany(ShopOrderTrace::class, 'order_id')->orderBy('happened_at');
     }
+
+    /** @return BelongsTo<ShopPickupStore, $this> */
+    public function pickupStore(): BelongsTo
+    {
+        return $this->belongsTo(ShopPickupStore::class, 'pickup_store_id');
+    }
+
+    public function isPickup(): bool
+    {
+        return $this->delivery_type === 'pickup';
+    }
 }

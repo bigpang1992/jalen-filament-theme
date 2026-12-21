@@ -6,13 +6,6 @@
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
 @endphp
 
-@push('head')
-    <link rel="stylesheet" href="{{ asset('css/front-site.css') }}">
-    @if ($corpUi)
-        <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
-    @endif
-@endpush
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => __('front.cms.contact'),
@@ -52,7 +45,9 @@
                         $contactNote = match ($contactNote) {
                             '工作日 9:00–18:00 回复留言。' => __('front.cms.contact_note_default'),
                             '工作日接待来访与书面咨询，留言后我们会尽快回复。' => __('front.cms.contact_note_corp'),
-                            default => $contactNote,
+                            default => preg_match('/\p{Han}/u', (string) $contactNote) && app()->getLocale() !== 'zh_TW'
+                                ? __('front.cms.contact_note_default')
+                                : $contactNote,
                         };
                     }
                 @endphp

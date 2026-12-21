@@ -12,6 +12,7 @@ use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
@@ -24,7 +25,7 @@ class SiteKindSettings extends Page
 
     protected static ?string $slug = 'site-kind';
 
-    protected static ?int $navigationSort = 88;
+    protected static ?int $navigationSort = 105;
 
     protected static bool $shouldRegisterNavigation = true;
 
@@ -70,11 +71,6 @@ class SiteKindSettings extends Page
             $kinds[$kind] = SiteKind::label($kind);
         }
 
-        $skins = ['' => __('admin.site.skin_none')];
-        foreach (FrontTemplates::all() as $template) {
-            $skins[$template['slug']] = $template['title'];
-        }
-
         return $schema
             ->columns(1)
             ->components([
@@ -84,10 +80,19 @@ class SiteKindSettings extends Page
                         Select::make('site_kind')
                             ->label(__('admin.site.kind'))
                             ->options($kinds)
+                            ->live()
                             ->required(),
                         Select::make('front_skin')
                             ->label(__('admin.site.skin'))
-                            ->options($skins)
+                            ->options(function (Get $get): array {
+                                $kind = (string) ($get('site_kind') ?: SiteKind::current());
+                                $skins = ['' => __('admin.site.skin_none')];
+                                foreach (FrontTemplates::all($kind) as $template) {
+                                    $skins[$template['slug']] = $template['title'];
+                                }
+
+                                return $skins;
+                            })
                             ->searchable(),
                     ]),
             ])
@@ -99,11 +104,12 @@ class SiteKindSettings extends Page
         $data = $this->form->getState();
         $kind = (string) ($data['site_kind'] ?? SiteKind::STARTER);
         $skin = (string) ($data['front_skin'] ?? '');
+        $previous = SiteKind::current();
 
         SiteRuntime::setKind($kind, true);
-        if ($skin !== '' && FrontTemplates::find($skin) !== null) {
+        if ($skin !== '' && FrontTemplates::find($skin, $kind) !== null) {
             FrontSkin::apply($skin);
-        } else {
+        } elseif ($skin === '' && $previous === $kind) {
             FrontSkin::clear();
         }
 

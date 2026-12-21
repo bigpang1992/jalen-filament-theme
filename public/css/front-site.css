@@ -96,7 +96,16 @@
 .jf-site-row {
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
+}
+
+.jf-site-row img {
+  width: 132px;
+  height: 88px;
+  object-fit: cover;
+  border-radius: 8px;
+  flex: 0 0 auto;
 }
 
 .jf-site-contact__grid {
@@ -121,7 +130,7 @@
   width: 100%;
   padding: 0.65rem 0.75rem;
   border: 1px solid rgba(154, 100, 56, 0.25);
-  border-radius: 10px;
+  border-radius: 2px;
   background: #fff;
   font: inherit;
 }
@@ -232,7 +241,7 @@
   min-width: 10rem;
   padding: 0.45rem 0.65rem;
   border: 1px solid rgba(154, 100, 56, 0.25);
-  border-radius: 10px;
+  border-radius: 2px;
   background: #fff;
   font: inherit;
 }

@@ -22,6 +22,7 @@ globs: "app/Filament/**,app/Providers/Filament/**,packages/jalen-filament-theme/
 - `nativeAppearance()`：对齐官方 demo（`Color::Blue`），关闭 jalen-style / 登录插画屏保 / Dcat tokens；**仍**注入 Foundation 仪表盘局部 CSS（`admin-dashboard-jalen.css`，仅该页）；**不**关掉 Foundation 与 image-lightbox。
 - 登录品牌名可留空，回退 `Panel::brandName()`（站点设置优先）。
 - 静态资源：`EnsuresPublicAssets::sync()` 或 `vendor:publish --tag=jalen-assets`。
+- 表单输入框（含 `.fi-input-wrp`、textarea、select、表格搜索）用近直角，不要胶囊圆角；按钮、徽章、侧栏项可以圆润。多行框要完整显示文字，禁止 `overflow: hidden` 裁切。
 
 ## Panel 壳（`AdminPanelProvider`）
 

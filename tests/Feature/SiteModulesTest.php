@@ -38,7 +38,7 @@ class SiteModulesTest extends TestCase
         $this->assertTrue(CmsPageResource::isDiscovered());
         $this->assertFalse(BrandResource::isDiscovered());
 
-        $this->get('/zh_CN')->assertOk()->assertSee('css/front.css', false)->assertSee('专业的甘氨酸研发生产地')->assertDontSee('金桥优选演示商城', false);
+        $this->get('/zh_CN')->assertOk()->assertSee('css/front.css', false)->assertSee('专业的甘氨酸研发生产地')->assertDontSee('Jalen优选演示商城', false);
         $this->get('/zh_CN/news')->assertOk();
         $this->get('/zh_CN/products')->assertOk();
         $this->get('/zh_CN/cases')->assertOk();

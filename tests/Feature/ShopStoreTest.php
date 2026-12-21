@@ -4,9 +4,18 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Cms\Pages\CmsPageResource;
 use App\Filament\Resources\Shop\Products\ProductResource;
+use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
+use App\Models\Shop\ShopAttribute;
+use App\Models\Shop\ShopCustomerGroup;
+use App\Models\Shop\ShopAfterSale;
+use App\Models\Shop\ShopCoupon;
+use App\Models\Shop\ShopCouponUsage;
+use App\Models\Shop\ShopPickupStore;
+use App\Support\ShopCheckout;
 use App\Support\AppModules;
+use App\Support\FrontSlug;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -33,9 +42,12 @@ class ShopStoreTest extends TestCase
 
         $this->get('/zh_CN')
             ->assertOk()
-            ->assertSee('金桥优选', false)
+            ->assertSee('Jalen优选', false)
             ->assertSee('热销榜单', false)
             ->assertSee('新品推荐', false)
+            ->assertSee('好物优选', false)
+            ->assertSee('商城资讯', false)
+            ->assertSee('居家日用', false)
             ->assertSee('纯棉毛巾三件套', false)
             ->assertSee('css/front-mall.css', false)
             ->assertSee('jf-skin-mall', false)
@@ -48,19 +60,52 @@ class ShopStoreTest extends TestCase
             ->assertSee('护眼台灯', false)
             ->assertSee('居家日用', false);
 
+        $this->get('/zh_CN/products?sort=hot')
+            ->assertOk()
+            ->assertSee('纯棉毛巾三件套', false)
+            ->assertSee('已售', false)
+            ->assertSee('Jalen优选', false);
+
+        $this->get('/zh_CN/products?category=home-living')
+            ->assertOk()
+            ->assertSee('毛巾浴巾', false)
+            ->assertSee('纯棉毛巾三件套', false);
+
+        $this->get('/zh_CN/products?brand=jalen-select')
+            ->assertOk()
+            ->assertSee('纯棉毛巾三件套', false)
+            ->assertDontSee('折叠收纳箱', false);
+
         $this->get('/zh_CN/products/cotton-towel')
             ->assertOk()
             ->assertSee('加入购物车', false)
+            ->assertSee('立即购买', false)
             ->assertSee('39.90', false);
 
-        $this->get('/zh_CN/login')->assertOk()->assertSee('登录', false);
+        $this->get('/zh_CN/login')->assertOk()->assertSee('登录', false)->assertSee('忘记密码', false);
         $this->get('/zh_CN/seckills')->assertOk()->assertSee('限时秒杀', false);
+        $this->get('/zh_CN/groups')->assertOk()->assertSee('积木创意盒', false);
+        $this->get('/zh_CN/coupons')->assertOk()->assertSee('JQ10', false);
+        $this->get('/zh_CN/news')->assertOk()->assertSee('Jalen优选开业说明', false);
+        $this->get('/zh_CN/help')->assertOk()->assertSee('如何下单', false);
+        $this->get('/zh_CN/help/how-to-buy')->assertOk()->assertSee('如何下单', false);
+        $this->get('/zh_CN/brands')->assertOk()->assertSee('品牌列表', false)->assertSee('Jalen优选', false);
+        $this->get('/zh_CN/brands/jalen-select')->assertOk()->assertSee('纯棉毛巾三件套', false);
+        $this->get('/zh_CN/pages/about')->assertOk()->assertSee('关于我们', false)->assertSee('400-000-2608', false);
+        $this->get('/zh_CN/pages/privacy')->assertOk()->assertSee('隐私政策', false);
+        $this->get('/zh_CN/products/cotton-towel')->assertOk()->assertSee('商品参数', false)->assertSee('纯棉', false);
+        $this->get('/zh_CN/products?sort=name_asc')->assertOk()->assertSee('名称 A-Z', false)->assertSee('名称 Z-A', false);
+        $materialId = ShopAttribute::query()->where('name', '材质')->value('id');
+        $this->get('/zh_CN/products?attr['.$materialId.']=纯棉')
+            ->assertOk()
+            ->assertSee('材质', false)
+            ->assertSee('纯棉毛巾三件套', false)
+            ->assertDontSee('帆布托特包', false);
         $this->get('/zh_CN/products/canvas-tote')
             ->assertOk()
             ->assertSee('卡其', false)
             ->assertSee('请选择规格', false);
 
-        $this->get('/zh_CN/news')->assertNotFound();
         $this->get('/zh_CN/templates')
             ->assertOk()
             ->assertSee('综合商城', false)
@@ -166,6 +211,11 @@ class ShopStoreTest extends TestCase
             ->assertSee($order->number, false)
             ->assertSee('纯棉毛巾三件套', false);
 
+        $this->get('/zh_CN/checkout/success/'.$order->number)
+            ->assertOk()
+            ->assertSee('下单成功', false)
+            ->assertSee($order->number, false);
+
         $this->assertSame(78, (int) $product->fresh()->qty);
 
         $this->post('/zh_CN/orders/'.$order->number.'/cancel')
@@ -247,6 +297,276 @@ class ShopStoreTest extends TestCase
 
         $this->get('/zh_CN/account')->assertOk()->assertSee('演示会员', false);
         $this->get('/zh_CN/account/coupons')->assertOk()->assertSee('JQ10', false);
+        $this->get('/zh_CN/account/wallet')->assertOk()->assertSee('我的余额', false);
+        $this->get('/zh_CN/account/profile')->assertOk()->assertSee('个人资料', false);
+        $this->get('/zh_CN/orders?status=new')->assertOk()->assertSee('待发货', false);
+    }
+
+    public function test_wallet_buy_now_cart_select_and_forgot_password(): void
+    {
+        $this->becomeShop();
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@1234',
+        ])->assertRedirect('/zh_CN/account');
+
+        $this->post('/zh_CN/account/wallet', ['amount' => 50])->assertRedirect();
+        $this->assertEquals(250.0, (float) Customer::query()->where('email', 'buyer@example.com')->value('balance'));
+
+        $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+            'buy_now' => 1,
+        ])->assertRedirect('/zh_CN/checkout');
+
+        $this->post('/zh_CN/checkout', [
+            'name' => '演示会员',
+            'phone' => '13800002608',
+            'city' => '演示市',
+            'street' => '演示路 9 号',
+            'payment_method' => 'wallet',
+        ])->assertRedirect();
+
+        $order = Order::query()->latest('id')->first();
+        $this->assertNotNull($order);
+        $this->assertSame('wallet', $order->payment_method);
+        $this->assertNotNull($order->paid_at);
+        $this->assertEquals(200 + 50 - (float) $order->total_price, (float) Customer::query()->where('email', 'buyer@example.com')->value('balance'));
+        $this->assertSame(81, (int) $product->fresh()->sales_count);
+
+        $this->post('/zh_CN/logout')->assertRedirect();
+
+        $this->post('/zh_CN/forgot', [
+            'email' => 'buyer@example.com',
+            'phone' => '13800002608',
+            'password' => 'Shop@5678',
+            'password_confirmation' => 'Shop@5678',
+        ])->assertRedirect('/zh_CN/login');
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@5678',
+        ])->assertRedirect('/zh_CN/account');
+    }
+
+    public function test_return_after_sale_needs_express_then_admin_complete(): void
+    {
+        $this->becomeShop();
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@1234',
+        ])->assertRedirect('/zh_CN/account');
+
+        $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
+        $qtyBefore = (int) $product->qty;
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+        ])->assertRedirect();
+
+        $this->post('/zh_CN/checkout', [
+            'name' => '演示会员',
+            'phone' => '13800002608',
+            'city' => '演示市',
+            'street' => '演示路 9 号',
+            'payment_method' => 'cash_on_delivery',
+        ])->assertRedirect();
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $order->update(['status' => 'shipped']);
+
+        $this->post('/zh_CN/orders/'.$order->number.'/after-sale', [
+            'type' => 'return',
+            'reason' => '尺寸不合适',
+        ])->assertRedirect();
+
+        $sale = ShopAfterSale::query()->where('order_id', $order->id)->firstOrFail();
+        $sale->update(['status' => 'approved']);
+
+        $this->post('/zh_CN/orders/'.$order->number.'/after-sale/return', [
+            'return_express_company' => '演示快递',
+            'return_express_no' => 'YT0002608',
+        ])->assertRedirect();
+
+        $this->assertSame('returning', $sale->fresh()->status);
+        $this->get('/zh_CN/account/after-sales')->assertOk()->assertSee($sale->number, false);
+
+        $sale->update(['status' => 'completed']);
+        ShopCheckout::settleAfterSale($sale->fresh(['order']));
+
+        $this->assertSame('completed', $sale->fresh()->status);
+        $this->assertSame('cancelled', $order->fresh()->status->value);
+        $this->assertSame($qtyBefore, (int) $product->fresh()->qty);
+    }
+
+    public function test_pc_ops_register_gift_pickup_seckill_slots_and_after_sale_cancel(): void
+    {
+        $this->becomeShop();
+
+        $this->get('/zh_CN/products/cotton-towel')
+            ->assertOk()
+            ->assertSee('去领券', false);
+
+        $this->get('/zh_CN/seckills')
+            ->assertOk()
+            ->assertSee('进行中', false)
+            ->assertSee('即将开始', false);
+
+        $this->post('/zh_CN/register', [
+            'name' => '新会员乙',
+            'email' => 'gift@example.com',
+            'phone' => '13900003333',
+            'password' => 'Shop@1234',
+        ])->assertRedirect('/zh_CN/account');
+
+        $giftCustomer = Customer::query()->where('email', 'gift@example.com')->firstOrFail();
+        $giftCoupon = ShopCoupon::query()->where('code', 'JQNEW')->firstOrFail();
+        $this->assertTrue(
+            ShopCouponUsage::query()->where('customer_id', $giftCustomer->id)->where('coupon_id', $giftCoupon->id)->exists()
+        );
+        $this->get('/zh_CN/account/coupons')->assertOk()->assertSee('JQNEW', false);
+        $this->post('/zh_CN/logout')->assertRedirect();
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@1234',
+        ])->assertRedirect('/zh_CN/account');
+
+        $this->get('/zh_CN/products/desk-lamp')
+            ->assertOk()
+            ->assertSee('会员价', false)
+            ->assertSee('79.00', false);
+
+        $store = ShopPickupStore::query()->where('name', 'Jalen优选演示自提点')->firstOrFail();
+        $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+        ])->assertRedirect();
+
+        $this->get('/zh_CN/checkout?delivery_type=pickup')
+            ->assertOk()
+            ->assertSee('到店自提', false)
+            ->assertSee('Jalen优选演示自提点', false);
+
+        $this->post('/zh_CN/checkout', [
+            'name' => '演示会员',
+            'phone' => '13800002608',
+            'delivery_type' => 'pickup',
+            'pickup_store_id' => $store->id,
+            'payment_method' => 'cash_on_delivery',
+        ])->assertRedirect();
+
+        $pickupOrder = Order::query()->latest('id')->firstOrFail();
+        $this->assertSame('pickup', $pickupOrder->delivery_type);
+        $this->assertSame($store->id, (int) $pickupOrder->pickup_store_id);
+        $this->assertNotEmpty($pickupOrder->pickup_code);
+        $this->assertEquals(0.0, (float) $pickupOrder->shipping_price);
+        $this->get('/zh_CN/orders/'.$pickupOrder->number)
+            ->assertOk()
+            ->assertSee($pickupOrder->pickup_code, false)
+            ->assertSee('Jalen优选演示自提点', false);
+
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+        ])->assertRedirect();
+        $this->post('/zh_CN/checkout', [
+            'name' => '演示会员',
+            'phone' => '13800002608',
+            'city' => '演示市',
+            'street' => '演示路 9 号',
+            'payment_method' => 'cash_on_delivery',
+        ])->assertRedirect();
+        $order = Order::query()->latest('id')->firstOrFail();
+        $order->update(['status' => 'shipped']);
+        $this->post('/zh_CN/orders/'.$order->number.'/after-sale', [
+            'type' => 'refund',
+            'reason' => '不想要了',
+        ])->assertRedirect();
+        $sale = ShopAfterSale::query()->where('order_id', $order->id)->firstOrFail();
+        $this->post('/zh_CN/orders/'.$order->number.'/after-sale/'.$sale->id.'/cancel')
+            ->assertRedirect();
+        $this->assertSame('cancelled', $sale->fresh()->status);
+        $this->get('/zh_CN/account/after-sales')->assertOk()->assertSee($sale->number, false);
+        $this->get('/zh_CN/account/history')->assertOk()->assertSee('浏览记录', false);
+    }
+
+    public function test_customer_group_discount_and_admin_catalog_ops(): void
+    {
+        $this->becomeShop();
+
+        $group = ShopCustomerGroup::query()->where('name', '优选会员')->firstOrFail();
+        Customer::query()->where('email', 'buyer@example.com')->update(['customer_group_id' => $group->id]);
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@1234',
+        ])->assertRedirect('/zh_CN/account');
+
+        $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+        ])->assertRedirect();
+
+        $this->get('/zh_CN/cart')->assertOk()->assertSee('37.91', false);
+
+        $this->get('/zh_CN/orders')->assertOk();
+
+        AdminPermissions::sync();
+        $admin = AdminUser::query()->create([
+            'username' => 'shop_ops',
+            'password' => 'password',
+            'name' => 'Shop Ops',
+        ]);
+        $role = AdminRole::query()->create(['name' => 'Shop Ops Role', 'slug' => 'shop-ops']);
+        $role->permissions()->sync(AdminPermission::query()->whereIn('slug', ['shop.view'])->pluck('id'));
+        $admin->roles()->attach($role);
+        $adminPath = trim((string) config('jalen-foundation.admin_path', 'j7p3w8'), '/');
+
+        $this->actingAs($admin, 'admin')
+            ->get('/'.$adminPath.'/shop/attributes')
+            ->assertOk()
+            ->assertSee('材质', false);
+        $this->actingAs($admin, 'admin')
+            ->get('/'.$adminPath.'/shop/customer-groups')
+            ->assertOk()
+            ->assertSee('优选会员', false);
+        $this->actingAs($admin, 'admin')
+            ->get('/'.$adminPath.'/shop/rma-reasons')
+            ->assertOk()
+            ->assertSee('拍错规格', false);
+    }
+
+    public function test_ar_shop_demo_announcement_is_not_chinese(): void
+    {
+        $this->becomeShop();
+
+        $html = $this->get('/ar')->assertOk()->getContent();
+        foreach (['Jalen优选', '满 99 元包邮', '演示商城', '可领券'] as $chinese) {
+            $this->assertStringNotContainsString($chinese, $html, '/ar still shows '.$chinese);
+        }
+        $this->assertStringContainsString('Jalen Select', $html);
+    }
+
+    public function test_english_shop_pages_do_not_mix_chinese_catalog(): void
+    {
+        $this->becomeShop();
+
+        foreach (['/en', '/en/products', '/en/products/cotton-towel', '/en/cart', '/en/login', '/en/templates'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            foreach (['纯棉毛巾三件套', '居家日用', '日常好物', 'Jalen优选', '护眼台灯', '综合商城'] as $chinese) {
+                $this->assertStringNotContainsString($chinese, $html, $path.' still shows '.$chinese);
+            }
+        }
+
+        $this->get('/en')->assertSee('Jalen Select', false)->assertSee('Cotton towel set', false)->assertDontSee('/zh_CN/products', false);
+        $this->get('/en/login')->assertSee('Sign in', false);
+        $this->get('/en/products')->assertOk()->assertSee('Cotton', false)->assertDontSee('纯棉', false)->assertDontSee('%E7%BA%AF%E6%A3%89', false);
     }
 
     public function test_starter_hides_shop_checkout(): void
@@ -254,6 +574,14 @@ class ShopStoreTest extends TestCase
         $this->assertSame(SiteKind::STARTER, SiteKind::current());
         $this->get('/zh_CN/cart')->assertNotFound();
         $this->get('/zh_CN/checkout')->assertNotFound();
+    }
+
+    public function test_front_slug_falls_back_when_name_has_no_ascii(): void
+    {
+        $slug = FrontSlug::from('纯棉毛巾', 'product');
+        $this->assertNotSame('', $slug);
+        $this->assertMatchesRegularExpression('/^product-[a-z0-9]{6}$/', $slug);
+        $this->assertSame('cotton-towel', FrontSlug::from('Cotton Towel', 'product'));
     }
 
     private function becomeShop(): void

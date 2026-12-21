@@ -2,12 +2,12 @@
 
 namespace App\Models;
 
+use App\Support\TableExists;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Once;
 
 /**
- * 站点运行时：当前站点类型、皮肤、落地页首页。单行表。
+ * 站点运行时：当前站点类型、皮肤、落地页首页、前台多语言。单行表。
  */
 class SiteRuntime extends Model
 {
@@ -17,12 +17,20 @@ class SiteRuntime extends Model
         'site_kind',
         'front_skin',
         'landing_home_id',
+        'front_i18n_enabled',
+        'front_default_locale',
+        'front_locales',
+    ];
+
+    protected $casts = [
+        'front_i18n_enabled' => 'boolean',
+        'front_locales' => 'array',
     ];
 
     public static function current(): self
     {
         return once(function (): self {
-            if (! Schema::hasTable((new static())->getTable())) {
+            if (! TableExists::has((new static())->getTable())) {
                 return new static();
             }
 

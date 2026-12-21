@@ -57,6 +57,7 @@ class ShopCouponResource extends Resource
             TextInput::make('per_customer')->label(__('admin.fields.per_customer'))->numeric()->default(1),
             DateTimePicker::make('starts_at')->label(__('admin.fields.starts_at')),
             DateTimePicker::make('ends_at')->label(__('admin.fields.ends_at')),
+            Toggle::make('is_register_gift')->label(__('admin.fields.is_register_gift')),
             Toggle::make('is_active')->label(__('admin.fields.is_active'))->default(true),
         ]);
     }
@@ -70,6 +71,7 @@ class ShopCouponResource extends Resource
                 TextColumn::make('type')->label(__('admin.fields.type')),
                 TextColumn::make('value')->label(__('admin.fields.value')),
                 TextColumn::make('claimed')->label(__('admin.fields.claimed')),
+                IconColumn::make('is_register_gift')->boolean()->label(__('admin.fields.is_register_gift')),
                 IconColumn::make('is_active')->boolean()->label(__('admin.fields.is_active')),
             ])
             ->recordActions([EditAction::make()]);
