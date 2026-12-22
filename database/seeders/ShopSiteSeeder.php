@@ -18,6 +18,7 @@ use App\Models\Shop\ShopProductAttribute;
 use App\Models\Shop\ShopRmaReason;
 use App\Models\Shop\ShopSeckill;
 use App\Support\ShopCatalog;
+use App\Support\ShopDemoAccount;
 use App\Support\ShopPlaceholder;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Schema;
@@ -35,6 +36,15 @@ class ShopSiteSeeder extends Seeder
         $site->site_name = ShopCatalog::SITE_NAME;
         $site->phone = '400-000-2608';
         $site->email = 'shop@example.com';
+        if (Schema::hasColumn($site->getTable(), 'notify_email')) {
+            $site->notify_email = 'shop@example.com';
+        }
+        if (Schema::hasColumn($site->getTable(), 'currency_code')) {
+            $site->currency_code = 'CNY';
+        }
+        if (Schema::hasColumn($site->getTable(), 'tax_rate')) {
+            $site->tax_rate = 0;
+        }
         $site->contact_note = '演示商城客服时段：工作日 9:00–18:00。';
         $site->announcement = ShopCatalog::DEMO_ANNOUNCEMENT;
         $site->save();
@@ -318,11 +328,11 @@ class ShopSiteSeeder extends Seeder
 
         if (Schema::hasTable('customers') && Schema::hasColumn('customers', 'password')) {
             Customer::query()->updateOrCreate(
-                ['email' => 'buyer@example.com'],
+                ['email' => ShopDemoAccount::EMAIL],
                 [
                     'name' => '演示会员',
                     'phone' => '13800002608',
-                    'password' => 'Shop@1234',
+                    'password' => ShopDemoAccount::PASSWORD,
                     'points' => 800,
                     'invite_code' => 'JQDEMO01',
                     ...(Schema::hasColumn('customers', 'balance') ? ['balance' => 200] : []),

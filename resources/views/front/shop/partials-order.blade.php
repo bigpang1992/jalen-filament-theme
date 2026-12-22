@@ -20,19 +20,22 @@
                     @endif
                     <div class="jf-mall-muted">× {{ $item->qty }}</div>
                 </div>
-                <span class="jf-mall-price"><strong>¥{{ number_format((float) $item->unit_price, 2) }}</strong></span>
+                <span class="jf-mall-price"><strong>@money($item->unit_price)</strong></span>
             </li>
         @endforeach
     </ul>
     <div class="jf-mall-quote">
         @if ((float) $order->discount_amount > 0)
-            <div><span>{{ __('front.shop.coupon') }} {{ $order->coupon_code }}</span><span>-¥{{ number_format((float) $order->discount_amount, 2) }}</span></div>
+            <div><span>{{ __('front.shop.coupon') }} {{ $order->coupon_code }}</span><span>-@money($order->discount_amount)</span></div>
         @endif
         @if ((float) $order->points_discount > 0)
-            <div><span>{{ __('front.shop.points') }}</span><span>-¥{{ number_format((float) $order->points_discount, 2) }}</span></div>
+            <div><span>{{ __('front.shop.points') }}</span><span>-@money($order->points_discount)</span></div>
         @endif
-        <div><span>{{ __('front.shop.shipping') }}</span><span>¥{{ number_format((float) $order->shipping_price, 2) }}</span></div>
-        <div><span>{{ __('front.shop.payable') }}</span><strong>¥{{ number_format((float) $order->total_price, 2) }}</strong></div>
+        @if ((float) ($order->tax_amount ?? 0) > 0)
+            <div><span>{{ __('front.shop.tax') }}</span><span>@money($order->tax_amount)</span></div>
+        @endif
+        <div><span>{{ __('front.shop.shipping') }}</span><span>@money($order->shipping_price)</span></div>
+        <div><span>{{ __('front.shop.payable') }}</span><strong>@money($order->total_price)</strong></div>
     </div>
     <p>{{ __('front.shop.delivery') }}: {{ $order->isPickup() ? __('front.shop.delivery_pickup') : __('front.shop.delivery_express') }}</p>
     @if ($order->isPickup() && $order->pickupStore)

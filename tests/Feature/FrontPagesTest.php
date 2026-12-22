@@ -64,6 +64,7 @@ class FrontPagesTest extends TestCase
             ->assertOk()
             ->assertHeader('Content-Type', 'application/xml; charset=UTF-8')
             ->assertSee('<loc>'.url('/en/about').'</loc>', false)
+            ->assertSee('/docs', false)
             ->assertSee('xhtml:link rel="alternate"', false)
             ->assertSee('hreflang="x-default"', false)
             ->assertDontSee('/cart', false)

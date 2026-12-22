@@ -4,6 +4,15 @@
     $title = $article->t('seo_title') ?: $article->t('title');
     $description = $article->t('seo_description') ?: ($article->t('excerpt') ?: __('front.meta.default_description'));
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
+    $ogImage = \App\Support\OfficialPlaceholder::articleCover($article->cover, $article->slug);
+    $ogType = 'article';
+    $jsonLd = \App\Support\FrontJsonLd::article(
+        (string) $article->t('title'),
+        (string) $description,
+        url()->current(),
+        $ogImage,
+        $article->published_at?->toAtomString(),
+    );
 @endphp
 
 @section('content')

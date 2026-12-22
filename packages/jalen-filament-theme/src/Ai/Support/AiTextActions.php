@@ -48,9 +48,10 @@ final class AiTextActions
     private static function generateAction(Field $field, array $options): Action
     {
         $name = $field->getName();
+        $actionKey = str_replace(['.', ' '], '_', (string) $name);
         $fieldKind = $options['fieldKind'] ?? self::guessFieldKind((string) $name);
 
-        return Action::make('ai_generate_'.$name)
+        return Action::make('ai_generate_'.$actionKey)
             ->label(__('jalen-filament-theme::foundation.ai.actions.generate'))
             ->icon(Heroicon::OutlinedSparkles)
             ->link()
@@ -98,8 +99,9 @@ final class AiTextActions
     private static function rewriteAction(Field $field): Action
     {
         $name = $field->getName();
+        $actionKey = str_replace(['.', ' '], '_', (string) $name);
 
-        return Action::make('ai_rewrite_'.$name)
+        return Action::make('ai_rewrite_'.$actionKey)
             ->label(__('jalen-filament-theme::foundation.ai.actions.rewrite'))
             ->icon(Heroicon::OutlinedPencilSquare)
             ->link()
@@ -161,8 +163,9 @@ final class AiTextActions
     private static function translateAction(Field $field): Action
     {
         $name = $field->getName();
+        $actionKey = str_replace(['.', ' '], '_', (string) $name);
 
-        return Action::make('ai_translate_'.$name)
+        return Action::make('ai_translate_'.$actionKey)
             ->label(__('jalen-filament-theme::foundation.ai.actions.translate'))
             ->icon(Heroicon::OutlinedLanguage)
             ->link()
@@ -237,7 +240,7 @@ final class AiTextActions
         $seoTitleField = $options['seoTitleField'] ?? 'seo_title';
         $seoDescriptionField = $options['seoDescriptionField'] ?? 'seo_description';
 
-        return Action::make('ai_seo_'.$seoTitleField)
+        return Action::make('ai_seo_'.str_replace(['.', ' '], '_', (string) $seoTitleField))
             ->label(__('jalen-filament-theme::foundation.ai.actions.seo'))
             ->icon(Heroicon::OutlinedMagnifyingGlass)
             ->link()

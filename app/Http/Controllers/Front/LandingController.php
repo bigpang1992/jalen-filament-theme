@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use App\Models\Landing\LandingLead;
 use App\Models\Landing\LandingPage;
+use App\Support\FrontNotify;
 use App\Support\FrontSkin;
 use App\Support\FrontTemplates;
 use Illuminate\Http\RedirectResponse;
@@ -43,12 +44,23 @@ class LandingController extends Controller
             'message' => ['nullable', 'string', 'max:4000'],
         ]);
 
-        LandingLead::query()->create([
+        $lead = LandingLead::query()->create([
             ...$data,
             'landing_page_id' => $page->id,
             'status' => 'new',
             'ip' => $request->ip(),
         ]);
+
+        $pageEmail = filled($page->notify_email ?? null) ? (string) $page->notify_email : null;
+        FrontNotify::lead(
+            $data['name'],
+            $data['email'] ?? null,
+            $data['phone'] ?? null,
+            $data['message'] ?? null,
+            $page->slug,
+            $pageEmail,
+            $lead,
+        );
 
         return back()->with('landing_ok', __('front.landing.lead_ok'));
     }

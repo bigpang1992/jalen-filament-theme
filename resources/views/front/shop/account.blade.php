@@ -21,7 +21,7 @@
             </article>
             <article>
                 <p>{{ __('front.shop.wallet') }}</p>
-                <strong>¥{{ number_format((float) $member->balance, 2) }}</strong>
+                <strong>@money($member->balance)</strong>
             </article>
             <article>
                 <p>{{ __('front.shop.invite_code') }}</p>
@@ -36,7 +36,7 @@
                     <a href="{{ route('front.shop.order', ['number' => $order->number]) }}"><strong>{{ $order->number }}</strong></a>
                     <p class="jf-mall-muted">{{ $order->status?->getLabel() }}</p>
                 </div>
-                <span class="jf-mall-price"><strong>¥{{ number_format((float) $order->total_price, 2) }}</strong></span>
+                <span class="jf-mall-price"><strong>@money($order->total_price)</strong></span>
             </article>
         @empty
             <div class="jf-mall-empty">

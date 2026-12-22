@@ -24,9 +24,9 @@
 @if ($corpUi)
     <section class="jf-corp-hero" style="background-image: linear-gradient(90deg, rgba(18, 32, 40, 0.48), rgba(18, 32, 40, 0.16) 55%, transparent), url('{{ \App\Support\OfficialPlaceholder::hero() }}');">
         <div class="jf-corp-hero__copy">
-            <h1>{{ $page?->t('title') ?: $siteName }}</h1>
-            @if ($page?->t('excerpt'))
-                <p>{{ $page->t('excerpt') }}</p>
+            <h1{!! \App\Support\FrontVisualEdit::attrs('home.title', '首页标题') !!}>{{ $page?->t('title') ?: $siteName }}</h1>
+            @if ($page?->t('excerpt') || \App\Support\FrontVisualEdit::on())
+                <p{!! \App\Support\FrontVisualEdit::attrs('home.excerpt', '首页摘要') !!}>{{ $page?->t('excerpt') }}</p>
             @endif
         </div>
     </section>
@@ -40,7 +40,7 @@
             </div>
             <div>
                 <p class="jf-corp-claim">{{ $page?->t('title') ?: __('front.cms.about_claim') }}</p>
-                <p>{{ $profile?->t('about_lead') ?: $about->t('excerpt') }}</p>
+                <p{!! \App\Support\FrontVisualEdit::attrs('profile.about_lead', '关于导语') !!}>{{ $profile?->t('about_lead') ?: $about->t('excerpt') }}</p>
                 <a class="jf-corp-btn" href="{{ route('front.about') }}">{{ __('front.cms.explore') }} <i aria-hidden="true">›</i></a>
             </div>
         </section>
@@ -80,11 +80,11 @@
     @if ($sustainability)
         <section class="jf-corp-sustain" style="background-image: linear-gradient(90deg, rgba(30, 55, 28, 0.35), rgba(30, 55, 28, 0.08)), url('{{ \App\Support\OfficialPlaceholder::sustain() }}');">
             <div class="jf-corp-sustain__top">
-                <h2>{{ $sustainability->t('title') }}</h2>
+                <h2{!! \App\Support\FrontVisualEdit::attrs('sustainability.title', '可持续标题') !!}>{{ $sustainability->t('title') }}</h2>
                 <a class="jf-corp-btn" href="{{ route('front.cms.page', ['slug' => 'sustainability']) }}">{{ __('front.cms.explore') }} <i aria-hidden="true">›</i></a>
             </div>
             <div class="jf-corp-sustain__copy">
-                <p>{{ $sustainability->t('excerpt') }}</p>
+                <p{!! \App\Support\FrontVisualEdit::attrs('sustainability.excerpt', '可持续摘要') !!}>{{ $sustainability->t('excerpt') }}</p>
             </div>
         </section>
     @endif
@@ -143,8 +143,8 @@
 <section class="jf-site-hero">
     <div class="jf-container">
         <p class="jf-site-kicker">{{ $siteName }}</p>
-        <h1>{{ $page?->t('title') ?: $siteName }}</h1>
-        <p class="jf-site-lead">{{ $page?->t('excerpt') ?: __('front.cms.home_lead') }}</p>
+        <h1{!! \App\Support\FrontVisualEdit::attrs('home.title', '首页标题') !!}>{{ $page?->t('title') ?: $siteName }}</h1>
+        <p class="jf-site-lead"{!! \App\Support\FrontVisualEdit::attrs('home.excerpt', '首页摘要') !!}>{{ $page?->t('excerpt') ?: __('front.cms.home_lead') }}</p>
         <div class="jf-hero__actions">
             <a class="jf-btn jf-btn--primary" href="{{ route('front.cms.products') }}">{{ __('front.cms.products') }}</a>
             <a class="jf-btn jf-btn--ghost" href="{{ route('front.cms.contact') }}">{{ __('front.cms.contact') }}</a>
@@ -158,7 +158,7 @@
             <h2>{{ __('front.cms.about_block') }}</h2>
             <a href="{{ route('front.about') }}">{{ __('front.cms.more') }}</a>
         </div>
-        <p class="jf-site-lead">{{ $profile?->t('about_lead') ?: $about->t('excerpt') }}</p>
+        <p class="jf-site-lead"{!! \App\Support\FrontVisualEdit::attrs('profile.about_lead', '关于导语') !!}>{{ $profile?->t('about_lead') ?: $about->t('excerpt') }}</p>
         @if ($about->t('excerpt') && $profile?->t('about_lead'))
             <p>{{ $about->t('excerpt') }}</p>
         @endif
@@ -207,10 +207,10 @@
 @if ($sustainability)
     <section class="jf-container jf-site-section jf-site-sustain">
         <div class="jf-site-section__head">
-            <h2>{{ $sustainability->t('title') }}</h2>
+            <h2{!! \App\Support\FrontVisualEdit::attrs('sustainability.title', '可持续标题') !!}>{{ $sustainability->t('title') }}</h2>
             <a href="{{ route('front.cms.page', ['slug' => 'sustainability']) }}">{{ __('front.cms.more') }}</a>
         </div>
-        <p class="jf-site-lead">{{ $sustainability->t('excerpt') }}</p>
+        <p class="jf-site-lead"{!! \App\Support\FrontVisualEdit::attrs('sustainability.excerpt', '可持续摘要') !!}>{{ $sustainability->t('excerpt') }}</p>
         <div class="jf-site-body">{!! $sustainability->t('body') !!}</div>
     </section>
 @endif
@@ -252,5 +252,11 @@
         <p><strong>{{ __('front.cms.phone') }}</strong> {{ $site->phone }}</p>
     @endif
 </section>
+@endif
+@if (\App\Support\FrontVisualEdit::on())
+    @include('jalen-filament-theme::visual-edit.shell', [
+        'saveUrl' => route('front.visual.official-home'),
+        'title' => '官网首页文案',
+    ])
 @endif
 @endsection

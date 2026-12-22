@@ -3,6 +3,9 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 
 /**
  * 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约束。
@@ -94,17 +97,69 @@ final class AppModules
     {
         $out = [];
         $catalog = (array) config('jalen-site.modules', []);
+        $enabled = self::enabledList();
 
-        foreach (self::enabledList() as $module) {
+        $add = function (string $module) use (&$out, $catalog): void {
             $meta = is_array($catalog[$module] ?? null) ? $catalog[$module] : [];
             $permission = is_array($meta['permission'] ?? null) ? $meta['permission'] : [];
             $out[$module] = [
                 'label' => (string) ($permission['label'] ?? ('admin.group.'.$module)),
                 'order' => (int) ($permission['order'] ?? 300),
             ];
+        };
+
+        foreach ($enabled as $module) {
+            $add($module);
+        }
+
+        foreach ($catalog as $module => $meta) {
+            if (! is_string($module) || ! is_array($meta)) {
+                continue;
+            }
+            $when = $meta['when'] ?? null;
+            if (! is_string($when) || $when === '' || ! in_array($when, $enabled, true)) {
+                continue;
+            }
+            $add($module);
         }
 
         return $out;
+    }
+
+    /**
+     * 已有内容/落地页权限的角色补上对应收件权限，避免拆分后原角色看不到收件箱。
+     * 只给收件权限、不给内容权限的角色不会被反向加上内容权限。
+     */
+    public static function mirrorInboxRolePermissions(): void
+    {
+        if (! Schema::hasTable('admin_permissions') || ! Schema::hasTable('admin_role_permissions')) {
+            return;
+        }
+
+        $map = [
+            'cms' => 'cms_inquiries',
+            'landing' => 'landing_leads',
+        ];
+
+        foreach ($map as $parent => $child) {
+            if (! self::enabled($parent)) {
+                continue;
+            }
+            foreach (['view', 'create', 'update', 'delete'] as $action) {
+                $from = AdminPermission::query()->where('slug', $parent.'.'.$action)->value('id');
+                $to = AdminPermission::query()->where('slug', $child.'.'.$action)->value('id');
+                if (! $from || ! $to) {
+                    continue;
+                }
+                $rows = [];
+                foreach (DB::table('admin_role_permissions')->where('permission_id', $from)->pluck('role_id') as $roleId) {
+                    $rows[] = ['role_id' => (int) $roleId, 'permission_id' => (int) $to];
+                }
+                if ($rows !== []) {
+                    DB::table('admin_role_permissions')->insertOrIgnore($rows);
+                }
+            }
+        }
     }
 
     public static function applyRuntimeConfig(): void

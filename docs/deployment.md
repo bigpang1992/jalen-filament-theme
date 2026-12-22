@@ -115,7 +115,7 @@ $PHP artisan vendor:publish --tag=jalen-assets --force
 # 仓库已自带 config/jalen-foundation.php 等；勿加 --force，否则会用包内默认覆盖本项目配置
 $PHP artisan vendor:publish --tag=jalen-foundation-config
 $PHP artisan storage:link
-$PHP artisan jalen:doctor   # 演示 APP_KEY / 初始口令 / 默认后台路径等在 production 下会 FAIL
+$PHP artisan jalen:doctor   # production 下演示 APP_KEY、初始口令、默认 ADMIN_PATH（admin / j7p3w8）、MAIL_MAILER=log、演示会员默认口令会 FAIL
 $PHP artisan optimize:clear
 $PHP artisan config:cache
 $PHP artisan route:cache

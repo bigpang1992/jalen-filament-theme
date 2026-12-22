@@ -17,6 +17,12 @@ class SiteSetting extends Model
     'site_logo',
     'phone',
     'email',
+    'notify_email',
+    'notify_enabled',
+    'currency_code',
+    'tax_rate',
+    'favicon',
+    'visual_edit_enabled',
     'contact_note',
     'announcement',
     'front_maintenance',
@@ -25,6 +31,9 @@ class SiteSetting extends Model
 
   protected $casts = [
     'front_maintenance' => 'boolean',
+    'notify_enabled' => 'boolean',
+    'visual_edit_enabled' => 'boolean',
+    'tax_rate' => 'float',
   ];
 
   public function getTable()
@@ -69,5 +78,25 @@ class SiteSetting extends Model
     }
 
     return asset(ltrim($logo, '/'));
+  }
+
+  /** 前台 favicon。未上传时返回 null，由组件回退默认图标。 */
+  public function faviconUrl(): ?string
+  {
+    if (blank($this->favicon)) {
+      return null;
+    }
+
+    $icon = (string) $this->favicon;
+
+    if (str_starts_with($icon, 'http://') || str_starts_with($icon, 'https://')) {
+      return $icon;
+    }
+
+    if (Storage::disk('public')->exists($icon)) {
+      return Storage::disk('public')->url($icon);
+    }
+
+    return asset(ltrim($icon, '/'));
   }
 }

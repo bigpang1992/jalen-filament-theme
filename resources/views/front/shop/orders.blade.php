@@ -31,7 +31,7 @@
                         <a href="{{ route('front.shop.order', ['number' => $item->number]) }}"><strong>{{ $item->number }}</strong></a>
                         <p class="jf-mall-muted">{{ $item->status?->getLabel() }}</p>
                     </div>
-                    <span class="jf-mall-price"><strong>¥{{ number_format((float) $item->total_price, 2) }}</strong></span>
+                    <span class="jf-mall-price"><strong>@money($item->total_price)</strong></span>
                 </article>
             @empty
                 <div class="jf-mall-empty">

@@ -8,6 +8,7 @@ use App\Support\FrontTemplates;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -33,6 +34,10 @@ class SiteKindSettings extends Page
 
     /** @var array<string, mixed> */
     public ?array $data = [];
+
+    public ?string $pendingKind = null;
+
+    public ?string $pendingSkin = null;
 
     public static function canAccess(): bool
     {
@@ -104,15 +109,51 @@ class SiteKindSettings extends Page
         $data = $this->form->getState();
         $kind = (string) ($data['site_kind'] ?? SiteKind::STARTER);
         $skin = (string) ($data['front_skin'] ?? '');
-        $previous = SiteKind::current();
 
-        SiteRuntime::setKind($kind, true);
-        if ($skin !== '' && FrontTemplates::find($skin, $kind) !== null) {
-            FrontSkin::apply($skin);
-        } elseif ($skin === '' && $previous === $kind) {
-            FrontSkin::clear();
+        if ($kind === SiteKind::current()) {
+            $this->applySkin($kind, $skin, true);
+            $this->notifySaved($kind);
+
+            return;
         }
 
+        $this->pendingKind = $kind;
+        $this->pendingSkin = $skin;
+        $this->mountAction('confirmKind');
+    }
+
+    public function confirmKindAction(): Action
+    {
+        return Action::make('confirmKind')
+            ->requiresConfirmation()
+            ->modalHeading(__('admin.site.seed_confirm_heading'))
+            ->modalDescription(fn (): string => $this->seedWarning((string) $this->pendingKind))
+            ->modalSubmitActionLabel(__('admin.site.seed_confirm_submit'))
+            ->action(function (): void {
+                $kind = (string) $this->pendingKind;
+                if (! in_array($kind, SiteKind::implemented(), true)) {
+                    return;
+                }
+                SiteRuntime::setKind($kind, true);
+                $this->applySkin($kind, (string) $this->pendingSkin, false);
+                $this->notifySaved($kind);
+            });
+    }
+
+    private function applySkin(string $kind, string $skin, bool $allowClear): void
+    {
+        if ($skin !== '' && FrontTemplates::find($skin, $kind) !== null) {
+            FrontSkin::apply($skin);
+
+            return;
+        }
+        if ($allowClear && $skin === '') {
+            FrontSkin::clear();
+        }
+    }
+
+    private function notifySaved(string $kind): void
+    {
         Notification::make()
             ->title(__('admin.site.saved'))
             ->body(__('admin.site.saved_help', [
@@ -121,5 +162,17 @@ class SiteKindSettings extends Page
             ]))
             ->success()
             ->send();
+    }
+
+    private function seedWarning(string $kind): string
+    {
+        $key = match ($kind) {
+            SiteKind::OFFICIAL => 'admin.site.seed_official',
+            SiteKind::LANDING => 'admin.site.seed_landing',
+            SiteKind::SHOP => 'admin.site.seed_shop',
+            default => 'admin.site.seed_starter',
+        };
+
+        return (string) __($key);
     }
 }

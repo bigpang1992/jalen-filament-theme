@@ -9,6 +9,8 @@ use App\Filament\Resources\Cms\Products\Pages\ListCmsProducts;
 use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsProduct;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -27,6 +29,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
+use Jalen\FilamentTheme\Ai\Support\AiTextActions;
 use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 
@@ -60,12 +63,16 @@ class CmsProductResource extends Resource
     {
         return $schema->components([
             Section::make()->columns(2)->schema([
-                TextInput::make('title')
-                    ->label(__('admin.fields.title'))
-                    ->required()
-                    ->maxLength(180)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state) ?: 'product') : null),
+                AiTextActions::attach(
+                    TextInput::make('title')
+                        ->label(__('admin.fields.title'))
+                        ->required()
+                        ->maxLength(180)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state) ?: 'product') : null),
+                    ['generate', 'rewrite', 'translate'],
+                    ['fieldKind' => 'title'],
+                ),
                 TextInput::make('slug')->label(__('admin.fields.slug'))->required()->maxLength(160)->unique(ignoreRecord: true),
                 Select::make('category_id')
                     ->label(__('admin.fields.category'))
@@ -82,7 +89,11 @@ class CmsProductResource extends Resource
                 Toggle::make('is_featured')->label(__('admin.cms.is_featured'))->default(false),
                 Textarea::make('excerpt')->label(__('admin.fields.description'))->rows(2)->columnSpanFull(),
                 Textarea::make('specs')->label(__('admin.cms.specs'))->helperText(__('admin.cms.specs_help'))->rows(4)->columnSpanFull(),
-                RichEditor::make('body')->label(__('admin.fields.content'))->columnSpanFull(),
+                AiTextActions::attach(
+                    RichEditor::make('body')->label(__('admin.fields.content'))->columnSpanFull(),
+                    ['generate', 'rewrite', 'translate'],
+                    ['fieldKind' => 'body'],
+                ),
                 AdminUpload::applyImageLimits(
                     ImageUpload::style(
                         FileUpload::make('cover')->label(__('admin.fields.cover'))->disk('public')->directory('cms/products')->nullable(),
@@ -99,8 +110,21 @@ class CmsProductResource extends Resource
                 ),
             ]),
             Section::make(__('admin.sections.seo'))->columns(2)->schema([
-                TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
-                TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
+                AiTextActions::attach(
+                    TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
+                    ['seo', 'rewrite', 'translate'],
+                    [
+                        'titleField' => 'title',
+                        'contentField' => 'body',
+                        'seoTitleField' => 'seo_title',
+                        'seoDescriptionField' => 'seo_description',
+                    ],
+                ),
+                AiTextActions::attach(
+                    TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
+                    ['rewrite', 'translate'],
+                    ['fieldKind' => 'seo'],
+                ),
             ]),
             FrontI18nForm::section(self::frontI18nSpec()),
         ]);
@@ -135,7 +159,11 @@ class CmsProductResource extends Resource
                 ]),
                 SelectFilter::make('category_id')->label(__('admin.fields.category'))->relationship('category', 'title'),
             ])
-            ->defaultSort('sort');
+            ->defaultSort('sort')
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ]);
     }
 
     public static function getPages(): array

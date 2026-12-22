@@ -9,9 +9,12 @@ use App\Http\Controllers\Front\ShopController;
 use App\Http\Middleware\EnsureShopMember;
 use App\Http\Controllers\Front\LandingController;
 use App\Http\Controllers\Front\RobotsController;
+use App\Http\Controllers\Front\SaveLandingHeroCopy;
+use App\Http\Controllers\Front\SaveOfficialHomeCopy;
 use App\Http\Controllers\Front\SitemapController;
 use App\Http\Controllers\Front\TemplateController;
 use App\Http\Middleware\EnsureFrontModule;
+use App\Http\Middleware\EnsureStarterGuide;
 use App\Http\Middleware\EnsureShopFront;
 use App\Http\Middleware\FrontMaintenance;
 use App\Http\Middleware\SetFrontLocale;
@@ -26,24 +29,36 @@ $front = static function () use ($adminPath): void {
 
     Route::get('/about', [CmsController::class, 'about'])->name('front.about');
 
-    Route::view('/docs', 'front.docs', [
-        'adminPath' => $adminPath,
-    ])->name('front.docs');
+    Route::middleware(EnsureStarterGuide::class)->group(function () use ($adminPath): void {
+        Route::view('/docs', 'front.docs', [
+            'adminPath' => $adminPath,
+        ])->name('front.docs');
 
-    Route::get('/ai', AiWorkflowController::class)
-        ->name('front.ai');
+        Route::get('/ai', AiWorkflowController::class)
+            ->name('front.ai');
 
-    Route::get('/templates', [TemplateController::class, 'index'])
-        ->name('front.templates.index');
+        Route::get('/templates', [TemplateController::class, 'index'])
+            ->name('front.templates.index');
 
-    Route::get('/templates/{slug}', [TemplateController::class, 'show'])
-        ->where('slug', '[a-z0-9\-]+')
-        ->name('front.templates.show');
+        Route::get('/templates/{slug}', [TemplateController::class, 'show'])
+            ->where('slug', '[a-z0-9\-]+')
+            ->name('front.templates.show');
+
+    });
 
     Route::post('/templates/{slug}/apply', [TemplateController::class, 'apply'])
         ->where('slug', '[a-z0-9\-]+')
         ->middleware('throttle:20,1')
         ->name('front.templates.apply');
+
+    Route::post('/visual-edit/official-home', SaveOfficialHomeCopy::class)
+        ->middleware('throttle:30,1')
+        ->name('front.visual.official-home');
+
+    Route::post('/visual-edit/landing/{slug}', SaveLandingHeroCopy::class)
+        ->where('slug', '[a-z0-9\-]+')
+        ->middleware('throttle:30,1')
+        ->name('front.visual.landing');
 
     Route::get('/products', [CatalogController::class, 'products'])->name('front.cms.products');
     Route::get('/products/{slug}', [CatalogController::class, 'productShow'])
@@ -140,6 +155,13 @@ $front = static function () use ($adminPath): void {
         Route::post('/forgot', [ShopAccountController::class, 'resetPassword'])
             ->middleware('throttle:8,1')
             ->name('front.shop.forgot.submit');
+        Route::get('/reset/{token}', [ShopAccountController::class, 'resetForm'])
+            ->where('token', '[A-Za-z0-9]+')
+            ->name('front.shop.reset');
+        Route::post('/reset/{token}', [ShopAccountController::class, 'resetWithToken'])
+            ->where('token', '[A-Za-z0-9]+')
+            ->middleware('throttle:8,1')
+            ->name('front.shop.reset.submit');
         Route::get('/login', [ShopAccountController::class, 'loginForm'])->name('front.shop.login');
         Route::post('/login', [ShopAccountController::class, 'login'])
             ->middleware('throttle:10,1')

@@ -6,6 +6,7 @@ use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsProfile;
 use App\Support\AppModules;
 use BackedEnum;
+use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -68,7 +69,7 @@ class CmsProfileSettings extends Page
             'hours' => $profile->hours,
             'wechat' => $profile->wechat,
             'about_lead' => $profile->about_lead,
-            'stats_text' => self::statsToText($profile->stats),
+            'stats' => is_array($profile->stats) ? array_values($profile->stats) : [],
             'i18n' => $profile->i18n,
         ], FrontI18nForm::profileSpec()));
     }
@@ -85,7 +86,16 @@ class CmsProfileSettings extends Page
                         TextInput::make('hours')->label(__('admin.cms.hours'))->maxLength(120),
                         TextInput::make('wechat')->label(__('admin.cms.wechat'))->maxLength(80),
                         Textarea::make('about_lead')->label(__('admin.cms.about_lead'))->rows(6)->columnSpanFull(),
-                        Textarea::make('stats_text')->label(__('admin.cms.stats'))->helperText(__('admin.cms.stats_help'))->rows(8)->columnSpanFull(),
+                        Repeater::make('stats')
+                            ->label(__('admin.cms.stats'))
+                            ->helperText(__('admin.cms.stats_help'))
+                            ->schema([
+                                TextInput::make('value')->label(__('admin.landing.stat_value'))->maxLength(40),
+                                TextInput::make('label')->label(__('admin.landing.stat_label'))->maxLength(80),
+                            ])
+                            ->columns(2)
+                            ->defaultItems(0)
+                            ->columnSpanFull(),
                     ]),
                 FrontI18nForm::section(FrontI18nForm::profileSpec()),
             ])
@@ -103,50 +113,13 @@ class CmsProfileSettings extends Page
             CmsProfile::current()->i18n,
         );
         $profile = CmsProfile::query()->first() ?? new CmsProfile();
-        $statsText = (string) ($data['stats_text'] ?? '');
-        unset($data['stats_text']);
+        $data['stats'] = FrontI18nForm::normalizeStats($data['stats'] ?? []);
         $profile->fill($data);
-        $profile->stats = self::textToStats($statsText);
         $profile->save();
 
         Notification::make()
             ->title(__('admin.site.saved'))
             ->success()
             ->send();
-    }
-
-    private static function statsToText(mixed $stats): string
-    {
-        if (! is_array($stats)) {
-            return '';
-        }
-
-        $lines = [];
-        foreach ($stats as $row) {
-            if (! is_array($row)) {
-                continue;
-            }
-            $lines[] = trim((string) ($row['value'] ?? '')).' | '.trim((string) ($row['label'] ?? ''));
-        }
-
-        return implode("\n", $lines);
-    }
-
-    /**
-     * @return list<array{value: string, label: string}>
-     */
-    private static function textToStats(string $text): array
-    {
-        $items = [];
-        foreach (preg_split('/\r\n|\r|\n/', $text) ?: [] as $line) {
-            $line = trim($line);
-            if ($line === '') {
-                continue;
-            }
-            [$value, $label] = array_pad(explode('|', $line, 2), 2, '');
-            $items[] = ['value' => trim($value), 'label' => trim($label)];
-        }
-
-        return $items;
     }
 }

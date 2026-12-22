@@ -16,6 +16,14 @@
     $heroImage = \App\Support\LandingMedia::url($hero['image'] ?? null);
     $heroVideo = \App\Support\LandingMedia::exists($hero['video'] ?? null) ? \App\Support\LandingMedia::url($hero['video'] ?? null) : null;
     $skinClass = 'jf-land--'.preg_replace('/[^a-z0-9\-]/', '', (string) ($page->skin ?: 'landing-trial'));
+    $pageName = (string) ($hero['headline'] ?? $page->t('title'));
+    $pageLead = (string) ($description);
+    if ($heroImage) {
+        $ogImage = $heroImage;
+    }
+    $jsonLd = $faq !== []
+        ? \App\Support\FrontJsonLd::faqPage($pageName, $pageLead, url()->current(), $faq)
+        : \App\Support\FrontJsonLd::webPage($pageName, $pageLead, url()->current());
 @endphp
 
 @push('head')
@@ -41,19 +49,19 @@
             @endif
         </div>
         <div class="jf-container jf-land-hero__copy">
-            @if (! empty($hero['kicker']))
-                <p class="jf-land-kicker">{{ $hero['kicker'] }}</p>
+            @if (! empty($hero['kicker']) || \App\Support\FrontVisualEdit::on())
+                <p class="jf-land-kicker"{!! \App\Support\FrontVisualEdit::attrs('hero.kicker', '眉题') !!}>{{ $hero['kicker'] ?? '' }}</p>
             @endif
-            <h1>{{ $hero['headline'] ?? $page->t('title') }}</h1>
-            @if (! empty($hero['lead']))
-                <p class="jf-land-lead">{{ $hero['lead'] }}</p>
+            <h1{!! \App\Support\FrontVisualEdit::attrs('hero.headline', '主标题') !!}>{{ $hero['headline'] ?? $page->t('title') }}</h1>
+            @if (! empty($hero['lead']) || \App\Support\FrontVisualEdit::on())
+                <p class="jf-land-lead"{!! \App\Support\FrontVisualEdit::attrs('hero.lead', '导语') !!}>{{ $hero['lead'] ?? '' }}</p>
             @endif
             <div class="jf-land-actions">
-                @if (! empty($hero['cta_primary']))
-                    <a class="jf-btn jf-btn--primary" href="#jf-landing-form">{{ $hero['cta_primary'] }}</a>
+                @if (! empty($hero['cta_primary']) || \App\Support\FrontVisualEdit::on())
+                    <a class="jf-btn jf-btn--primary" href="#jf-landing-form"{!! \App\Support\FrontVisualEdit::attrs('hero.cta_primary', '主按钮') !!}>{{ $hero['cta_primary'] ?? '' }}</a>
                 @endif
-                @if (! empty($hero['cta_secondary']))
-                    <a class="jf-btn jf-btn--ghost" href="#jf-landing-process">{{ $hero['cta_secondary'] }}</a>
+                @if (! empty($hero['cta_secondary']) || \App\Support\FrontVisualEdit::on())
+                    <a class="jf-btn jf-btn--ghost" href="#jf-landing-process"{!! \App\Support\FrontVisualEdit::attrs('hero.cta_secondary', '次按钮') !!}>{{ $hero['cta_secondary'] ?? '' }}</a>
                 @endif
             </div>
         </div>
@@ -203,4 +211,10 @@
         </section>
     @endif
 </article>
+@if (\App\Support\FrontVisualEdit::on())
+    @include('jalen-filament-theme::visual-edit.shell', [
+        'saveUrl' => route('front.visual.landing', ['slug' => $page->slug]),
+        'title' => '落地页主视觉',
+    ])
+@endif
 @endsection

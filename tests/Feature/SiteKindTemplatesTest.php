@@ -32,75 +32,35 @@ class SiteKindTemplatesTest extends TestCase
         $this->get('/zh_CN/templates/landing-trial')->assertNotFound();
     }
 
-    public function test_official_templates_are_company_site_shaped(): void
+    public function test_official_templates_are_hidden(): void
     {
         SiteRuntime::setKind(SiteKind::OFFICIAL);
         Once::flush();
 
-        $this->get('/zh_CN/templates')
-            ->assertOk()
-            ->assertSee('制造企业官网', false)
-            ->assertSee('挑选一套官网形态的模板', false)
-            ->assertDontSee('科技产品 · 科技感', false)
-            ->assertDontSee('产品试用落地页', false);
-
-        $this->get('/zh_CN/templates/official-corp')
-            ->assertOk()
-            ->assertSee('专业的甘氨酸研发生产地', false)
-            ->assertSee('关于东华金龙', false)
-            ->assertSee('始于1979年', false)
-            ->assertSee('探索更多', false)
-            ->assertSee('新闻中心', false)
-            ->assertSee('可持续发展', false)
-            ->assertSee('产品中心', false)
-            ->assertSee('甘氨酸', false)
-            ->assertDontSee('申请试用', false);
-
-        $this->get('/zh_CN/templates/tech-aurora')->assertNotFound();
-        $this->get('/zh_CN/templates/landing-trial')->assertNotFound();
+        $this->get('/zh_CN/templates')->assertNotFound();
+        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
+        $this->get('/zh_CN/docs')->assertNotFound();
+        $this->get('/zh_CN/ai')->assertNotFound();
     }
 
-    public function test_landing_templates_are_conversion_shaped(): void
+    public function test_landing_templates_are_hidden(): void
     {
         SiteRuntime::setKind(SiteKind::LANDING);
         Once::flush();
 
-        $this->get('/zh_CN/templates')
-            ->assertOk()
-            ->assertSee('产品试用落地页', false)
-            ->assertSee('挑选一套落地页形态的模板', false)
-            ->assertDontSee('制造企业官网', false)
-            ->assertDontSee('科技产品 · 科技感', false);
-
-        $this->get('/zh_CN/templates/landing-course')
-            ->assertOk()
-            ->assertSee('先看适不适合你，再提交报名意向', false)
-            ->assertSee('提交报名意向', false);
-
-        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
-        $this->get('/zh_CN/templates/tech-aurora')->assertNotFound();
-        $this->get('/zh_CN/templates/shop-mall')->assertNotFound();
+        $this->get('/zh_CN/templates')->assertNotFound();
+        $this->get('/zh_CN/templates/landing-course')->assertNotFound();
+        $this->get('/zh_CN/ai')->assertNotFound();
     }
 
-    public function test_shop_templates_are_mall_shaped(): void
+    public function test_shop_templates_are_hidden(): void
     {
         SiteRuntime::setKind(SiteKind::SHOP);
         Once::flush();
 
-        $this->get('/zh_CN/templates')
-            ->assertOk()
-            ->assertSee('综合商城', false)
-            ->assertSee('挑选一套电商形态的模板', false)
-            ->assertDontSee('制造企业官网', false)
-            ->assertDontSee('产品试用落地页', false);
-
-        $this->get('/zh_CN/templates/shop-mall')
-            ->assertOk()
-            ->assertSee('Jalen优选', false)
-            ->assertSee('热销榜单', false);
-
-        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
-        $this->get('/zh_CN/templates/landing-trial')->assertNotFound();
+        $this->get('/zh_CN/templates')->assertNotFound();
+        $this->get('/zh_CN/templates/shop-mall')->assertNotFound();
+        $this->get('/zh_CN/docs')->assertNotFound();
     }
 
     public function test_applying_official_template_rewrites_live_home(): void
@@ -162,31 +122,22 @@ class SiteKindTemplatesTest extends TestCase
             ->assertDontSee('留下需求，我们安排一次演示', false);
     }
 
-    public function test_kind_templates_switch_language_without_error(): void
+    public function test_finished_kinds_hide_template_catalog_in_every_locale(): void
     {
         SiteRuntime::setKind(SiteKind::OFFICIAL);
         Once::flush();
 
         foreach (['zh_CN', 'zh_TW', 'en', 'es', 'fr', 'de', 'ja'] as $locale) {
-            $this->get('/'.$locale.'/templates')->assertOk()->assertSee('css/front-templates.css', false);
-            $this->get('/'.$locale.'/templates/official-tech')->assertOk();
+            $this->get('/'.$locale.'/templates')->assertNotFound();
+            $this->get('/'.$locale.'/templates/official-tech')->assertNotFound();
         }
-
-        $this->get('/en/templates/official-tech')->assertSee('Tech company website', false);
-        $this->get('/ja/templates/official-tech')->assertSee('テック企業の公式サイト', false);
-        $this->get('/es/templates/official-tech')->assertSee('Sitio de empresa tecnológica', false);
 
         SiteRuntime::setKind(SiteKind::LANDING);
         Once::flush();
 
-        foreach (['zh_CN', 'zh_TW', 'en', 'ja'] as $locale) {
-            $this->get('/'.$locale.'/templates/landing-trial')->assertOk();
+        foreach (['zh_CN', 'en', 'ja', 'fr', 'de'] as $locale) {
+            $this->get('/'.$locale.'/templates/landing-trial')->assertNotFound();
         }
-
-        $this->get('/en/templates/landing-trial')->assertSee('Product trial landing', false);
-        $this->get('/ja/templates/landing-trial')->assertSee('製品トライアルの到達ページ', false);
-        $this->get('/fr/templates/landing-course')->assertSee('Landing d’inscription au cours', false);
-        $this->get('/de/templates/landing-booking')->assertSee('Landingpage zur Besuchsbuchung', false);
     }
 
     public function test_template_catalogs_do_not_share_home_copy(): void

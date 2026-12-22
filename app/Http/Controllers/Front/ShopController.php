@@ -206,10 +206,14 @@ class ShopController extends Controller
 
     public function cart(): View
     {
+        $quote = ShopCheckout::quote();
+
         return view('front.shop.cart', [
             'lines' => ShopCart::lines(),
-            'subtotal' => ShopCart::subtotal(true),
-            'shipping' => ShopCart::shipping(null, true),
+            'subtotal' => $quote['subtotal'],
+            'shipping' => $quote['shipping'],
+            'tax' => $quote['tax'],
+            'payable' => $quote['payable'],
         ]);
     }
 

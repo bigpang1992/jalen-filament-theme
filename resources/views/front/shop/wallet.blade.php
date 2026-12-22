@@ -16,7 +16,7 @@
         <div class="jf-mall-statgrid">
             <article>
                 <p>{{ __('front.shop.wallet') }}</p>
-                <strong>¥{{ number_format((float) $member->balance, 2) }}</strong>
+                <strong>@money($member->balance)</strong>
             </article>
         </div>
         <p class="jf-mall-muted">{{ __('front.shop.wallet_lead') }}</p>
@@ -28,7 +28,7 @@
         <h2>{{ __('front.shop.wallet_logs') }}</h2>
         <ul class="jf-mall-news">
             @forelse ($logs as $log)
-                <li>{{ $log->created_at?->format('Y-m-d H:i') }} · {{ $log->reason }} · {{ $log->delta }} · ¥{{ number_format((float) $log->balance, 2) }}</li>
+                <li>{{ $log->created_at?->format('Y-m-d H:i') }} · {{ $log->reason }} · {{ $log->delta }} · @money($log->balance)</li>
             @empty
                 <li>{{ __('front.shop.empty') }}</li>
             @endforelse

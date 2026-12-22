@@ -61,7 +61,7 @@
                                 </div>
                             </div>
                         </td>
-                        <td class="jf-mall-price"><strong>¥{{ number_format((float) $line['price'], 2) }}</strong></td>
+                        <td class="jf-mall-price"><strong>@money($line['price'])</strong></td>
                         <td>
                             <form method="post" action="{{ route('front.shop.cart.update') }}" class="jf-mall-qty">
                                 @csrf
@@ -70,7 +70,7 @@
                                 <button class="jf-mall-btn--text" type="submit">{{ __('front.shop.update') }}</button>
                             </form>
                         </td>
-                        <td class="jf-mall-price"><strong>¥{{ number_format($line['line'], 2) }}</strong></td>
+                        <td class="jf-mall-price"><strong>@money($line['line'])</strong></td>
                     </tr>
                 @endforeach
             </tbody>
@@ -78,9 +78,12 @@
         <div class="jf-mall-summarybar">
             <button form="jf-mall-cart-select" class="jf-mall-btn--text" type="submit">{{ __('front.shop.apply_select') }}</button>
             <div class="jf-mall-summarybar__sum">
-                <span>{{ __('front.shop.subtotal') }}: ¥{{ number_format($subtotal, 2) }}</span>
-                <span>{{ __('front.shop.shipping') }}: ¥{{ number_format($shipping, 2) }}</span>
-                <strong>{{ __('front.shop.payable') }}: ¥{{ number_format($subtotal + $shipping, 2) }}</strong>
+                <span>{{ __('front.shop.subtotal') }}: @money($subtotal)</span>
+                @if (($tax ?? 0) > 0)
+                    <span>{{ __('front.shop.tax') }}: @money($tax)</span>
+                @endif
+                <span>{{ __('front.shop.shipping') }}: @money($shipping)</span>
+                <strong>{{ __('front.shop.payable') }}: @money($payable ?? ($subtotal + $shipping))</strong>
                 <a class="jf-mall-btn" href="{{ route('front.shop.checkout') }}">{{ __('front.shop.checkout') }}</a>
             </div>
         </div>

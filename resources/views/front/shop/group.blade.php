@@ -17,7 +17,7 @@
             <img src="{{ \App\Support\ShopPlaceholder::product($product) }}" alt="" fetchpriority="high" decoding="async">
             <div>
                 <p>{{ \App\Support\ShopCatalog::productName($product->slug, $product->name) }}</p>
-                <p class="jf-mall-price"><strong>¥{{ number_format((float) $group->price, 2) }}</strong></p>
+                <p class="jf-mall-price"><strong>@money($group->price)</strong></p>
             </div>
         </div>
     @endif

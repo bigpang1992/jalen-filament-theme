@@ -182,10 +182,8 @@ class OfficialCmsTest extends TestCase
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false);
 
-        $this->get('/zh_CN/templates/official-corp')
-            ->assertOk()
-            ->assertSee('产品中心', false)
-            ->assertSee('专业的甘氨酸研发生产地', false);
+        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
+        $this->get('/zh_CN/docs')->assertNotFound();
     }
 
     public function test_about_shows_certs_timeline_and_careers_accepts_apply(): void

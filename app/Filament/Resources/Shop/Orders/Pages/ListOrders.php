@@ -23,20 +23,21 @@ class ListOrders extends ListRecords
         return [
             Action::make('export')
                 ->label(__('admin.actions.export_orders'))
-                ->action(fn (): StreamedResponse => self::exportCsv()),
+                ->action(fn (): StreamedResponse => $this->exportCsv()),
             CreateAction::make(),
         ];
     }
 
-    private static function exportCsv(): StreamedResponse
+    private function exportCsv(): StreamedResponse
     {
         $filename = 'shop-orders-'.now()->format('Ymd-His').'.csv';
+        $query = $this->getFilteredSortedTableQuery() ?? Order::query()->latest('id');
 
-        return response()->streamDownload(function (): void {
+        return response()->streamDownload(function () use ($query): void {
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['number', 'status', 'total_price', 'payment_method', 'paid_at', 'receiver_name', 'receiver_phone', 'created_at']);
-            Order::query()->latest('id')->chunk(200, function ($orders) use ($out): void {
+            (clone $query)->reorder()->orderBy('id')->chunkById(200, function ($orders) use ($out): void {
                 foreach ($orders as $order) {
                     fputcsv($out, [
                         $order->number,

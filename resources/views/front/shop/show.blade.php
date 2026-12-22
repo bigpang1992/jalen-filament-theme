@@ -12,14 +12,24 @@
     $memberPrice = (! $seckill && \App\Support\ShopMember::check() && $product->member_price) ? min((float) $basePrice, (float) $product->member_price) : null;
     $displayPrice = $memberPrice ?? $basePrice;
     $displayStock = $seckill?->qty ?? ($skus->isNotEmpty() ? $skus->sum('qty') : $product->qty);
+    $mainImage = ($gallery[0] ?? null) ?: \App\Support\ShopPlaceholder::product($product);
+    $ogImage = $mainImage;
+    $ogType = 'product';
+    $jsonLd = \App\Support\FrontJsonLd::product(
+        $name,
+        (string) $excerpt,
+        url()->current(),
+        $mainImage,
+        (float) $displayPrice,
+        \App\Support\ShopMoney::code(),
+        $product->sku ? (string) $product->sku : null,
+        (int) $displayStock > 0,
+    );
 @endphp
 
 @section('content')
 @include('front.shop.partials-flash')
 <article class="jf-container jf-mall-detail">
-    @php
-        $mainImage = $gallery[0] ?? \App\Support\ShopPlaceholder::product($product);
-    @endphp
     <div class="jf-mall-detail__media">
         <div class="jf-mall-detail__stage">
             <img id="jf-mall-detail-main" class="jf-mall-detail__main" src="{{ $mainImage }}" alt="{{ $name }}" fetchpriority="high" decoding="async" width="720" height="720">
@@ -46,13 +56,13 @@
             <p><span class="jf-mall-tag">{{ __('front.shop.seckill') }} · {{ __('front.shop.seckill_price') }}</span></p>
         @endif
         <p class="jf-mall-price">
-            <strong>¥{{ number_format((float) $displayPrice, 2) }}</strong>
+            <strong>@money($displayPrice)</strong>
             @if ($product->old_price)
-                <s>¥{{ number_format((float) $product->old_price, 2) }}</s>
+                <s>@money($product->old_price)</s>
             @endif
         </p>
         @if ($product->member_price)
-            <p><span class="jf-mall-tag">{{ __('front.shop.member_price') }} ¥{{ number_format((float) $product->member_price, 2) }}</span></p>
+            <p><span class="jf-mall-tag">{{ __('front.shop.member_price') }} @money($product->member_price)</span></p>
         @endif
         @if (($coupons ?? collect())->isNotEmpty())
             <p>
@@ -74,7 +84,7 @@
             @endif
         </div>
         @if ($product->group_enabled)
-            <p>{{ __('front.shop.group') }}: {{ (int) $product->group_size }} {{ __('front.shop.group_people') }} · ¥{{ number_format((float) ($product->group_price ?: $product->price), 2) }}</p>
+            <p>{{ __('front.shop.group') }}: {{ (int) $product->group_size }} {{ __('front.shop.group_people') }} · @money($product->group_price ?: $product->price)</p>
         @endif
         <div class="jf-mall-purchase">
             <form id="jf-mall-buy-form" method="post" action="{{ route('front.shop.cart.add') }}" class="jf-mall-buy jf-mall-buy--fields">
@@ -88,7 +98,7 @@
                         <select name="sku_id" required>
                             <option value="">{{ __('front.shop.pick_sku') }}</option>
                             @foreach ($skus as $sku)
-                                <option value="{{ $sku->id }}">{{ \App\Support\ShopCatalog::display($sku->specs_label) }} · ¥{{ number_format((float) $sku->price, 2) }} · {{ __('front.shop.stock') }} {{ $sku->qty }}</option>
+                                <option value="{{ $sku->id }}">{{ \App\Support\ShopCatalog::display($sku->specs_label) }} · @money($sku->price) · {{ __('front.shop.stock') }} {{ $sku->qty }}</option>
                             @endforeach
                         </select>
                     </label>

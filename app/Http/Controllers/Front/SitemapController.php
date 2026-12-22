@@ -29,13 +29,15 @@ class SitemapController extends Controller
         $pages = [
             ['front.home', []],
             ['front.about', []],
-            ['front.docs', []],
-            ['front.ai', []],
-            ['front.templates.index', []],
         ];
 
-        foreach (FrontTemplates::all() as $template) {
-            $pages[] = ['front.templates.show', ['slug' => $template['slug']]];
+        if (! SiteKind::isDeliverable()) {
+            $pages[] = ['front.docs', []];
+            $pages[] = ['front.ai', []];
+            $pages[] = ['front.templates.index', []];
+            foreach (FrontTemplates::all() as $template) {
+                $pages[] = ['front.templates.show', ['slug' => $template['slug']]];
+            }
         }
 
         if (AppModules::enabled('cms') && TableExists::has('cms_pages')) {

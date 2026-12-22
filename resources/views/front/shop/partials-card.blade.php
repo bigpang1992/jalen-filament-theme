@@ -8,9 +8,9 @@
         <div class="jf-mall-card__body">
             <h3>{{ $name }}</h3>
             <p class="jf-mall-price">
-                <strong>¥{{ number_format((float) $showPrice, 2) }}</strong>
+                <strong>@money($showPrice)</strong>
                 @if ($product->old_price)
-                    <s>¥{{ number_format((float) $product->old_price, 2) }}</s>
+                    <s>@money($product->old_price)</s>
                 @endif
             </p>
             <p class="jf-mall-card__meta">{{ __('front.shop.sold') }} {{ (int) $product->sales_count }}</p>

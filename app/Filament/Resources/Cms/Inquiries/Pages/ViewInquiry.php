@@ -16,7 +16,7 @@ class ViewInquiry extends ViewRecord
         return [
             Action::make('mark_done')
                 ->label(__('admin.cms.mark_done'))
-                ->visible(fn (): bool => $this->record instanceof CmsInquiry && $this->record->status !== 'done')
+                ->visible(fn (): bool => $this->record instanceof CmsInquiry && $this->record->status !== 'done' && InquiryResource::canEdit($this->record))
                 ->action(function (): void {
                     /** @var CmsInquiry $record */
                     $record = $this->record;

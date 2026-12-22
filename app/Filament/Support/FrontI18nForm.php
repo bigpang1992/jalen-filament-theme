@@ -120,8 +120,25 @@ final class FrontI18nForm
             self::text('hours', (string) __('admin.cms.hours'), 120),
             self::text('wechat', (string) __('admin.cms.wechat'), 80),
             self::textarea('about_lead', (string) __('admin.cms.about_lead'), 6),
-            self::textarea('stats_text', (string) __('admin.cms.stats'), 6, (string) __('admin.cms.stats_help')),
+            self::stats('stats', (string) __('admin.cms.stats')),
         ];
+    }
+
+    /** @return list<string> 当前启用、且不是默认语言的译文 Tab。 */
+    public static function tabLocales(): array
+    {
+        $default = FrontLocale::defaultCode();
+        $locales = [];
+        foreach (FrontLocale::supportedCodes() as $code) {
+            if (! is_string($code) || $code === '' || $code === $default || ! FrontLocale::isSupported($code)) {
+                continue;
+            }
+            if (! in_array($code, $locales, true)) {
+                $locales[] = $code;
+            }
+        }
+
+        return $locales;
     }
 
     /**
@@ -130,20 +147,23 @@ final class FrontI18nForm
     public static function section(array|string $spec): Section
     {
         $tabs = [];
-        foreach (self::EXTRA_LOCALES as $locale) {
+        foreach (self::tabLocales() as $locale) {
             $tabs[] = Tab::make(FrontLocale::label($locale))
                 ->schema($spec === self::SPEC_LANDING
                     ? self::landingLocaleSchema($locale)
                     : self::localeSchema($locale, is_array($spec) ? $spec : []));
         }
 
+        $schema = [];
+        if ($tabs !== []) {
+            $schema[] = Tabs::make('front_i18n_tabs')
+                ->tabs($tabs)
+                ->columnSpanFull();
+        }
+
         return Section::make(__('admin.sections.i18n'))
-            ->description(__('admin.fields.i18n_help'))
-            ->schema([
-                Tabs::make('front_i18n_tabs')
-                    ->tabs($tabs)
-                    ->columnSpanFull(),
-            ])
+            ->description($tabs === [] ? __('admin.fields.i18n_kept') : __('admin.fields.i18n_help'))
+            ->schema($schema)
             ->columnSpanFull();
     }
 
@@ -157,7 +177,7 @@ final class FrontI18nForm
         $i18n = self::normalizeI18n($data['i18n'] ?? null);
         $copy = [];
 
-        foreach (self::EXTRA_LOCALES as $locale) {
+        foreach (self::tabLocales() as $locale) {
             $row = is_array($i18n[$locale] ?? null) ? $i18n[$locale] : [];
             if ($spec === self::SPEC_LANDING) {
                 $copy[$locale] = self::unpackLandingLocale($row);
@@ -169,6 +189,10 @@ final class FrontI18nForm
                 $name = $field['name'];
                 if ($name === 'stats_text') {
                     $fields['stats_text'] = self::statsToText($row['stats'] ?? null);
+                    continue;
+                }
+                if ($name === 'stats' || ($field['type'] ?? '') === 'stats') {
+                    $fields[$name] = self::normalizeStats($row['stats'] ?? null);
                     continue;
                 }
                 $fields[$name] = $row[$name] ?? null;
@@ -191,15 +215,14 @@ final class FrontI18nForm
     {
         $existingI18n = self::normalizeI18n($existing ?? ($data['i18n'] ?? null));
         $copy = is_array($data['locale_copy'] ?? null) ? $data['locale_copy'] : [];
+        $visible = self::tabLocales();
         $i18n = [];
 
         foreach ($existingI18n as $locale => $row) {
-            if (! is_string($locale) || in_array($locale, self::EXTRA_LOCALES, true) || $locale === self::DEFAULT_LOCALE) {
+            if (! is_string($locale) || ! is_array($row) || $locale === self::DEFAULT_LOCALE) {
                 continue;
             }
-            if (is_array($row)) {
-                $i18n[$locale] = $row;
-            }
+            $i18n[$locale] = $row;
         }
 
         $zh = is_array($existingI18n[self::DEFAULT_LOCALE] ?? null) ? $existingI18n[self::DEFAULT_LOCALE] : [];
@@ -215,14 +238,23 @@ final class FrontI18nForm
                     $zh['stats'] = self::textToStats((string) ($data['stats_text'] ?? ''));
                     continue;
                 }
+                if ($name === 'stats' || ($field['type'] ?? '') === 'stats') {
+                    $zh['stats'] = self::normalizeStats($data[$name] ?? null);
+                    continue;
+                }
                 if (array_key_exists($name, $data)) {
                     $zh[$name] = $data[$name];
                 }
             }
         }
-        $i18n[self::DEFAULT_LOCALE] = self::cleanLocaleRow($zh);
+        if (! in_array(self::DEFAULT_LOCALE, $visible, true)) {
+            $i18n[self::DEFAULT_LOCALE] = self::cleanLocaleRow($zh);
+        }
 
-        foreach (self::EXTRA_LOCALES as $locale) {
+        foreach ($visible as $locale) {
+            if ($locale === self::DEFAULT_LOCALE || ! array_key_exists($locale, $copy)) {
+                continue;
+            }
             $prev = is_array($existingI18n[$locale] ?? null) ? $existingI18n[$locale] : [];
             $input = is_array($copy[$locale] ?? null) ? $copy[$locale] : [];
             $row = $spec === self::SPEC_LANDING
@@ -230,6 +262,8 @@ final class FrontI18nForm
                 : self::packSimpleLocale($input, $prev, is_array($spec) ? $spec : []);
             if ($row !== []) {
                 $i18n[$locale] = $row;
+            } else {
+                unset($i18n[$locale]);
             }
         }
 
@@ -269,8 +303,16 @@ final class FrontI18nForm
     }
 
     /**
+     * @return array{name: string, type: string, label: string}
+     */
+    private static function stats(string $name, string $label): array
+    {
+        return ['name' => $name, 'type' => 'stats', 'label' => $label];
+    }
+
+    /**
      * @param  list<array{name: string, type: string, label: string, max?: int, rows?: int, helper?: string}>  $spec
-     * @return list<TextInput|Textarea|RichEditor>
+     * @return list<TextInput|Textarea|RichEditor|Repeater>
      */
     private static function localeSchema(string $locale, array $spec): array
     {
@@ -282,6 +324,14 @@ final class FrontI18nForm
                     ->rows($field['rows'] ?? 3)
                     ->columnSpanFull(),
                 'rich' => RichEditor::make($path)->columnSpanFull(),
+                'stats' => Repeater::make($path)
+                    ->schema([
+                        TextInput::make('value')->label(__('admin.landing.stat_value'))->maxLength(40),
+                        TextInput::make('label')->label(__('admin.landing.stat_label'))->maxLength(80),
+                    ])
+                    ->columns(2)
+                    ->defaultItems(0)
+                    ->columnSpanFull(),
                 default => TextInput::make($path)->maxLength($field['max'] ?? 255),
             };
             $component->label($field['label']);
@@ -479,6 +529,18 @@ final class FrontI18nForm
                 }
                 continue;
             }
+            if ($name === 'stats' || ($field['type'] ?? '') === 'stats') {
+                if (! array_key_exists($name, $input)) {
+                    continue;
+                }
+                $stats = self::normalizeStats($input[$name] ?? null);
+                if ($stats === []) {
+                    unset($row['stats']);
+                } else {
+                    $row['stats'] = $stats;
+                }
+                continue;
+            }
             if (! array_key_exists($name, $input)) {
                 continue;
             }
@@ -663,6 +725,34 @@ final class FrontI18nForm
         }
 
         return true;
+    }
+
+    /**
+     * @return list<array{value: string, label: string}>
+     */
+    public static function normalizeStats(mixed $stats): array
+    {
+        if (is_string($stats)) {
+            return self::textToStats($stats);
+        }
+        if (! is_array($stats)) {
+            return [];
+        }
+
+        $items = [];
+        foreach ($stats as $row) {
+            if (! is_array($row)) {
+                continue;
+            }
+            $value = trim((string) ($row['value'] ?? ''));
+            $label = trim((string) ($row['label'] ?? ''));
+            if ($value === '' && $label === '') {
+                continue;
+            }
+            $items[] = ['value' => $value, 'label' => $label];
+        }
+
+        return $items;
     }
 
     public static function statsToText(mixed $stats): string

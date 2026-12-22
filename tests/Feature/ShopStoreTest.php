@@ -13,13 +13,17 @@ use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
 use App\Models\Shop\ShopCouponUsage;
 use App\Models\Shop\ShopPickupStore;
+use App\Mail\ShopOrderNotice;
+use App\Mail\ShopPasswordResetMail;
 use App\Support\ShopCheckout;
 use App\Support\AppModules;
 use App\Support\FrontSlug;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Once;
+use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
@@ -106,10 +110,8 @@ class ShopStoreTest extends TestCase
             ->assertSee('卡其', false)
             ->assertSee('请选择规格', false);
 
-        $this->get('/zh_CN/templates')
-            ->assertOk()
-            ->assertSee('综合商城', false)
-            ->assertDontSee('制造企业官网', false);
+        $this->get('/zh_CN/templates')->assertNotFound();
+        $this->get('/zh_CN/docs')->assertNotFound();
 
         $this->get('/en/products/cotton-towel')
             ->assertOk()
@@ -338,6 +340,45 @@ class ShopStoreTest extends TestCase
 
         $this->post('/zh_CN/logout')->assertRedirect();
 
+        Mail::fake();
+        $this->post('/zh_CN/forgot', [
+            'email' => 'buyer@example.com',
+        ])->assertRedirect()->assertSessionHas('shop_ok');
+
+        $captured = null;
+        Mail::assertQueued(ShopPasswordResetMail::class, function (ShopPasswordResetMail $mail) use (&$captured): bool {
+            $captured = $mail;
+
+            return $mail->hasTo('buyer@example.com');
+        });
+        $this->assertInstanceOf(ShopPasswordResetMail::class, $captured);
+
+        $this->get($captured->resetUrl)->assertOk()->assertSee(__('front.shop.reset_new_password'), false);
+        $this->post(route('front.shop.reset.submit', ['token' => $captured->token]), [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@5678',
+            'password_confirmation' => 'Shop@5678',
+        ])->assertRedirect('/zh_CN/login');
+
+        $this->post(route('front.shop.reset.submit', ['token' => $captured->token]), [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@9999',
+            'password_confirmation' => 'Shop@9999',
+        ])->assertSessionHas('shop_error');
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@5678',
+        ])->assertRedirect('/zh_CN/account');
+    }
+
+    public function test_demo_password_reset_sets_password_on_the_form(): void
+    {
+        config(['jalen-site.shop_password_reset' => 'demo']);
+        $this->becomeShop();
+
+        $this->get('/zh_CN/forgot')->assertOk()->assertSee(__('front.shop.reset_demo_notice'), false);
+
         $this->post('/zh_CN/forgot', [
             'email' => 'buyer@example.com',
             'phone' => '13800002608',
@@ -349,6 +390,75 @@ class ShopStoreTest extends TestCase
             'email' => 'buyer@example.com',
             'password' => 'Shop@5678',
         ])->assertRedirect('/zh_CN/account');
+    }
+
+    public function test_order_emails_member_when_placed_and_shipped(): void
+    {
+        Mail::fake();
+        $this->becomeShop();
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@1234',
+        ])->assertRedirect('/zh_CN/account');
+
+        $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+        ])->assertRedirect();
+
+        $this->post('/zh_CN/checkout', [
+            'name' => '演示会员',
+            'phone' => '13800002608',
+            'city' => '演示市',
+            'street' => '演示路 9 号',
+            'payment_method' => 'cash_on_delivery',
+        ])->assertRedirect();
+
+        Mail::assertQueued(ShopOrderNotice::class, fn (ShopOrderNotice $mail): bool => $mail->event === 'placed' && $mail->hasTo('buyer@example.com'));
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $order->update(['status' => 'shipped']);
+
+        Mail::assertQueued(ShopOrderNotice::class, fn (ShopOrderNotice $mail): bool => $mail->event === 'shipped' && $mail->hasTo('buyer@example.com'));
+    }
+
+    public function test_site_tax_rate_is_stored_on_the_order(): void
+    {
+        $this->becomeShop();
+        $site = SiteSetting::query()->firstOrFail();
+        $site->forceFill(['tax_rate' => 10, 'currency_code' => 'USD'])->save();
+        Once::flush();
+
+        $this->post('/zh_CN/login', [
+            'email' => 'buyer@example.com',
+            'password' => 'Shop@1234',
+        ]);
+
+        $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
+        $this->get('/zh_CN/products/'.$product->slug)
+            ->assertOk()
+            ->assertSee('$', false)
+            ->assertSee('"@type":"Product"', false)
+            ->assertSee('summary_large_image', false);
+
+        $this->post('/zh_CN/cart', [
+            'product_id' => $product->id,
+            'qty' => 1,
+        ]);
+        $this->post('/zh_CN/checkout', [
+            'name' => '演示会员',
+            'phone' => '13800002608',
+            'city' => '演示市',
+            'street' => '演示路 9 号',
+            'payment_method' => 'cash_on_delivery',
+        ])->assertRedirect();
+
+        $order = Order::query()->latest('id')->firstOrFail();
+        $this->assertSame('USD', $order->currency);
+        $this->assertGreaterThan(0, (float) $order->tax_amount);
+        $this->assertEquals(round((float) $order->tax_amount + (float) $order->shipping_price, 2) < (float) $order->total_price, true);
     }
 
     public function test_return_after_sale_needs_express_then_admin_complete(): void
@@ -557,7 +667,9 @@ class ShopStoreTest extends TestCase
     {
         $this->becomeShop();
 
-        foreach (['/en', '/en/products', '/en/products/cotton-towel', '/en/cart', '/en/login', '/en/templates'] as $path) {
+        $this->get('/en/templates')->assertNotFound();
+
+        foreach (['/en', '/en/products', '/en/products/cotton-towel', '/en/cart', '/en/login'] as $path) {
             $html = $this->get($path)->assertOk()->getContent();
             foreach (['纯棉毛巾三件套', '居家日用', '日常好物', 'Jalen优选', '护眼台灯', '综合商城'] as $chinese) {
                 $this->assertStringNotContainsString($chinese, $html, $path.' still shows '.$chinese);

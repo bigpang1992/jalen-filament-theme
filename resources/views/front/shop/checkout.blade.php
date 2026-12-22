@@ -31,7 +31,7 @@
                                 @endif
                                 <div class="jf-mall-muted">× {{ $line['qty'] }}</div>
                             </div>
-                            <span class="jf-mall-price"><strong>¥{{ number_format($line['line'], 2) }}</strong></span>
+                            <span class="jf-mall-price"><strong>@money($line['line'])</strong></span>
                         </li>
                     @endforeach
                 </ul>
@@ -141,7 +141,7 @@
                         <label><input type="radio" name="payment_method" value="cash_on_delivery" @checked(old('payment_method', 'cash_on_delivery') === 'cash_on_delivery')> {{ __('front.shop.cod') }}</label>
                         <label><input type="radio" name="payment_method" value="demo_online" @checked(old('payment_method') === 'demo_online')> {{ __('front.shop.pay_demo') }}</label>
                         @if ($member)
-                            <label><input type="radio" name="payment_method" value="wallet" @checked(old('payment_method') === 'wallet')> {{ __('front.shop.pay_wallet') }} · ¥{{ number_format((float) $member->balance, 2) }}</label>
+                            <label><input type="radio" name="payment_method" value="wallet" @checked(old('payment_method') === 'wallet')> {{ __('front.shop.pay_wallet') }} · @money($member->balance)</label>
                         @endif
                     </fieldset>
                 </section>
@@ -168,12 +168,15 @@
         <aside class="jf-mall-checkout__side">
             <h2>{{ __('front.shop.payable') }}</h2>
             <div class="jf-mall-quote">
-                <div><span>{{ __('front.shop.subtotal') }}</span><span>¥{{ number_format($quote['subtotal'], 2) }}</span></div>
-                <div><span>{{ __('front.shop.coupon') }}</span><span>-¥{{ number_format($quote['coupon'], 2) }}</span></div>
-                <div><span>{{ __('front.shop.points') }}</span><span>-¥{{ number_format($quote['points'], 2) }}</span></div>
-                <div><span>{{ __('front.shop.shipping') }}</span><span>¥{{ number_format($quote['shipping'], 2) }}</span></div>
+                <div><span>{{ __('front.shop.subtotal') }}</span><span>@money($quote['subtotal'])</span></div>
+                <div><span>{{ __('front.shop.coupon') }}</span><span>-@money($quote['coupon'])</span></div>
+                <div><span>{{ __('front.shop.points') }}</span><span>-@money($quote['points'])</span></div>
+                @if (($quote['tax'] ?? 0) > 0)
+                    <div><span>{{ __('front.shop.tax') }}</span><span>@money($quote['tax'])</span></div>
+                @endif
+                <div><span>{{ __('front.shop.shipping') }}</span><span>@money($quote['shipping'])</span></div>
             </div>
-            <p class="jf-mall-checkout__total"><span>{{ __('front.shop.payable') }}</span><strong>¥{{ number_format($quote['payable'], 2) }}</strong></p>
+            <p class="jf-mall-checkout__total"><span>{{ __('front.shop.payable') }}</span><strong>@money($quote['payable'])</strong></p>
             <button class="jf-mall-btn" type="submit" form="jf-mall-place">{{ __('front.shop.place_order') }}</button>
         </aside>
     </div>

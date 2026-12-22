@@ -27,6 +27,47 @@ class DoctorCommand extends Command
     public function handle(): int
     {
         $strict = app()->environment('production') || (bool) $this->option('strict');
+        $this->rows = [];
+        $this->collect($strict);
+
+        $this->table(['检查项', '结果', '说明'], $this->rows);
+
+        $failed = count(array_filter($this->rows, fn (array $row): bool => $row[1] === 'FAIL'));
+        $warned = count(array_filter($this->rows, fn (array $row): bool => $row[1] === 'WARN'));
+
+        if ($failed > 0) {
+            $this->error("FAIL {$failed} 项，WARN {$warned} 项。");
+
+            return self::FAILURE;
+        }
+
+        $this->info("通过（WARN {$warned} 项）。");
+
+        return self::SUCCESS;
+    }
+
+    /**
+     * 与命令相同的检查项，供运维页只读展示。不写 .env。
+     *
+     * @return list<array{label: string, status: string, detail: string}>
+     */
+    public function snapshot(bool $strict): array
+    {
+        $this->rows = [];
+        $this->collect($strict);
+
+        return array_map(
+            fn (array $row): array => [
+                'label' => $row[0],
+                'status' => $row[1],
+                'detail' => $row[2],
+            ],
+            $this->rows,
+        );
+    }
+
+    private function collect(bool $strict): void
+    {
         $security = $strict ? 'FAIL' : 'WARN';
 
         $this->check(
@@ -50,11 +91,29 @@ class DoctorCommand extends Command
             'ADMIN_PATH',
             ! in_array($adminPath, ['', 'admin', 'j7p3w8'], true),
             '/'.$adminPath,
-            'WARN',
+            $security,
             '/'.$adminPath.' 为公开默认值 → .env 改 ADMIN_PATH',
         );
 
+        $mailer = (string) config('mail.default');
+        $mailBad = $mailer === 'log' && (app()->environment('production') || (bool) $this->option('strict'));
+        $this->check(
+            'MAIL_MAILER',
+            ! $mailBad,
+            $mailer,
+            $security,
+            'production 下 MAIL_MAILER=log，线索与订单邮件不会送达',
+        );
+
         $this->checkInitialPassword($security);
+
+        if (class_exists(\App\Support\FrontDoctorChecks::class)) {
+            try {
+                \App\Support\FrontDoctorChecks::append($this, $security);
+            } catch (Throwable $e) {
+                $this->rows[] = ['演示会员口令', 'WARN', '跳过：'.class_basename($e)];
+            }
+        }
 
         $this->check(
             'CAPTCHA',
@@ -99,21 +158,6 @@ class DoctorCommand extends Command
             'WARN',
             count($assetIssues).' 处不一致 → php artisan vendor:publish --tag=jalen-assets --force',
         );
-
-        $this->table(['检查项', '结果', '说明'], $this->rows);
-
-        $failed = count(array_filter($this->rows, fn (array $row): bool => $row[1] === 'FAIL'));
-        $warned = count(array_filter($this->rows, fn (array $row): bool => $row[1] === 'WARN'));
-
-        if ($failed > 0) {
-            $this->error("FAIL {$failed} 项，WARN {$warned} 项。");
-
-            return self::FAILURE;
-        }
-
-        $this->info("通过（WARN {$warned} 项）。");
-
-        return self::SUCCESS;
     }
 
     private function checkInitialPassword(string $level): void
@@ -154,6 +198,11 @@ class DoctorCommand extends Command
 
         // Windows 目录联接上 is_link/is_dir 可能都为 false，但路径实际可用。
         return is_link($path) || is_dir($path) || file_exists($path);
+    }
+
+    public function report(string $label, bool $ok, string $okDetail, string $failLevel, string $failDetail): void
+    {
+        $this->check($label, $ok, $okDetail, $failLevel, $failDetail);
     }
 
     private function check(string $label, bool $ok, string $okDetail, string $failLevel, string $failDetail): void

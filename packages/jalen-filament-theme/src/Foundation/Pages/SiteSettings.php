@@ -59,12 +59,18 @@ class SiteSettings extends Page
     $this->form->fill([
       'site_name' => $site->site_name ?: config('app.name', 'My App'),
       'site_logo' => $site->site_logo,
+      'favicon' => $site->favicon,
       'phone' => $site->phone,
       'email' => $site->email,
+      'notify_enabled' => ! array_key_exists('notify_enabled', $site->getAttributes()) || (bool) $site->notify_enabled,
+      'notify_email' => $site->notify_email,
+      'currency_code' => $site->currency_code ?: 'CNY',
+      'tax_rate' => $site->tax_rate ?? 0,
       'contact_note' => $site->contact_note,
       'announcement' => $site->announcement,
       'front_maintenance' => (bool) $site->front_maintenance,
       'maintenance_message' => $site->maintenance_message,
+      'visual_edit_enabled' => (bool) $site->visual_edit_enabled,
     ]);
   }
 
@@ -93,6 +99,21 @@ class SiteSettings extends Page
               ),
               2048
             ),
+            FileUpload::make('favicon')
+              ->label(__('jalen-filament-theme::foundation.site.favicon'))
+              ->helperText(__('jalen-filament-theme::foundation.site.favicon_help'))
+              ->disk('public')
+              ->directory('foundation/favicon')
+              ->visibility('public')
+              ->acceptedFileTypes([
+                'image/png',
+                'image/svg+xml',
+                'image/webp',
+                'image/x-icon',
+                'image/vnd.microsoft.icon',
+              ])
+              ->maxSize(512)
+              ->nullable(),
           ]),
         Section::make(__('jalen-filament-theme::foundation.site.section_contact'))
           ->compact()
@@ -100,6 +121,29 @@ class SiteSettings extends Page
           ->schema([
             TextInput::make('phone')->label(__('jalen-filament-theme::foundation.site.phone'))->maxLength(50),
             TextInput::make('email')->label(__('jalen-filament-theme::foundation.site.email'))->email()->maxLength(255),
+            Toggle::make('notify_enabled')
+              ->label(__('jalen-filament-theme::foundation.site.notify_enabled'))
+              ->helperText(__('jalen-filament-theme::foundation.site.notify_enabled_help'))
+              ->default(true)
+              ->inline(false),
+            TextInput::make('notify_email')
+              ->label(__('jalen-filament-theme::foundation.site.notify_email'))
+              ->helperText(__('jalen-filament-theme::foundation.site.notify_email_help'))
+              ->email()
+              ->maxLength(255),
+            TextInput::make('currency_code')
+              ->label(__('jalen-filament-theme::foundation.site.currency_code'))
+              ->helperText(__('jalen-filament-theme::foundation.site.currency_code_help'))
+              ->maxLength(8)
+              ->rule('regex:/^[A-Za-z]{3}$/')
+              ->dehydrateStateUsing(fn (?string $state): string => strtoupper(trim((string) $state))),
+            TextInput::make('tax_rate')
+              ->label(__('jalen-filament-theme::foundation.site.tax_rate'))
+              ->helperText(__('jalen-filament-theme::foundation.site.tax_rate_help'))
+              ->numeric()
+              ->minValue(0)
+              ->maxValue(100)
+              ->step(0.01),
             AiTextActions::attach(
               Textarea::make('contact_note')
                 ->label(__('jalen-filament-theme::foundation.site.contact_note'))
@@ -126,6 +170,11 @@ class SiteSettings extends Page
             TextInput::make('maintenance_message')
               ->label(__('jalen-filament-theme::foundation.site.maintenance_message'))
               ->maxLength(500),
+            Toggle::make('visual_edit_enabled')
+              ->label(__('jalen-filament-theme::foundation.site.visual_edit'))
+              ->helperText(__('jalen-filament-theme::foundation.site.visual_edit_help'))
+              ->default(false)
+              ->inline(false),
           ]),
       ])
       ->statePath('data');

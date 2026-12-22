@@ -19,7 +19,7 @@
             <div class="jf-mall-coupon__value">{{ $coupon->type === 'percent' ? $coupon->value.'%' : '¥'.$coupon->value }}</div>
             <div>
                 <h2>{{ \App\Support\ShopCatalog::display($coupon->name) }}</h2>
-                <p class="jf-mall-muted">{{ $coupon->code }} · {{ __('front.shop.subtotal') }} ≥ ¥{{ number_format((float) $coupon->min_amount, 2) }}</p>
+                <p class="jf-mall-muted">{{ $coupon->code }} · {{ __('front.shop.subtotal') }} ≥ @money($coupon->min_amount)</p>
                 @if ($coupon->ends_at)
                     <p class="jf-mall-muted">{{ __('front.shop.coupon_until') }} {{ $coupon->ends_at->format('Y-m-d') }}</p>
                 @endif

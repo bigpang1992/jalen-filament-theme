@@ -169,10 +169,22 @@ class AiSettings extends Page
                             ->required(),
                         Select::make('default_locale')
                             ->label(__('jalen-filament-theme::foundation.ai.fields.default_locale'))
-                            ->options([
-                                'zh_CN' => '简体中文',
-                                'en' => 'English',
-                            ])
+                            ->options(function (): array {
+                                if (! class_exists(\App\Support\FrontLocale::class)) {
+                                    return [
+                                        'zh_CN' => '简体中文',
+                                        'en' => 'English',
+                                    ];
+                                }
+
+                                $options = \App\Support\FrontLocale::OPTIONS;
+                                $current = (string) ($this->data['default_locale'] ?? '');
+                                if ($current !== '' && ! array_key_exists($current, $options)) {
+                                    $options[$current] = $current;
+                                }
+
+                                return $options;
+                            })
                             ->required(),
                     ]),
             ])

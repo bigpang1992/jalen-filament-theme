@@ -94,9 +94,6 @@ class FrontLocaleTest extends TestCase
             '/en/news/eia-notice',
             '/en/contact',
             '/en/search?q=glycine',
-            '/en/templates',
-            '/en/templates/official-corp',
-            '/en/templates/official-brand',
             '/en/pages/careers',
             '/en/pages/sustainability',
             '/en/cases',
@@ -110,6 +107,8 @@ class FrontLocaleTest extends TestCase
             }
         }
 
+        $this->get('/en/templates')->assertNotFound();
+        $this->get('/en/templates/official-corp')->assertNotFound();
         $this->get('/es')->assertOk()->assertDontSee('front.nav.home', false);
         $this->get('/ja')->assertOk()->assertDontSee('front.nav.home', false)->assertSee('ホーム');
 

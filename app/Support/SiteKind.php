@@ -51,6 +51,12 @@ final class SiteKind
         return self::current() === $kind;
     }
 
+    /** 官网 / 落地页 / 商城：可交付成品，不暴露 Starter 说明页与后台入口。 */
+    public static function isDeliverable(): bool
+    {
+        return in_array(self::current(), [self::OFFICIAL, self::LANDING, self::SHOP], true);
+    }
+
     public static function label(?string $kind = null): string
     {
         $kind ??= self::current();

@@ -119,7 +119,7 @@ php artisan serve --host=127.0.0.1 --port=8002
 - 新口令只写进服务器 `.env`，不要提交到 git，不要写进 README。
 - 执行生产依赖安装、迁移、静态资源发布、`storage:link`。
 - 只把 `storage`、`bootstrap/cache`、`public/uploads` 交给 Web 用户写权限。
-- 上线前运行 `php artisan jalen:doctor`。有 FAIL 就处理完再交付。
+- 上线前运行 `php artisan jalen:doctor`。production 下演示 `APP_KEY`、初始管理员口令、默认 `ADMIN_PATH`（`admin` / `j7p3w8`）、`MAIL_MAILER=log`、仍在用的演示会员口令都会 FAIL。有 FAIL 就处理完再交付。
 - 日常更新走仓库根 `update.sh`，先改脚本顶部的目录、PHP、站点地址。
 
 验收：

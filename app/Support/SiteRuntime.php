@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Landing\LandingPage;
 use App\Models\SiteRuntime as SiteRuntimeModel;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Once;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 
 /**
@@ -114,7 +115,7 @@ final class SiteRuntime
     {
         SiteRuntimeModel::forgetCurrent();
         TableExists::flush();
-        once(fn (): null => null);
+        Once::flush();
         AppModules::applyRuntimeConfig();
     }
 
@@ -124,6 +125,7 @@ final class SiteRuntime
 
         if (Schema::hasTable('admin_permissions')) {
             AdminPermissions::sync();
+            AppModules::mirrorInboxRolePermissions();
         }
 
         SiteAdminMenus::sync();

@@ -16,7 +16,7 @@ class ViewLead extends ViewRecord
         return [
             Action::make('mark_done')
                 ->label(__('admin.cms.mark_done'))
-                ->visible(fn (): bool => $this->record instanceof LandingLead && $this->record->status !== 'done')
+                ->visible(fn (): bool => $this->record instanceof LandingLead && $this->record->status !== 'done' && LeadResource::canEdit($this->record))
                 ->action(function (): void {
                     /** @var LandingLead $record */
                     $record = $this->record;

@@ -2,15 +2,20 @@
 
 namespace App\Providers;
 
+use App\Enums\OrderStatus;
+use App\Models\Shop\Order;
 use App\Support\AppModules;
 use App\Support\FrontBrand;
 use App\Support\FrontLocale;
 use App\Support\OfficialCatalog;
 use App\Support\ShopCart;
 use App\Support\ShopCatalog;
+use App\Support\ShopNotifier;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
@@ -38,6 +43,19 @@ class AppServiceProvider extends ServiceProvider
         }
         Paginator::defaultView('front.pagination');
         Paginator::defaultSimpleView('front.pagination');
+        Blade::directive('money', function (string $expression): string {
+            return "<?php echo e(\\App\\Support\\ShopMoney::format($expression)); ?>";
+        });
+
+        Order::updated(function (Order $order): void {
+            if (! $order->wasChanged('status') || $order->status !== OrderStatus::Shipped) {
+                return;
+            }
+
+            DB::afterCommit(static function () use ($order): void {
+                ShopNotifier::shipped($order);
+            });
+        });
 
         // 布局与 home/about/docs 共用同一份品牌，避免各页各自回退到 app.name 后文案不一致。
         View::composer('front.*', function ($view): void {

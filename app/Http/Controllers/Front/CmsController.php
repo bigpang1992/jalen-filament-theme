@@ -13,6 +13,7 @@ use App\Models\Cms\CmsProduct;
 use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
 use App\Support\AppModules;
+use App\Support\FrontNotify;
 use App\Support\FrontSearch;
 use App\Support\OfficialCatalog;
 use App\Support\SiteKind;
@@ -251,12 +252,22 @@ class CmsController extends Controller
         $source = in_array($data['source'] ?? '', ['contact', 'careers'], true) ? $data['source'] : 'contact';
         unset($data['source']);
 
-        CmsInquiry::query()->create([
+        $inquiry = CmsInquiry::query()->create([
             ...$data,
             'status' => 'new',
             'source' => $source,
             'ip' => $request->ip(),
         ]);
+
+        FrontNotify::inquiry(
+            $data['name'],
+            $data['email'] ?? null,
+            $data['phone'] ?? null,
+            $data['subject'] ?? null,
+            $data['message'],
+            $source,
+            $inquiry,
+        );
 
         return back()->with('cms_ok', $source === 'careers' ? __('front.cms.careers_ok') : __('front.cms.contact_ok'));
     }

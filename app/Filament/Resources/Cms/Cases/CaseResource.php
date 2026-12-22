@@ -9,6 +9,8 @@ use App\Filament\Resources\Cms\Cases\Pages\EditCase;
 use App\Filament\Resources\Cms\Cases\Pages\ListCases;
 use App\Models\Cms\CmsCase;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
@@ -113,7 +115,11 @@ class CaseResource extends Resource
                     'published' => __('admin.cms.status_published'),
                 ]),
             ])
-            ->defaultSort('sort');
+            ->defaultSort('sort')
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
+            ]);
     }
 
     public static function getPages(): array

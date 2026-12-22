@@ -32,6 +32,7 @@ class RobotsController extends Controller
                 '/login',
                 '/register',
                 '/forgot',
+                '/reset',
                 '/account',
                 '/search',
             ] as $path) {

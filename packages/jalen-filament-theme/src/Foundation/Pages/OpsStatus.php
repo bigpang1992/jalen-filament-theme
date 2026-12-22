@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
+use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
 use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
@@ -36,6 +37,24 @@ class OpsStatus extends Page
         $user = FoundationConfig::authUser();
 
         return $user instanceof AdminUser && $user->hasPermission('ops.view');
+    }
+
+    /**
+     * jalen:doctor 的只读结果。不提供改 .env。
+     *
+     * @return list<array{label: string, status: string, detail: string}>
+     */
+    public function doctorRows(): array
+    {
+        try {
+            return (new DoctorCommand)->snapshot(app()->environment('production'));
+        } catch (Throwable $e) {
+            return [[
+                'label' => 'jalen:doctor',
+                'status' => 'FAIL',
+                'detail' => class_basename($e).': '.$e->getMessage(),
+            ]];
+        }
     }
 
     /** @return list<array{label: string, value: string}> */

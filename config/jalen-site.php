@@ -11,6 +11,9 @@ return [
     // 当前前台皮肤 slug；空表示不套行业皮肤
     'skin' => env('JALEN_FRONT_SKIN', ''),
 
+    // auto：local 用试用重置表单，其它环境发一次性邮件链接。demo / email 强制。
+    'shop_password_reset' => env('SHOP_PASSWORD_RESET', 'auto'),
+
     'kinds' => [
         'starter' => [
             'label' => '演示底座',
@@ -50,9 +53,19 @@ return [
             'label' => '内容 / 官网',
             'permission' => ['label' => 'admin.group.cms', 'order' => 180],
         ],
+        'cms_inquiries' => [
+            'label' => '官网留言',
+            'when' => 'cms',
+            'permission' => ['label' => 'admin.group.cms_inquiries', 'order' => 185],
+        ],
         'landing' => [
             'label' => '落地页',
             'permission' => ['label' => 'admin.group.landing', 'order' => 190],
+        ],
+        'landing_leads' => [
+            'label' => '落地页线索',
+            'when' => 'landing',
+            'permission' => ['label' => 'admin.group.landing_leads', 'order' => 195],
         ],
         'shop' => [
             'label' => '商店',

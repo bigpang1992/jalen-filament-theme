@@ -4,10 +4,12 @@ namespace Tests\Feature;
 
 use App\Filament\Resources\Cms\Pages\CmsPageResource;
 use App\Filament\Resources\Shop\Brands\BrandResource;
+use App\Mail\FrontLeadNotice;
 use App\Support\AppModules;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Once;
 use Tests\TestCase;
 
@@ -54,6 +56,7 @@ class SiteModulesTest extends TestCase
     {
         SiteRuntime::setKind(SiteKind::OFFICIAL);
         Once::flush();
+        Mail::fake();
 
         $this->from('/zh_CN/contact')
             ->post('/zh_CN/contact', [
@@ -69,6 +72,7 @@ class SiteModulesTest extends TestCase
             'name' => '测试访客',
             'status' => 'new',
         ]);
+        Mail::assertQueued(FrontLeadNotice::class, fn (FrontLeadNotice $mail): bool => $mail->hasTo('donghua@example.com'));
     }
 
     public function test_switch_to_landing_serves_page_and_accepts_lead(): void
@@ -79,6 +83,7 @@ class SiteModulesTest extends TestCase
 
         $this->assertTrue(AppModules::enabled('landing'));
         $this->assertFalse(AppModules::enabled('shop'));
+        Mail::fake();
 
         $this->get('/zh_CN')->assertOk()->assertSee('留下需求', false);
         $this->get('/zh_CN/lp/trial')->assertOk()->assertSee('css/front-site.css', false);
@@ -97,6 +102,7 @@ class SiteModulesTest extends TestCase
             'name' => '线索甲',
             'status' => 'new',
         ]);
+        Mail::assertQueued(FrontLeadNotice::class);
     }
 
     public function test_switch_back_to_starter_restores_demo_front(): void

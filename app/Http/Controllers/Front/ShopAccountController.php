@@ -11,6 +11,7 @@ use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
 use App\Support\ShopCouponBook;
 use App\Support\ShopMember;
+use App\Support\ShopPasswordReset;
 use App\Support\ShopRecent;
 use App\Support\ShopWallet;
 use App\Support\TableExists;
@@ -195,6 +196,15 @@ class ShopAccountController extends Controller
 
     public function resetPassword(Request $request): RedirectResponse
     {
+        if (! ShopPasswordReset::usesDemoForm()) {
+            $data = $request->validate([
+                'email' => ['required', 'email'],
+            ]);
+            ShopPasswordReset::sendLink($data['email']);
+
+            return back()->with('shop_ok', __('front.shop.reset_sent'));
+        }
+
         $data = $request->validate([
             'email' => ['required', 'email'],
             'phone' => ['required', 'string', 'max:40'],
@@ -210,6 +220,28 @@ class ShopAccountController extends Controller
         }
 
         $customer->forceFill(['password' => $data['password']])->save();
+
+        return redirect()->route('front.shop.login')->with('shop_ok', __('front.shop.reset_ok'));
+    }
+
+    public function resetForm(string $locale, string $token): View
+    {
+        return view('front.shop.reset', [
+            'token' => $token,
+            'email' => (string) request()->query('email', ''),
+        ]);
+    }
+
+    public function resetWithToken(Request $request, string $locale, string $token): RedirectResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string', 'min:6', 'max:80', 'confirmed'],
+        ]);
+
+        if (! ShopPasswordReset::consume($data['email'], $token, $data['password'])) {
+            return back()->withInput()->with('shop_error', __('front.shop.reset_invalid'));
+        }
 
         return redirect()->route('front.shop.login')->with('shop_ok', __('front.shop.reset_ok'));
     }

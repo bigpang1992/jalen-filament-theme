@@ -3,7 +3,6 @@
 namespace App\Support;
 
 use App\Enums\CountryCode;
-use App\Enums\CurrencyCode;
 use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Models\Shop\Customer;
@@ -30,7 +29,7 @@ use Illuminate\Validation\ValidationException;
 final class ShopCheckout
 {
     /**
-     * @return array{subtotal: float, shipping: float, coupon: float, points: float, payable: float, coupon_code: string, points_used: int}
+     * @return array{subtotal: float, shipping: float, coupon: float, points: float, tax: float, tax_rate: float, payable: float, coupon_code: string, points_used: int}
      */
     public static function quote(?string $couponCode = null, int $points = 0, ?string $deliveryType = null): array
     {
@@ -57,13 +56,18 @@ final class ShopCheckout
             $pointsOff = min($afterCoupon, ShopPoints::discountFor($pointsUsed));
         }
 
-        $payable = round(max(0, $afterCoupon - $pointsOff) + $shipping, 2);
+        $net = max(0, $afterCoupon - $pointsOff);
+        $taxRate = ShopMoney::taxRate();
+        $tax = round($net * $taxRate / 100, 2);
+        $payable = round($net + $tax + $shipping, 2);
 
         return [
             'subtotal' => $subtotal,
             'shipping' => $shipping,
             'coupon' => $couponOff,
             'points' => $pointsOff,
+            'tax' => $tax,
+            'tax_rate' => $taxRate,
             'payable' => $payable,
             'coupon_code' => $couponOff > 0 ? $couponCode : '',
             'points_used' => $pointsUsed,
@@ -146,6 +150,8 @@ final class ShopCheckout
                 'customer_id' => $customer->id,
                 'number' => self::nextNumber(),
                 'total_price' => $quote['payable'],
+                'tax_amount' => $quote['tax'],
+                'currency' => ShopMoney::code(),
                 'shipping_price' => $quote['shipping'],
                 'shipping_method' => $deliveryType === 'pickup' ? 'pickup' : 'standard',
                 'delivery_type' => $deliveryType,
@@ -217,7 +223,7 @@ final class ShopCheckout
                 'provider' => 'demo',
                 'method' => $method,
                 'amount' => $order->total_price,
-                'currency' => CurrencyCode::Cny,
+                'currency' => ShopMoney::enum(),
             ]);
 
             if ($quote['coupon_code'] !== '') {
@@ -264,7 +270,14 @@ final class ShopCheckout
                 'happened_at' => now(),
             ]);
 
-            return $order->fresh(['orderItems.product', 'customer', 'address', 'traces']);
+            $fresh = $order->fresh(['orderItems.product', 'customer', 'address', 'traces']);
+            DB::afterCommit(function () use ($fresh): void {
+                if ($fresh) {
+                    ShopNotifier::placed($fresh);
+                }
+            });
+
+            return $fresh;
         });
     }
 

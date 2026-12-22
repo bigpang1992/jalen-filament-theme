@@ -7,6 +7,7 @@ use App\Filament\Resources\Landing\Leads\Pages\ListLeads;
 use App\Filament\Resources\Landing\Leads\Pages\ViewLead;
 use App\Models\Landing\LandingLead;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
@@ -28,7 +29,7 @@ class LeadResource extends Resource
 
     protected static string $appNavKey = 'landing_leads';
 
-    protected static string $permissionPrefix = 'landing';
+    protected static string $permissionPrefix = 'landing_leads';
 
     protected static ?string $model = LandingLead::class;
 
@@ -46,6 +47,18 @@ class LeadResource extends Resource
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    public static function getNavigationBadge(): ?string
+    {
+        $count = once(fn (): int => (int) LandingLead::query()->where('status', 'new')->count());
+
+        return $count > 0 ? (string) $count : null;
+    }
+
+    public static function getNavigationBadgeColor(): ?string
+    {
+        return 'warning';
     }
 
     public static function infolist(Schema $schema): Schema
@@ -79,7 +92,13 @@ class LeadResource extends Resource
                 ]),
             ])
             ->defaultSort('id', 'desc')
-            ->recordUrl(fn (Model $record): string => static::getUrl('view', ['record' => $record]));
+            ->recordUrl(fn (Model $record): string => static::getUrl('view', ['record' => $record]))
+            ->recordActions([
+                Action::make('mark_done')
+                    ->label(__('admin.cms.mark_done'))
+                    ->visible(fn (LandingLead $record): bool => $record->status !== 'done' && static::canEdit($record))
+                    ->action(fn (LandingLead $record) => $record->update(['status' => 'done'])),
+            ]);
     }
 
     public static function getPages(): array

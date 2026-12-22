@@ -18,6 +18,7 @@ final class FrontSeo
         'front.shop.login',
         'front.shop.register',
         'front.shop.forgot',
+        'front.shop.reset',
         'front.shop.account',
         'front.shop.profile',
         'front.shop.addresses',
@@ -80,7 +81,19 @@ final class FrontSeo
             return $override;
         }
 
-        return self::shouldIndex($routeName) ? 'index, follow' : 'noindex, nofollow';
+        if (! self::shouldIndex($routeName)) {
+            return 'noindex, nofollow';
+        }
+
+        // 列表第 2 页起不收录，canonical 仍由布局去掉 query，指向第 1 页。
+        return self::isPaged() ? 'noindex, follow' : 'index, follow';
+    }
+
+    public static function isPaged(): bool
+    {
+        $page = request()->query('page');
+
+        return is_numeric($page) && (int) $page > 1;
     }
 
     /** @return list<string> */

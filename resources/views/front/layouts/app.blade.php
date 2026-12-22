@@ -7,7 +7,16 @@
     $isRtl = FrontLocale::isRtl($locale);
     $metaDescription = $description ?? __('front.meta.default_description');
     $canonical = FrontSeo::canonical($canonical ?? null);
-    $ogImage = isset($ogImage) && filled($ogImage) ? url($ogImage) : url($siteLogo);
+    $hasPageImage = isset($ogImage) && filled($ogImage);
+    if ($hasPageImage) {
+        $ogImage = (str_starts_with((string) $ogImage, 'http://') || str_starts_with((string) $ogImage, 'https://'))
+            ? (string) $ogImage
+            : url($ogImage);
+    } else {
+        $ogImage = url($siteLogo);
+    }
+    $ogType = $ogType ?? 'website';
+    $twitterCard = $twitterCard ?? ($hasPageImage ? 'summary_large_image' : 'summary');
     $robots = FrontSeo::robots($robots ?? null);
     $ogLocale = FrontSeo::ogLocale($locale);
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
@@ -28,6 +37,7 @@
     $corpProfile = $corpUi ? \App\Models\Cms\CmsProfile::current() : null;
     $corpSite = $corpUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
     $mallSite = $mallUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
+    if (! isset($jsonLd) || ! is_array($jsonLd)) {
     $jsonLd = [
         '@context' => 'https://schema.org',
         '@graph' => [
@@ -48,6 +58,7 @@
             ],
         ],
     ];
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ FrontLocale::htmlLang($locale) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
@@ -62,7 +73,7 @@
         <link rel="alternate" hreflang="{{ FrontLocale::htmlLang($code) }}" href="{{ FrontLocale::switchUrl($code) }}">
     @endforeach
     <link rel="alternate" hreflang="x-default" href="{{ FrontLocale::switchUrl(FrontLocale::defaultCode()) }}">
-    <meta property="og:type" content="website">
+    <meta property="og:type" content="{{ $ogType }}">
     <meta property="og:site_name" content="{{ $siteName }}">
     <meta property="og:title" content="{{ $pageTitle }}">
     <meta property="og:description" content="{{ $metaDescription }}">
@@ -72,7 +83,7 @@
         <meta property="og:locale:alternate" content="{{ $altLocale }}">
     @endforeach
     <meta property="og:image" content="{{ $ogImage }}">
-    <meta name="twitter:card" content="summary">
+    <meta name="twitter:card" content="{{ $twitterCard }}">
     <meta name="twitter:title" content="{{ $pageTitle }}">
     <meta name="twitter:description" content="{{ $metaDescription }}">
     <meta name="twitter:image" content="{{ $ogImage }}">
@@ -129,7 +140,9 @@
                     <a href="{{ route('front.shop.orders') }}">{{ __('front.shop.orders') }}</a>
                     <a href="{{ \App\Support\ShopMember::check() ? route('front.shop.account') : route('front.shop.login') }}">{{ __('front.shop.account') }}</a>
                     <a href="{{ route('front.shop.help') }}">{{ __('front.shop.help') }}</a>
-                    <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                    @if (! \App\Support\SiteKind::isDeliverable())
+                        <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                    @endif
                     @if (FrontLocale::showSwitcher())
                     <details class="jf-locale" data-jf-locale>
                         <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
@@ -286,9 +299,9 @@
                     @foreach ($navItems as $item)
                         <a class="jf-nav__link {{ ! empty($item['active']) ? 'is-active' : '' }}" href="{{ $item['url'] }}">{{ $item['label'] }}</a>
                     @endforeach
-                    @if (\App\Support\SiteKind::is(\App\Support\SiteKind::STARTER) || \App\Support\SiteKind::is(\App\Support\SiteKind::SHOP))
+                    @if (! \App\Support\SiteKind::isDeliverable())
                         <a class="jf-nav__cta" href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
-                    @else
+                    @elseif (\App\Support\AppModules::enabled('cms'))
                         <a class="jf-nav__cta" href="{{ route('front.cms.contact') }}">{{ __('front.cms.contact') }}</a>
                     @endif
                 </nav>
@@ -451,13 +464,14 @@
                             <a href="{{ route('front.cms.page', ['slug' => 'terms']) }}">{{ __('front.shop.terms') }}</a>
                             <a href="{{ route('front.shop.help') }}">{{ __('front.shop.help') }}</a>
                         @endif
-                        <a href="{{ route('front.templates.index') }}">{{ __('front.nav.templates') }}</a>
                     </div>
                 @endif
-                <div class="jf-footer__col">
-                    <p class="jf-footer__heading">{{ __('front.nav.admin') }}</p>
-                    <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
-                </div>
+                @if (! \App\Support\SiteKind::isDeliverable())
+                    <div class="jf-footer__col">
+                        <p class="jf-footer__heading">{{ __('front.nav.admin') }}</p>
+                        <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
+                    </div>
+                @endif
             </nav>
         </div>
         <div class="jf-footer__bottom">

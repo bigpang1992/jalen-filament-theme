@@ -47,6 +47,9 @@ class OfficialSiteSeeder extends Seeder
         $site->site_name = $data['site_name'];
         $site->phone = $data['phone'];
         $site->email = $data['email'];
+        if (Schema::hasColumn($site->getTable(), 'notify_email')) {
+            $site->notify_email = $data['email'];
+        }
         $site->contact_note = $data['contact_note'];
         $site->announcement = $data['announcement'] ?? '';
         $site->save();

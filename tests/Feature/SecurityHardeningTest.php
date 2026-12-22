@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Auth\Login;
+use App\Models\Shop\Customer;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
@@ -153,6 +154,43 @@ class SecurityHardeningTest extends TestCase
 
         config(['app.key' => 'base64:'.base64_encode(random_bytes(32))]);
         $this->assertFalse(ProductionGuard::usesDemoAppKey());
+    }
+
+    public function test_default_admin_path_fails_doctor_when_strict(): void
+    {
+        config([
+            'app.key' => 'base64:'.base64_encode(random_bytes(32)),
+            'jalen-foundation.admin_path' => 'j7p3w8',
+            'mail.default' => 'array',
+        ]);
+
+        $this->artisan('jalen:doctor', ['--strict' => true])
+            ->expectsOutputToContain('ADMIN_PATH')
+            ->assertExitCode(1);
+    }
+
+    public function test_production_doctor_fails_log_mailer_and_demo_member_password(): void
+    {
+        $this->app['env'] = 'production';
+        config([
+            'app.debug' => false,
+            'app.key' => 'base64:'.base64_encode(random_bytes(32)),
+            'jalen-foundation.admin_path' => 'panel-secret-path',
+            'mail.default' => 'log',
+            'captcha.disable' => false,
+        ]);
+
+        Customer::query()->create([
+            'name' => '演示会员',
+            'email' => 'buyer@example.com',
+            'phone' => '13800002608',
+            'password' => 'Shop@1234',
+        ]);
+
+        $this->artisan('jalen:doctor', ['--strict' => true])
+            ->expectsOutputToContain('MAIL_MAILER')
+            ->expectsOutputToContain('演示会员口令')
+            ->assertExitCode(1);
     }
 
     public function test_reset_password_command_rotates_password_and_mfa(): void

@@ -11,6 +11,8 @@ use App\Models\Landing\LandingPage;
 use App\Support\FrontTemplates;
 use App\Support\SiteRuntime;
 use BackedEnum;
+use Filament\Actions\DeleteAction;
+use Filament\Actions\EditAction;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -27,6 +29,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
+use Jalen\FilamentTheme\Ai\Support\AiTextActions;
 
 /**
  * @extends Resource<LandingPage>
@@ -63,12 +66,16 @@ class LandingPageResource extends Resource
 
         return $schema->components([
             Section::make()->columns(2)->schema([
-                TextInput::make('title')
-                    ->label(__('admin.fields.title'))
-                    ->required()
-                    ->maxLength(180)
-                    ->live(onBlur: true)
-                    ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state) ?: 'landing') : null),
+                AiTextActions::attach(
+                    TextInput::make('title')
+                        ->label(__('admin.fields.title'))
+                        ->required()
+                        ->maxLength(180)
+                        ->live(onBlur: true)
+                        ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state) ?: 'landing') : null),
+                    ['generate', 'rewrite', 'translate'],
+                    ['fieldKind' => 'title'],
+                ),
                 TextInput::make('slug')->label(__('admin.fields.slug'))->required()->maxLength(160)->unique(ignoreRecord: true),
                 Select::make('skin')->label(__('admin.landing.skin'))->options($skins)->searchable(),
                 Select::make('status')->label(__('admin.fields.status'))->options([
@@ -79,8 +86,16 @@ class LandingPageResource extends Resource
             ]),
             Section::make(__('admin.landing.hero'))->columns(2)->schema([
                 TextInput::make('blocks.hero.kicker')->label(__('admin.landing.kicker'))->maxLength(80),
-                TextInput::make('blocks.hero.headline')->label(__('admin.landing.headline'))->maxLength(180),
-                Textarea::make('blocks.hero.lead')->label(__('admin.landing.lead'))->rows(3)->columnSpanFull(),
+                AiTextActions::attach(
+                    TextInput::make('blocks.hero.headline')->label(__('admin.landing.headline'))->maxLength(180),
+                    ['generate', 'rewrite', 'translate'],
+                    ['fieldKind' => 'title'],
+                ),
+                AiTextActions::attach(
+                    Textarea::make('blocks.hero.lead')->label(__('admin.landing.lead'))->rows(3)->columnSpanFull(),
+                    ['generate', 'rewrite', 'translate'],
+                    ['fieldKind' => 'body'],
+                ),
                 TextInput::make('blocks.hero.cta_primary')->label(__('admin.landing.cta_primary'))->maxLength(40),
                 TextInput::make('blocks.hero.cta_secondary')->label(__('admin.landing.cta_secondary'))->maxLength(40),
                 TextInput::make('blocks.hero.image')->label(__('admin.landing.hero_image'))->maxLength(180)->helperText(__('admin.landing.media_path_help')),
@@ -157,12 +172,30 @@ class LandingPageResource extends Resource
             Section::make(__('admin.landing.form'))->columns(2)->schema([
                 Toggle::make('blocks.form.enabled')->label(__('admin.landing.form_enabled'))->default(true),
                 TextInput::make('blocks.form.title')->label(__('admin.landing.form_title'))->maxLength(80),
+                TextInput::make('notify_email')
+                    ->label(__('admin.landing.notify_email'))
+                    ->helperText(__('admin.landing.notify_email_help'))
+                    ->email()
+                    ->maxLength(120),
                 TextInput::make('blocks.cta.band')->label(__('admin.landing.cta_band'))->maxLength(160)->columnSpanFull(),
                 TextInput::make('blocks.cta.button')->label(__('admin.landing.cta_button'))->maxLength(40),
             ]),
             Section::make(__('admin.sections.seo'))->columns(2)->schema([
-                TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
-                TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
+                AiTextActions::attach(
+                    TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
+                    ['seo', 'rewrite', 'translate'],
+                    [
+                        'titleField' => 'title',
+                        'contentField' => 'blocks.hero.lead',
+                        'seoTitleField' => 'seo_title',
+                        'seoDescriptionField' => 'seo_description',
+                    ],
+                ),
+                AiTextActions::attach(
+                    TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
+                    ['rewrite', 'translate'],
+                    ['fieldKind' => 'seo'],
+                ),
             ]),
             FrontI18nForm::section(self::frontI18nSpec()),
         ]);
@@ -188,6 +221,10 @@ class LandingPageResource extends Resource
                     'draft' => __('admin.cms.status_draft'),
                     'published' => __('admin.cms.status_published'),
                 ]),
+            ])
+            ->recordActions([
+                EditAction::make(),
+                DeleteAction::make(),
             ]);
     }
 

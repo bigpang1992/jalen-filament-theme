@@ -2,6 +2,7 @@
     @php
         $queue = $this->queueCounts();
         $failedJobs = $this->recentFailedJobs();
+        $doctor = $this->doctorRows();
         $na = __('jalen-filament-theme::foundation.ops.not_available');
     @endphp
 
@@ -13,6 +14,22 @@
                         <tr>
                             <th>{{ $row['label'] }}</th>
                             <td>{{ $row['value'] }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </x-filament::section>
+
+    <x-filament::section compact :heading="__('jalen-filament-theme::foundation.ops.doctor_heading')" :description="__('jalen-filament-theme::foundation.ops.doctor_help')">
+        <div class="jalen-data-table">
+            <table>
+                <tbody>
+                    @foreach ($doctor as $row)
+                        <tr>
+                            <th>{{ $row['label'] }}</th>
+                            <td>{{ $row['status'] }}</td>
+                            <td>{{ $row['detail'] }}</td>
                         </tr>
                     @endforeach
                 </tbody>
