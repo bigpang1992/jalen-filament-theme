@@ -19,6 +19,7 @@ use App\Http\Middleware\EnsureShopFront;
 use App\Http\Middleware\FrontMaintenance;
 use App\Http\Middleware\SetFrontLocale;
 use App\Support\FrontLocale;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
@@ -211,49 +212,28 @@ $front = static function () use ($adminPath): void {
     });
 };
 
-// 无前缀 → 跳到偏好 locale（可分享 URL 统一为 /{locale}/...）
-Route::get('/', static function () {
-    return redirect('/'.FrontLocale::preferred());
-});
-
-foreach (['about', 'docs', 'ai', 'templates', 'news', 'cases', 'contact', 'products', 'search', 'cart', 'checkout', 'orders', 'help', 'login', 'register', 'account', 'seckills', 'coupons', 'groups', 'forgot', 'brands'] as $legacy) {
-    Route::get('/'.$legacy, static function () use ($legacy) {
-        return redirect('/'.FrontLocale::preferred().'/'.$legacy);
-    });
-}
-
-Route::get('/templates/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/templates/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
-Route::get('/news/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/news/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
-Route::get('/products/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/products/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
-Route::get('/cases/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/cases/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
-Route::get('/pages/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/pages/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
-Route::get('/brands/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/brands/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
-Route::get('/lp/{slug}', static function (string $slug) {
-    return redirect('/'.FrontLocale::preferred().'/lp/'.$slug);
-})->where('slug', '[a-z0-9\-]+');
-
 Route::get('/robots.txt', RobotsController::class)->name('front.robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('front.sitemap');
 
+// 命名路由保留 /{locale}，route() 才能带语言；默认语言再由 URL 格式化剥掉前缀。
 Route::prefix('{locale}')
     ->where(['locale' => $localePattern])
     ->middleware([SetFrontLocale::class, FrontMaintenance::class])
     ->group($front);
+
+Route::middleware([SetFrontLocale::class, FrontMaintenance::class])
+    ->group($front);
+
+Route::any('/{locale}/{path?}', static function (Request $request, string $locale, ?string $path = null) {
+    $normalized = FrontLocale::normalize($locale);
+    $rest = is_string($path) && $path !== '' ? '/'.$path : '/';
+    $query = $request->getQueryString();
+
+    if ($normalized === FrontLocale::defaultCode()) {
+        $target = $rest === '/' ? '/' : $rest;
+
+        return FrontLocale::redirectStrippingDefaultPrefix($query ? $target.'?'.$query : $target);
+    }
+
+    abort(404);
+})->where(['locale' => $localePattern, 'path' => '.*']);

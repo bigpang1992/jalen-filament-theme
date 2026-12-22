@@ -31,10 +31,12 @@
         $copyFile = resource_path('views/errors/front-copy.php');
         $frontPacks = is_file($copyFile) ? (include $copyFile) : [];
         $seg = explode('/', trim((string) request()->path(), '/'))[0] ?? '';
+        $defaultFrontLocale = 'zh_CN';
         if (class_exists(\App\Support\FrontLocale::class)) {
-            $frontLocale = \App\Support\FrontLocale::isSupported($seg)
+            $defaultFrontLocale = \App\Support\FrontLocale::defaultCode();
+            $frontLocale = \App\Support\FrontLocale::isActive($seg)
                 ? \App\Support\FrontLocale::normalize($seg)
-                : \App\Support\FrontLocale::preferred(request());
+                : $defaultFrontLocale;
         } elseif (in_array($seg, ['zh_CN', 'zh_TW', 'en', 'es', 'fr', 'de', 'ja', 'ar'], true)) {
             $frontLocale = $seg;
         }
@@ -43,7 +45,8 @@
         if ($pageCopy !== []) {
             $front = $pageCopy;
         }
-        $docsUrl = '/'.$frontLocale.'/docs';
+        $frontPrefix = ($frontLocale === $defaultFrontLocale) ? '' : '/'.$frontLocale;
+        $docsUrl = $frontPrefix.'/docs';
         if (isset($front['actions']) && is_array($front['actions'])) {
             foreach ($front['actions'] as $i => $action) {
                 if (($action['url'] ?? '') === '/docs') {
@@ -54,16 +57,18 @@
     } else {
         $pack = [];
         $docsUrl = '/docs';
+        $frontPrefix = '';
+        $defaultFrontLocale = 'zh_CN';
     }
 
     $defaults = ['heading' => '出错了', 'lead' => '', 'actions' => []];
     $copy = array_merge($defaults, $isAdmin ? $zh : ($front ?: $zh));
 
-    $homeUrl = $isAdmin ? $adminHome : '/'.$frontLocale;
+    $homeUrl = $isAdmin ? $adminHome : (($frontPrefix ?? '') === '' ? '/' : $frontPrefix);
     $currentUrl = url()->current();
     $previousUrl = url()->previous();
     $backUrl = ($previousUrl !== '' && $previousUrl !== $currentUrl) ? $previousUrl : $homeUrl;
-    $aboutUrl = $isAdmin ? '/about' : '/'.$frontLocale.'/about';
+    $aboutUrl = $isAdmin ? '/about' : (($frontPrefix ?? '') === '' ? '/about' : $frontPrefix.'/about');
     $htmlLang = $isAdmin ? 'zh-CN' : (string) ($pack['html_lang'] ?? 'zh-CN');
     $skipLabel = $isAdmin ? '跳到主要内容' : (string) ($pack['skip'] ?? '跳到主要内容');
     $navAria = $isAdmin ? '后台导航' : (string) ($pack['nav'] ?? '主导航');

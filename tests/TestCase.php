@@ -15,6 +15,12 @@ abstract class TestCase extends BaseTestCase
         parent::setUp();
     }
 
+    /** 绕过 url() 剥默认语言前缀，才能测 /zh_CN/... 的 301。 */
+    protected function getWithLocalePrefix(string $path)
+    {
+        return $this->get(rtrim((string) config('app.url'), '/').'/'.ltrim($path, '/'));
+    }
+
     protected function tearDown(): void
     {
         putenv('JALEN_SITE_KIND');

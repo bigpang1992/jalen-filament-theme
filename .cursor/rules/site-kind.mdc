@@ -20,7 +20,7 @@ alwaysApply: true
 - 官网产品走 `cms_products`，商城商品走 `products` / `product_skus`，禁止互相复用。
 - 皮肤 slug 必须属于当前 kind：`FrontTemplates::find($slug, $kind)`。后台「站点类型」的皮肤选项随所选类型变化。
 - 新业务 Resource 放 `app/Filament/Resources/`，用 `GatesAppModule` 或 `HasDemoResourceLabels`，`$permissionPrefix` 对上模块名。
-- 前台路由挂 `routes/web.php`，并处理 `/{locale}/...` 与无前缀 302。关闭的模块必须 404，不能只藏导航。
+- 前台路由挂 `routes/web.php`：默认语言无前缀，其它语言 `/{locale}/...`，默认语言前缀 301 到无前缀页。关闭的模块必须 404，不能只藏导航。
 - 切类型走 `SiteRuntime::setKind()`，会清掉不匹配皮肤、按需播种、同步权限。不要手改一堆开关却不播种。
 - 演示数据品牌、地址、电话、邮箱必须虚构。支付不接真实密钥。
 - 预留类型未实现前，不要把空模块写进 `implemented()`，也不要在 README 里写成已经能用。

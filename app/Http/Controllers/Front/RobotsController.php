@@ -23,19 +23,25 @@ class RobotsController extends Controller
             'Disallow: /'.$admin.'/',
         ];
 
+        $private = [
+            '/cart',
+            '/checkout',
+            '/orders',
+            '/login',
+            '/register',
+            '/forgot',
+            '/reset',
+            '/account',
+            '/search',
+        ];
+
+        foreach ($private as $path) {
+            $lines[] = 'Disallow: '.$path;
+        }
+
         foreach (FrontLocale::codes() as $locale) {
             $prefix = '/'.$locale;
-            foreach ([
-                '/cart',
-                '/checkout',
-                '/orders',
-                '/login',
-                '/register',
-                '/forgot',
-                '/reset',
-                '/account',
-                '/search',
-            ] as $path) {
+            foreach ($private as $path) {
                 $lines[] = 'Disallow: '.$prefix.$path;
             }
         }

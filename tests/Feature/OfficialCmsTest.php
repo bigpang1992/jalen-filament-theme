@@ -18,7 +18,7 @@ class OfficialCmsTest extends TestCase
     {
         $this->becomeOfficial();
 
-        $this->get('/zh_CN/products')
+        $this->get('/products')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false)
             ->assertSee('images/official/products/glycine-industrial.jpg', false)
@@ -30,7 +30,7 @@ class OfficialCmsTest extends TestCase
             ->assertDontSee('Showing', false)
             ->assertSee('第 1 条到第', false);
 
-        $this->get('/zh_CN/products/glycine-industrial')
+        $this->get('/products/glycine-industrial')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false)
             ->assertSee('images/official/products/glycine-industrial.jpg', false)
@@ -45,21 +45,21 @@ class OfficialCmsTest extends TestCase
             'sort' => 99,
         ]);
 
-        $this->get('/zh_CN/products/draft-only')->assertNotFound();
-        $this->get('/zh_CN/products')->assertDontSee('内部草稿产品', false);
+        $this->get('/products/draft-only')->assertNotFound();
+        $this->get('/products')->assertDontSee('内部草稿产品', false);
     }
 
     public function test_product_and_news_category_filters_and_search(): void
     {
         $this->becomeOfficial();
 
-        $this->get('/zh_CN/products?category=glycine')
+        $this->get('/products?category=glycine')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false)
             ->assertSee('食品添加剂用甘氨酸', false)
             ->assertDontSee('海因（乙内酰脲）', false);
 
-        $this->get('/zh_CN/news?category=公示')
+        $this->get('/news?category=公示')
             ->assertOk()
             ->assertSee('建设项目环境影响评价公示', false)
             ->assertDontSee('安全生产月活动安排', false)
@@ -77,21 +77,21 @@ class OfficialCmsTest extends TestCase
             ->assertSee('Notice on environmental impact assessment', false)
             ->assertDontSee('Workplace safety month plan', false);
 
-        $this->get('/zh_CN/news/safety-month')
+        $this->get('/news/safety-month')
             ->assertOk()
             ->assertSee('公司动态', false)
             ->assertSee('上一篇', false)
             ->assertSee('下一篇', false);
 
-        $this->get('/zh_CN/search?q=工业用氨基乙酸')
+        $this->get('/search?q=工业用氨基乙酸')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false);
 
-        $this->get('/zh_CN/search?q=安全生产月')
+        $this->get('/search?q=安全生产月')
             ->assertOk()
             ->assertSee('安全生产月活动安排', false);
 
-        $this->get('/zh_CN/search')
+        $this->get('/search')
             ->assertOk()
             ->assertSee('请输入关键词后再搜索。', false);
     }
@@ -99,16 +99,16 @@ class OfficialCmsTest extends TestCase
     public function test_starter_products_are_unavailable(): void
     {
         $this->assertSame(SiteKind::STARTER, SiteKind::current());
-        $this->get('/zh_CN/products')->assertNotFound();
-        $this->get('/zh_CN/products/glycine-industrial')->assertNotFound();
-        $this->get('/zh_CN/search?q=test')->assertNotFound();
+        $this->get('/products')->assertNotFound();
+        $this->get('/products/glycine-industrial')->assertNotFound();
+        $this->get('/search?q=test')->assertNotFound();
     }
 
     public function test_official_home_shows_product_title(): void
     {
         $this->becomeOfficial();
 
-        $this->get('/zh_CN')
+        $this->get('/')
             ->assertOk()
             ->assertSee('专业的甘氨酸研发生产地', false)
             ->assertSee('东华金龙', false)
@@ -168,7 +168,7 @@ class OfficialCmsTest extends TestCase
         ]);
 
         $this->actingAs($admin, 'admin')
-            ->post('/zh_CN/templates/official-corp/apply')
+            ->post('/templates/official-corp/apply')
             ->assertNotFound();
 
         Once::flush();
@@ -178,19 +178,19 @@ class OfficialCmsTest extends TestCase
             CmsProduct::query()->where('slug', 'glycine-industrial')->value('title'),
         );
 
-        $this->get('/zh_CN/products/glycine-industrial')
+        $this->get('/products/glycine-industrial')
             ->assertOk()
             ->assertSee('工业用氨基乙酸', false);
 
-        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
-        $this->get('/zh_CN/docs')->assertNotFound();
+        $this->get('/templates/official-corp')->assertNotFound();
+        $this->get('/docs')->assertNotFound();
     }
 
     public function test_about_shows_certs_timeline_and_careers_accepts_apply(): void
     {
         $this->becomeOfficial();
 
-        $this->get('/zh_CN/about')
+        $this->get('/about')
             ->assertOk()
             ->assertSee('标准与认证', false)
             ->assertSee('ISO 9001', false)
@@ -198,14 +198,14 @@ class OfficialCmsTest extends TestCase
             ->assertSee('images/official/about.jpg', false)
             ->assertSee('建厂起步', false);
 
-        $this->get('/zh_CN/pages/careers')
+        $this->get('/pages/careers')
             ->assertOk()
             ->assertSee('加入我们', false)
             ->assertSee('生产操作员', false)
             ->assertSee('投递意向', false);
 
-        $this->from('/zh_CN/pages/careers')
-            ->post('/zh_CN/contact', [
+        $this->from('/pages/careers')
+            ->post('/contact', [
                 'name' => '求职者甲',
                 'phone' => '13700000000',
                 'email' => 'job@example.com',
@@ -213,7 +213,7 @@ class OfficialCmsTest extends TestCase
                 'message' => '希望了解岗位安排。',
                 'source' => 'careers',
             ])
-            ->assertRedirect('/zh_CN/pages/careers');
+            ->assertRedirect('/pages/careers');
 
         $this->assertDatabaseHas('cms_inquiries', [
             'name' => '求职者甲',
@@ -221,16 +221,40 @@ class OfficialCmsTest extends TestCase
         ]);
     }
 
-    public function test_unprefixed_products_redirect_to_locale(): void
+    public function test_official_header_does_not_repeat_contact_cta(): void
+    {
+        $this->becomeOfficial();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $header = (string) strstr($html, '</header>', true);
+
+        $this->assertStringContainsString('href="'.route('front.cms.contact').'"', $header);
+        $this->assertStringNotContainsString('class="jf-nav__cta"', $header);
+    }
+
+    public function test_official_footer_does_not_repeat_nav_links(): void
+    {
+        $this->becomeOfficial();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $footer = substr($html, (int) strpos($html, '<footer'));
+
+        foreach (['/products', '/news', '/pages/sustainability', '/pages/careers', '/contact'] as $path) {
+            $this->assertSame(1, substr_count($footer, 'href="'.url($path).'"'), $path);
+        }
+    }
+
+    public function test_unprefixed_products_serve_default_locale(): void
     {
         $this->becomeOfficial();
 
         $this->withHeader('Accept-Language', 'zh-CN,zh;q=0.9')
             ->get('/products')
-            ->assertRedirect('/zh_CN/products');
-        $this->withHeader('Accept-Language', 'zh-CN,zh;q=0.9')
+            ->assertOk();
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')
             ->get('/products/glycine-industrial')
-            ->assertRedirect('/zh_CN/products/glycine-industrial');
+            ->assertOk();
+        $this->getWithLocalePrefix('/zh_CN/products')->assertRedirect('/products');
     }
 
     private function becomeOfficial(): void

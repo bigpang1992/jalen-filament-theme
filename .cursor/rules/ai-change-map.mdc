@@ -31,7 +31,7 @@ alwaysApply: true
 | 官网内容 / 落地页 | `app/Filament/Resources/{Cms,Landing}`、`resources/views/front/{cms,landing}`、`routes/web.php` |
 | 电商前台 / 会员 / 结算 | `app/Http/Controllers/Front/Shop*`、`app/Support/Shop*`、`resources/views/front/shop/`、`public/css/front-mall.css`；商品走 `products`，不要用官网 CMS 产品 |
 | 电商后台 | `app/Filament/Resources/Shop/`、`ShopDashboard`、`ShopFinance`；图片上传后需 `storage:link` |
-| 前台多语言 | `App\Support\FrontLocale`、`SetFrontLocale`、后台「前台语言」`FrontLocaleSettings`、`lang/{locale}/front.php`、内容 `i18n` JSON；路由保持 `/{locale}/...` |
+| 前台多语言 | `App\Support\FrontLocale`、`SetFrontLocale`、后台「前台语言」`FrontLocaleSettings`、`lang/{locale}/front.php`、内容 `i18n` JSON；默认语言无前缀，其它语言 `/{locale}/...` |
 | 演示模块开关 / 清理 | `JALEN_DEMO_MODULES`、`App\Support\DemoModules`（已收编进站点类型）；删代码 `php artisan jalen:demo:strip --force` |
 | 前台公告条 / 维护模式 | `SiteSettings` 表单 + `app/Http/Middleware/FrontMaintenance.php` + `front/maintenance.blade.php` |
 | 前台 SEO / sitemap | `front/layouts/app.blade.php`（canonical/hreflang/OG）、`Front/SitemapController` |

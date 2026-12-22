@@ -31,6 +31,18 @@
         || (filled($skinSlug) && ! $corpUi && ! $mallUi);
     $cartCount = (int) ($cartCount ?? 0);
     $navItems = \App\Support\FrontNav::items();
+    $contactUrl = \App\Support\AppModules::enabled('cms') ? route('front.cms.contact') : null;
+    $navHasContact = $contactUrl !== null && collect($navItems)->contains(
+        static fn (array $item): bool => ($item['url'] ?? '') === $contactUrl
+    );
+    $navUrls = array_values(array_filter(array_map(
+        static fn (array $item): string => (string) ($item['url'] ?? ''),
+        $navItems
+    )));
+    $navHasUrl = static fn (string $url): bool => in_array($url, $navUrls, true);
+    $productsIndexUrl = \App\Support\AppModules::enabled('cms') || \App\Support\SiteKind::is(\App\Support\SiteKind::SHOP)
+        ? route('front.cms.products')
+        : null;
     $navHalf = $corpUi ? min(4, count($navItems)) : (int) ceil(max(count($navItems), 1) / 2);
     $navLeft = $corpUi ? array_slice($navItems, 0, $navHalf) : [];
     $navRight = $corpUi ? array_slice($navItems, $navHalf) : [];
@@ -44,13 +56,13 @@
             [
                 '@type' => 'Organization',
                 'name' => $siteName,
-                'url' => url('/'.FrontLocale::defaultCode()),
+                'url' => url('/'),
                 'logo' => url($siteLogo),
             ],
             [
                 '@type' => 'WebSite',
                 'name' => $siteName,
-                'url' => url('/'.FrontLocale::defaultCode()),
+                'url' => url('/'),
                 'inLanguage' => array_map(
                     static fn (string $code): string => FrontLocale::htmlLang($code),
                     FrontLocale::publicCodes()
@@ -189,7 +201,7 @@
             </div>
         </div>
         <div class="jf-container jf-mall-head">
-            <a class="jf-brand" href="{{ route('front.home') }}">
+            <a class="jf-brand" href="{{ FrontLocale::homeUrl() }}">
                 <img class="jf-brand__mark" src="{{ $siteLogo }}" alt="" width="44" height="44">
                 <span class="jf-brand__name">{{ $siteName }}</span>
             </a>
@@ -208,6 +220,7 @@
             <div class="jf-container jf-mall-nav__inner">
                 <a class="jf-mall-nav__all {{ request()->routeIs('front.cms.products') && ! request()->filled('category') && ! request()->filled('sort') ? 'is-active' : '' }}" href="{{ route('front.cms.products') }}">{{ __('front.shop.all_categories') }}</a>
                 @foreach ($navItems as $item)
+                    @continue(($item['url'] ?? '') === $productsIndexUrl)
                     <a class="{{ ! empty($item['active']) ? 'is-active' : '' }}" href="{{ $item['url'] }}">{{ $item['label'] }}</a>
                 @endforeach
             </div>
@@ -219,7 +232,7 @@
                     <a class="jf-nav__link {{ ! empty($item['active']) ? 'is-active' : '' }}" href="{{ $item['url'] }}">{{ $item['label'] }}</a>
                 @endforeach
             </nav>
-            <a class="jf-brand" href="{{ route('front.home') }}">
+            <a class="jf-brand" href="{{ FrontLocale::homeUrl() }}">
                 <img class="jf-brand__mark" src="{{ $siteLogo }}" alt="" width="44" height="44">
                 <span class="jf-brand__name">{{ $siteName }}</span>
             </a>
@@ -290,7 +303,7 @@
         </div>
     @else
         <div class="jf-container jf-header__inner">
-            <a class="jf-brand" href="{{ route('front.home') }}">
+            <a class="jf-brand" href="{{ FrontLocale::homeUrl() }}">
                 <img class="jf-brand__mark" src="{{ $siteLogo }}" alt="" width="44" height="44">
                 <span class="jf-brand__name">{{ $siteName }}</span>
             </a>
@@ -301,8 +314,8 @@
                     @endforeach
                     @if (! \App\Support\SiteKind::isDeliverable())
                         <a class="jf-nav__cta" href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
-                    @elseif (\App\Support\AppModules::enabled('cms'))
-                        <a class="jf-nav__cta" href="{{ route('front.cms.contact') }}">{{ __('front.cms.contact') }}</a>
+                    @elseif (\App\Support\AppModules::enabled('cms') && ! $navHasContact)
+                        <a class="jf-nav__cta" href="{{ $contactUrl }}">{{ __('front.cms.contact') }}</a>
                     @endif
                 </nav>
                 @if (\App\Support\AppModules::enabled('cms'))
@@ -362,7 +375,7 @@
 <main class="jf-main" id="jf-main">
     @if ($mallUi && ! request()->routeIs('front.home'))
         <nav class="jf-container jf-mall-crumb" aria-label="{{ __('front.nav.home') }}">
-            <a href="{{ route('front.home') }}">{{ __('front.nav.home') }}</a>
+            <a href="{{ FrontLocale::homeUrl() }}">{{ __('front.nav.home') }}</a>
             <span aria-hidden="true">/</span>
             <span>{{ $title ?? __('front.shop.all_products') }}</span>
         </nav>
@@ -443,26 +456,44 @@
                         @endforeach
                     </div>
                     <div class="jf-footer__col">
-                        <p class="jf-footer__heading">{{ __('front.cms.products') }}</p>
+                        <p class="jf-footer__heading">{{ \App\Support\AppModules::enabled('cms') && $navHasUrl(route('front.cms.products')) ? __('front.cms.search') : __('front.cms.products') }}</p>
                         @if (\App\Support\AppModules::enabled('cms'))
-                            <a href="{{ route('front.cms.products') }}">{{ __('front.cms.products') }}</a>
-                            <a href="{{ route('front.cms.page', ['slug' => 'sustainability']) }}">{{ __('front.cms.sustainability') }}</a>
-                            <a href="{{ route('front.cms.news') }}">{{ __('front.cms.news') }}</a>
-                            <a href="{{ route('front.cms.page', ['slug' => 'careers']) }}">{{ __('front.cms.careers') }}</a>
-                            <a href="{{ route('front.cms.contact') }}">{{ __('front.cms.contact') }}</a>
+                            @unless ($navHasUrl(route('front.cms.products')))
+                                <a href="{{ route('front.cms.products') }}">{{ __('front.cms.products') }}</a>
+                            @endunless
+                            @unless ($navHasUrl(route('front.cms.page', ['slug' => 'sustainability'])))
+                                <a href="{{ route('front.cms.page', ['slug' => 'sustainability']) }}">{{ __('front.cms.sustainability') }}</a>
+                            @endunless
+                            @unless ($navHasUrl(route('front.cms.news')))
+                                <a href="{{ route('front.cms.news') }}">{{ __('front.cms.news') }}</a>
+                            @endunless
+                            @unless ($navHasUrl(route('front.cms.page', ['slug' => 'careers'])))
+                                <a href="{{ route('front.cms.page', ['slug' => 'careers']) }}">{{ __('front.cms.careers') }}</a>
+                            @endunless
+                            @unless ($navHasContact)
+                                <a href="{{ route('front.cms.contact') }}">{{ __('front.cms.contact') }}</a>
+                            @endunless
                             <a href="{{ route('front.cms.search') }}">{{ __('front.cms.search') }}</a>
                         @elseif (\App\Support\SiteKind::is(\App\Support\SiteKind::SHOP))
-                            <a href="{{ route('front.cms.products') }}">{{ __('front.shop.all_products') }}</a>
-                            <a href="{{ route('front.shop.brands') }}">{{ __('front.shop.brands') }}</a>
+                            @unless ($navHasUrl(route('front.cms.products')))
+                                <a href="{{ route('front.cms.products') }}">{{ __('front.shop.all_products') }}</a>
+                            @endunless
+                            @unless ($navHasUrl(route('front.shop.brands')))
+                                <a href="{{ route('front.shop.brands') }}">{{ __('front.shop.brands') }}</a>
+                            @endunless
                             <a href="{{ route('front.shop.cart') }}">{{ __('front.shop.cart') }}</a>
-                            <a href="{{ route('front.shop.seckills') }}">{{ __('front.shop.seckill') }}</a>
+                            @unless ($navHasUrl(route('front.shop.seckills')))
+                                <a href="{{ route('front.shop.seckills') }}">{{ __('front.shop.seckill') }}</a>
+                            @endunless
                             <a href="{{ route('front.shop.orders') }}">{{ __('front.shop.orders') }}</a>
                             <a href="{{ \App\Support\ShopMember::check() ? route('front.shop.account') : route('front.shop.login') }}">{{ __('front.shop.account') }}</a>
                             <a href="{{ route('front.cms.page', ['slug' => 'about']) }}">{{ __('front.shop.about') }}</a>
                             <a href="{{ route('front.cms.page', ['slug' => 'shipping']) }}">{{ __('front.shop.shipping_info') }}</a>
                             <a href="{{ route('front.cms.page', ['slug' => 'privacy']) }}">{{ __('front.shop.privacy') }}</a>
                             <a href="{{ route('front.cms.page', ['slug' => 'terms']) }}">{{ __('front.shop.terms') }}</a>
-                            <a href="{{ route('front.shop.help') }}">{{ __('front.shop.help') }}</a>
+                            @unless ($navHasUrl(route('front.shop.help')))
+                                <a href="{{ route('front.shop.help') }}">{{ __('front.shop.help') }}</a>
+                            @endunless
                         @endif
                     </div>
                 @endif

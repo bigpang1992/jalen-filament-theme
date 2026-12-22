@@ -17,6 +17,7 @@ use App\Support\SiteRuntime;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
@@ -39,6 +40,7 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AppModules::applyRuntimeConfig();
+        URL::formatPathUsing(static fn (string $path): string => FrontLocale::withoutDefaultPrefix($path));
         config([
             'jalen-foundation.doctor_append' => static function (DoctorCommand $doctor, string $level): void {
                 FrontDoctorChecks::append($doctor, $level);

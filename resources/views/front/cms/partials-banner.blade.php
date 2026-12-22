@@ -8,7 +8,7 @@
     <div class="jf-container jf-corp-banner__inner">
         <h1>{{ $bannerTitle }}</h1>
         <p class="jf-corp-crumb">
-            <a href="{{ route('front.home') }}">{{ __('front.nav.home') }}</a>
+            <a href="{{ \App\Support\FrontLocale::homeUrl() }}">{{ __('front.nav.home') }}</a>
             @foreach ($bannerCrumbs as $crumb)
                 <span aria-hidden="true"> &gt; </span>
                 @if (! empty($crumb['url']))

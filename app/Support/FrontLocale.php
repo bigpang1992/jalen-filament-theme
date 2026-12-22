@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\SiteRuntime as SiteRuntimeModel;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Schema;
@@ -319,8 +320,71 @@ final class FrontLocale
         $locale = self::resolveActive($locale);
         app()->setLocale($locale);
         URL::defaults(['locale' => $locale]);
+        URL::formatPathUsing(static fn (string $path): string => self::withoutDefaultPrefix($path));
 
         return $locale;
+    }
+
+    /**
+     * 默认语言对外 URL 不带 locale 前缀；其它语言保持 /{locale}/...。
+     */
+    public static function withoutDefaultPrefix(string $path): string
+    {
+        $default = self::defaultCode();
+        $normalized = '/'.trim($path, '/');
+
+        if ($normalized === '/'.$default) {
+            return '/';
+        }
+
+        $prefix = '/'.$default.'/';
+        if (str_starts_with($normalized, $prefix)) {
+            return '/'.substr($normalized, strlen($prefix));
+        }
+
+        return $normalized;
+    }
+
+    public static function urlFor(string $locale, string $path = '/', ?string $query = null): string
+    {
+        $locale = self::resolveActive($locale);
+        $normalized = '/'.trim($path, '/');
+        if ($normalized === '/') {
+            $target = $locale === self::defaultCode() ? '/' : '/'.$locale.'/';
+        } else {
+            $target = $locale === self::defaultCode() ? $normalized : '/'.$locale.$normalized;
+        }
+
+        if (is_string($query) && $query !== '') {
+            $target .= '?'.$query;
+        }
+
+        return $target;
+    }
+
+    /**
+     * 首页链接。非默认语言用 /{locale}/，避开浏览器里已缓存的 /{locale} → / 旧 301。
+     * Laravel url()/route() 会去掉尾斜杠，所以这里直接拼绝对地址。
+     */
+    public static function homeUrl(?string $locale = null): string
+    {
+        $locale = self::resolveActive($locale ?? (string) app()->getLocale());
+        $path = self::urlFor($locale, '/');
+        $root = rtrim(request()->root(), '/');
+
+        return $path === '/' ? $root : $root.$path;
+    }
+
+    /**
+     * 默认语言可在后台改掉，对应前缀 301 不能被浏览器永久记住。
+     */
+    public static function redirectStrippingDefaultPrefix(string $to): RedirectResponse
+    {
+        return redirect($to, 301)->withHeaders([
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, max-age=0',
+            'Pragma' => 'no-cache',
+            'Expires' => '0',
+        ]);
     }
 
     public static function persist(string $locale, ?Request $request = null): string
@@ -365,11 +429,15 @@ final class FrontLocale
                 }
                 $params['locale'] = $locale;
 
+                if ($name === 'front.home') {
+                    return self::homeUrl($locale);
+                }
+
                 return route($name, $params);
             }
         }
 
-        return url('/'.$locale);
+        return self::homeUrl($locale);
     }
 
     /**

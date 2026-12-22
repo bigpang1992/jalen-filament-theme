@@ -14,42 +14,57 @@ class FrontLocaleTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_unprefixed_home_redirects_to_locale(): void
+    public function test_unprefixed_home_serves_default_locale(): void
     {
         $this->withHeader('Accept-Language', 'zh-CN,zh;q=0.9')
             ->get('/')
-            ->assertRedirect('/zh_CN');
+            ->assertOk()
+            ->assertSee('首页');
     }
 
-    public function test_accept_language_zh_tw_does_not_collapse_to_zh_cn(): void
+    public function test_accept_language_does_not_rewrite_unprefixed_default_url(): void
     {
         $this->withHeader('Accept-Language', 'zh-TW,zh;q=0.9')
             ->get('/')
-            ->assertRedirect('/zh_TW');
+            ->assertOk()
+            ->assertSee('首页');
+
+        $this->withHeader('Accept-Language', 'ja,en;q=0.8')
+            ->get('/about')
+            ->assertOk();
+
+        $this->withHeader('Accept-Language', 'en-US,en;q=0.9')
+            ->get('/')
+            ->assertOk()
+            ->assertSee('首页');
     }
 
-    public function test_accept_language_ja_redirects_to_ja(): void
+    public function test_default_locale_prefix_redirects_permanently(): void
     {
-        $this->withHeader('Accept-Language', 'ja,en;q=0.8')
-            ->get('/')
-            ->assertRedirect('/ja');
+        $this->getWithLocalePrefix('/zh_CN')->assertRedirect('/');
+        $this->getWithLocalePrefix('/zh_CN/about?from=old')->assertRedirect('/about?from=old');
+        $redirect = $this->getWithLocalePrefix('/zh_CN/about')->assertStatus(301);
+        $this->assertStringContainsString('no-store', (string) $redirect->headers->get('Cache-Control'));
     }
 
     public function test_locale_switcher_lists_required_languages(): void
     {
-        $html = $this->get('/zh_CN')->assertOk()->getContent();
+        $html = $this->get('/')->assertOk()->getContent();
 
         foreach (['zh_CN', 'zh_TW', 'en', 'es', 'fr', 'de', 'ja'] as $code) {
             $this->assertStringContainsString(FrontLocale::label($code), $html);
-            $this->assertStringContainsString('/'.$code, $html);
         }
 
+        $this->assertStringContainsString('/en', $html);
+        $this->assertStringContainsString('hreflang="zh-CN"', $html);
+        $this->assertStringContainsString('href="'.url('/').'"', $html);
+        $this->assertStringNotContainsString('/zh_CN', $html);
         $this->assertStringNotContainsString('العربية', $html);
     }
 
     public function test_required_locales_render_home_with_styles(): void
     {
-        $this->get('/zh_CN')->assertOk()->assertSee('css/front.css', false)->assertSee('首页');
+        $this->get('/')->assertOk()->assertSee('css/front.css', false)->assertSee('首页');
         $this->get('/zh_TW')->assertOk()->assertSee('css/front.css', false)->assertSee('首頁')->assertDontSee('跳到主内容');
         $this->get('/en')->assertOk()->assertSee('Home');
         $this->get('/ja')->assertOk()->assertSee('css/front.css', false)->assertSee('ホーム');
@@ -58,9 +73,9 @@ class FrontLocaleTest extends TestCase
         $this->get('/de')->assertOk()->assertSee('Start');
     }
 
-    public function test_legacy_about_keeps_unprefixed_redirect(): void
+    public function test_unprefixed_about_serves_default_locale(): void
     {
-        $this->withHeader('Accept-Language', 'en')->get('/about')->assertRedirect('/en/about');
+        $this->withHeader('Accept-Language', 'en')->get('/about')->assertOk();
     }
 
     public function test_official_pages_switch_language_without_error(): void
@@ -68,7 +83,7 @@ class FrontLocaleTest extends TestCase
         SiteRuntime::setKind(SiteKind::OFFICIAL);
         Once::flush();
 
-        $this->get('/zh_CN/news')->assertOk()->assertSee('新闻');
+        $this->get('/news')->assertOk()->assertSee('新闻');
         $this->get('/zh_TW/news')->assertOk()->assertSee('新聞')->assertSee('建設項目環境影響評價公示');
         $this->get('/en/news')->assertOk()->assertSee('News')->assertSee('Notice on environmental impact assessment');
         $this->get('/ja/news')->assertOk()->assertSee('ニュース')->assertSee('建設項目の環境影響評価公示');
@@ -133,7 +148,7 @@ class FrontLocaleTest extends TestCase
         SiteRuntime::setKind(SiteKind::LANDING);
         Once::flush();
 
-        $this->get('/zh_CN')->assertOk()->assertSee('留下需求', false);
+        $this->get('/')->assertOk()->assertSee('留下需求', false);
         $this->get('/zh_TW')->assertOk()->assertSee('留下需求，我們安排一次演示');
         $this->get('/en')->assertOk()->assertSee('Leave a request and we will schedule a demo');
         $this->get('/ja')->assertOk()->assertSee('要件を残してください。デモを手配します');
@@ -153,13 +168,14 @@ class FrontLocaleTest extends TestCase
         SiteRuntime::setFrontLocales(false, 'zh_CN', FrontLocale::codes());
         Once::flush();
 
-        $this->get('/en')->assertRedirect('/zh_CN');
-        $this->withHeader('Accept-Language', 'en')->get('/')->assertRedirect('/zh_CN');
+        $this->get('/en')->assertRedirect('/');
+        $this->withHeader('Accept-Language', 'en')->get('/')->assertOk();
 
-        $html = $this->get('/zh_CN')->assertOk()->getContent();
+        $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringNotContainsString('data-jf-locale', $html);
         $this->assertStringNotContainsString('hreflang="en"', $html);
-        $this->get('/zh_CN')->assertSee('首页');
+        $this->get('/')->assertSee('首页');
+        $this->getWithLocalePrefix('/zh_CN')->assertRedirect('/');
     }
 
     public function test_switcher_lists_only_enabled_locales(): void
@@ -167,13 +183,44 @@ class FrontLocaleTest extends TestCase
         SiteRuntime::setFrontLocales(true, 'zh_CN', ['zh_CN', 'en']);
         Once::flush();
 
-        $html = $this->get('/zh_CN')->assertOk()->getContent();
+        $html = $this->get('/')->assertOk()->getContent();
         $this->assertStringContainsString('English', $html);
         $this->assertStringContainsString('简体中文', $html);
         $this->assertStringNotContainsString('日本語', $html);
         $this->assertStringNotContainsString('hreflang="ja"', $html);
 
-        $this->get('/ja')->assertRedirect('/zh_CN');
+        $this->get('/ja')->assertRedirect('/');
         $this->get('/en')->assertOk()->assertSee('Home');
+    }
+
+    public function test_changing_default_locale_swaps_unprefixed_urls(): void
+    {
+        SiteRuntime::setFrontLocales(true, 'en', ['zh_CN', 'en']);
+        Once::flush();
+
+        $this->get('/')->assertOk()->assertSee('Home');
+        $this->get('/about')->assertOk();
+        $this->getWithLocalePrefix('/en/about')->assertRedirect('/about');
+        $this->get('/zh_CN/about')->assertOk()->assertSee('关于本 Starter');
+    }
+
+    public function test_english_default_home_switcher_opens_chinese(): void
+    {
+        SiteRuntime::setFrontLocales(true, 'en', ['zh_CN', 'en']);
+        Once::flush();
+
+        $html = $this->get('/')->assertOk()->assertSee('Home')->getContent();
+        $this->assertStringContainsString('href="'.rtrim(url('/'), '/').'/zh_CN/"', $html);
+        $this->assertStringContainsString('简体中文', $html);
+
+        $this->get('/zh_CN/')->assertOk()->assertSee('首页')->assertDontSee('>Home<', false);
+        $this->get('/zh_CN/about')->assertOk()->assertSee('关于本 Starter');
+
+        $back = $this->get('/zh_CN/')->assertOk()->getContent();
+        $this->assertStringContainsString('href="'.url('/').'"', $back);
+
+        $this->get('/')->assertOk()->assertSee('Home');
+        $redirect = $this->getWithLocalePrefix('/en')->assertRedirect('/');
+        $this->assertStringContainsString('no-store', (string) $redirect->headers->get('Cache-Control'));
     }
 }

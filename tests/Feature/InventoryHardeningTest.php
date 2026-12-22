@@ -38,7 +38,7 @@ class InventoryHardeningTest extends TestCase
 
         $admin = $this->adminWith(['settings.manage']);
         $this->actingAs($admin, 'admin')
-            ->post('/zh_CN/templates/official-corp/apply')
+            ->post('/templates/official-corp/apply')
             ->assertNotFound();
 
         FrontSkin::apply('official-corp');
@@ -115,7 +115,7 @@ class InventoryHardeningTest extends TestCase
 
         $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertSee('/zh_CN/news/eia-notice', false)
+            ->assertSee('/news/eia-notice', false)
             ->assertDontSee('/ja/news/eia-notice', false);
     }
 

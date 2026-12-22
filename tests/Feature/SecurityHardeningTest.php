@@ -113,10 +113,10 @@ class SecurityHardeningTest extends TestCase
         $this->get('/.env')->assertNotFound();
         $this->get('/wp-login.php')->assertNotFound();
         $this->get('/backup.sql')->assertNotFound();
-        $this->withHeader('User-Agent', 'sqlmap/1.7')->get('/zh_CN')->assertNotFound();
+        $this->withHeader('User-Agent', 'sqlmap/1.7')->get('/')->assertNotFound();
 
-        $this->withHeader('User-Agent', 'python-requests/2.31')->get('/zh_CN')->assertOk();
-        $this->get('/zh_CN/templates')->assertOk();
+        $this->withHeader('User-Agent', 'python-requests/2.31')->get('/')->assertOk();
+        $this->get('/templates')->assertOk();
     }
 
     public function test_captcha_route_is_rate_limited(): void

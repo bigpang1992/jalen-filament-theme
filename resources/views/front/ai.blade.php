@@ -59,7 +59,7 @@
                     <h3 class="jf-aiwf-step__title">{{ __('front.ai.step_3_title') }}</h3>
                     <p class="jf-aiwf-step__text">
                         {!! __('front.ai.step_3_text', [
-                            'home' => '<a href="'.e(route('front.home')).'">'.e(__('front.ai.step_3_home')).'</a>',
+                            'home' => '<a href="'.e(\App\Support\FrontLocale::homeUrl()).'">'.e(__('front.ai.step_3_home')).'</a>',
                             'admin' => '<a href="'.e(url('/'.$adminPath.'/login')).'">'.e(__('front.ai.step_3_admin')).'</a>',
                         ]) !!}
                     </p>

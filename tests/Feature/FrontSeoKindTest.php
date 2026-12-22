@@ -21,29 +21,29 @@ class FrontSeoKindTest extends TestCase
         $this->become(SiteKind::OFFICIAL);
         $admin = trim((string) config('jalen-foundation.admin_path'), '/');
 
-        $this->get('/zh_CN')
+        $this->get('/')
             ->assertOk()
             ->assertSee('name="robots" content="index, follow"', false)
             ->assertDontSee('/'.$admin, false);
 
-        $this->get('/zh_CN/docs')->assertNotFound();
-        $this->get('/zh_CN/ai')->assertNotFound();
-        $this->get('/zh_CN/templates')->assertNotFound();
+        $this->get('/docs')->assertNotFound();
+        $this->get('/ai')->assertNotFound();
+        $this->get('/templates')->assertNotFound();
 
-        $this->get('/zh_CN/news/eia-notice')
+        $this->get('/news/eia-notice')
             ->assertOk()
             ->assertSee('"@type":"Article"', false)
             ->assertSee('summary_large_image', false);
 
-        $this->get('/zh_CN/news?page=2')
+        $this->get('/news?page=2')
             ->assertOk()
             ->assertSee('name="robots" content="noindex, follow"', false)
-            ->assertSee('<link rel="canonical" href="'.url('/zh_CN/news').'">', false);
+            ->assertSee('<link rel="canonical" href="'.url('/news').'">', false);
 
         $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertSee('/zh_CN/news/eia-notice', false)
-            ->assertSee('/zh_CN/products/glycine-industrial', false)
+            ->assertSee('/news/eia-notice', false)
+            ->assertSee('/products/glycine-industrial', false)
             ->assertDontSee('/docs', false)
             ->assertDontSee('/templates', false)
             ->assertDontSee('/ai', false);
@@ -53,10 +53,10 @@ class FrontSeoKindTest extends TestCase
     {
         $this->become(SiteKind::SHOP);
 
-        $this->get('/zh_CN')->assertOk()->assertSee('name="robots" content="index, follow"', false);
-        $this->get('/zh_CN/docs')->assertNotFound();
-        $this->get('/zh_CN/cart')->assertOk()->assertSee('noindex, nofollow', false);
-        $this->get('/zh_CN/login')->assertOk()->assertSee('noindex, nofollow', false);
+        $this->get('/')->assertOk()->assertSee('name="robots" content="index, follow"', false);
+        $this->get('/docs')->assertNotFound();
+        $this->get('/cart')->assertOk()->assertSee('noindex, nofollow', false);
+        $this->get('/login')->assertOk()->assertSee('noindex, nofollow', false);
 
         $this->get('/sitemap.xml')
             ->assertOk()
@@ -64,20 +64,20 @@ class FrontSeoKindTest extends TestCase
             ->assertDontSee('/cart', false)
             ->assertDontSee('/login', false)
             ->assertDontSee('/forgot', false)
-            ->assertSee('/zh_CN/products/', false);
+            ->assertSee('/products/', false);
     }
 
     public function test_landing_sitemap_skips_starter_pages(): void
     {
         $this->become(SiteKind::LANDING);
 
-        $this->get('/zh_CN')->assertOk()->assertSee('"@type":"FAQPage"', false);
-        $this->get('/zh_CN/docs')->assertNotFound();
-        $this->get('/zh_CN/templates')->assertNotFound();
+        $this->get('/')->assertOk()->assertSee('"@type":"FAQPage"', false);
+        $this->get('/docs')->assertNotFound();
+        $this->get('/templates')->assertNotFound();
 
         $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertSee('/zh_CN/lp/', false)
+            ->assertSee('/lp/', false)
             ->assertDontSee('/docs', false)
             ->assertDontSee('/templates', false)
             ->assertDontSee('/ai', false);
@@ -94,10 +94,10 @@ class FrontSeoKindTest extends TestCase
         $admin->roles()->attach($role);
 
         $this->become(SiteKind::OFFICIAL);
-        $this->get('/zh_CN?ve=1')->assertOk()->assertDontSee('data-ve-edit=', false);
+        $this->get('/?ve=1')->assertOk()->assertDontSee('data-ve-edit=', false);
 
         $this->actingAs($admin, 'admin')
-            ->postJson('/zh_CN/visual-edit/official-home', [
+            ->postJson('/visual-edit/official-home', [
                 'patches' => ['home.title' => '开关关闭'],
             ])
             ->assertForbidden();
@@ -108,23 +108,23 @@ class FrontSeoKindTest extends TestCase
         Once::flush();
 
         $this->actingAs($admin, 'admin')
-            ->get('/zh_CN?ve=1')
+            ->get('/?ve=1')
             ->assertOk()
             ->assertSee('data-ve-edit="home.title"', false);
 
         $this->actingAs($admin, 'admin')
-            ->postJson('/zh_CN/visual-edit/official-home', [
+            ->postJson('/visual-edit/official-home', [
                 'patches' => ['home.title' => '可视化标题甲'],
             ])
             ->assertOk()
             ->assertJsonPath('data.updated', 1);
 
         Once::flush();
-        $this->get('/zh_CN')->assertOk()->assertSee('可视化标题甲');
+        $this->get('/')->assertOk()->assertSee('可视化标题甲');
 
         auth('admin')->logout();
         $this->flushSession();
-        $this->postJson('/zh_CN/visual-edit/official-home', [
+        $this->postJson('/visual-edit/official-home', [
             'patches' => ['home.title' => '未登录'],
         ])->assertForbidden();
 
@@ -134,14 +134,14 @@ class FrontSeoKindTest extends TestCase
         $site->save();
         Once::flush();
         $this->actingAs($admin, 'admin')
-            ->postJson('/zh_CN/visual-edit/landing/trial', [
+            ->postJson('/visual-edit/landing/trial', [
                 'patches' => ['hero.headline' => '可视化主视觉乙'],
             ])
             ->assertOk()
             ->assertJsonPath('data.updated', 1);
 
         Once::flush();
-        $this->get('/zh_CN/lp/trial')->assertOk()->assertSee('可视化主视觉乙');
+        $this->get('/lp/trial')->assertOk()->assertSee('可视化主视觉乙');
     }
 
     private function become(string $kind): void

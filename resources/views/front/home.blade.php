@@ -147,7 +147,7 @@ php artisan serve --host=127.0.0.1 --port=8002</pre>
                     <li>
                         <strong>{{ __('front.home.step_1_title') }}</strong>
                         <span>{!! __('front.home.step_1_text', [
-                            'home' => '<a href="'.e(route('front.home')).'">/</a>',
+                            'home' => '<a href="'.e(\App\Support\FrontLocale::homeUrl()).'">/</a>',
                         ]) !!}</span>
                     </li>
                     <li>

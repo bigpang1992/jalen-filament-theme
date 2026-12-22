@@ -18,7 +18,7 @@ globs: "resources/views/front/**,public/css/front.css,public/js/**,routes/web.ph
 |------|------|
 | 布局 / 页面 | `resources/views/front/`（布局在 `layouts/`；官网 `cms/`、落地页 `landing/`、商城 `shop/`） |
 | 样式 | `public/css/front.css` 为底；官网加 `front-site.css` / `front-corp.css`，商城加 `front-mall.css`（类名 `jf-`） |
-| 路由 | `routes/web.php`（`front.*` 命名，带 `/{locale}` 前缀） |
+| 路由 | `routes/web.php`（`front.*` 命名；默认语言无前缀，其它语言带 `/{locale}`） |
 
 ## 硬性禁止（CSP / 外链样式）
 

@@ -26,7 +26,7 @@ php artisan serve --host=127.0.0.1 --port=8002</pre>
             <ul class="jf-prose__links">
                 <li>
                     <span>{{ __('front.docs.link_home') }}</span>
-                    <a href="{{ route('front.home') }}">/{{ app()->getLocale() }}</a>
+                    <a href="{{ \App\Support\FrontLocale::homeUrl() }}">/{{ app()->getLocale() }}</a>
                 </li>
                 <li>
                     <span>{{ __('front.docs.link_templates') }}</span>

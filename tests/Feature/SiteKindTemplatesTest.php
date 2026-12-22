@@ -18,7 +18,7 @@ class SiteKindTemplatesTest extends TestCase
 
     public function test_starter_templates_keep_industry_styles(): void
     {
-        $this->get('/zh_CN/templates')
+        $this->get('/templates')
             ->assertOk()
             ->assertSee('科技产品 · 科技感', false)
             ->assertSee('css/front-templates.css', false)
@@ -26,9 +26,9 @@ class SiteKindTemplatesTest extends TestCase
             ->assertDontSee('产品试用落地页', false)
             ->assertDontSee('cdn.tailwindcss.com', false);
 
-        $this->get('/zh_CN/templates/tech-aurora')->assertOk()->assertSee('下一代边缘算力', false);
-        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
-        $this->get('/zh_CN/templates/landing-trial')->assertNotFound();
+        $this->get('/templates/tech-aurora')->assertOk()->assertSee('下一代边缘算力', false);
+        $this->get('/templates/official-corp')->assertNotFound();
+        $this->get('/templates/landing-trial')->assertNotFound();
     }
 
     public function test_official_templates_are_hidden(): void
@@ -36,11 +36,11 @@ class SiteKindTemplatesTest extends TestCase
         SiteRuntime::setKind(SiteKind::OFFICIAL);
         Once::flush();
 
-        $this->get('/zh_CN/templates')->assertNotFound();
-        $this->get('/zh_CN/templates/official-corp')->assertNotFound();
-        $this->post('/zh_CN/templates/official-corp/apply')->assertNotFound();
-        $this->get('/zh_CN/docs')->assertNotFound();
-        $this->get('/zh_CN/ai')->assertNotFound();
+        $this->get('/templates')->assertNotFound();
+        $this->get('/templates/official-corp')->assertNotFound();
+        $this->post('/templates/official-corp/apply')->assertNotFound();
+        $this->get('/docs')->assertNotFound();
+        $this->get('/ai')->assertNotFound();
     }
 
     public function test_landing_templates_are_hidden(): void
@@ -48,9 +48,9 @@ class SiteKindTemplatesTest extends TestCase
         SiteRuntime::setKind(SiteKind::LANDING);
         Once::flush();
 
-        $this->get('/zh_CN/templates')->assertNotFound();
-        $this->get('/zh_CN/templates/landing-course')->assertNotFound();
-        $this->get('/zh_CN/ai')->assertNotFound();
+        $this->get('/templates')->assertNotFound();
+        $this->get('/templates/landing-course')->assertNotFound();
+        $this->get('/ai')->assertNotFound();
     }
 
     public function test_shop_templates_are_hidden(): void
@@ -58,9 +58,9 @@ class SiteKindTemplatesTest extends TestCase
         SiteRuntime::setKind(SiteKind::SHOP);
         Once::flush();
 
-        $this->get('/zh_CN/templates')->assertNotFound();
-        $this->get('/zh_CN/templates/shop-mall')->assertNotFound();
-        $this->get('/zh_CN/docs')->assertNotFound();
+        $this->get('/templates')->assertNotFound();
+        $this->get('/templates/shop-mall')->assertNotFound();
+        $this->get('/docs')->assertNotFound();
     }
 
     public function test_applying_official_template_rewrites_live_home(): void
@@ -75,7 +75,7 @@ class SiteKindTemplatesTest extends TestCase
         ]);
 
         $this->actingAs($admin, 'admin')
-            ->post('/zh_CN/templates/official-corp/apply')
+            ->post('/templates/official-corp/apply')
             ->assertNotFound();
 
         $this->assertSame('official-corp', FrontSkin::currentSlug());
@@ -97,7 +97,7 @@ class SiteKindTemplatesTest extends TestCase
         ]);
 
         $this->actingAs($admin, 'admin')
-            ->post('/zh_CN/templates/landing-course/apply')
+            ->post('/templates/landing-course/apply')
             ->assertNotFound();
     }
 
@@ -107,15 +107,18 @@ class SiteKindTemplatesTest extends TestCase
         Once::flush();
 
         foreach (['zh_CN', 'zh_TW', 'en', 'es', 'fr', 'de', 'ja'] as $locale) {
-            $this->get('/'.$locale.'/templates')->assertNotFound();
-            $this->get('/'.$locale.'/templates/official-tech')->assertNotFound();
+            $prefix = $locale === 'zh_CN' ? '' : '/'.$locale;
+            $this->get($prefix.'/templates')->assertNotFound();
+            $this->get($prefix.'/templates/official-tech')->assertNotFound();
         }
+        $this->getWithLocalePrefix('/zh_CN/templates')->assertRedirect('/templates');
 
         SiteRuntime::setKind(SiteKind::LANDING);
         Once::flush();
 
         foreach (['zh_CN', 'en', 'ja', 'fr', 'de'] as $locale) {
-            $this->get('/'.$locale.'/templates/landing-trial')->assertNotFound();
+            $prefix = $locale === 'zh_CN' ? '' : '/'.$locale;
+            $this->get($prefix.'/templates/landing-trial')->assertNotFound();
         }
     }
 

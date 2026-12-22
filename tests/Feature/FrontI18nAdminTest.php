@@ -113,7 +113,7 @@ class FrontI18nAdminTest extends TestCase
             ->assertOk()
             ->assertSee('About our demo mill', false);
 
-        $this->get('/zh_CN/about')
+        $this->get('/about')
             ->assertOk()
             ->assertSee('关于我们', false);
     }

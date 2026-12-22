@@ -42,7 +42,7 @@
                             @php
                                 $url = match ($key) {
                                     'pages' => in_array($row->slug, ['home'], true) || $row->kind === 'home'
-                                        ? route('front.home')
+                                        ? \App\Support\FrontLocale::homeUrl()
                                         : (in_array($row->slug, ['about'], true) || $row->kind === 'about'
                                             ? route('front.about')
                                             : route('front.cms.page', ['slug' => $row->slug])),

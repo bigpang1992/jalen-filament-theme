@@ -41,7 +41,7 @@ final class FrontNav
     private static function starterItems(): array
     {
         return [
-            ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
+            ['label' => __('front.nav.home'), 'url' => FrontLocale::homeUrl(), 'active' => request()->routeIs('front.home')],
             ['label' => __('front.nav.templates'), 'url' => route('front.templates.index'), 'active' => request()->routeIs('front.templates.*')],
             ['label' => __('front.nav.ai'), 'url' => route('front.ai'), 'active' => request()->routeIs('front.ai')],
             ['label' => __('front.nav.about'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
@@ -55,7 +55,7 @@ final class FrontNav
     private static function shopItems(): array
     {
         return [
-            ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
+            ['label' => __('front.nav.home'), 'url' => FrontLocale::homeUrl(), 'active' => request()->routeIs('front.home')],
             ['label' => __('front.shop.all_products'), 'url' => route('front.cms.products'), 'active' => request()->routeIs('front.cms.products') && ! request()->filled('sort')],
             ['label' => __('front.shop.hot'), 'url' => route('front.cms.products', ['sort' => 'hot']), 'active' => request()->query('sort') === 'hot'],
             ['label' => __('front.shop.newest'), 'url' => route('front.cms.products', ['sort' => 'new']), 'active' => request()->query('sort') === 'new'],
@@ -84,11 +84,13 @@ final class FrontNav
         }
 
         $items = [];
+        $seen = [];
         foreach ($channels as $channel) {
             $url = self::channelUrl($channel->type, (string) $channel->target, (string) $channel->slug);
-            if ($url === null) {
+            if ($url === null || isset($seen[$url])) {
                 continue;
             }
+            $seen[$url] = true;
             $items[] = [
                 'label' => (string) $channel->t('title'),
                 'url' => $url,
@@ -105,7 +107,7 @@ final class FrontNav
     private static function cmsFallback(): array
     {
         return [
-            ['label' => __('front.nav.home'), 'url' => route('front.home'), 'active' => request()->routeIs('front.home')],
+            ['label' => __('front.nav.home'), 'url' => FrontLocale::homeUrl(), 'active' => request()->routeIs('front.home')],
             ['label' => __('front.cms.about_nav'), 'url' => route('front.about'), 'active' => request()->routeIs('front.about')],
             ['label' => __('front.cms.products'), 'url' => route('front.cms.products'), 'active' => request()->routeIs('front.cms.products*')],
             ['label' => __('front.cms.sustainability'), 'url' => route('front.cms.page', ['slug' => 'sustainability']), 'active' => request()->routeIs('front.cms.page') && request()->route('slug') === 'sustainability'],
@@ -118,7 +120,7 @@ final class FrontNav
     private static function channelUrl(string $type, string $target, string $slug): ?string
     {
         return match ($type) {
-            'home' => route('front.home'),
+            'home' => FrontLocale::homeUrl(),
             'news' => route('front.cms.news'),
             'products' => route('front.cms.products'),
             'cases' => route('front.cms.cases'),

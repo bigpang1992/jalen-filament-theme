@@ -303,7 +303,7 @@ mysqldump -u用户 -p --single-transaction 库名 | gzip > /backup/db-$(date +%F
 冒烟：
 
 ```bash
-curl -sL -o /dev/null -w "%{http_code}\n" https://域名/        # 302 → /{locale}
+curl -sL -o /dev/null -w "%{http_code}\n" https://域名/        # 200 默认语言首页
 curl -sL -o /dev/null -w "%{http_code}\n" https://域名/about
 curl -s -o /dev/null -w "%{http_code}\n" https://域名/sitemap.xml
 curl -s -o /dev/null -w "%{http_code}\n" https://域名/up

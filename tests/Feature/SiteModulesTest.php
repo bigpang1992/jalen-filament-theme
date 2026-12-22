@@ -40,16 +40,16 @@ class SiteModulesTest extends TestCase
         $this->assertTrue(CmsPageResource::isDiscovered());
         $this->assertFalse(BrandResource::isDiscovered());
 
-        $this->get('/zh_CN')->assertOk()->assertSee('css/front.css', false)->assertSee('专业的甘氨酸研发生产地')->assertDontSee('Jalen优选演示商城', false);
-        $this->get('/zh_CN/news')->assertOk();
-        $this->get('/zh_CN/products')->assertOk();
-        $this->get('/zh_CN/cases')->assertOk();
-        $this->get('/zh_CN/contact')->assertOk()->assertSee('演示园区科创路18号')->assertSee('400-000-1979')->assertSee('donghua@example.com')->assertDontSee('glycine.com.cn')->assertDontSee('合作伙伴示例');
+        $this->get('/')->assertOk()->assertSee('css/front.css', false)->assertSee('专业的甘氨酸研发生产地')->assertDontSee('Jalen优选演示商城', false);
+        $this->get('/news')->assertOk();
+        $this->get('/products')->assertOk();
+        $this->get('/cases')->assertOk();
+        $this->get('/contact')->assertOk()->assertSee('演示园区科创路18号')->assertSee('400-000-1979')->assertSee('donghua@example.com')->assertDontSee('glycine.com.cn')->assertDontSee('合作伙伴示例');
         $this->get('/en/contact')->assertOk()->assertSee('We receive visits and written inquiries on weekdays', false);
-        $this->get('/zh_CN/about')->assertOk()->assertSee('关于我们')->assertSee('1979')->assertSee('ISO 9001');
-        $this->get('/zh_CN/pages/careers')->assertOk()->assertSee('加入我们');
-        $this->get('/zh_CN/pages/sustainability')->assertOk()->assertSee('可持续发展');
-        $this->get('/zh_CN/pages/services')->assertOk();
+        $this->get('/about')->assertOk()->assertSee('关于我们')->assertSee('1979')->assertSee('ISO 9001');
+        $this->get('/pages/careers')->assertOk()->assertSee('加入我们');
+        $this->get('/pages/sustainability')->assertOk()->assertSee('可持续发展');
+        $this->get('/pages/services')->assertOk();
     }
 
     public function test_official_contact_form_creates_inquiry(): void
@@ -58,15 +58,15 @@ class SiteModulesTest extends TestCase
         Once::flush();
         Mail::fake();
 
-        $this->from('/zh_CN/contact')
-            ->post('/zh_CN/contact', [
+        $this->from('/contact')
+            ->post('/contact', [
                 'name' => '测试访客',
                 'phone' => '13800000000',
                 'email' => 'guest@example.com',
                 'subject' => '合作',
                 'message' => '想了解官网搭建。',
             ])
-            ->assertRedirect('/zh_CN/contact');
+            ->assertRedirect('/contact');
 
         $this->assertDatabaseHas('cms_inquiries', [
             'name' => '测试访客',
@@ -85,18 +85,18 @@ class SiteModulesTest extends TestCase
         $this->assertFalse(AppModules::enabled('shop'));
         Mail::fake();
 
-        $this->get('/zh_CN')->assertOk()->assertSee('留下需求', false);
-        $this->get('/zh_CN/lp/trial')->assertOk()->assertSee('css/front-site.css', false);
-        $this->get('/zh_CN/lp/event')->assertOk();
+        $this->get('/')->assertOk()->assertSee('留下需求', false);
+        $this->get('/lp/trial')->assertOk()->assertSee('css/front-site.css', false);
+        $this->get('/lp/event')->assertOk();
 
-        $this->from('/zh_CN/lp/trial')
-            ->post('/zh_CN/lp/trial', [
+        $this->from('/lp/trial')
+            ->post('/lp/trial', [
                 'name' => '线索甲',
                 'phone' => '13900000000',
                 'email' => 'lead@example.com',
                 'message' => '预约演示',
             ])
-            ->assertRedirect('/zh_CN/lp/trial');
+            ->assertRedirect('/lp/trial');
 
         $this->assertDatabaseHas('landing_leads', [
             'name' => '线索甲',
@@ -114,9 +114,9 @@ class SiteModulesTest extends TestCase
 
         $this->assertTrue(AppModules::enabled('shop'));
         $this->assertFalse(AppModules::enabled('cms'));
-        $this->get('/zh_CN')->assertOk()->assertSee('浏览行业模板');
-        $this->get('/zh_CN/news')->assertNotFound();
-        $this->get('/zh_CN/lp/trial')->assertNotFound();
+        $this->get('/')->assertOk()->assertSee('浏览行业模板');
+        $this->get('/news')->assertNotFound();
+        $this->get('/lp/trial')->assertNotFound();
     }
 
     public function test_sitemap_includes_official_content(): void
@@ -126,10 +126,10 @@ class SiteModulesTest extends TestCase
 
         $this->get('/sitemap.xml')
             ->assertOk()
-            ->assertSee('/zh_CN/news/eia-notice', false)
-            ->assertSee('/zh_CN/products/glycine-industrial', false)
-            ->assertSee('/zh_CN/cases/cafe-brand', false)
-            ->assertSee('/zh_CN/pages/services', false)
-            ->assertSee('/zh_CN/pages/sustainability', false);
+            ->assertSee('/news/eia-notice', false)
+            ->assertSee('/products/glycine-industrial', false)
+            ->assertSee('/cases/cafe-brand', false)
+            ->assertSee('/pages/services', false)
+            ->assertSee('/pages/sustainability', false);
     }
 }

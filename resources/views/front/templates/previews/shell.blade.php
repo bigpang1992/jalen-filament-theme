@@ -39,7 +39,7 @@
             @else
                 @foreach ($nav as $item)
                     @if ($live)
-                        <a href="{{ route('front.home') }}">{{ $item }}</a>
+                        <a href="{{ \App\Support\FrontLocale::homeUrl() }}">{{ $item }}</a>
                     @else
                         <span>{{ $item }}</span>
                     @endif

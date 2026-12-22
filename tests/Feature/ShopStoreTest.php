@@ -44,7 +44,7 @@ class ShopStoreTest extends TestCase
         $this->assertTrue(ProductResource::isDiscovered());
         $this->assertFalse(CmsPageResource::isDiscovered());
 
-        $this->get('/zh_CN')
+        $this->get('/')
             ->assertOk()
             ->assertSee('Jalen优选', false)
             ->assertSee('热销榜单', false)
@@ -59,59 +59,59 @@ class ShopStoreTest extends TestCase
             ->assertDontSee('LikeShop', false)
             ->assertDontSee('likeshop', false);
 
-        $this->get('/zh_CN/products')
+        $this->get('/products')
             ->assertOk()
             ->assertSee('护眼台灯', false)
             ->assertSee('居家日用', false);
 
-        $this->get('/zh_CN/products?sort=hot')
+        $this->get('/products?sort=hot')
             ->assertOk()
             ->assertSee('纯棉毛巾三件套', false)
             ->assertSee('已售', false)
             ->assertSee('Jalen优选', false);
 
-        $this->get('/zh_CN/products?category=home-living')
+        $this->get('/products?category=home-living')
             ->assertOk()
             ->assertSee('毛巾浴巾', false)
             ->assertSee('纯棉毛巾三件套', false);
 
-        $this->get('/zh_CN/products?brand=jalen-select')
+        $this->get('/products?brand=jalen-select')
             ->assertOk()
             ->assertSee('纯棉毛巾三件套', false)
             ->assertDontSee('折叠收纳箱', false);
 
-        $this->get('/zh_CN/products/cotton-towel')
+        $this->get('/products/cotton-towel')
             ->assertOk()
             ->assertSee('加入购物车', false)
             ->assertSee('立即购买', false)
             ->assertSee('39.90', false);
 
-        $this->get('/zh_CN/login')->assertOk()->assertSee('登录', false)->assertSee('忘记密码', false);
-        $this->get('/zh_CN/seckills')->assertOk()->assertSee('限时秒杀', false);
-        $this->get('/zh_CN/groups')->assertOk()->assertSee('积木创意盒', false);
-        $this->get('/zh_CN/coupons')->assertOk()->assertSee('JQ10', false);
-        $this->get('/zh_CN/news')->assertOk()->assertSee('Jalen优选开业说明', false);
-        $this->get('/zh_CN/help')->assertOk()->assertSee('如何下单', false);
-        $this->get('/zh_CN/help/how-to-buy')->assertOk()->assertSee('如何下单', false);
-        $this->get('/zh_CN/brands')->assertOk()->assertSee('品牌列表', false)->assertSee('Jalen优选', false);
-        $this->get('/zh_CN/brands/jalen-select')->assertOk()->assertSee('纯棉毛巾三件套', false);
-        $this->get('/zh_CN/pages/about')->assertOk()->assertSee('关于我们', false)->assertSee('400-000-2608', false);
-        $this->get('/zh_CN/pages/privacy')->assertOk()->assertSee('隐私政策', false);
-        $this->get('/zh_CN/products/cotton-towel')->assertOk()->assertSee('商品参数', false)->assertSee('纯棉', false);
-        $this->get('/zh_CN/products?sort=name_asc')->assertOk()->assertSee('名称 A-Z', false)->assertSee('名称 Z-A', false);
+        $this->get('/login')->assertOk()->assertSee('登录', false)->assertSee('忘记密码', false);
+        $this->get('/seckills')->assertOk()->assertSee('限时秒杀', false);
+        $this->get('/groups')->assertOk()->assertSee('积木创意盒', false);
+        $this->get('/coupons')->assertOk()->assertSee('JQ10', false);
+        $this->get('/news')->assertOk()->assertSee('Jalen优选开业说明', false);
+        $this->get('/help')->assertOk()->assertSee('如何下单', false);
+        $this->get('/help/how-to-buy')->assertOk()->assertSee('如何下单', false);
+        $this->get('/brands')->assertOk()->assertSee('品牌列表', false)->assertSee('Jalen优选', false);
+        $this->get('/brands/jalen-select')->assertOk()->assertSee('纯棉毛巾三件套', false);
+        $this->get('/pages/about')->assertOk()->assertSee('关于我们', false)->assertSee('400-000-2608', false);
+        $this->get('/pages/privacy')->assertOk()->assertSee('隐私政策', false);
+        $this->get('/products/cotton-towel')->assertOk()->assertSee('商品参数', false)->assertSee('纯棉', false);
+        $this->get('/products?sort=name_asc')->assertOk()->assertSee('名称 A-Z', false)->assertSee('名称 Z-A', false);
         $materialId = ShopAttribute::query()->where('name', '材质')->value('id');
-        $this->get('/zh_CN/products?attr['.$materialId.']=纯棉')
+        $this->get('/products?attr['.$materialId.']=纯棉')
             ->assertOk()
             ->assertSee('材质', false)
             ->assertSee('纯棉毛巾三件套', false)
             ->assertDontSee('帆布托特包', false);
-        $this->get('/zh_CN/products/canvas-tote')
+        $this->get('/products/canvas-tote')
             ->assertOk()
             ->assertSee('卡其', false)
             ->assertSee('请选择规格', false);
 
-        $this->get('/zh_CN/templates')->assertNotFound();
-        $this->get('/zh_CN/docs')->assertNotFound();
+        $this->get('/templates')->assertNotFound();
+        $this->get('/docs')->assertNotFound();
 
         $this->get('/en/products/cotton-towel')
             ->assertOk()
@@ -137,12 +137,12 @@ class ShopStoreTest extends TestCase
             'published_at' => now()->toDateString(),
         ]);
 
-        $this->get('/zh_CN/products/admin-mug')
+        $this->get('/products/admin-mug')
             ->assertOk()
             ->assertSee('后台新上架杯子', false)
             ->assertSee('26.50', false);
 
-        $this->get('/zh_CN')
+        $this->get('/')
             ->assertOk()
             ->assertSee('后台新上架杯子', false);
 
@@ -175,21 +175,21 @@ class ShopStoreTest extends TestCase
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
 
-        $this->from('/zh_CN/products/cotton-towel')
-            ->post('/zh_CN/cart', [
+        $this->from('/products/cotton-towel')
+            ->post('/cart', [
                 'product_id' => $product->id,
                 'qty' => 2,
             ])
-            ->assertRedirect('/zh_CN/products/cotton-towel');
+            ->assertRedirect('/products/cotton-towel');
 
-        $this->get('/zh_CN/cart')
+        $this->get('/cart')
             ->assertOk()
             ->assertSee('纯棉毛巾三件套', false)
             ->assertSee('79.80', false);
 
-        $this->get('/zh_CN/checkout')->assertOk()->assertSee('货到付款', false);
+        $this->get('/checkout')->assertOk()->assertSee('货到付款', false);
 
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '测试顾客',
             'phone' => '13800001111',
             'email' => 'guest-buyer@example.com',
@@ -203,24 +203,24 @@ class ShopStoreTest extends TestCase
         $this->assertSame('13800001111', $order->customer?->phone);
         $this->assertEquals(87.80, (float) $order->total_price);
 
-        $this->get('/zh_CN/orders/'.$order->number)
+        $this->get('/orders/'.$order->number)
             ->assertOk()
             ->assertSee($order->number, false)
             ->assertSee('订单已提交', false);
 
-        $this->get('/zh_CN/orders?number='.$order->number.'&phone=13800001111')
+        $this->get('/orders?number='.$order->number.'&phone=13800001111')
             ->assertOk()
             ->assertSee($order->number, false)
             ->assertSee('纯棉毛巾三件套', false);
 
-        $this->get('/zh_CN/checkout/success/'.$order->number)
+        $this->get('/checkout/success/'.$order->number)
             ->assertOk()
             ->assertSee('下单成功', false)
             ->assertSee($order->number, false);
 
         $this->assertSame(78, (int) $product->fresh()->qty);
 
-        $this->post('/zh_CN/orders/'.$order->number.'/cancel')
+        $this->post('/orders/'.$order->number.'/cancel')
             ->assertRedirect();
         $this->assertSame('cancelled', $order->fresh()->status->value);
         $this->assertSame(80, (int) $product->fresh()->qty);
@@ -231,20 +231,20 @@ class ShopStoreTest extends TestCase
         $this->becomeShop();
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ])->assertRedirect();
 
-        $this->from('/zh_CN/checkout')
-            ->post('/zh_CN/checkout', [
+        $this->from('/checkout')
+            ->post('/checkout', [
                 'name' => '冒用会员',
                 'phone' => '13800001111',
                 'email' => 'buyer@example.com',
                 'city' => '演示市',
                 'street' => '演示路 8 号',
             ])
-            ->assertRedirect('/zh_CN/checkout');
+            ->assertRedirect('/checkout');
 
         $this->assertSame(0, Order::query()->where('receiver_phone', '13800001111')->count());
     }
@@ -253,35 +253,35 @@ class ShopStoreTest extends TestCase
     {
         $this->becomeShop();
 
-        $this->post('/zh_CN/register', [
+        $this->post('/register', [
             'name' => '新会员',
             'email' => 'member@example.com',
             'phone' => '13900002222',
             'password' => 'Shop@1234',
             'invite_code' => 'JQDEMO01',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
-        $this->post('/zh_CN/logout')->assertRedirect();
+        $this->post('/logout')->assertRedirect();
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
-        $this->post('/zh_CN/account/coupons', ['code' => 'JQ10'])
+        $this->post('/account/coupons', ['code' => 'JQ10'])
             ->assertRedirect();
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 2,
         ])->assertRedirect();
 
-        $this->get('/zh_CN/checkout?coupon_code=JQ10&points=200')
+        $this->get('/checkout?coupon_code=JQ10&points=200')
             ->assertOk()
             ->assertSee('75.80', false);
 
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'city' => '演示市',
@@ -297,33 +297,33 @@ class ShopStoreTest extends TestCase
         $this->assertNotNull($order->paid_at);
         $this->assertSame('JQ10', $order->coupon_code);
 
-        $this->get('/zh_CN/account')->assertOk()->assertSee('演示会员', false);
-        $this->get('/zh_CN/account/coupons')->assertOk()->assertSee('JQ10', false);
-        $this->get('/zh_CN/account/wallet')->assertOk()->assertSee('我的余额', false);
-        $this->get('/zh_CN/account/profile')->assertOk()->assertSee('个人资料', false);
-        $this->get('/zh_CN/orders?status=new')->assertOk()->assertSee('待发货', false);
+        $this->get('/account')->assertOk()->assertSee('演示会员', false);
+        $this->get('/account/coupons')->assertOk()->assertSee('JQ10', false);
+        $this->get('/account/wallet')->assertOk()->assertSee('我的余额', false);
+        $this->get('/account/profile')->assertOk()->assertSee('个人资料', false);
+        $this->get('/orders?status=new')->assertOk()->assertSee('待发货', false);
     }
 
     public function test_wallet_buy_now_cart_select_and_forgot_password(): void
     {
         $this->becomeShop();
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
-        $this->post('/zh_CN/account/wallet', ['amount' => 50])->assertRedirect();
+        $this->post('/account/wallet', ['amount' => 50])->assertRedirect();
         $this->assertEquals(250.0, (float) Customer::query()->where('email', 'buyer@example.com')->value('balance'));
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
             'buy_now' => 1,
-        ])->assertRedirect('/zh_CN/checkout');
+        ])->assertRedirect('/checkout');
 
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'city' => '演示市',
@@ -338,10 +338,10 @@ class ShopStoreTest extends TestCase
         $this->assertEquals(200 + 50 - (float) $order->total_price, (float) Customer::query()->where('email', 'buyer@example.com')->value('balance'));
         $this->assertSame(81, (int) $product->fresh()->sales_count);
 
-        $this->post('/zh_CN/logout')->assertRedirect();
+        $this->post('/logout')->assertRedirect();
 
         Mail::fake();
-        $this->post('/zh_CN/forgot', [
+        $this->post('/forgot', [
             'email' => 'buyer@example.com',
         ])->assertRedirect()->assertSessionHas('shop_ok');
 
@@ -358,7 +358,7 @@ class ShopStoreTest extends TestCase
             'email' => 'buyer@example.com',
             'password' => 'Shop@5678',
             'password_confirmation' => 'Shop@5678',
-        ])->assertRedirect('/zh_CN/login');
+        ])->assertRedirect('/login');
 
         $this->post(route('front.shop.reset.submit', ['token' => $captured->token]), [
             'email' => 'buyer@example.com',
@@ -366,10 +366,10 @@ class ShopStoreTest extends TestCase
             'password_confirmation' => 'Shop@9999',
         ])->assertSessionHas('shop_error');
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@5678',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
     }
 
     public function test_demo_password_reset_sets_password_on_the_form(): void
@@ -377,19 +377,19 @@ class ShopStoreTest extends TestCase
         config(['jalen-site.shop_password_reset' => 'demo']);
         $this->becomeShop();
 
-        $this->get('/zh_CN/forgot')->assertOk()->assertSee(__('front.shop.reset_demo_notice'), false);
+        $this->get('/forgot')->assertOk()->assertSee(__('front.shop.reset_demo_notice'), false);
 
-        $this->post('/zh_CN/forgot', [
+        $this->post('/forgot', [
             'email' => 'buyer@example.com',
             'phone' => '13800002608',
             'password' => 'Shop@5678',
             'password_confirmation' => 'Shop@5678',
-        ])->assertRedirect('/zh_CN/login');
+        ])->assertRedirect('/login');
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@5678',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
     }
 
     public function test_order_emails_member_when_placed_and_shipped(): void
@@ -397,18 +397,18 @@ class ShopStoreTest extends TestCase
         Mail::fake();
         $this->becomeShop();
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ])->assertRedirect();
 
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'city' => '演示市',
@@ -431,23 +431,23 @@ class ShopStoreTest extends TestCase
         $site->forceFill(['tax_rate' => 10, 'currency_code' => 'USD'])->save();
         Once::flush();
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
         ]);
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->get('/zh_CN/products/'.$product->slug)
+        $this->get('/products/'.$product->slug)
             ->assertOk()
             ->assertSee('$', false)
             ->assertSee('"@type":"Product"', false)
             ->assertSee('summary_large_image', false);
 
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ]);
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'city' => '演示市',
@@ -470,19 +470,19 @@ class ShopStoreTest extends TestCase
     {
         $this->becomeShop();
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
         $qtyBefore = (int) $product->qty;
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ])->assertRedirect();
 
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'city' => '演示市',
@@ -493,7 +493,7 @@ class ShopStoreTest extends TestCase
         $order = Order::query()->latest('id')->firstOrFail();
         $order->update(['status' => 'shipped']);
 
-        $this->post('/zh_CN/orders/'.$order->number.'/after-sale', [
+        $this->post('/orders/'.$order->number.'/after-sale', [
             'type' => 'return',
             'reason' => '尺寸不合适',
         ])->assertRedirect();
@@ -501,13 +501,13 @@ class ShopStoreTest extends TestCase
         $sale = ShopAfterSale::query()->where('order_id', $order->id)->firstOrFail();
         $sale->update(['status' => 'approved']);
 
-        $this->post('/zh_CN/orders/'.$order->number.'/after-sale/return', [
+        $this->post('/orders/'.$order->number.'/after-sale/return', [
             'return_express_company' => '演示快递',
             'return_express_no' => 'YT0002608',
         ])->assertRedirect();
 
         $this->assertSame('returning', $sale->fresh()->status);
-        $this->get('/zh_CN/account/after-sales')->assertOk()->assertSee($sale->number, false);
+        $this->get('/account/after-sales')->assertOk()->assertSee($sale->number, false);
 
         $sale->update(['status' => 'completed']);
         ShopCheckout::settleAfterSale($sale->fresh(['order']));
@@ -521,53 +521,53 @@ class ShopStoreTest extends TestCase
     {
         $this->becomeShop();
 
-        $this->get('/zh_CN/products/cotton-towel')
+        $this->get('/products/cotton-towel')
             ->assertOk()
             ->assertSee('去领券', false);
 
-        $this->get('/zh_CN/seckills')
+        $this->get('/seckills')
             ->assertOk()
             ->assertSee('进行中', false)
             ->assertSee('即将开始', false);
 
-        $this->post('/zh_CN/register', [
+        $this->post('/register', [
             'name' => '新会员乙',
             'email' => 'gift@example.com',
             'phone' => '13900003333',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
         $giftCustomer = Customer::query()->where('email', 'gift@example.com')->firstOrFail();
         $giftCoupon = ShopCoupon::query()->where('code', 'JQNEW')->firstOrFail();
         $this->assertTrue(
             ShopCouponUsage::query()->where('customer_id', $giftCustomer->id)->where('coupon_id', $giftCoupon->id)->exists()
         );
-        $this->get('/zh_CN/account/coupons')->assertOk()->assertSee('JQNEW', false);
-        $this->post('/zh_CN/logout')->assertRedirect();
+        $this->get('/account/coupons')->assertOk()->assertSee('JQNEW', false);
+        $this->post('/logout')->assertRedirect();
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
-        $this->get('/zh_CN/products/desk-lamp')
+        $this->get('/products/desk-lamp')
             ->assertOk()
             ->assertSee('会员价', false)
             ->assertSee('79.00', false);
 
         $store = ShopPickupStore::query()->where('name', 'Jalen优选演示自提点')->firstOrFail();
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ])->assertRedirect();
 
-        $this->get('/zh_CN/checkout?delivery_type=pickup')
+        $this->get('/checkout?delivery_type=pickup')
             ->assertOk()
             ->assertSee('到店自提', false)
             ->assertSee('Jalen优选演示自提点', false);
 
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'delivery_type' => 'pickup',
@@ -580,16 +580,16 @@ class ShopStoreTest extends TestCase
         $this->assertSame($store->id, (int) $pickupOrder->pickup_store_id);
         $this->assertNotEmpty($pickupOrder->pickup_code);
         $this->assertEquals(0.0, (float) $pickupOrder->shipping_price);
-        $this->get('/zh_CN/orders/'.$pickupOrder->number)
+        $this->get('/orders/'.$pickupOrder->number)
             ->assertOk()
             ->assertSee($pickupOrder->pickup_code, false)
             ->assertSee('Jalen优选演示自提点', false);
 
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ])->assertRedirect();
-        $this->post('/zh_CN/checkout', [
+        $this->post('/checkout', [
             'name' => '演示会员',
             'phone' => '13800002608',
             'city' => '演示市',
@@ -598,16 +598,16 @@ class ShopStoreTest extends TestCase
         ])->assertRedirect();
         $order = Order::query()->latest('id')->firstOrFail();
         $order->update(['status' => 'shipped']);
-        $this->post('/zh_CN/orders/'.$order->number.'/after-sale', [
+        $this->post('/orders/'.$order->number.'/after-sale', [
             'type' => 'refund',
             'reason' => '不想要了',
         ])->assertRedirect();
         $sale = ShopAfterSale::query()->where('order_id', $order->id)->firstOrFail();
-        $this->post('/zh_CN/orders/'.$order->number.'/after-sale/'.$sale->id.'/cancel')
+        $this->post('/orders/'.$order->number.'/after-sale/'.$sale->id.'/cancel')
             ->assertRedirect();
         $this->assertSame('cancelled', $sale->fresh()->status);
-        $this->get('/zh_CN/account/after-sales')->assertOk()->assertSee($sale->number, false);
-        $this->get('/zh_CN/account/history')->assertOk()->assertSee('浏览记录', false);
+        $this->get('/account/after-sales')->assertOk()->assertSee($sale->number, false);
+        $this->get('/account/history')->assertOk()->assertSee('浏览记录', false);
     }
 
     public function test_customer_group_discount_and_admin_catalog_ops(): void
@@ -617,20 +617,20 @@ class ShopStoreTest extends TestCase
         $group = ShopCustomerGroup::query()->where('name', '优选会员')->firstOrFail();
         Customer::query()->where('email', 'buyer@example.com')->update(['customer_group_id' => $group->id]);
 
-        $this->post('/zh_CN/login', [
+        $this->post('/login', [
             'email' => 'buyer@example.com',
             'password' => 'Shop@1234',
-        ])->assertRedirect('/zh_CN/account');
+        ])->assertRedirect('/account');
 
         $product = Product::query()->where('slug', 'cotton-towel')->firstOrFail();
-        $this->post('/zh_CN/cart', [
+        $this->post('/cart', [
             'product_id' => $product->id,
             'qty' => 1,
         ])->assertRedirect();
 
-        $this->get('/zh_CN/cart')->assertOk()->assertSee('37.91', false);
+        $this->get('/cart')->assertOk()->assertSee('37.91', false);
 
-        $this->get('/zh_CN/orders')->assertOk();
+        $this->get('/orders')->assertOk();
 
         AdminPermissions::sync();
         $admin = AdminUser::query()->create([
@@ -691,8 +691,24 @@ class ShopStoreTest extends TestCase
     public function test_starter_hides_shop_checkout(): void
     {
         $this->assertSame(SiteKind::STARTER, SiteKind::current());
-        $this->get('/zh_CN/cart')->assertNotFound();
-        $this->get('/zh_CN/checkout')->assertNotFound();
+        $this->get('/cart')->assertNotFound();
+        $this->get('/checkout')->assertNotFound();
+    }
+
+    public function test_shop_nav_and_footer_do_not_repeat_catalog_links(): void
+    {
+        $this->becomeShop();
+
+        $html = $this->get('/')->assertOk()->getContent();
+        $header = (string) strstr($html, '</header>', true);
+        $footer = substr($html, (int) strpos($html, '<footer'));
+        $products = route('front.cms.products');
+
+        $this->assertSame(1, substr_count($header, 'href="'.$products.'"'));
+        $this->assertStringContainsString('全部商品分类', $header);
+        $this->assertStringNotContainsString('>全部商品</a>', $header);
+        $this->assertSame(1, substr_count($footer, 'href="'.$products.'"'));
+        $this->assertSame(1, substr_count($footer, 'href="'.route('front.shop.help').'"'));
     }
 
     public function test_front_slug_falls_back_when_name_has_no_ascii(): void
