@@ -9,6 +9,7 @@ use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Support\HtmlSanitizer;
 use Jalen\FilamentTheme\VisualEdit\Contracts\VisualEditStore;
+use Jalen\FilamentTheme\VisualEdit\VisualEdit;
 use Throwable;
 
 /**
@@ -34,7 +35,7 @@ abstract class SavesVisualEditPatches
     {
         $admin = FoundationConfig::authUser() ?? auth('admin')->user();
 
-        if (! $admin instanceof AdminUser || ! $admin->hasPermission($this->permission())) {
+        if (! VisualEdit::siteEnabled() || ! $admin instanceof AdminUser || ! $admin->hasPermission($this->permission())) {
             return response()->json([
                 'code' => 403,
                 'message' => '无权限进行前台可视化编辑，请先登录后台。',

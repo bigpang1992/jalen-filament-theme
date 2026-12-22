@@ -500,6 +500,7 @@ return [
         'wallet_amount' => 'Importe',
         'wallet_recharge' => 'Recarga demo',
         'wallet_recharged' => 'Recarga demo completada.',
+        'wallet_recharge_closed' => 'En este entorno no se puede recargar. El saldo viene del panel o de datos demo. No hay pago real.',
         'wallet_logs' => 'Historial de saldo',
         'wallet_short' => 'Saldo insuficiente.',
         'wallet_login' => 'Inicia sesión para pagar con saldo.',

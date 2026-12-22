@@ -531,6 +531,7 @@ return array (
     'wallet_amount' => '充值金額',
     'wallet_recharge' => '演示充值',
     'wallet_recharged' => '演示充值已到帳。',
+    'wallet_recharge_closed' => '目前環境不能自助充值。餘額來自後台入帳或演示資料，不接真實支付。',
     'wallet_logs' => '餘額明細',
     'wallet_short' => '餘額不足。',
     'wallet_login' => '餘額支付請先登入。',

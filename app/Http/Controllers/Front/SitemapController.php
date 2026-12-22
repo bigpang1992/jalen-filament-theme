@@ -17,6 +17,7 @@ use App\Support\FrontSeo;
 use App\Support\FrontTemplates;
 use App\Support\SiteKind;
 use App\Support\TableExists;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
 
 /**
@@ -27,93 +28,97 @@ class SitemapController extends Controller
     public function __invoke(): Response
     {
         $pages = [
-            ['front.home', []],
-            ['front.about', []],
+            ['front.home', [], $this->cmsPageBySlug('home')],
+            ['front.about', [], $this->cmsPageBySlug('about')],
         ];
 
         if (! SiteKind::isDeliverable()) {
-            $pages[] = ['front.docs', []];
-            $pages[] = ['front.ai', []];
-            $pages[] = ['front.templates.index', []];
+            $pages[] = ['front.docs', [], null];
+            $pages[] = ['front.ai', [], null];
+            $pages[] = ['front.templates.index', [], null];
             foreach (FrontTemplates::all() as $template) {
-                $pages[] = ['front.templates.show', ['slug' => $template['slug']]];
+                $pages[] = ['front.templates.show', ['slug' => $template['slug']], null];
             }
         }
 
         if (AppModules::enabled('cms') && TableExists::has('cms_pages')) {
-            $pages[] = ['front.cms.news', []];
-            $pages[] = ['front.cms.cases', []];
-            $pages[] = ['front.cms.contact', []];
+            $pages[] = ['front.cms.news', [], null];
+            $pages[] = ['front.cms.cases', [], null];
+            $pages[] = ['front.cms.contact', [], null];
             if (TableExists::has('cms_products')) {
-                $pages[] = ['front.cms.products', []];
+                $pages[] = ['front.cms.products', [], null];
             }
 
-            foreach (CmsPage::query()->published()->get(['slug', 'kind']) as $page) {
+            foreach (CmsPage::query()->published()->get(['slug', 'kind', 'title', 'i18n']) as $page) {
                 if (in_array($page->kind, ['home', 'about'], true) || in_array($page->slug, ['home', 'about'], true)) {
                     continue;
                 }
-                $pages[] = ['front.cms.page', ['slug' => $page->slug]];
+                $pages[] = ['front.cms.page', ['slug' => $page->slug], $page];
             }
 
-            foreach (CmsArticle::query()->published()->get(['slug']) as $article) {
-                $pages[] = ['front.cms.news.show', ['slug' => $article->slug]];
+            foreach (CmsArticle::query()->published()->get(['slug', 'title', 'i18n']) as $article) {
+                $pages[] = ['front.cms.news.show', ['slug' => $article->slug], $article];
             }
 
-            foreach (CmsCase::query()->published()->get(['slug']) as $case) {
-                $pages[] = ['front.cms.cases.show', ['slug' => $case->slug]];
+            foreach (CmsCase::query()->published()->get(['slug', 'title', 'i18n']) as $case) {
+                $pages[] = ['front.cms.cases.show', ['slug' => $case->slug], $case];
             }
 
             if (TableExists::has('cms_products')) {
-                foreach (CmsProduct::query()->published()->get(['slug']) as $product) {
-                    $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
+                foreach (CmsProduct::query()->published()->get(['slug', 'title', 'i18n']) as $product) {
+                    $pages[] = ['front.cms.products.show', ['slug' => $product->slug], $product];
                 }
             }
         }
 
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop') && TableExists::has('products')) {
-            $pages[] = ['front.cms.products', []];
-            $pages[] = ['front.shop.help', []];
-            $pages[] = ['front.shop.seckills', []];
-            $pages[] = ['front.shop.coupon_center', []];
-            $pages[] = ['front.cms.news', []];
-            $pages[] = ['front.shop.groups', []];
-            $pages[] = ['front.shop.brands', []];
+            $pages[] = ['front.cms.products', [], null];
+            $pages[] = ['front.shop.help', [], null];
+            $pages[] = ['front.shop.seckills', [], null];
+            $pages[] = ['front.shop.coupon_center', [], null];
+            $pages[] = ['front.cms.news', [], null];
+            $pages[] = ['front.shop.groups', [], null];
+            $pages[] = ['front.shop.brands', [], null];
             if (TableExists::has('brands')) {
                 foreach (Brand::query()->where('is_visible', true)->get(['slug']) as $brand) {
-                    $pages[] = ['front.shop.brand', ['slug' => $brand->slug]];
+                    $pages[] = ['front.shop.brand', ['slug' => $brand->slug], null];
                 }
             }
             if (TableExists::has('shop_articles')) {
                 foreach (ShopArticle::query()->visible()->get(['slug', 'kind']) as $article) {
                     $pages[] = match ($article->kind) {
-                        'help' => ['front.shop.help.show', ['slug' => $article->slug]],
-                        'page' => ['front.cms.page', ['slug' => $article->slug]],
-                        default => ['front.cms.news.show', ['slug' => $article->slug]],
+                        'help' => ['front.shop.help.show', ['slug' => $article->slug], null],
+                        'page' => ['front.cms.page', ['slug' => $article->slug], null],
+                        default => ['front.cms.news.show', ['slug' => $article->slug], null],
                     };
                 }
             }
             foreach (Product::query()->where('is_visible', true)->get(['slug']) as $product) {
-                $pages[] = ['front.cms.products.show', ['slug' => $product->slug]];
+                $pages[] = ['front.cms.products.show', ['slug' => $product->slug], null];
             }
         }
 
         if (AppModules::enabled('landing') && TableExists::has('landing_pages')) {
-            foreach (LandingPage::query()->published()->get(['slug']) as $landing) {
-                $pages[] = ['front.landing.show', ['slug' => $landing->slug]];
+            foreach (LandingPage::query()->published()->get(['slug', 'title', 'i18n']) as $landing) {
+                $pages[] = ['front.landing.show', ['slug' => $landing->slug], $landing];
             }
         }
 
         $entries = [];
 
-        foreach ($pages as [$name, $params]) {
+        foreach ($pages as [$name, $params, $model]) {
             if (! FrontSeo::shouldIndex($name)) {
                 continue;
             }
 
             $alternates = [];
 
-            foreach (FrontLocale::publicCodes() as $code) {
+            foreach ($this->localesFor($model) as $code) {
                 $alternates[FrontLocale::htmlLang($code)] = route($name, [...$params, 'locale' => $code]);
+            }
+
+            if ($alternates === []) {
+                continue;
             }
 
             $alternates = FrontSeo::withXDefault($alternates);
@@ -129,5 +134,30 @@ class SitemapController extends Controller
         return response()
             ->view('front.sitemap', ['entries' => $entries])
             ->header('Content-Type', 'application/xml; charset=UTF-8');
+    }
+
+    private function cmsPageBySlug(string $slug): ?CmsPage
+    {
+        if (! AppModules::enabled('cms') || ! TableExists::has('cms_pages')) {
+            return null;
+        }
+
+        return CmsPage::query()->published()->where('slug', $slug)->first(['slug', 'kind', 'title', 'i18n']);
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function localesFor(mixed $model): array
+    {
+        $codes = [];
+        foreach (FrontLocale::publicCodes() as $code) {
+            if ($model instanceof Model && method_exists($model, 'hasLocaleCopy') && ! $model->hasLocaleCopy($code)) {
+                continue;
+            }
+            $codes[] = $code;
+        }
+
+        return $codes;
     }
 }

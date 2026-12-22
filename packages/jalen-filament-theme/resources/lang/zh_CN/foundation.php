@@ -120,7 +120,7 @@ return [
         'currency_code' => '货币代码',
         'currency_code_help' => '三位字母。商城金额按此展示，演示默认 CNY。',
         'tax_rate' => '税率（%）',
-        'tax_rate_help' => '按折后商品金额计百分比，不含运费。0 表示不计税。',
+        'tax_rate_help' => '按折后商品金额加运费计百分比。0 表示不计税。',
         'contact_note' => '备注',
         'save' => '保存设置',
         'saved' => '站点设置已保存',

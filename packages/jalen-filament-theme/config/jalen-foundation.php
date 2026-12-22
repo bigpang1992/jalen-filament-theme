@@ -31,4 +31,7 @@ return [
         'enabled' => (bool) env('ADMIN_MFA_ENABLED', true),
         'required' => (bool) env('ADMIN_MFA_REQUIRED', false),
     ],
+
+    // 宿主可挂 callable(DoctorCommand, string $level): void，包本身不引用 App\Support
+    'doctor_append' => null,
 ];

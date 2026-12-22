@@ -508,6 +508,7 @@ return [
         'wallet_amount' => '充值金额',
         'wallet_recharge' => '演示充值',
         'wallet_recharged' => '演示充值已到账。',
+        'wallet_recharge_closed' => '当前环境不能自助充值。余额来自后台入账或演示数据，不接真实支付。',
         'wallet_logs' => '余额明细',
         'wallet_short' => '余额不足。',
         'wallet_login' => '余额支付请先登录。',

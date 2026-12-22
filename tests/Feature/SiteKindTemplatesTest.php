@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Cms\CmsPage;
-use App\Models\Landing\LandingPage;
 use App\Support\FrontSkin;
 use App\Support\FrontTemplates;
 use App\Support\SiteKind;
@@ -39,6 +38,7 @@ class SiteKindTemplatesTest extends TestCase
 
         $this->get('/zh_CN/templates')->assertNotFound();
         $this->get('/zh_CN/templates/official-corp')->assertNotFound();
+        $this->post('/zh_CN/templates/official-corp/apply')->assertNotFound();
         $this->get('/zh_CN/docs')->assertNotFound();
         $this->get('/zh_CN/ai')->assertNotFound();
     }
@@ -76,21 +76,13 @@ class SiteKindTemplatesTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->post('/zh_CN/templates/official-corp/apply')
-            ->assertRedirect('/zh_CN');
-
-        Once::flush();
+            ->assertNotFound();
 
         $this->assertSame('official-corp', FrontSkin::currentSlug());
         $this->assertSame(
             '专业的甘氨酸研发生产地',
             CmsPage::query()->where('slug', 'home')->value('title'),
         );
-
-        $this->get('/zh_CN')
-            ->assertOk()
-            ->assertSee('专业的甘氨酸研发生产地', false)
-            ->assertSee('建设项目环境影响评价公示', false)
-            ->assertDontSee('把业务讲清楚的官网', false);
     }
 
     public function test_applying_landing_template_rewrites_home_and_form(): void
@@ -106,20 +98,7 @@ class SiteKindTemplatesTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->post('/zh_CN/templates/landing-course/apply')
-            ->assertRedirect('/zh_CN');
-
-        Once::flush();
-
-        $home = LandingPage::query()->where('is_home', true)->first();
-        $this->assertNotNull($home);
-        $this->assertSame('landing-course', $home->skin);
-        $this->assertSame('提交报名意向', $home->blocks['form']['title'] ?? null);
-
-        $this->get('/zh_CN')
-            ->assertOk()
-            ->assertSee('先看适不适合你，再提交报名意向', false)
-            ->assertSee('提交报名意向', false)
-            ->assertDontSee('留下需求，我们安排一次演示', false);
+            ->assertNotFound();
     }
 
     public function test_finished_kinds_hide_template_catalog_in_every_locale(): void

@@ -458,7 +458,12 @@ class ShopStoreTest extends TestCase
         $order = Order::query()->latest('id')->firstOrFail();
         $this->assertSame('USD', $order->currency);
         $this->assertGreaterThan(0, (float) $order->tax_amount);
-        $this->assertEquals(round((float) $order->tax_amount + (float) $order->shipping_price, 2) < (float) $order->total_price, true);
+        $net = (float) $order->total_price - (float) $order->tax_amount - (float) $order->shipping_price;
+        $this->assertEqualsWithDelta(
+            round(($net + (float) $order->shipping_price) * 0.10, 2),
+            (float) $order->tax_amount,
+            0.02,
+        );
     }
 
     public function test_return_after_sale_needs_express_then_admin_complete(): void
@@ -655,6 +660,8 @@ class ShopStoreTest extends TestCase
     public function test_ar_shop_demo_announcement_is_not_chinese(): void
     {
         $this->becomeShop();
+        SiteRuntime::setFrontLocales(true, 'zh_CN', ['zh_CN', 'en', 'ar']);
+        Once::flush();
 
         $html = $this->get('/ar')->assertOk()->getContent();
         foreach (['Jalen优选', '满 99 元包邮', '演示商城', '可领券'] as $chinese) {

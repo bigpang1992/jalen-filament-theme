@@ -83,6 +83,8 @@ php artisan storage:link
 php artisan serve --host=127.0.0.1 --port=8002
 ```
 
+本地/演示默认 `QUEUE_CONNECTION=sync`，留言和订单邮件会在当前请求里处理。若改成 `database` 或 `redis`，必须另开 `php artisan queue:work`，否则邮件会积压。要真正发到邮箱，还需把 `MAIL_MAILER` 配成 SMTP，并把 `MAIL_FROM_ADDRESS` 改成真实发件人。
+
 7. 读取 `.env` 的 `ADMIN_PATH`，做验收。下列地址都应为 200：
 
 - `/`
@@ -119,7 +121,8 @@ php artisan serve --host=127.0.0.1 --port=8002
 - 新口令只写进服务器 `.env`，不要提交到 git，不要写进 README。
 - 执行生产依赖安装、迁移、静态资源发布、`storage:link`。
 - 只把 `storage`、`bootstrap/cache`、`public/uploads` 交给 Web 用户写权限。
-- 上线前运行 `php artisan jalen:doctor`。production 下演示 `APP_KEY`、初始管理员口令、默认 `ADMIN_PATH`（`admin` / `j7p3w8`）、`MAIL_MAILER=log`、仍在用的演示会员口令都会 FAIL。有 FAIL 就处理完再交付。
+- 上线前运行 `php artisan jalen:doctor`。production 下演示 `APP_KEY`、初始管理员口令、默认 `ADMIN_PATH`（`admin` / `j7p3w8`）、`MAIL_MAILER=log`、`MAIL_FROM_ADDRESS` 仍是 `example.com`、`APP_URL` 仍是本机地址、仍在用的演示会员口令都会 FAIL。队列若不是 `sync`，必须常驻 worker；积压过久也会 FAIL。有 FAIL 就处理完再交付。
+- 税率按「折后商品金额 + 运费」计百分比。成品站不能 POST `/templates/{slug}/apply`。
 - 日常更新走仓库根 `update.sh`，先改脚本顶部的目录、PHP、站点地址。
 
 验收：

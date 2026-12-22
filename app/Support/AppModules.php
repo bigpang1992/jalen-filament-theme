@@ -80,7 +80,7 @@ final class AppModules
 
     public static function demoMasterSwitch(): bool
     {
-        return (bool) env('JALEN_DEMO_MODULES', true);
+        return (bool) config('jalen-site.demo_modules', true);
     }
 
     public static function demoFilesPresent(): bool

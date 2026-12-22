@@ -87,7 +87,7 @@ class FrontI18nAdminTest extends TestCase
             ->assertOk()
             ->assertSee('English')
             ->assertSee('繁體中文')
-            ->assertSee('العربية')
+            ->assertDontSee('العربية')
             ->assertDontSee('多语言 JSON')
             ->assertDontSee('Locale JSON')
             ->assertSet('data.locale_copy.en.title', 'About us');
@@ -124,7 +124,7 @@ class FrontI18nAdminTest extends TestCase
             ->assertOk()
             ->assertSee('多语言内容')
             ->assertSee('English')
-            ->assertSee('العربية')
+            ->assertDontSee('العربية')
             ->assertDontSee('多语言 JSON');
 
         $this->get(CmsPageResource::getUrl('create'))

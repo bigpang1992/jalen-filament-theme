@@ -171,6 +171,12 @@ log "==> 6/7 清理缓存并重载服务"
 "$PHP" artisan route:cache 2>&1 | tee -a "$LOG"
 "$PHP" artisan view:cache 2>&1 | tee -a "$LOG"
 "$PHP" artisan filament:optimize 2>&1 | tee -a "$LOG"
+# 非 sync 队列必须另有常驻 worker；这里只提示，不在更新脚本里拉起
+QUEUE_CONNECTION=$(env_get QUEUE_CONNECTION)
+QUEUE_CONNECTION=${QUEUE_CONNECTION:-sync}
+if [ "$QUEUE_CONNECTION" != "sync" ]; then
+  log "    注意: QUEUE_CONNECTION=$QUEUE_CONNECTION，请确认 queue:work 常驻，否则邮件会积压"
+fi
 # 缓存文件由 root 生成，归还给 Web 用户以便运行时写 view 缓存
 chown -R "$WEB_USER:$WEB_GROUP" "$APP_DIR/storage" "$APP_DIR/bootstrap/cache"
 "$PHP" artisan up 2>&1 | tee -a "$LOG"

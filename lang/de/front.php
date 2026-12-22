@@ -500,6 +500,7 @@ return [
         'wallet_amount' => 'Betrag',
         'wallet_recharge' => 'Demo-Aufladung',
         'wallet_recharged' => 'Demo-Aufladung abgeschlossen.',
+        'wallet_recharge_closed' => 'Selbstaufladung ist in dieser Umgebung geschlossen. Guthaben kommt aus dem Admin oder Demodaten. Keine echte Zahlung.',
         'wallet_logs' => 'Guthabenverlauf',
         'wallet_short' => 'Guthaben reicht nicht.',
         'wallet_login' => 'Bitte anmelden, um mit Guthaben zu zahlen.',

@@ -33,4 +33,10 @@ return [
     | ],
     */
     'providers' => [],
+
+    // 后台 AI 默认语言选项。宿主可覆盖为前台语言目录；包不引用 App\Support。
+    'locale_options' => [
+        'zh_CN' => '简体中文',
+        'en' => 'English',
+    ],
 ];

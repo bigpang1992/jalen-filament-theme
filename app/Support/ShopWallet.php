@@ -9,6 +9,12 @@ use Illuminate\Validation\ValidationException;
 
 final class ShopWallet
 {
+    /** 自助充值仅本地/测试演示可用；production 与其它非 local 环境关闭。 */
+    public static function allowsSelfRecharge(): bool
+    {
+        return app()->environment(['local', 'testing']);
+    }
+
     public static function add(Customer $customer, float $delta, string $reason, ?int $orderId = null, bool $strict = true): void
     {
         $delta = round($delta, 2);

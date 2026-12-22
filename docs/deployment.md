@@ -103,6 +103,11 @@ JALEN_FOUNDATION_ADMIN_USERNAME=admin
 JALEN_FOUNDATION_ADMIN_PASSWORD=强口令
 CAPTCHA_DISABLE=false
 SECURITY_HSTS_ENABLED=true
+# 本地演示可用 QUEUE_CONNECTION=sync。生产若用 database/redis，必须常驻：
+# php artisan queue:work --sleep=1 --tries=3
+QUEUE_CONNECTION=database
+MAIL_MAILER=smtp
+MAIL_FROM_ADDRESS=noreply@你的域名
 # TRUSTED_PROXIES=*         # 仅当真有反代且需要时
 ```
 
@@ -115,7 +120,7 @@ $PHP artisan vendor:publish --tag=jalen-assets --force
 # 仓库已自带 config/jalen-foundation.php 等；勿加 --force，否则会用包内默认覆盖本项目配置
 $PHP artisan vendor:publish --tag=jalen-foundation-config
 $PHP artisan storage:link
-$PHP artisan jalen:doctor   # production 下演示 APP_KEY、初始口令、默认 ADMIN_PATH（admin / j7p3w8）、MAIL_MAILER=log、演示会员默认口令会 FAIL
+$PHP artisan jalen:doctor   # production 下演示 APP_KEY、初始口令、默认 ADMIN_PATH、MAIL_MAILER=log、MAIL_FROM example.com、APP_URL 本机地址、演示会员口令会 FAIL；非 sync 队列须有 worker
 $PHP artisan optimize:clear
 $PHP artisan config:cache
 $PHP artisan route:cache
@@ -284,6 +289,8 @@ mysqldump -u用户 -p --single-transaction 库名 | gzip > /backup/db-$(date +%F
 | `APP_DEBUG` | `false` |
 | `APP_KEY` | 非演示值（production 下仍是演示值时网站直接拒绝启动） |
 | `php artisan jalen:doctor` | 无 FAIL |
+| 队列 | 非 `sync` 时 Supervisor/systemd 常驻 `queue:work` |
+| 发信 | `MAIL_MAILER` 非 log，`MAIL_FROM_ADDRESS` 非 example.com |
 | 两步验证 | 建议 `ADMIN_MFA_REQUIRED=true`，管理员在「个人资料」绑定 TOTP |
 | 演示模块 | 交付业务项目时 `JALEN_DEMO_MODULES=false` 或 `php artisan jalen:demo:strip --force` |
 | `ADMIN_PATH` | 已改 |

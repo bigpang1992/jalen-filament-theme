@@ -346,11 +346,14 @@ class ShopAccountController extends Controller
         return view('front.shop.wallet', [
             'member' => $member,
             'logs' => $member->walletLogs()->latest()->paginate(20),
+            'canRecharge' => ShopWallet::allowsSelfRecharge(),
         ]);
     }
 
     public function rechargeWallet(Request $request): RedirectResponse
     {
+        abort_unless(ShopWallet::allowsSelfRecharge(), 403);
+
         $data = $request->validate([
             'amount' => ['required', 'numeric', 'min:1', 'max:5000'],
         ]);

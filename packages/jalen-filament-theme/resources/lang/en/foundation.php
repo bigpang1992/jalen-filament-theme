@@ -120,7 +120,7 @@ return [
         'currency_code' => 'Currency code',
         'currency_code_help' => 'Three letters. Shop prices use this. Demo default is CNY.',
         'tax_rate' => 'Tax rate (%)',
-        'tax_rate_help' => 'Percent of the discounted goods total, excluding shipping. 0 means no tax.',
+        'tax_rate_help' => 'Percent of the discounted goods total plus shipping. 0 means no tax.',
         'contact_note' => 'Notes',
         'save' => 'Save',
         'saved' => 'Settings saved',

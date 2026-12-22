@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Once;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 use Tests\TestCase;
 
 class FrontSeoKindTest extends TestCase
@@ -96,6 +97,17 @@ class FrontSeoKindTest extends TestCase
         $this->get('/zh_CN?ve=1')->assertOk()->assertDontSee('data-ve-edit=', false);
 
         $this->actingAs($admin, 'admin')
+            ->postJson('/zh_CN/visual-edit/official-home', [
+                'patches' => ['home.title' => '开关关闭'],
+            ])
+            ->assertForbidden();
+
+        $site = SiteSetting::query()->firstOrFail();
+        $site->visual_edit_enabled = true;
+        $site->save();
+        Once::flush();
+
+        $this->actingAs($admin, 'admin')
             ->get('/zh_CN?ve=1')
             ->assertOk()
             ->assertSee('data-ve-edit="home.title"', false);
@@ -117,6 +129,10 @@ class FrontSeoKindTest extends TestCase
         ])->assertForbidden();
 
         $this->become(SiteKind::LANDING);
+        $site = SiteSetting::query()->first() ?? new SiteSetting();
+        $site->visual_edit_enabled = true;
+        $site->save();
+        Once::flush();
         $this->actingAs($admin, 'admin')
             ->postJson('/zh_CN/visual-edit/landing/trial', [
                 'patches' => ['hero.headline' => '可视化主视觉乙'],

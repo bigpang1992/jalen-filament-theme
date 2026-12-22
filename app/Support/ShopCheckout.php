@@ -58,7 +58,7 @@ final class ShopCheckout
 
         $net = max(0, $afterCoupon - $pointsOff);
         $taxRate = ShopMoney::taxRate();
-        $tax = round($net * $taxRate / 100, 2);
+        $tax = round(($net + $shipping) * $taxRate / 100, 2);
         $payable = round($net + $tax + $shipping, 2);
 
         return [

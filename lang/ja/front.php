@@ -508,6 +508,7 @@ return [
         'wallet_amount' => '入金額',
         'wallet_recharge' => 'デモ入金',
         'wallet_recharged' => 'デモ入金が完了しました。',
+        'wallet_recharge_closed' => 'この環境では自己入金できません。残高は管理画面またはデモデータによるもので、実決済は接続しません。',
         'wallet_logs' => '残高履歴',
         'wallet_short' => '残高が足りません。',
         'wallet_login' => '残高支払いはログインが必要です。',

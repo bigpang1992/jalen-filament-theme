@@ -14,6 +14,9 @@ return [
     // auto：local 用试用重置表单，其它环境发一次性邮件链接。demo / email 强制。
     'shop_password_reset' => env('SHOP_PASSWORD_RESET', 'auto'),
 
+    // 演示模块（商店 / 人力资源 / 项目 / 博客）总闸。须走 config，避免 config:cache 后 env() 失效。
+    'demo_modules' => (bool) env('JALEN_DEMO_MODULES', true),
+
     'kinds' => [
         'starter' => [
             'label' => '演示底座',

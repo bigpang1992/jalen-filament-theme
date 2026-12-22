@@ -717,7 +717,7 @@ return [
         'default_locale' => 'Default front language',
         'default_locale_help' => 'Unprefixed visits and disabled languages land on this language. It must be one of the enabled languages.',
         'supported_locales' => 'Enabled front languages',
-        'supported_locales_help' => 'The switcher and hreflang tags list only the checked languages. Keep at least one.',
+        'supported_locales_help' => 'The switcher and hreflang tags list only the checked languages. Keep at least one. Arabic is off by default; add translations before enabling it. Pages without a translation are omitted from that locale sitemap.',
         'locale_saved_help' => 'Front language settings are live now.',
         'locale_corrected' => 'The default language was changed to the still enabled “:locale”. The default must be one of the enabled languages.',
         'seed_confirm_heading' => 'Switch site kind',

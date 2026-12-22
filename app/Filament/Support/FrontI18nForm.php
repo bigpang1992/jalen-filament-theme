@@ -129,7 +129,7 @@ final class FrontI18nForm
     {
         $default = FrontLocale::defaultCode();
         $locales = [];
-        foreach (FrontLocale::supportedCodes() as $code) {
+        foreach (FrontLocale::publicCodes() as $code) {
             if (! is_string($code) || $code === '' || $code === $default || ! FrontLocale::isSupported($code)) {
                 continue;
             }
@@ -216,16 +216,17 @@ final class FrontI18nForm
         $existingI18n = self::normalizeI18n($existing ?? ($data['i18n'] ?? null));
         $copy = is_array($data['locale_copy'] ?? null) ? $data['locale_copy'] : [];
         $visible = self::tabLocales();
+        $default = FrontLocale::defaultCode();
         $i18n = [];
 
         foreach ($existingI18n as $locale => $row) {
-            if (! is_string($locale) || ! is_array($row) || $locale === self::DEFAULT_LOCALE) {
+            if (! is_string($locale) || ! is_array($row) || $locale === $default) {
                 continue;
             }
             $i18n[$locale] = $row;
         }
 
-        $zh = is_array($existingI18n[self::DEFAULT_LOCALE] ?? null) ? $existingI18n[self::DEFAULT_LOCALE] : [];
+        $zh = is_array($existingI18n[$default] ?? null) ? $existingI18n[$default] : [];
         if ($spec === self::SPEC_LANDING) {
             $zh['title'] = $data['title'] ?? ($zh['title'] ?? null);
             $zh['seo_title'] = $data['seo_title'] ?? ($zh['seo_title'] ?? null);
@@ -247,12 +248,12 @@ final class FrontI18nForm
                 }
             }
         }
-        if (! in_array(self::DEFAULT_LOCALE, $visible, true)) {
-            $i18n[self::DEFAULT_LOCALE] = self::cleanLocaleRow($zh);
+        if (! in_array($default, $visible, true)) {
+            $i18n[$default] = self::cleanLocaleRow($zh);
         }
 
         foreach ($visible as $locale) {
-            if ($locale === self::DEFAULT_LOCALE || ! array_key_exists($locale, $copy)) {
+            if ($locale === $default || ! array_key_exists($locale, $copy)) {
                 continue;
             }
             $prev = is_array($existingI18n[$locale] ?? null) ? $existingI18n[$locale] : [];

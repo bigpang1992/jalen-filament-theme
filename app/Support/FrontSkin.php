@@ -50,6 +50,12 @@ final class FrontSkin
     public static function apply(string $slug): void
     {
         SiteRuntime::setSkin($slug);
+    }
+
+    /** 仅演示底座套用模板时覆盖演示文案；成品站换皮肤只改 slug。 */
+    public static function applyWithDemoContent(string $slug): void
+    {
+        self::apply($slug);
         TemplateApplier::apply($slug);
     }
 

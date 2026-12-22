@@ -169,7 +169,7 @@ class OfficialCmsTest extends TestCase
 
         $this->actingAs($admin, 'admin')
             ->post('/zh_CN/templates/official-corp/apply')
-            ->assertRedirect('/zh_CN');
+            ->assertNotFound();
 
         Once::flush();
 

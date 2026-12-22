@@ -47,16 +47,17 @@ class ShopController extends Controller
         $seckills = ShopSeckill::query()->with('product')->where('is_active', true)->where('starts_at', '<=', now())->where('ends_at', '>=', now())->limit(4)->get();
         $groups = $this->visibleProducts()->where('group_enabled', true)->limit(4)->get();
         $news = ShopArticle::query()->visible()->where('kind', 'news')->orderByDesc('published_at')->limit(4)->get();
-        $floorProducts = $this->visibleProducts()->with('productCategories')->get();
-        $floors = $categories->map(function (ProductCategory $category) use ($floorProducts) {
+        $floors = $categories->map(function (ProductCategory $category) {
             $ids = $category->children->pluck('id')->push($category->id);
 
             return [
                 'category' => $category,
-                'products' => $floorProducts
-                    ->filter(fn (Product $product): bool => $product->productCategories->pluck('id')->intersect($ids)->isNotEmpty())
-                    ->take(4)
-                    ->values(),
+                'products' => $this->visibleProducts()
+                    ->whereHas('productCategories', fn ($query) => $query->whereIn('product_categories.id', $ids))
+                    ->orderByDesc('featured')
+                    ->orderByDesc('id')
+                    ->limit(4)
+                    ->get(),
             ];
         })->filter(fn (array $floor): bool => $floor['products']->isNotEmpty());
 
@@ -744,16 +745,25 @@ class ShopController extends Controller
             return collect();
         }
 
-        return ShopAttribute::query()
+        $attributes = ShopAttribute::query()
             ->filterable()
             ->orderBy('sort')
             ->orderBy('id')
-            ->get()
-            ->map(function (ShopAttribute $attribute) use ($productIds): array {
-                $values = ShopProductAttribute::query()
-                    ->where('shop_attribute_id', $attribute->id)
-                    ->whereIn('product_id', $productIds)
-                    ->orderBy('value')
+            ->get();
+        if ($attributes->isEmpty()) {
+            return collect();
+        }
+
+        $grouped = ShopProductAttribute::query()
+            ->whereIn('shop_attribute_id', $attributes->pluck('id'))
+            ->whereIn('product_id', $productIds)
+            ->orderBy('value')
+            ->get(['shop_attribute_id', 'value'])
+            ->groupBy('shop_attribute_id');
+
+        return $attributes
+            ->map(function (ShopAttribute $attribute) use ($grouped): array {
+                $values = collect($grouped->get($attribute->id, collect()))
                     ->pluck('value')
                     ->unique()
                     ->values();

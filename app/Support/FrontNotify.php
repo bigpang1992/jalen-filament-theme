@@ -22,7 +22,6 @@ final class FrontNotify
     {
         self::notifyAdmins(
             'cms_inquiries.view',
-            'cms.view',
             (string) __('admin.cms.notify_inquiry', ['name' => $name]),
             $message,
             self::filamentUrl(\App\Filament\Resources\Cms\Inquiries\InquiryResource::class, $record),
@@ -34,7 +33,6 @@ final class FrontNotify
     {
         self::notifyAdmins(
             'landing_leads.view',
-            'landing.view',
             (string) __('admin.landing.notify_lead', ['name' => $name]),
             (string) $message,
             self::filamentUrl(\App\Filament\Resources\Landing\Leads\LeadResource::class, $record),
@@ -81,12 +79,15 @@ final class FrontNotify
         return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
     }
 
-    private static function notifyAdmins(string $permission, string $fallback, string $title, string $body, ?string $url): void
+    private static function notifyAdmins(string $permission, string $title, string $body, ?string $url): void
     {
         try {
-            $users = AdminUser::query()->get()->filter(function (AdminUser $user) use ($permission, $fallback): bool {
-                return $user->hasPermission($permission) || $user->hasPermission($fallback);
-            });
+            $users = AdminUser::query()
+                ->whereHas('roles', function ($query) use ($permission): void {
+                    $query->where('slug', 'administrator')
+                        ->orWhereHas('permissions', fn ($inner) => $inner->where('slug', $permission));
+                })
+                ->get();
             if ($users->isEmpty()) {
                 return;
             }

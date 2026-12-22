@@ -500,6 +500,7 @@ return [
         'wallet_amount' => 'Montant',
         'wallet_recharge' => 'Recharge démo',
         'wallet_recharged' => 'Recharge démo effectuée.',
+        'wallet_recharge_closed' => 'La recharge autonome est fermée dans cet environnement. Le solde vient de l’admin ou des données démo. Aucun paiement réel.',
         'wallet_logs' => 'Historique du solde',
         'wallet_short' => 'Solde insuffisant.',
         'wallet_login' => 'Connectez-vous pour payer avec le solde.',

@@ -508,6 +508,7 @@ return [
         'wallet_amount' => 'Amount',
         'wallet_recharge' => 'Demo top-up',
         'wallet_recharged' => 'Demo top-up completed.',
+        'wallet_recharge_closed' => 'Self-service top-up is closed in this environment. Balance comes from admin credit or demo data. No real payment is used.',
         'wallet_logs' => 'Wallet history',
         'wallet_short' => 'Not enough wallet balance.',
         'wallet_login' => 'Sign in to pay with wallet.',

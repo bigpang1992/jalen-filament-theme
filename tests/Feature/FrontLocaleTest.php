@@ -44,7 +44,7 @@ class FrontLocaleTest extends TestCase
             $this->assertStringContainsString('/'.$code, $html);
         }
 
-        $this->assertStringContainsString('العربية', $html);
+        $this->assertStringNotContainsString('العربية', $html);
     }
 
     public function test_required_locales_render_home_with_styles(): void

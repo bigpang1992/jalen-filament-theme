@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Support\SiteRuntime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Once;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
@@ -40,6 +41,8 @@ class FrontPagesTest extends TestCase
 
     public function test_rtl_locale_sets_dir(): void
     {
+        SiteRuntime::setFrontLocales(true, 'zh_CN', ['zh_CN', 'en', 'ar']);
+        Once::flush();
         $this->get('/ar')->assertOk()->assertSee('dir="rtl"', false);
     }
 

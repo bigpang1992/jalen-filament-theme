@@ -108,7 +108,7 @@ class AdminDeskTest extends TestCase
         ]);
         Once::flush();
 
-        $user = $this->adminWith(['cms.view']);
+        $user = $this->adminWith(['cms_inquiries.view']);
         FrontNotify::inquiry('Ada', 'ada@example.com', null, 'Hi', 'hello desk', 'contact');
 
         $this->assertDatabaseHas('notifications', [
@@ -116,6 +116,13 @@ class AdminDeskTest extends TestCase
             'notifiable_type' => $user->getMorphClass(),
         ]);
         Mail::assertQueued(\App\Mail\FrontLeadNotice::class);
+
+        $editor = $this->adminWith(['cms.view']);
+        FrontNotify::inquiry('Bob', 'bob@example.com', null, 'Hi', 'no inbox', 'contact');
+        $this->assertDatabaseMissing('notifications', [
+            'notifiable_id' => $editor->id,
+            'notifiable_type' => $editor->getMorphClass(),
+        ]);
     }
 
     public function test_visual_edit_requires_site_switch_and_permission(): void
@@ -181,6 +188,9 @@ class AdminDeskTest extends TestCase
 
         $this->assertContains('APP_KEY', $labels);
         $this->assertContains('ADMIN_PATH', $labels);
+        $this->assertContains('QUEUE', $labels);
+        $this->assertContains('APP_ENV', $labels);
+        $this->assertContains('MAIL_FROM_ADDRESS', $labels);
         $this->assertNotEmpty($rows[0]['status'] ?? null);
     }
 

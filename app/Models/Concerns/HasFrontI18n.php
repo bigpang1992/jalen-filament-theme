@@ -40,6 +40,46 @@ trait HasFrontI18n
         return $fallback ?? $default;
     }
 
+    /** sitemap 用：该语言是否有可单独列出的译文（默认语言始终可列）。 */
+    public function hasLocaleCopy(string $locale): bool
+    {
+        $locale = FrontLocale::normalize($locale);
+        if ($locale === FrontLocale::defaultCode()) {
+            return true;
+        }
+
+        $i18n = is_array($this->i18n ?? null) ? $this->i18n : [];
+        $codes = [$locale];
+        if ($locale === 'zh_TW') {
+            $codes[] = 'zh_CN';
+        }
+        foreach ($codes as $code) {
+            if (! isset($i18n[$code]) || ! is_array($i18n[$code])) {
+                continue;
+            }
+            foreach (['title', 'headline', 'name'] as $field) {
+                $value = $i18n[$code][$field] ?? null;
+                if (is_string($value) && trim($value) !== '') {
+                    if (! $this->codeAllowsHan($code) && $this->containsHan($value)) {
+                        continue;
+                    }
+
+                    return true;
+                }
+            }
+            $headline = $i18n[$code]['blocks']['hero']['headline'] ?? null;
+            if (is_string($headline) && trim($headline) !== '') {
+                return true;
+            }
+        }
+
+        if ($locale === 'zh_TW') {
+            return filled($this->title ?? null) || filled($this->name ?? null);
+        }
+
+        return false;
+    }
+
     /**
      * @return list<string>
      */

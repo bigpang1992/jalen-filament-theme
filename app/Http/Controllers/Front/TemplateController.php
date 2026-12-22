@@ -55,7 +55,7 @@ class TemplateController extends Controller
             abort(404);
         }
 
-        FrontSkin::apply($slug);
+        FrontSkin::applyWithDemoContent($slug);
 
         $home = route('front.home');
 

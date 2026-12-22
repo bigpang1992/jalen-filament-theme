@@ -717,7 +717,7 @@ return [
         'default_locale' => '前台默认语言',
         'default_locale_help' => '无前缀访问、以及未启用语言都会落到这种语言。必须属于已支持语言。',
         'supported_locales' => '前台支持的语言',
-        'supported_locales_help' => '切换器和搜索引擎语言标注只列出已勾选的语言。至少保留一种。',
+        'supported_locales_help' => '切换器和搜索引擎语言标注只列出已勾选的语言。至少保留一种。默认不含阿拉伯语；勾选后请先补译文，缺译页不会进入对应语言的站点地图。',
         'locale_saved_help' => '前台语言设置已立即生效。',
         'locale_corrected' => '默认语言已自动改为仍启用的「:locale」。默认语言必须属于已支持语言。',
         'seed_confirm_heading' => '确认切换站点类型',

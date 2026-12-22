@@ -16,6 +16,9 @@ final class FrontLocale
 {
     public const DEFAULT = 'zh_CN';
 
+    /** 默认对外语言：不含 ar。官网种子无阿语正文，避免切换器能进但内容空白。 */
+    public const DEFAULT_PUBLIC = ['zh_CN', 'zh_TW', 'en', 'es', 'fr', 'de', 'ja'];
+
     public const SESSION_KEY = 'jalen_front_locale';
 
     public const COOKIE_KEY = 'jalen_front_locale';
@@ -375,7 +378,7 @@ final class FrontLocale
     private static function runtimeSettings(): array
     {
         return once(function (): array {
-            $fallbackLocales = self::codes();
+            $fallbackLocales = self::DEFAULT_PUBLIC;
             $defaults = [
                 'enabled' => true,
                 'default' => self::DEFAULT,

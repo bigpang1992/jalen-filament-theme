@@ -22,6 +22,11 @@ final class ShopPasswordReset
             return false;
         }
 
+        // 公网与 production 一律走邮件重置；testing 保留给自动化，local 才允许演示表单。
+        if (app()->environment('production') || ! app()->environment(['local', 'testing'])) {
+            return false;
+        }
+
         $mode = (string) config('jalen-site.shop_password_reset', 'auto');
         if ($mode === 'demo') {
             return true;

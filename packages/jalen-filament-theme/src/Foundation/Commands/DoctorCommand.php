@@ -96,7 +96,7 @@ class DoctorCommand extends Command
         );
 
         $mailer = (string) config('mail.default');
-        $mailBad = $mailer === 'log' && (app()->environment('production') || (bool) $this->option('strict'));
+        $mailBad = $mailer === 'log' && (app()->environment('production') || $strict);
         $this->check(
             'MAIL_MAILER',
             ! $mailBad,
@@ -105,13 +105,17 @@ class DoctorCommand extends Command
             'production 下 MAIL_MAILER=log，线索与订单邮件不会送达',
         );
 
+        $this->checkQueue($security);
+        $this->checkRuntimeExposure($security);
+
         $this->checkInitialPassword($security);
 
-        if (class_exists(\App\Support\FrontDoctorChecks::class)) {
+        $append = config('jalen-foundation.doctor_append');
+        if (is_callable($append)) {
             try {
-                \App\Support\FrontDoctorChecks::append($this, $security);
+                $append($this, $security);
             } catch (Throwable $e) {
-                $this->rows[] = ['演示会员口令', 'WARN', '跳过：'.class_basename($e)];
+                $this->rows[] = ['宿主检查', 'WARN', '跳过：'.class_basename($e)];
             }
         }
 
@@ -157,6 +161,84 @@ class DoctorCommand extends Command
             '与包内一致',
             'WARN',
             count($assetIssues).' 处不一致 → php artisan vendor:publish --tag=jalen-assets --force',
+        );
+    }
+
+    private function checkQueue(string $level): void
+    {
+        $connection = (string) config('queue.default', 'sync');
+        $driver = (string) config('queue.connections.'.$connection.'.driver', $connection);
+
+        if ($driver === 'sync' || $connection === 'sync') {
+            $this->rows[] = ['QUEUE', 'OK', 'sync（请求内处理）'];
+
+            return;
+        }
+
+        $pending = null;
+        $stale = 0;
+        if ($driver === 'database') {
+            $table = (string) config('queue.connections.'.$connection.'.table', 'jobs');
+            try {
+                if (Schema::hasTable($table)) {
+                    $pending = (int) DB::table($table)->count();
+                    $stale = (int) DB::table($table)
+                        ->where('created_at', '<=', now()->subMinutes(2)->getTimestamp())
+                        ->count();
+                }
+            } catch (Throwable) {
+                $pending = null;
+            }
+        }
+
+        if ($pending !== null && $pending > 0) {
+            $failLevel = ($level === 'FAIL' && $stale > 0) ? 'FAIL' : 'WARN';
+            $this->rows[] = ['QUEUE', $failLevel, $connection.' 积压 '.$pending.' 条'.($stale > 0 ? '（超过 2 分钟未处理，请确认 queue worker）' : '，请确认 queue worker 在跑')];
+
+            return;
+        }
+
+        if ($level === 'FAIL') {
+            $this->rows[] = ['QUEUE', 'WARN', 'QUEUE_CONNECTION='.$connection.'，生产必须常驻 php artisan queue:work'];
+
+            return;
+        }
+
+        $this->rows[] = ['QUEUE', 'OK', $connection.($pending === null ? '' : ' 无积压')];
+    }
+
+    private function checkRuntimeExposure(string $level): void
+    {
+        $env = (string) app()->environment();
+        $url = (string) config('app.url');
+        $host = strtolower((string) (parse_url($url, PHP_URL_HOST) ?: ''));
+        $localHost = in_array($host, ['127.0.0.1', 'localhost', '::1'], true);
+        $publicUrl = $host !== '' && ! $localHost;
+
+        $this->check(
+            'APP_ENV',
+            ! ($env === 'local' && $publicUrl),
+            $env,
+            $level,
+            'APP_ENV=local 但 APP_URL 指向公网，请改为 production',
+        );
+
+        $this->check(
+            'APP_URL',
+            ! ($level === 'FAIL' && $localHost),
+            $url !== '' ? $url : '(空)',
+            $level,
+            'APP_URL 仍是本机地址 '.$url,
+        );
+
+        $from = strtolower(trim((string) config('mail.from.address')));
+        $demoFrom = $from === '' || str_ends_with($from, '@example.com');
+        $this->check(
+            'MAIL_FROM_ADDRESS',
+            ! ($level === 'FAIL' && $demoFrom),
+            $from !== '' ? $from : '(空)',
+            $level,
+            'MAIL_FROM_ADDRESS 仍是演示地址 '.$from,
         );
     }
 

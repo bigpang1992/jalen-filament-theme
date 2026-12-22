@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
 
-/** 宿主侧上线检查：演示会员默认口令。由 jalen:doctor 在类存在时调用。 */
+/** 宿主侧上线检查：演示会员默认口令。由 AppServiceProvider 挂到 jalen-foundation.doctor_append。 */
 final class FrontDoctorChecks
 {
     public static function append(DoctorCommand $doctor, string $level): void

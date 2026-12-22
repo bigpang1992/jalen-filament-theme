@@ -48,7 +48,7 @@ $front = static function () use ($adminPath): void {
 
     Route::post('/templates/{slug}/apply', [TemplateController::class, 'apply'])
         ->where('slug', '[a-z0-9\-]+')
-        ->middleware('throttle:20,1')
+        ->middleware([EnsureStarterGuide::class, 'throttle:20,1'])
         ->name('front.templates.apply');
 
     Route::post('/visual-edit/official-home', SaveOfficialHomeCopy::class)
@@ -107,6 +107,7 @@ $front = static function () use ($adminPath): void {
             ->name('front.shop.orders');
         Route::get('/orders/{number}', [ShopController::class, 'orderShow'])
             ->where('number', '[A-Za-z0-9]+')
+            ->middleware('throttle:20,1')
             ->name('front.shop.order');
         Route::get('/help', [ShopController::class, 'help'])->name('front.shop.help');
         Route::get('/help/{slug}', [ShopController::class, 'helpShow'])

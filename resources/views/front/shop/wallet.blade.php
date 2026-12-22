@@ -19,12 +19,14 @@
                 <strong>@money($member->balance)</strong>
             </article>
         </div>
-        <p class="jf-mall-muted">{{ __('front.shop.wallet_lead') }}</p>
+        <p class="jf-mall-muted">{{ ! empty($canRecharge) ? __('front.shop.wallet_lead') : __('front.shop.wallet_recharge_closed') }}</p>
+        @if (! empty($canRecharge))
         <form method="post" action="{{ route('front.shop.wallet.recharge') }}" class="jf-mall-form">
             @csrf
             <label>{{ __('front.shop.wallet_amount') }}<input type="number" name="amount" min="1" max="5000" step="0.01" value="50" required></label>
             <button class="jf-mall-btn" type="submit">{{ __('front.shop.wallet_recharge') }}</button>
         </form>
+        @endif
         <h2>{{ __('front.shop.wallet_logs') }}</h2>
         <ul class="jf-mall-news">
             @forelse ($logs as $log)

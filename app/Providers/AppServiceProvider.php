@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Models\Shop\Order;
 use App\Support\AppModules;
 use App\Support\FrontBrand;
+use App\Support\FrontDoctorChecks;
 use App\Support\FrontLocale;
 use App\Support\OfficialCatalog;
 use App\Support\ShopCart;
@@ -18,6 +19,8 @@ use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
+use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
 class AppServiceProvider extends ServiceProvider
@@ -36,11 +39,19 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         AppModules::applyRuntimeConfig();
-        try {
-            SiteRuntime::syncPermissions();
-        } catch (\Throwable $e) {
-            report($e);
-        }
+        config([
+            'jalen-foundation.doctor_append' => static function (DoctorCommand $doctor, string $level): void {
+                FrontDoctorChecks::append($doctor, $level);
+            },
+            'jalen-ai.locale_options' => FrontLocale::OPTIONS,
+        ]);
+        AdminRole::saved(static function (): void {
+            try {
+                SiteRuntime::syncPermissions();
+            } catch (\Throwable $e) {
+                report($e);
+            }
+        });
         Paginator::defaultView('front.pagination');
         Paginator::defaultSimpleView('front.pagination');
         Blade::directive('money', function (string $expression): string {

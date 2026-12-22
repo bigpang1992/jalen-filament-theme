@@ -28,6 +28,8 @@ composer run setup
 
 `setup` 含：migrate → **db:seed** → **filament:assets** → **jalen-assets** → foundation-config → **storage:link**。链接已存在时再跑一次 `php artisan storage:link` 也可以。
 
+本地/演示 `.env` 默认 `QUEUE_CONNECTION=sync`，留言邮件会当场处理。若改成 `database`，必须另开 `php artisan queue:work`。
+
 ## 启动
 
 ```powershell
