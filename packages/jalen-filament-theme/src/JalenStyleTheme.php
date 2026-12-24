@@ -30,6 +30,7 @@ use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Route;
+use Jalen\FilamentTheme\AvatarProviders\InitialsAvatarProvider;
 use Jalen\FilamentTheme\Foundation\Pages\ComponentLibrary;
 use Jalen\FilamentTheme\Foundation\Pages\Dashboard as FoundationDashboard;
 use Jalen\FilamentTheme\Foundation\Pages\FilamentDocs;
@@ -411,6 +412,9 @@ class JalenStyleTheme implements Plugin
         if ($this->foundationEnabled) {
             Foundation\FoundationRegistrar::registerOnPanel($panel);
         }
+
+        // 本地 SVG 默认头像，避免外链 ui-avatars 与缺失文件裂图。
+        $panel->defaultAvatarProvider(InitialsAvatarProvider::class);
 
         if ($this->softCompactAppearance) {
             // Panel 会把 family 包进单引号 CSS 变量；只传单一族名，回退栈写在 jalen-soft-compact.css

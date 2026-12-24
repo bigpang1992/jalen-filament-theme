@@ -163,6 +163,11 @@ textarea.fi-textarea {
 .fi-avatar,
 .fi-ta-image img {
     border-radius: var(--jsc-radius-small) !important;
+    object-fit: cover;
+    overflow: hidden;
+    background-color: #3f3a34;
+    color: transparent;
+    font-size: 0;
 }
 
 /* —— 侧栏布局（对齐官方 demo topbar=false）：搜索在侧栏上方，铃铛/用户在 footer 左下 —— */

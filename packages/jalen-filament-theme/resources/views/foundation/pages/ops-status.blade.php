@@ -22,7 +22,7 @@
     </x-filament::section>
 
     <x-filament::section compact :heading="__('jalen-filament-theme::foundation.ops.doctor_heading')" :description="__('jalen-filament-theme::foundation.ops.doctor_help')">
-        <div class="jalen-data-table">
+        <div class="jalen-data-table jalen-data-table--fit">
             <table>
                 <tbody>
                     @foreach ($doctor as $row)

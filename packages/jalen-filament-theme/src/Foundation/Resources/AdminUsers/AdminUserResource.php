@@ -24,6 +24,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Jalen\FilamentTheme\AvatarProviders\InitialsAvatarProvider;
 use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 use Illuminate\Database\Eloquent\Builder;
@@ -132,7 +133,8 @@ class AdminUserResource extends Resource
                     ->label('头像')
                     ->disk('public')
                     ->circular()
-                    ->height(36),
+                    ->height(36)
+                    ->defaultImageUrl(fn (AdminUser $record): string => app(InitialsAvatarProvider::class)->get($record)),
                 TextColumn::make('username')->label('用户名')->searchable(),
                 TextColumn::make('name')->label('姓名')->searchable(),
                 TextColumn::make('roles.name')

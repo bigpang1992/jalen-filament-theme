@@ -153,6 +153,8 @@
 
 /* 轻量只读数据表（AI 用量、运维状态等系统页） */
 .jalen-data-table {
+    max-width: 100%;
+    min-width: 0;
     overflow-x: auto;
 }
 
@@ -211,6 +213,286 @@
     font-size: 0.78rem;
     line-height: 1.55;
     white-space: pre;
+}
+
+.jalen-security {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.jalen-security__summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.5rem), 1fr));
+    gap: 0.65rem;
+    min-width: 0;
+}
+
+.jalen-security__chip {
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.7rem 0.8rem;
+    border: 1px solid var(--gray-200);
+    border-radius: 0.5rem;
+    background: var(--gray-50);
+}
+
+.jalen-security__chip-label {
+    color: var(--gray-500);
+    font-size: 0.75rem;
+    line-height: 1.3;
+}
+
+.jalen-security__chip-value {
+    color: var(--gray-950);
+    font-size: 0.95rem;
+    font-weight: 650;
+    line-height: 1.3;
+}
+
+.dark .jalen-security__chip {
+    border-color: rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.03);
+}
+
+.dark .jalen-security__chip-label,
+.dark .jalen-security__note,
+.dark .jalen-security__audit td:last-child {
+    color: var(--gray-400);
+}
+
+.dark .jalen-security__chip-value {
+    color: var(--gray-100);
+}
+
+.jalen-security__chip.is-ok .jalen-security__chip-value,
+.jalen-security__state.is-ok {
+    color: #2f6f58;
+}
+
+.jalen-security__chip.is-warn .jalen-security__chip-value,
+.jalen-security__state.is-warn {
+    color: #9a6b12;
+}
+
+.jalen-security__grid {
+    display: grid;
+    grid-template-columns: minmax(16rem, 0.85fr) minmax(18rem, 1.15fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.jalen-security__limits td {
+    text-align: end;
+}
+
+.jalen-security__switches td {
+    text-align: start;
+}
+
+.jalen-security__limits td {
+    width: 3.5rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.jalen-security__state {
+    display: block;
+    font-weight: 650;
+}
+
+.jalen-security__note {
+    display: block;
+    margin-top: 0.15rem;
+    color: var(--gray-500);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    text-align: start;
+}
+
+.jalen-security__ips {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.jalen-security__audit {
+    max-height: 28rem;
+    overflow: auto;
+}
+
+.jalen-security__audit th,
+.jalen-security__audit td {
+    vertical-align: top;
+}
+
+.jalen-security__time {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+
+.jalen-security__audit td:last-child {
+    color: var(--gray-500);
+    word-break: break-word;
+}
+
+@media (max-width: 1100px) {
+    .jalen-security__grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 640px) {
+    .jalen-security__summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .jalen-data-table th {
+        white-space: normal;
+    }
+
+    .jalen-data-table--fit table {
+        width: 100%;
+        table-layout: fixed;
+    }
+
+    .jalen-data-table--fit th,
+    .jalen-data-table--fit td {
+        white-space: normal;
+        overflow-wrap: anywhere;
+        word-break: break-word;
+    }
+
+    .jalen-security__limits td,
+    .jalen-security__switches td {
+        white-space: normal;
+    }
+
+    .jalen-security__audit table {
+        width: max-content;
+        min-width: 100%;
+        table-layout: auto;
+    }
+
+    .jalen-security__audit th,
+    .jalen-security__audit td {
+        overflow-wrap: normal;
+        word-break: normal;
+    }
+
+    .jalen-security__audit td:last-child {
+        min-width: 14rem;
+        overflow-wrap: anywhere;
+    }
+}
+
+/*
+ * 后台窄屏：列表在容器内横滑，标题保持可读宽度；页头、弹窗和表单不撑出屏幕。
+ */
+@media (max-width: 1023px) {
+    .fi-body-has-navigation .fi-main,
+    .fi-page,
+    .fi-page-main,
+    .fi-page-content,
+    .fi-sc,
+    .fi-section,
+    .fi-ta,
+    .fi-ta-ctn {
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .fi-header {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.65rem;
+    }
+
+    .fi-header-heading {
+        max-width: 100%;
+        font-size: 1.35rem;
+        line-height: 1.3;
+        overflow-wrap: anywhere;
+    }
+
+    .fi-header-actions-ctn,
+    .fi-form-actions,
+    .fi-ac,
+    .fi-modal-footer-actions,
+    .fi-pagination {
+        flex-wrap: wrap;
+    }
+
+    .fi-ta-content-ctn,
+    .fi-fo-table-repeater,
+    .jalen-paste-html__editor,
+    .fi-fo-rich-editor-content,
+    .tiptap,
+    .ProseMirror {
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .fi-fo-rich-editor-content table,
+    .tiptap table,
+    .ProseMirror table {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .fi-ta-header-cell-title,
+    .fi-ta-cell-title {
+        min-width: 11.5rem;
+        max-width: 16rem;
+    }
+
+    .fi-ta-cell-title,
+    .fi-ta-cell-title .fi-ta-text,
+    .fi-ta-cell-title .fi-ta-text-item {
+        white-space: normal;
+        overflow-wrap: break-word;
+    }
+
+    .fi-modal-window {
+        width: calc(100vw - 1.25rem) !important;
+        max-width: calc(100vw - 1.25rem) !important;
+        max-height: calc(100dvh - 1.25rem);
+        margin-inline: auto;
+    }
+
+    .fi-global-search .fi-input-wrp-suffix,
+    .fi-global-search kbd {
+        display: none;
+    }
+
+    .fi-sidebar-item-btn {
+        min-height: 2.5rem;
+    }
+}
+
+@media (max-width: 640px) {
+    .fi-body-has-navigation .fi-main {
+        padding-inline: 0.75rem;
+    }
+
+    .fi-header-actions-ctn .fi-btn,
+    .fi-form-actions .fi-btn,
+    .fi-modal-footer-actions .fi-btn {
+        min-height: 2.5rem;
+    }
+}
+
+.dark .jalen-security__chip.is-ok .jalen-security__chip-value,
+.dark .jalen-security__state.is-ok {
+    color: #8fbfa8;
+}
+
+.dark .jalen-security__chip.is-warn .jalen-security__chip-value,
+.dark .jalen-security__state.is-warn {
+    color: #e0b15a;
 }
 
 /* 系统级「减少动态效果」：后台所有页面（含组件库 / 仪表盘 / 上传）统一收敛动画 */

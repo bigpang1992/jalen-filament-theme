@@ -156,6 +156,24 @@
     .admin-dashboard-jalen .dash-metrics {
         grid-template-columns: 1fr;
     }
+
+    .admin-dashboard-jalen .dash-hero {
+        align-items: flex-start;
+    }
+
+    .admin-dashboard-jalen .dash-hero-title {
+        font-size: 1.25rem;
+    }
+
+    .admin-dashboard-jalen .dash-hero-sub {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.2rem;
+    }
+
+    .admin-dashboard-jalen .dash-hero-sub .dash-dot {
+        display: none;
+    }
 }
 
 .admin-dashboard-jalen .dash-metric {
@@ -630,7 +648,9 @@
     color: var(--dash-fg);
 }
 
-.dark .admin-dashboard-jalen .dash-hero-title {
+.dark .admin-dashboard-jalen .dash-hero-title,
+.dark .admin-dashboard-jalen .dash-card-title,
+.dark .admin-dashboard-jalen .dash-row-title {
     color: #f3f4f8;
     font-weight: 700;
 }
@@ -673,4 +693,13 @@
 .dark .admin-dashboard-jalen .dash-btn:not(.dash-btn-primary) .dash-btn-count {
     background: var(--dash-accent-soft);
     color: var(--dash-accent);
+}
+
+@media (max-width: 720px) {
+    .admin-dashboard-jalen .dash-row-title,
+    .admin-dashboard-jalen .dash-row-meta {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: unset;
+    }
 }

@@ -161,9 +161,16 @@ class AdminUser extends Authenticatable implements FilamentUser, HasAppAuthentic
       return $this->avatarUrlCache[1];
     }
 
-    $url = Storage::disk('public')->exists($avatar)
-      ? Storage::disk('public')->url($avatar)
-      : asset(ltrim($avatar, '/'));
+    $url = null;
+
+    if (Storage::disk('public')->exists($avatar)) {
+      $url = Storage::disk('public')->url($avatar);
+    } else {
+      $relative = ltrim($avatar, '/');
+      if ($relative !== '' && is_file(public_path($relative))) {
+        $url = asset($relative);
+      }
+    }
 
     $this->avatarUrlCache = [$avatar, $url];
 

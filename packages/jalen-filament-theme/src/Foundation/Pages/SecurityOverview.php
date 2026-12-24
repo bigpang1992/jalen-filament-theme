@@ -65,7 +65,7 @@ class SecurityOverview extends Page
     }
 
     /**
-     * @return list<array{label: string, value: string, lines: list<string>}>
+     * @return list<array{label: string, value: string, note: string, tone: string, lines: list<string>}>
      */
     public function switchRows(): array
     {
@@ -73,66 +73,139 @@ class SecurityOverview extends Page
             static fn (mixed $ip): string => trim((string) $ip),
             (array) config('security.admin.allowed_ips', []),
         )));
+        $debug = (bool) config('app.debug');
+        $captchaOff = (bool) config('captcha.disable');
+        $force = (bool) config('security.force_initial_password_change', false);
+        $headers = (bool) config('security.headers.enabled');
+        $hsts = (bool) config('security.headers.hsts');
         $proxies = config('security.trusted_proxies');
-        $proxyText = $this->proxyLabel($proxies);
 
         return [
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_debug'),
-                'value' => config('app.debug')
+                'value' => $debug
+                    ? __('jalen-filament-theme::foundation.security.state_on')
+                    : __('jalen-filament-theme::foundation.security.state_off'),
+                'note' => $debug
                     ? __('jalen-filament-theme::foundation.security.debug_on')
                     : __('jalen-filament-theme::foundation.security.debug_off'),
+                'tone' => $debug ? 'warn' : 'ok',
                 'lines' => [],
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_whitelist'),
                 'value' => $ips === []
-                    ? __('jalen-filament-theme::foundation.security.whitelist_off')
+                    ? __('jalen-filament-theme::foundation.security.state_off')
                     : __('jalen-filament-theme::foundation.security.whitelist_on', ['count' => count($ips)]),
+                'note' => $ips === []
+                    ? __('jalen-filament-theme::foundation.security.whitelist_off')
+                    : '',
+                'tone' => $ips === [] ? 'muted' : 'ok',
                 'lines' => $ips,
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_captcha'),
-                'value' => config('captcha.disable')
+                'value' => $captchaOff
+                    ? __('jalen-filament-theme::foundation.security.state_off')
+                    : __('jalen-filament-theme::foundation.security.state_on'),
+                'note' => $captchaOff
                     ? __('jalen-filament-theme::foundation.security.captcha_off')
                     : __('jalen-filament-theme::foundation.security.captcha_on'),
+                'tone' => $captchaOff ? 'warn' : 'ok',
                 'lines' => [],
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_force'),
-                'value' => (bool) config('security.force_initial_password_change', false)
+                'value' => $force
+                    ? __('jalen-filament-theme::foundation.security.state_on')
+                    : __('jalen-filament-theme::foundation.security.state_off'),
+                'note' => $force
                     ? __('jalen-filament-theme::foundation.security.force_on')
                     : __('jalen-filament-theme::foundation.security.force_off'),
+                'tone' => $force ? 'ok' : 'muted',
                 'lines' => [],
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_headers'),
-                'value' => config('security.headers.enabled')
-                    ? __('jalen-filament-theme::foundation.security.headers_on')
-                    : __('jalen-filament-theme::foundation.security.headers_off'),
+                'value' => $headers
+                    ? __('jalen-filament-theme::foundation.security.state_on')
+                    : __('jalen-filament-theme::foundation.security.state_off'),
+                'note' => '',
+                'tone' => $headers ? 'ok' : 'warn',
                 'lines' => [],
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_hsts'),
-                'value' => config('security.headers.hsts')
-                    ? __('jalen-filament-theme::foundation.security.hsts_on')
-                    : __('jalen-filament-theme::foundation.security.hsts_off'),
+                'value' => $hsts
+                    ? __('jalen-filament-theme::foundation.security.state_on')
+                    : __('jalen-filament-theme::foundation.security.state_off'),
+                'note' => $hsts ? '' : __('jalen-filament-theme::foundation.security.hsts_off'),
+                'tone' => $hsts ? 'ok' : 'muted',
                 'lines' => [],
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_proxies'),
-                'value' => $proxyText,
+                'value' => $this->proxyLabel($proxies),
+                'note' => '',
+                'tone' => is_string($proxies) && trim($proxies) === '*' ? 'warn' : 'muted',
                 'lines' => [],
             ],
         ];
     }
 
     /**
-     * @return list<string>
+     * @return list<array{time: string, event: string, detail: string}>
      */
-    public function auditLines(): array
+    public function auditEntries(): array
     {
-        return SecurityAuditTail::lines();
+        $entries = [];
+
+        foreach (SecurityAuditTail::lines() as $line) {
+            $entries[] = $this->parseAuditLine($line);
+        }
+
+        return $entries;
+    }
+
+    /**
+     * @return array{time: string, event: string, detail: string}
+     */
+    private function parseAuditLine(string $line): array
+    {
+        if (! preg_match('/^\[(.*?)\]\s+\S+\.(\w+):\s+(\S+)\s*(.*)$/', $line, $match)) {
+            return [
+                'time' => '—',
+                'event' => __('jalen-filament-theme::foundation.security.audit_raw'),
+                'detail' => $line,
+            ];
+        }
+
+        $detail = trim($match[4]);
+        $decoded = $detail !== '' ? json_decode($detail, true) : null;
+
+        if (is_array($decoded)) {
+            $parts = [];
+
+            foreach ($decoded as $key => $value) {
+                if (is_array($value)) {
+                    $value = implode(', ', array_map(static fn (mixed $item): string => (string) $item, $value));
+                } elseif (is_bool($value)) {
+                    $value = $value ? 'true' : 'false';
+                } elseif ($value === null) {
+                    $value = 'null';
+                }
+
+                $parts[] = $key.' '.$value;
+            }
+
+            $detail = implode(' · ', $parts);
+        }
+
+        return [
+            'time' => $match[1],
+            'event' => $match[3],
+            'detail' => $detail !== '' ? $detail : strtoupper($match[2]),
+        ];
     }
 
     private function proxyLabel(mixed $proxies): string
