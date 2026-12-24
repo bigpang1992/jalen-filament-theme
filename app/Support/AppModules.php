@@ -171,5 +171,10 @@ final class AppModules
             fn (mixed $key): bool => is_string($key) && $key !== '',
         )));
         Config::set('jalen-site.kind', SiteKind::current());
+        $kind = SiteKind::current();
+        Config::set('jalen-foundation.site_settings.show_contact', true);
+        Config::set('jalen-foundation.site_settings.show_notify', self::enabled('cms') || self::enabled('landing'));
+        Config::set('jalen-foundation.site_settings.show_commerce', self::enabled('shop'));
+        Config::set('jalen-foundation.site_settings.show_visual_edit', in_array($kind, [SiteKind::OFFICIAL, SiteKind::LANDING], true));
     }
 }

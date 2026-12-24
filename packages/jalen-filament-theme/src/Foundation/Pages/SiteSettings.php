@@ -118,37 +118,52 @@ class SiteSettings extends Page
         Section::make(__('jalen-filament-theme::foundation.site.section_contact'))
           ->compact()
           ->columns(['md' => 2])
+          ->visible(fn (): bool => self::showContact() || self::showNotify() || self::showCommerce())
           ->schema([
-            TextInput::make('phone')->label(__('jalen-filament-theme::foundation.site.phone'))->maxLength(50),
-            TextInput::make('email')->label(__('jalen-filament-theme::foundation.site.email'))->email()->maxLength(255),
+            TextInput::make('phone')->label(__('jalen-filament-theme::foundation.site.phone'))->maxLength(50)
+              ->visible(fn (): bool => self::showContact())
+              ->dehydrated(fn (): bool => self::showContact()),
+            TextInput::make('email')->label(__('jalen-filament-theme::foundation.site.email'))->email()->maxLength(255)
+              ->visible(fn (): bool => self::showContact())
+              ->dehydrated(fn (): bool => self::showContact()),
             Toggle::make('notify_enabled')
               ->label(__('jalen-filament-theme::foundation.site.notify_enabled'))
               ->helperText(__('jalen-filament-theme::foundation.site.notify_enabled_help'))
               ->default(true)
-              ->inline(false),
+              ->inline(false)
+              ->visible(fn (): bool => self::showNotify())
+              ->dehydrated(fn (): bool => self::showNotify()),
             TextInput::make('notify_email')
               ->label(__('jalen-filament-theme::foundation.site.notify_email'))
               ->helperText(__('jalen-filament-theme::foundation.site.notify_email_help'))
               ->email()
-              ->maxLength(255),
+              ->maxLength(255)
+              ->visible(fn (): bool => self::showNotify())
+              ->dehydrated(fn (): bool => self::showNotify()),
             TextInput::make('currency_code')
               ->label(__('jalen-filament-theme::foundation.site.currency_code'))
               ->helperText(__('jalen-filament-theme::foundation.site.currency_code_help'))
               ->maxLength(8)
               ->rule('regex:/^[A-Za-z]{3}$/')
-              ->dehydrateStateUsing(fn (?string $state): string => strtoupper(trim((string) $state))),
+              ->dehydrateStateUsing(fn (?string $state): string => strtoupper(trim((string) $state)))
+              ->visible(fn (): bool => self::showCommerce())
+              ->dehydrated(fn (): bool => self::showCommerce()),
             TextInput::make('tax_rate')
               ->label(__('jalen-filament-theme::foundation.site.tax_rate'))
               ->helperText(__('jalen-filament-theme::foundation.site.tax_rate_help'))
               ->numeric()
               ->minValue(0)
               ->maxValue(100)
-              ->step(0.01),
+              ->step(0.01)
+              ->visible(fn (): bool => self::showCommerce())
+              ->dehydrated(fn (): bool => self::showCommerce()),
             AiTextActions::attach(
               Textarea::make('contact_note')
                 ->label(__('jalen-filament-theme::foundation.site.contact_note'))
                 ->rows(3)
-                ->columnSpanFull(),
+                ->columnSpanFull()
+                ->visible(fn (): bool => self::showContact())
+                ->dehydrated(fn (): bool => self::showContact()),
               ['generate', 'rewrite', 'translate'],
               ['fieldKind' => 'note'],
             ),
@@ -174,10 +189,32 @@ class SiteSettings extends Page
               ->label(__('jalen-filament-theme::foundation.site.visual_edit'))
               ->helperText(__('jalen-filament-theme::foundation.site.visual_edit_help'))
               ->default(false)
-              ->inline(false),
+              ->inline(false)
+              ->visible(fn (): bool => self::showVisualEdit())
+              ->dehydrated(fn (): bool => self::showVisualEdit()),
           ]),
       ])
       ->statePath('data');
+  }
+
+  private static function showContact(): bool
+  {
+    return (bool) config('jalen-foundation.site_settings.show_contact', true);
+  }
+
+  private static function showNotify(): bool
+  {
+    return (bool) config('jalen-foundation.site_settings.show_notify', true);
+  }
+
+  private static function showCommerce(): bool
+  {
+    return (bool) config('jalen-foundation.site_settings.show_commerce', true);
+  }
+
+  private static function showVisualEdit(): bool
+  {
+    return (bool) config('jalen-foundation.site_settings.show_visual_edit', true);
   }
 
   public function save(): void

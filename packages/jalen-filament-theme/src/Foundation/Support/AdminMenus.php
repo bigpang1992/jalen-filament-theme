@@ -2,7 +2,9 @@
 
 namespace Jalen\FilamentTheme\Foundation\Support;
 
+use Illuminate\Contracts\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
@@ -132,10 +134,14 @@ final class AdminMenus
   }
 
   /**
-   * @param  Builder<AdminMenu>  $query
-   * @return Builder<AdminMenu>
+   * 角色表单 with(['children' => fn]) 会传入 HasMany，不能把参数收成 Eloquent Builder。
+   *
+   * @template TQuery of Builder<AdminMenu>|Relation<AdminMenu, \Illuminate\Database\Eloquent\Model, *>
+   *
+   * @param  TQuery  $query
+   * @return TQuery
    */
-  public static function constrainActiveModules(Builder $query): Builder
+  public static function constrainActiveModules(Builder|Relation $query): Builder|Relation
   {
     $inactive = AdminPermissions::inactiveModuleKeys();
 
@@ -145,7 +151,7 @@ final class AdminMenus
 
     $tags = array_map(fn (string $key): string => self::moduleExtension($key), $inactive);
 
-    return $query->where(function (Builder $inner) use ($tags): void {
+    return $query->where(function (QueryBuilder $inner) use ($tags): void {
       $inner->whereNull('extension')
         ->orWhere('extension', '')
         ->orWhereNotIn('extension', $tags);

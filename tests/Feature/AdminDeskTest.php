@@ -4,7 +4,10 @@ namespace Tests\Feature;
 
 use App\Filament\Pages\SiteKindSettings;
 use App\Filament\Support\FrontI18nForm;
+use App\Models\Shop\Customer;
+use App\Support\AppModules;
 use App\Support\FrontNotify;
+use App\Support\ShopDemoAccount;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Filament\Facades\Filament;
@@ -17,7 +20,10 @@ use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
+use Jalen\FilamentTheme\Foundation\Pages\SiteSettings;
 use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
+use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
+use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages\EditAdminRole;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 use Jalen\FilamentTheme\VisualEdit\VisualEdit;
 use Livewire\Livewire;
@@ -192,6 +198,100 @@ class AdminDeskTest extends TestCase
         $this->assertContains('APP_ENV', $labels);
         $this->assertContains('MAIL_FROM_ADDRESS', $labels);
         $this->assertNotEmpty($rows[0]['status'] ?? null);
+    }
+
+    public function test_role_menu_options_accept_children_relation(): void
+    {
+        AdminPermissions::sync();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        AppModules::applyRuntimeConfig();
+
+        $this->assertNotSame([], AdminPermissions::inactiveModuleKeys());
+        $this->assertNotEmpty(AdminRoleResource::menuOptions());
+
+        $admin = AdminUser::query()->create([
+            'username' => 'role_editor',
+            'password' => 'Tester#Pass2026',
+            'name' => 'Role Editor',
+        ]);
+        $super = AdminRole::query()->firstOrCreate(['slug' => 'administrator'], ['name' => 'Administrator']);
+        $admin->roles()->attach($super);
+        $this->actingAs($admin, 'admin');
+
+        Livewire::test(EditAdminRole::class, ['record' => $super->getKey()])
+            ->assertOk();
+    }
+
+    public function test_site_settings_fields_follow_kind(): void
+    {
+        AdminPermissions::sync();
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $this->actingAs($this->adminWith(['settings.manage']), 'admin');
+        SiteSetting::query()->first() ?? SiteSetting::query()->create(['site_name' => 'Desk']);
+
+        AppModules::applyRuntimeConfig();
+        $this->assertTrue((bool) config('jalen-foundation.site_settings.show_commerce'));
+        $this->assertFalse((bool) config('jalen-foundation.site_settings.show_notify'));
+        $this->assertFalse((bool) config('jalen-foundation.site_settings.show_visual_edit'));
+
+        Livewire::test(SiteSettings::class)
+            ->assertOk()
+            ->assertFormFieldVisible('currency_code')
+            ->assertFormFieldHidden('notify_email')
+            ->assertFormFieldHidden('visual_edit_enabled');
+
+        SiteRuntime::setKind(SiteKind::OFFICIAL, false);
+        Once::flush();
+        AppModules::applyRuntimeConfig();
+
+        $this->assertFalse((bool) config('jalen-foundation.site_settings.show_commerce'));
+        $this->assertTrue((bool) config('jalen-foundation.site_settings.show_notify'));
+        $this->assertTrue((bool) config('jalen-foundation.site_settings.show_visual_edit'));
+
+        $site = SiteSetting::query()->first() ?? SiteSetting::query()->create(['site_name' => 'Desk']);
+        $site->forceFill(['currency_code' => 'USD', 'tax_rate' => 8])->save();
+        Once::flush();
+
+        Livewire::test(SiteSettings::class)
+            ->assertOk()
+            ->assertFormFieldHidden('currency_code')
+            ->assertFormFieldVisible('notify_email')
+            ->assertFormFieldVisible('visual_edit_enabled')
+            ->fillForm(['site_name' => 'Official Desk'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $site->refresh();
+        $this->assertSame('Official Desk', $site->site_name);
+        $this->assertSame('USD', $site->currency_code);
+        $this->assertEquals(8, $site->tax_rate);
+
+        SiteRuntime::setKind(SiteKind::SHOP, false);
+        Once::flush();
+        AppModules::applyRuntimeConfig();
+
+        Livewire::test(SiteSettings::class)
+            ->assertOk()
+            ->assertFormFieldVisible('currency_code')
+            ->assertFormFieldHidden('notify_email')
+            ->assertFormFieldHidden('visual_edit_enabled');
+    }
+
+    public function test_doctor_skips_shop_demo_password_when_shop_module_is_off(): void
+    {
+        SiteRuntime::setKind(SiteKind::OFFICIAL, false);
+        Once::flush();
+        AppModules::applyRuntimeConfig();
+
+        Customer::query()->create([
+            'name' => '演示会员',
+            'email' => ShopDemoAccount::EMAIL,
+            'phone' => '13800002608',
+            'password' => ShopDemoAccount::PASSWORD,
+        ]);
+
+        $this->artisan('jalen:doctor')
+            ->doesntExpectOutputToContain('演示会员口令');
     }
 
     /**

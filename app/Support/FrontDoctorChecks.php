@@ -12,7 +12,7 @@ final class FrontDoctorChecks
 {
     public static function append(DoctorCommand $doctor, string $level): void
     {
-        if (! Schema::hasTable('customers') || ! Schema::hasColumn('customers', 'password')) {
+        if (! AppModules::enabled('shop') || ! Schema::hasTable('customers') || ! Schema::hasColumn('customers', 'password')) {
             return;
         }
 

@@ -164,6 +164,7 @@ final class FrontI18nForm
         return Section::make(__('admin.sections.i18n'))
             ->description($tabs === [] ? __('admin.fields.i18n_kept') : __('admin.fields.i18n_help'))
             ->schema($schema)
+            ->collapsed($tabs === [])
             ->columnSpanFull();
     }
 
