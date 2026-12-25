@@ -6,7 +6,7 @@ use Composer\InstalledVersions;
 use Throwable;
 
 /**
- * 仪表盘用的只读服务器快照（无密钥、无完整敏感路径）。
+ * 系统概览用的只读服务器快照（无密钥、无完整敏感路径）。
  */
 final class ServerSnapshot
 {

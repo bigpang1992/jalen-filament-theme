@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\ImageUpload;
 
 class ProductForm
 {
@@ -56,14 +57,17 @@ class ProductForm
 
                         Section::make(__('admin.sections.images'))
                             ->schema([
-                                SpatieMediaLibraryFileUpload::make('media')
-                                    ->collection('product-images')
-                                    ->multiple()
-                                    ->maxFiles(5)
-                                    ->reorderable()
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                                    ->maxSize(2048)
-                                    ->hiddenLabel(),
+                                ImageUpload::gallery(
+                                    SpatieMediaLibraryFileUpload::make('media')
+                                        ->collection('product-images')
+                                        ->multiple()
+                                        ->maxFiles(5)
+                                        ->reorderable()
+                                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                        ->maxSize(2048)
+                                        ->hiddenLabel(),
+                                    5,
+                                ),
                             ])
                             ->collapsible(),
 

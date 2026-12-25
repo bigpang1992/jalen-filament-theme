@@ -75,6 +75,7 @@ return [
         'password' => 'Password',
         'phone' => 'Phone',
         'description' => 'Description',
+        'address' => 'Address',
         'content' => 'Content',
         'notes' => 'Notes',
         'status' => 'Status',

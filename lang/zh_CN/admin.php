@@ -75,6 +75,7 @@ return [
         'password' => '登录密码',
         'phone' => '电话',
         'description' => '描述',
+        'address' => '地址',
         'content' => '正文',
         'notes' => '备注',
         'status' => '状态',

@@ -3,17 +3,18 @@
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages;
 
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
+use Jalen\FilamentTheme\Foundation\Concerns\HasJalenEditFormActions;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
 use Jalen\FilamentTheme\Foundation\Support\AdminMenus;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
-use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
 class EditAdminRole extends EditRecord
 {
     use HasFullWidthForm;
+    use HasJalenEditFormActions;
 
     protected static string $resource = AdminRoleResource::class;
 
@@ -36,14 +37,6 @@ class EditAdminRole extends EditRecord
      * @var array<int, int>
      */
     protected array $preservedMenuIds = [];
-
-    protected function getHeaderActions(): array
-    {
-        return [
-            DeleteAction::make()
-                ->authorize(fn ($record): bool => static::getResource()::canDelete($record)),
-        ];
-    }
 
     /**
      * @param  array<string, mixed>  $data

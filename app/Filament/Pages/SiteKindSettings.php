@@ -12,9 +12,9 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
@@ -76,14 +76,11 @@ class SiteKindSettings extends Page
             $kinds[$kind] = SiteKind::label($kind);
         }
 
-        return $schema
-            ->columns(1)
-            ->components([
-                Section::make(__('admin.site.section_kind'))
-                    ->description(__('admin.site.section_kind_help'))
-                    ->schema([
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset((string) __('admin.site.section_kind'), [
                         Select::make('site_kind')
                             ->label(__('admin.site.kind'))
+                            ->helperText(__('admin.site.section_kind_help'))
                             ->options($kinds)
                             ->live()
                             ->required(),
@@ -99,9 +96,8 @@ class SiteKindSettings extends Page
                                 return $skins;
                             })
                             ->searchable(),
-                    ]),
-            ])
-            ->statePath('data');
+            ]),
+        ])->statePath('data');
     }
 
     public function save(): void

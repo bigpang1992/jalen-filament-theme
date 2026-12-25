@@ -9,15 +9,15 @@ use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
-use Jalen\FilamentTheme\Foundation\Pages\ComponentLibrary;
+use Jalen\FilamentTheme\Foundation\Pages\AiSettings;
+use Jalen\FilamentTheme\Foundation\Pages\OpsStatus;
+use Jalen\FilamentTheme\Foundation\Pages\SecurityOverview;
 use Jalen\FilamentTheme\Foundation\Pages\SiteSettings;
-use Jalen\FilamentTheme\Foundation\Resources\AdminMenus\AdminMenuResource;
-use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\AdminUserResource;
-use Jalen\FilamentTheme\Foundation\Resources\Users\UserResource;
 use Jalen\FilamentTheme\Foundation\Support\ServerSnapshot;
+use Jalen\FilamentTheme\Foundation\Support\SystemHealth;
 
 /**
- * Foundation 系统概览（KPI）。首页「仪表盘」由 App\Filament\Pages\Dashboard 接管。
+ * Foundation 系统概览：环境、存储、队列与健康检查。首页「仪表盘」由 App\Filament\Pages\Dashboard 接管。
  */
 class Dashboard extends BaseDashboard
 {
@@ -51,11 +51,18 @@ class Dashboard extends BaseDashboard
         $user = FoundationConfig::authUser();
         $name = $user instanceof AdminUser ? $user->getFilamentName() : __('jalen-filament-theme::foundation.dash.admin_fallback');
         $server = ServerSnapshot::collect();
+        $health = SystemHealth::collect($server);
+        $opsHref = OpsStatus::canAccess() ? OpsStatus::getUrl() : '';
+        $securityHref = SecurityOverview::canAccess() ? SecurityOverview::getUrl() : '';
 
         $this->stats = [
             'admin_name' => $name,
-            'pending_hint' => __('jalen-filament-theme::foundation.dash.pending_hint'),
-            'kpis' => $this->kpiCards(),
+            'pending_hint' => __('jalen-filament-theme::foundation.dash.system_hint'),
+            'kpis' => $this->withKpiLinks($this->kpiCards($health), $opsHref, $securityHref),
+            'checks' => $health['checks'],
+            'ops_href' => $opsHref,
+            'security_href' => $securityHref,
+            'desk_href' => url('/'.FoundationConfig::panelPath()),
             'server' => $server['items'],
             'meters' => $server['meters'] !== []
                 ? $server['meters']
@@ -66,67 +73,24 @@ class Dashboard extends BaseDashboard
                         'foot' => __('jalen-filament-theme::foundation.dash.meter_ready_foot'),
                     ],
                 ],
-            'quick_links' => array_values(array_filter([
-                [
-                    'label' => __('jalen-filament-theme::foundation.nav.admins'),
-                    'href' => AdminUserResource::getUrl('index'),
-                ],
-                [
-                    'label' => __('jalen-filament-theme::foundation.nav.menus'),
-                    'href' => AdminMenuResource::getUrl('index'),
-                ],
-                FoundationConfig::hasFrontUserModel() ? [
-                    'label' => __('jalen-filament-theme::foundation.nav.users'),
-                    'href' => UserResource::getUrl('index'),
-                ] : null,
-                [
-                    'label' => __('jalen-filament-theme::foundation.nav.settings'),
-                    'href' => SiteSettings::getUrl(),
-                ],
-                [
-                    'label' => __('jalen-filament-theme::foundation.nav.components'),
-                    'href' => ComponentLibrary::getUrl(),
-                ],
-            ])),
+            'quick_links' => $this->systemLinks(),
         ];
     }
 
     /**
-     * 三张 KPI。子类覆盖本方法可整组替换；只改统计口径时覆盖对应 count*（经 static:: 晚绑定）。
+     * 系统 KPI。子类覆盖本方法可整组替换；默认走 SystemHealth。
      *
-     * @return list<array{tone: string, label: string, value: string, meta: string, href: string, icon: string}>
+     * @param  array{kpis: list<array<string, mixed>>, checks?: list<array<string, mixed>>}|null  $health
+     * @return list<array{tone: string, label: string, value: string, meta: string, href: string, icon: string, alert?: bool}>
      */
-    protected function kpiCards(): array
+    protected function kpiCards(?array $health = null): array
     {
-        return [
-            [
-                'tone' => 'users',
-                'label' => __('jalen-filament-theme::foundation.dash.kpi_users'),
-                'value' => static::formatKpiCount(static::countFrontUsers()),
-                'meta' => __('jalen-filament-theme::foundation.dash.kpi_users_meta'),
-                'href' => FoundationConfig::hasFrontUserModel() ? UserResource::getUrl('index') : '#',
-                'icon' => 'M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z',
-            ],
-            [
-                'tone' => 'brand',
-                'label' => __('jalen-filament-theme::foundation.dash.kpi_admins'),
-                'value' => static::formatKpiCount(static::countAdminUsers()),
-                'meta' => __('jalen-filament-theme::foundation.dash.kpi_admins_meta'),
-                'href' => AdminUserResource::getUrl('index'),
-                'icon' => 'M9 12.75 11.25 15 15 9.75m-3-7.036A11.959 11.959 0 0 1 3.598 6 11.99 11.99 0 0 0 3 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285Z',
-            ],
-            [
-                'tone' => 'pending',
-                'label' => __('jalen-filament-theme::foundation.dash.kpi_menus'),
-                'value' => static::formatKpiCount(static::countAdminMenus()),
-                'meta' => __('jalen-filament-theme::foundation.dash.kpi_menus_meta'),
-                'href' => AdminMenuResource::getUrl('index'),
-                'icon' => 'M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5',
-            ],
-        ];
+        $health ??= SystemHealth::collect(ServerSnapshot::collect());
+
+        return $health['kpis'];
     }
 
-    /** 前台会员总数。模型类走 FoundationConfig::frontUserModel()。 */
+    /** 前台会员总数。模型类走 FoundationConfig::frontUserModel()。保留给子类统计口径。 */
     protected static function countFrontUsers(): int
     {
         if (! FoundationConfig::hasFrontUserModel()) {
@@ -153,5 +117,68 @@ class Dashboard extends BaseDashboard
     protected static function formatKpiCount(int $count): string
     {
         return number_format($count);
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $kpis
+     * @return list<array<string, mixed>>
+     */
+    private function withKpiLinks(array $kpis, string $opsHref, string $securityHref): array
+    {
+        $opsLabels = [
+            (string) __('jalen-filament-theme::foundation.dash.kpi_queue'),
+            (string) __('jalen-filament-theme::foundation.dash.kpi_health'),
+            (string) __('jalen-filament-theme::foundation.dash.kpi_disk'),
+        ];
+        $securityLabel = (string) __('jalen-filament-theme::foundation.dash.kpi_env');
+
+        foreach ($kpis as $i => $kpi) {
+            if (filled($kpi['href'] ?? null)) {
+                continue;
+            }
+            $label = (string) ($kpi['label'] ?? '');
+            if ($opsHref !== '' && in_array($label, $opsLabels, true)) {
+                $kpis[$i]['href'] = $opsHref;
+            } elseif ($securityHref !== '' && $label === $securityLabel) {
+                $kpis[$i]['href'] = $securityHref;
+            }
+        }
+
+        return $kpis;
+    }
+
+    /**
+     * @return list<array{label: string, href: string}>
+     */
+    private function systemLinks(): array
+    {
+        $links = [];
+
+        if (OpsStatus::canAccess()) {
+            $links[] = [
+                'label' => __('jalen-filament-theme::foundation.nav.ops_status'),
+                'href' => OpsStatus::getUrl(),
+            ];
+        }
+        if (SecurityOverview::canAccess()) {
+            $links[] = [
+                'label' => __('jalen-filament-theme::foundation.nav.security_overview'),
+                'href' => SecurityOverview::getUrl(),
+            ];
+        }
+        if (SiteSettings::canAccess()) {
+            $links[] = [
+                'label' => __('jalen-filament-theme::foundation.nav.settings'),
+                'href' => SiteSettings::getUrl(),
+            ];
+        }
+        if (AiSettings::canAccess()) {
+            $links[] = [
+                'label' => __('jalen-filament-theme::foundation.nav.ai_settings'),
+                'href' => AiSettings::getUrl(),
+            ];
+        }
+
+        return $links;
     }
 }

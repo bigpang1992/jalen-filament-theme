@@ -19,8 +19,8 @@ use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -55,14 +55,8 @@ class AdminPermissionResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return self::adminForm($schema, [
-            Section::make('权限点')
-                ->compact()
-                ->columns([
-                    'default' => 1,
-                    'md' => 2,
-                ])
-                ->schema([
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset('权限点', [
                     TextInput::make('name')
                         ->label('权限名称')
                         ->required()
@@ -112,8 +106,8 @@ class AdminPermissionResource extends Resource
                     TextInput::make('http_path')
                         ->label('HTTP Path')
                         ->maxLength(255)
-                        ->helperText('遗留字段，本仓不按此做路由 ACL'),
-                ]),
+                    ->helperText('遗留字段，本仓不按此做路由 ACL'),
+            ]),
         ]);
     }
 

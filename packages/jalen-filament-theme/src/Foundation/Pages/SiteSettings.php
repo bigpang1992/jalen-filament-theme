@@ -9,8 +9,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\Ai\Support\AiTextActions;
@@ -76,13 +76,8 @@ class SiteSettings extends Page
 
   public function form(Schema $schema): Schema
   {
-    return $schema
-      ->columns(1)
-      ->components([
-        Section::make(__('jalen-filament-theme::foundation.site.section_brand'))
-          ->compact()
-          ->columns(['md' => 2])
-          ->schema([
+    return JalenForm::schema($schema, [
+        JalenForm::fieldset((string) __('jalen-filament-theme::foundation.site.section_brand'), [
             TextInput::make('site_name')
               ->label(__('jalen-filament-theme::foundation.site.site_name'))
               ->required()
@@ -99,27 +94,26 @@ class SiteSettings extends Page
               ),
               2048
             ),
-            FileUpload::make('favicon')
-              ->label(__('jalen-filament-theme::foundation.site.favicon'))
-              ->helperText(__('jalen-filament-theme::foundation.site.favicon_help'))
-              ->disk('public')
-              ->directory('foundation/favicon')
-              ->visibility('public')
-              ->acceptedFileTypes([
-                'image/png',
-                'image/svg+xml',
-                'image/webp',
-                'image/x-icon',
-                'image/vnd.microsoft.icon',
-              ])
-              ->maxSize(512)
-              ->nullable(),
-          ]),
-        Section::make(__('jalen-filament-theme::foundation.site.section_contact'))
-          ->compact()
-          ->columns(['md' => 2])
-          ->visible(fn (): bool => self::showContact() || self::showNotify() || self::showCommerce())
-          ->schema([
+            ImageUpload::style(
+              FileUpload::make('favicon')
+                ->label(__('jalen-filament-theme::foundation.site.favicon'))
+                ->helperText(__('jalen-filament-theme::foundation.site.favicon_help'))
+                ->disk('public')
+                ->directory('foundation/favicon')
+                ->visibility('public')
+                ->acceptedFileTypes([
+                  'image/png',
+                  'image/svg+xml',
+                  'image/webp',
+                  'image/x-icon',
+                  'image/vnd.microsoft.icon',
+                ])
+                ->maxSize(512)
+                ->nullable(),
+              ImageUpload::VARIANT_SQUARE
+            ),
+        ]),
+        JalenForm::fieldset((string) __('jalen-filament-theme::foundation.site.section_contact'), [
             TextInput::make('phone')->label(__('jalen-filament-theme::foundation.site.phone'))->maxLength(50)
               ->visible(fn (): bool => self::showContact())
               ->dehydrated(fn (): bool => self::showContact()),
@@ -167,15 +161,11 @@ class SiteSettings extends Page
               ['generate', 'rewrite', 'translate'],
               ['fieldKind' => 'note'],
             ),
-          ]),
-        Section::make(__('jalen-filament-theme::foundation.site.section_front'))
-          ->description(__('jalen-filament-theme::foundation.site.section_front_help'))
-          ->compact()
-          ->columns(['md' => 2])
-          ->schema([
+        ])->visible(fn (): bool => self::showContact() || self::showNotify() || self::showCommerce()),
+        JalenForm::fieldset((string) __('jalen-filament-theme::foundation.site.section_front'), [
             TextInput::make('announcement')
               ->label(__('jalen-filament-theme::foundation.site.announcement'))
-              ->helperText(__('jalen-filament-theme::foundation.site.announcement_help'))
+              ->helperText(__('jalen-filament-theme::foundation.site.section_front_help').' '.__('jalen-filament-theme::foundation.site.announcement_help'))
               ->maxLength(500)
               ->columnSpanFull(),
             Toggle::make('front_maintenance')
@@ -192,9 +182,8 @@ class SiteSettings extends Page
               ->inline(false)
               ->visible(fn (): bool => self::showVisualEdit())
               ->dehydrated(fn (): bool => self::showVisualEdit()),
-          ]),
-      ])
-      ->statePath('data');
+        ]),
+    ])->statePath('data');
   }
 
   private static function showContact(): bool

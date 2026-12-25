@@ -6,8 +6,8 @@ use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -62,20 +62,14 @@ class UserResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return self::adminForm($schema, [
-            Section::make('会员信息')
-                ->description('只维护 users 表已有字段：昵称、邮箱、密码。邮箱验证与记住登录由认证流程写入。')
-                ->compact()
-                ->columns([
-                    'default' => 1,
-                    'md' => 2,
-                ])
-                ->schema([
-                    TextInput::make('name')
-                        ->label('昵称')
-                        ->placeholder('例如：林晓')
-                        ->required()
-                        ->maxLength(100),
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset('会员信息', [
+                TextInput::make('name')
+                    ->label('昵称')
+                    ->placeholder('例如：林晓')
+                    ->required()
+                    ->maxLength(100)
+                    ->helperText('只维护 users 表已有字段：昵称、邮箱、密码。邮箱验证与记住登录由认证流程写入。'),
                     TextInput::make('email')
                         ->label('邮箱')
                         ->placeholder('name@example.com')
@@ -91,8 +85,8 @@ class UserResource extends Resource
                         ->required(fn (string $operation): bool => $operation === 'create')
                         ->dehydrated(fn (?string $state): bool => filled($state))
                         ->rule(new StrongPassword())
-                        ->helperText('编辑时留空不改密码'),
-                ]),
+                    ->helperText('编辑时留空不改密码'),
+            ]),
         ]);
     }
 

@@ -15,6 +15,7 @@ use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Str;
 use Jalen\FilamentTheme\Ai\Support\AiTextActions;
+use Jalen\FilamentTheme\ImageUpload;
 
 class PostForm
 {
@@ -97,10 +98,13 @@ class PostForm
 
                 Section::make(__('admin.sections.image'))
                     ->schema([
-                        SpatieMediaLibraryFileUpload::make('image')
-                            ->collection('post-images')
-                            ->hiddenLabel()
-                            ->acceptedFileTypes(['image/jpeg']),
+                        ImageUpload::style(
+                            SpatieMediaLibraryFileUpload::make('image')
+                                ->collection('post-images')
+                                ->hiddenLabel()
+                                ->acceptedFileTypes(['image/jpeg']),
+                            ImageUpload::VARIANT_COVER,
+                        ),
                     ])
                     ->collapsible(),
             ]);

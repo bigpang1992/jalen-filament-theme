@@ -10,9 +10,9 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
@@ -66,15 +66,11 @@ class FrontLocaleSettings extends Page
 
     public function form(Schema $schema): Schema
     {
-        return $schema
-            ->columns(1)
-            ->components([
-                Section::make(__('admin.site.section_locale'))
-                    ->description(__('admin.site.section_locale_help'))
-                    ->schema([
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset((string) __('admin.site.section_locale'), [
                         Toggle::make('front_i18n_enabled')
                             ->label(__('admin.site.i18n_enabled'))
-                            ->helperText(__('admin.site.i18n_enabled_help'))
+                            ->helperText(__('admin.site.section_locale_help').' '.__('admin.site.i18n_enabled_help'))
                             ->live()
                             ->inline(false),
                         Select::make('front_default_locale')
@@ -116,10 +112,10 @@ class FrontLocaleSettings extends Page
                             ])
                             ->bulkToggleable()
                             ->live()
+                            ->columnSpanFull()
                             ->visible(fn (Get $get): bool => (bool) $get('front_i18n_enabled')),
-                    ]),
-            ])
-            ->statePath('data');
+            ]),
+        ])->statePath('data');
     }
 
     public function save(): void

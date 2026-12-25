@@ -10,10 +10,10 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
@@ -79,16 +79,11 @@ class AiSettings extends Page
 
     public function form(Schema $schema): Schema
     {
-        return $schema
-            ->columns(1)
-            ->components([
-                Section::make(__('jalen-filament-theme::foundation.ai.section_provider'))
-                    ->description(__('jalen-filament-theme::foundation.ai.section_provider_help'))
-                    ->compact()
-                    ->columns(['md' => 2])
-                    ->schema([
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset((string) __('jalen-filament-theme::foundation.ai.section_provider'), [
                         Toggle::make('enabled')
                             ->label(__('jalen-filament-theme::foundation.ai.fields.enabled'))
+                            ->helperText(__('jalen-filament-theme::foundation.ai.section_provider_help'))
                             ->inline(false)
                             ->columnSpanFull(),
                         Select::make('provider')
@@ -185,9 +180,8 @@ class AiSettings extends Page
                                 return $options;
                             })
                             ->required(),
-                    ]),
-            ])
-            ->statePath('data');
+            ]),
+        ])->statePath('data');
     }
 
     public function save(): void

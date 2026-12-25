@@ -22,7 +22,7 @@ trait HasFrontI18n
             if ($value === null || $value === '' || $value === []) {
                 continue;
             }
-            if (! $this->codeAllowsHan($code) && $this->containsHan($value)) {
+            if (! $this->codeAllowsHan($code) && $this->hidesUntranslatedHan($value)) {
                 continue;
             }
             if ($code === 'ja' && is_string($value) && $value === (string) ($this->{$field} ?? '') && $this->containsHan($value)) {
@@ -33,7 +33,7 @@ trait HasFrontI18n
         }
 
         $fallback = $this->{$field} ?? $default;
-        if (! in_array($locale, ['zh_CN', 'zh_TW'], true) && $this->containsHan($fallback)) {
+        if (! in_array($locale, ['zh_CN', 'zh_TW'], true) && $this->hidesUntranslatedHan($fallback)) {
             return $default;
         }
 
@@ -60,7 +60,7 @@ trait HasFrontI18n
             foreach (['title', 'headline', 'name'] as $field) {
                 $value = $i18n[$code][$field] ?? null;
                 if (is_string($value) && trim($value) !== '') {
-                    if (! $this->codeAllowsHan($code) && $this->containsHan($value)) {
+                    if (! $this->codeAllowsHan($code) && $this->hidesUntranslatedHan($value)) {
                         continue;
                     }
 
@@ -115,5 +115,42 @@ trait HasFrontI18n
         }
 
         return false;
+    }
+
+    /**
+     * Hide leftover Chinese-only copy on non-Chinese locales.
+     * Mixed English pages may keep glossary terms, size labels, or names in Han.
+     */
+    private function hidesUntranslatedHan(mixed $value): bool
+    {
+        $text = $this->plainI18nText($value);
+        if ($text === '' || ! preg_match('/\p{Han}/u', $text)) {
+            return false;
+        }
+
+        $han = preg_match_all('/\p{Han}/u', $text) ?: 0;
+        $latin = preg_match_all('/[A-Za-z]/', $text) ?: 0;
+
+        return $latin === 0 || $han > $latin;
+    }
+
+    private function plainI18nText(mixed $value): string
+    {
+        if (is_string($value)) {
+            return trim(html_entity_decode(strip_tags($value), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        }
+        if (! is_array($value)) {
+            return '';
+        }
+
+        $parts = [];
+        foreach ($value as $item) {
+            $part = $this->plainI18nText($item);
+            if ($part !== '') {
+                $parts[] = $part;
+            }
+        }
+
+        return trim(implode(' ', $parts));
     }
 }

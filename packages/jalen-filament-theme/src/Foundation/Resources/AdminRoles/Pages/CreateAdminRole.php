@@ -3,12 +3,14 @@
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages;
 
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
+use Jalen\FilamentTheme\Foundation\Concerns\HasJalenCreateFormActions;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateAdminRole extends CreateRecord
 {
     use HasFullWidthForm;
+    use HasJalenCreateFormActions;
 
     protected static string $resource = AdminRoleResource::class;
 

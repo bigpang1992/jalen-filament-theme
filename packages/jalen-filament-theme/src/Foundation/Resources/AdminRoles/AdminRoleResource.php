@@ -17,8 +17,8 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -60,60 +60,47 @@ class AdminRoleResource extends Resource
                 continue;
             }
 
-            $permissionSections[] = Section::make($group['label'])
-                ->compact()
-                ->collapsed()
-                ->schema([
-                    CheckboxList::make('permission_groups.'.$groupKey)
-                        ->label('权限点')
-                        ->options($group['options'])
-                        ->columns([
-                            'default' => 1,
-                            'md' => 2,
-                            'xl' => 3,
-                        ])
-                        ->bulkToggleable()
-                        ->disabled(fn (?AdminRole $record): bool => $record?->slug === 'administrator'),
-                ]);
+            $permissionSections[] = JalenForm::fieldset($group['label'], [
+                CheckboxList::make('permission_groups.'.$groupKey)
+                    ->label('权限点')
+                    ->options($group['options'])
+                    ->columns([
+                        'default' => 1,
+                        'md' => 2,
+                        'xl' => 3,
+                    ])
+                    ->bulkToggleable()
+                    ->disabled(fn (?AdminRole $record): bool => $record?->slug === 'administrator')
+                    ->columnSpanFull(),
+            ], 1);
         }
 
-        return self::adminForm($schema, [
-            Section::make('基本信息')
-                ->compact()
-                ->columns([
-                    'default' => 1,
-                    'md' => 2,
-                ])
-                ->schema([
-                    TextInput::make('name')
-                        ->label('角色名称')
-                        ->required()
-                        ->maxLength(50),
-                    TextInput::make('slug')
-                        ->label('角色标识')
-                        ->required()
-                        ->maxLength(50)
-                        ->alphaDash()
-                        ->unique(ignoreRecord: true)
-                        ->disabled(fn (?AdminRole $record): bool => $record?->slug === 'administrator')
-                        ->helperText('英文小写；administrator 为超管保留'),
-                ]),
-            Section::make('权限分配')
-                ->compact()
-                ->description('按模块分组勾选；超管始终全量权限')
-                ->schema($permissionSections),
-            Section::make('菜单分配')
-                ->compact()
-                ->description('控制侧栏可见入口；页面操作仍受权限点约束')
-                ->schema([
-                    \Jalen\FilamentTheme\ListboxField::make(
-                        'menu_ids',
-                        fn (): array => self::menuOptions(),
-                        '侧栏菜单',
-                    )
-                        ->disabled(fn (?AdminRole $record): bool => $record?->slug === 'administrator')
-                        ->helperText('超管始终可见全部启用菜单'),
-                ]),
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset('基本信息', [
+                TextInput::make('name')
+                    ->label('角色名称')
+                    ->required()
+                    ->maxLength(50),
+                TextInput::make('slug')
+                    ->label('角色标识')
+                    ->required()
+                    ->maxLength(50)
+                    ->alphaDash()
+                    ->unique(ignoreRecord: true)
+                    ->disabled(fn (?AdminRole $record): bool => $record?->slug === 'administrator')
+                    ->helperText('英文小写；administrator 为超管保留'),
+            ]),
+            JalenForm::fieldset('权限分配', $permissionSections, 1),
+            JalenForm::fieldset('菜单分配', [
+                \Jalen\FilamentTheme\ListboxField::make(
+                    'menu_ids',
+                    fn (): array => self::menuOptions(),
+                    '侧栏菜单',
+                )
+                    ->disabled(fn (?AdminRole $record): bool => $record?->slug === 'administrator')
+                    ->helperText('控制侧栏可见入口；页面操作仍受权限点约束。超管始终可见全部启用菜单')
+                    ->columnSpanFull(),
+            ]),
         ]);
     }
 

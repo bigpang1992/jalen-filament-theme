@@ -6,12 +6,15 @@ use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
+use Filament\Actions\Action;
 use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
+use Jalen\FilamentTheme\FormActions;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\JalenForm;
 use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
 use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
 use Jalen\FilamentTheme\ImageUpload;
@@ -34,7 +37,7 @@ class EditProfile extends BaseEditProfile
 
     public function getMaxContentWidth(): Width|string|null
     {
-        return Width::FiveExtraLarge;
+        return Width::Full;
     }
 
     /**
@@ -51,26 +54,35 @@ class EditProfile extends BaseEditProfile
 
     public function form(Schema $schema): Schema
     {
-        return $schema
-            ->components([
-                Section::make(__('jalen-filament-theme::foundation.profile.section_basic'))
-                    ->compact()
-                    ->schema([
-                        $this->getAvatarFormComponent(),
-                        $this->getNameFormComponent(),
-                        $this->getUsernameFormComponent(),
-                    ]),
-                Section::make(__('jalen-filament-theme::foundation.profile.section_password'))
-                    ->compact()
-                    ->description(fn (): string => $this->mustReplaceInitialPassword()
-                        ? __('jalen-filament-theme::foundation.profile.password_initial_hint')
-                        : __('jalen-filament-theme::foundation.profile.password_hint'))
-                    ->schema([
-                        $this->getPasswordFormComponent(),
-                        $this->getPasswordConfirmationFormComponent(),
-                        $this->getCurrentPasswordFormComponent(),
-                    ]),
-            ]);
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset((string) __('jalen-filament-theme::foundation.profile.section_basic'), [
+                $this->getAvatarFormComponent(),
+                $this->getNameFormComponent(),
+                $this->getUsernameFormComponent(),
+            ]),
+            JalenForm::fieldset((string) __('jalen-filament-theme::foundation.profile.section_password'), [
+                $this->getPasswordFormComponent()
+                    ->helperText(fn (): string => $this->mustReplaceInitialPassword()
+                        ? (string) __('jalen-filament-theme::foundation.profile.password_initial_hint')
+                        : (string) __('jalen-filament-theme::foundation.profile.password_hint')),
+                $this->getPasswordConfirmationFormComponent(),
+                $this->getCurrentPasswordFormComponent(),
+            ]),
+        ]);
+    }
+
+    /**
+     * @return array<Action>
+     */
+    protected function getFormActions(): array
+    {
+        return FormActions::create(
+            $this->getCancelFormAction()
+                ->icon(Heroicon::OutlinedXMark),
+            $this->getSaveFormAction()
+                ->label(__('filament-panels::auth/pages/edit-profile.form.actions.save.label'))
+                ->icon(Heroicon::OutlinedCheck),
+        );
     }
 
     protected function getAvatarFormComponent(): Component

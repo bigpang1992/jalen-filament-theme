@@ -18,8 +18,8 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -62,15 +62,8 @@ class AdminUserResource extends Resource
 
     public static function form(Schema $schema): Schema
     {
-        return self::adminForm($schema, [
-            Section::make('账号信息')
-                ->compact()
-                ->columns([
-                    'default' => 1,
-                    'md' => 2,
-                    'xl' => 3,
-                ])
-                ->schema([
+        return JalenForm::schema($schema, [
+            JalenForm::fieldset('账号信息', [
                     AdminUpload::applyImageLimits(
                         ImageUpload::style(
                             FileUpload::make('avatar')
@@ -101,25 +94,24 @@ class AdminUserResource extends Resource
                         ->dehydrated(fn (?string $state): bool => filled($state))
                         ->rule(new StrongPassword())
                         ->helperText('编辑时留空不改密码'),
-                ]),
-            Section::make('角色分配')
-                ->compact()
-                ->schema([
-                    Select::make('roles')
-                        ->label('角色')
-                        ->relationship(
-                            'roles',
-                            'name',
-                            modifyQueryUsing: fn (Builder $query): Builder => $query->when(
-                                ! auth(\Jalen\FilamentTheme\Foundation\FoundationConfig::$guard)->user()?->isSuperAdmin(),
-                                fn (Builder $query): Builder => $query->where('slug', '!=', 'administrator'),
-                            ),
-                        )
-                        ->multiple()
-                        ->preload()
-                        ->required()
-                        ->helperText('超级管理员角色仅超级管理员可分配'),
-                ]),
+            ]),
+            JalenForm::fieldset('角色分配', [
+                Select::make('roles')
+                    ->label('角色')
+                    ->relationship(
+                        'roles',
+                        'name',
+                        modifyQueryUsing: fn (Builder $query): Builder => $query->when(
+                            ! auth(\Jalen\FilamentTheme\Foundation\FoundationConfig::$guard)->user()?->isSuperAdmin(),
+                            fn (Builder $query): Builder => $query->where('slug', '!=', 'administrator'),
+                        ),
+                    )
+                    ->multiple()
+                    ->preload()
+                    ->required()
+                    ->helperText('超级管理员角色仅超级管理员可分配')
+                    ->columnSpanFull(),
+            ]),
         ]);
     }
 
