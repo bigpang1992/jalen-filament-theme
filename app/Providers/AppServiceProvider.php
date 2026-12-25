@@ -39,6 +39,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // 非测试环境默认禁止 migrate:fresh / migrate:refresh / migrate:reset / db:wipe，防止误删业务库；
+        // 确需重建数据库时必须显式传 ALLOW_DESTRUCTIVE_DB=true。
+        DB::prohibitDestructiveCommands(
+            ! $this->app->environment('testing')
+            && env('ALLOW_DESTRUCTIVE_DB') !== 'true'
+        );
+
         AppModules::applyRuntimeConfig();
         URL::formatPathUsing(static fn (string $path): string => FrontLocale::withoutDefaultPrefix($path));
         config([
