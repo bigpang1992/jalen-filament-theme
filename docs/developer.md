@@ -3,7 +3,7 @@
 读者是正在本仓库工作的 AI，不是最终使用者。  
 最终使用者看根目录 `README.md`，其中没有命令。使用者把白话需求发给你之后，你按本文执行，再用大白话告诉他结果。不要把命令、路径、报错原文丢给不会编程的使用者，除非他明确要看。
 
-先读根目录 `AGENTS.md` 与 `.cursor/rules/`。细则冲突时，以门禁、改动地图、运行时规则为准。
+先读根目录 `AGENTS.md` 与 `.cursor/rules/`。细则冲突时，以门禁、改动地图、运行时规则、部署红线为准。
 
 ## 总约束
 
@@ -108,9 +108,15 @@ php artisan serve --host=127.0.0.1 --port=8002
 
 ## 生产部署
 
-先读 `docs/deployment.md`，按该手册在服务器上执行。本文只列模型必须遵守的硬条件。
+先读 `.cursor/rules/deploy-server.mdc` 与 `docs/deployment.md`，按该手册在服务器上执行。本文只列模型必须遵守的硬条件。
 
 开工前必须拿到：系统或面板类型、域名、站点目录、服务器操作方式、数据库信息。缺一项就问使用者。
+
+部署红线（细则见 `deploy-server.mdc`）：
+
+- 只动当前项目的代码、目录、数据库和服务，不要碰同机其它项目。
+- 不要覆盖或清空运营已改好的配置，以及后台添加的文章、页面、上传文件等数据。禁止用演示 `.env` 覆盖生产 `.env`，禁止生产环境 `migrate:fresh` / `db:seed` / 导入演示数据。
+- 有不清楚、不确定的地方，先问使用者，问清楚再操作。
 
 必须做到：
 
@@ -262,7 +268,7 @@ AdminUpload::applyImageLimits(
 
 - 使用者说明：`README.md`
 - 智能体总览：`AGENTS.md`
-- 生产部署：`docs/deployment.md`
+- 生产部署：`docs/deployment.md`、`.cursor/rules/deploy-server.mdc`
 - 访问速度：`docs/performance.md`
 - 本地启停技能：`.cursor/skills/start-local-jalen-starter/SKILL.md`
 - 静态资源技能：`.cursor/skills/publish-jalen-assets/SKILL.md`

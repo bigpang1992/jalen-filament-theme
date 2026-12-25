@@ -23,6 +23,7 @@ alwaysApply: true
 | 任务 | 先读 |
 |------|------|
 | 本地启动 / 部署 / 改站 / 排障 | `docs/developer.md`（给模型的操作说明；使用者只看根目录 README） |
+| 部署 / 更新到服务器 | `.qoder/rules/deploy-server.md`、`docs/deployment.md`、`update.sh` |
 | 仓库地图 / 改哪 | `.qoder/rules/project-structure.md`、`.qoder/rules/ai-change-map.md` |
 | Panel / 登录 / 资料页 | `app/Providers/Filament/`、`app/Filament/Pages/Auth/`、`config/auth.php` |
 | 公共前台 | `.qoder/rules/front-blade.md`、`resources/views/front/`、`routes/web.php`、`config/security.php`（CSP） |
@@ -40,6 +41,7 @@ alwaysApply: true
 - JL-FIELD-UPLOAD 预览依赖主题 `image-lightbox`（`BODY_END` 注入），不要把它当成 `jalen-assets` 静态资源去 publish。
 - **禁止**在前台 Blade 引入 Tailwind CDN / Google Fonts / 其它未写入 CSP 的外链 CSS/JS。默认 CSP 只允许 `'self'`；样式必须落 `public/css/`（详见 `front-blade.mdc`）。声称前台「完成」前必须做样式视觉断言，不能只 curl 200。
 - **禁止**在 Filament `Page`/`Widget` Blade 顶层写 `<link rel="stylesheet">` 或多根兄弟节点；页级 CSS 走 `HEAD_END` render hook（`scopes` 到对应 Page）。详见 `filament-jalen-foundation.mdc`「Livewire / Filament Page·Widget 视图」。
+- **部署到服务器**必须遵守 `.qoder/rules/deploy-server.md`：只动当前项目；不得覆盖运营改过的配置和后台添加的文章等数据；不清楚先问使用者。
 
 ## 收工验收（至少一项）
 

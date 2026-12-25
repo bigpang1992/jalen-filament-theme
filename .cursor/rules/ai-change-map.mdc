@@ -36,7 +36,7 @@ alwaysApply: true
 | 前台公告条 / 维护模式 | `SiteSettings` 表单 + `app/Http/Middleware/FrontMaintenance.php` + `front/maintenance.blade.php` |
 | 前台 SEO / sitemap | `front/layouts/app.blade.php`（canonical/hreflang/OG）、`Front/SitemapController` |
 | 上线自检 / 改密 / MFA | `jalen:doctor`、`jalen:admin:reset-password`、`ProductionGuard`；MFA 开关 `jalen-foundation.mfa` |
-| 部署脚本 | `update.sh`（reset 前后暂存 `.env`；只 chown 运行时目录）+ `docs/deployment.md` |
+| 部署脚本 | `update.sh`（reset 前后暂存 `.env`；只 chown 运行时目录）+ `docs/deployment.md`；上机必须遵守 `.cursor/rules/deploy-server.mdc` |
 
 ## 边界口诀
 

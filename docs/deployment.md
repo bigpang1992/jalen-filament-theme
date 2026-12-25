@@ -2,7 +2,8 @@
 
 > 适用：Laravel 12 + Filament 5 + PHP 8.3 + 包 `jalen/filament-theme`  
 > 日常更新脚本：[update.sh](../update.sh)（生产入口建议薄包装 `exec` 到仓库内该文件）  
-> 宝塔面板：见文末 **附录 C**
+> 宝塔面板：见文末 **附录 C**  
+> **给 AI 的红线**：只动当前项目；不得覆盖运营配置和后台文章等数据；不清楚先问。详见 `.cursor/rules/deploy-server.mdc`。
 
 ---
 
