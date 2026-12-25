@@ -50,6 +50,12 @@ php artisan route:list --path=j7p3w8
 
 上传冒烟：登录后看 `/{ADMIN_PATH}/settings` 页缩略图（`.jalen-upload-thumb`，由主题 `image-lightbox` 注入）。
 
+## 缓存与测试安全（防误删库 / 防路由错乱）
+
+- 本地开发**不要**运行 `config:cache`、`route:cache` 或 `composer optimize-prod`（仅用于生产部署）；本地提速靠 PHP **OPcache**（`validate_timestamps=1`、`revalidate_freq=0`）。
+- 存在 `bootstrap/cache/config.php` 时，Laravel 会忽略 `phpunit.xml` 的 `sqlite :memory:` 强制覆盖，`RefreshDatabase` 会直接删改 MySQL 业务库。跑 `php artisan test` 前必须确保无配置缓存（`tests/TestCase.php` 已加硬熔断兜底）。
+- 清缓存、改 `.env`、切换 `site_kind`（站点类型）后，必须执行 `php artisan optimize:clear`、`php artisan filament:optimize-clear` 并**重启** `php artisan serve`，避免旧进程混用陈旧路由表报 `Route [...] not defined`。
+
 ## 禁止默认行为
 
 - 未要求时不跑全量 PHPUnit、不长时间 `npm build`。

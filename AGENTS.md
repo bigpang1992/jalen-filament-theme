@@ -76,3 +76,4 @@ php artisan serve --host=127.0.0.1 --port=8002
 7. 改 AI 规则/技能只动 `.cursor/`，再 `composer sync-ai`；勿手改 `.trae/` 等镜像目录（见 `docs/ai-tooling.md`）。
 8. **Filament Page/Widget 禁止顶层 `<link>` + UTF-8 BOM**：CSS 走 `HEAD_END` render hook；否则 Livewire morph 会掏空页面（组件库 metrics 黑屏）。详见 `.cursor/rules/filament-jalen-foundation.mdc`。
 9. **部署到服务器**：只动当前项目的代码和服务；不得覆盖运营改过的配置和后台添加的文章等数据；不清楚先问。详见 `.cursor/rules/deploy-server.mdc`。
+10. **本地缓存与测试安全**：本地开发不要跑 `config:cache` / `route:cache` / `composer optimize-prod`（提速靠 OPcache）；存在 `bootstrap/cache/config.php` 时 Laravel 会忽略 `phpunit.xml` 的 `sqlite :memory:` 导致测试误删 MySQL（`tests/TestCase.php` 已加硬熔断）。改 `.env`、清缓存或切换 `site_kind` 后须执行 `php artisan optimize:clear`、`php artisan filament:optimize-clear` 并重启 `php artisan serve`。详见 `.cursor/rules/dev-runtime.mdc`。
