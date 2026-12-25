@@ -16,7 +16,7 @@
     display: flex;
     align-items: center;
     gap: 0.35rem;
-    min-height: 2.25rem;
+    min-height: 2.35rem;
     padding: 0.15rem 0.35rem 0.15rem 0.5rem;
     border: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 12%, transparent);
     border-radius: var(--jsc-radius-field, 0.75rem);
@@ -422,5 +422,76 @@
 .jalen-tree-select__empty-icon svg {
     width: 1.5rem !important;
     height: 1.5rem !important;
+}
+
+/* 可搜索下拉的分页条。Filament 面板 max-height 约 240px，整板滚动会把条滚出可视区。 */
+.fi-dropdown-panel:has(> .jalen-select-pager:not([hidden])) {
+    display: flex !important; /* Filament 打开时会写 inline display:block */
+    flex-direction: column;
+    overflow: hidden;
+}
+
+.fi-dropdown-panel:has(> .jalen-select-pager:not([hidden])) > .fi-select-input-search-ctn {
+    flex-shrink: 0;
+}
+
+.fi-dropdown-panel:has(> .jalen-select-pager:not([hidden])) > .fi-dropdown-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.jalen-select-pager {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+    gap: 0.5rem;
+    padding: 0.4rem 0.5rem;
+    border-top: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 10%, transparent);
+    background: var(--gray-50, #f8fafc);
+}
+
+.jalen-select-pager[hidden] {
+    display: none;
+}
+
+.jalen-select-pager__btn {
+    min-width: 3.5rem;
+    padding: 0.2rem 0.45rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950, #252d37) 12%, transparent);
+    border-radius: 0.4rem;
+    background: #fff;
+    color: var(--gray-700, #414750);
+    font-size: 0.75rem;
+    line-height: 1.3;
+    cursor: pointer;
+}
+
+.jalen-select-pager__btn:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.jalen-select-pager__status {
+    flex: 1 1 auto;
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--gray-600, #4b5563);
+}
+
+.dark .jalen-select-pager {
+    border-top-color: color-mix(in oklab, var(--gray-100, #f3f4f6) 12%, transparent);
+    background: var(--gray-900, #111827);
+}
+
+.dark .jalen-select-pager__btn {
+    border-color: color-mix(in oklab, var(--gray-100, #f3f4f6) 16%, transparent);
+    background: var(--gray-800, #1f2937);
+    color: var(--gray-200, #e5e7eb);
+}
+
+.dark .jalen-select-pager__status {
+    color: var(--gray-400, #9ca3af);
 }
 

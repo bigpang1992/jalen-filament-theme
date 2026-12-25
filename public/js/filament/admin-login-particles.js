@@ -5,9 +5,12 @@
 (function () {
     'use strict';
 
-    var INTRO_MS = 5400;
-    var FORM_UNTIL = 0.2;
-    var SPHERE_UNTIL = 0.4;
+    var INTRO_MS = 8400;
+    var FORM_UNTIL = 0.12;
+    var SPHERE_UNTIL = 0.24;
+    var SNAP_UNTIL = 0.46;
+    var RIM_UNTIL = 0.54;
+    var GATHER_DONE = 0.92;
     var FONT_STACK = '"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif';
 
     function prefersReduced() {
@@ -25,6 +28,11 @@
     function smootherstep(t) {
         t = clamp(t, 0, 1);
         return t * t * t * (t * (t * 6 - 15) + 10);
+    }
+
+    function easeGather(t) {
+        t = clamp(t, 0, 1);
+        return t * 0.32 + smootherstep(t) * 0.68;
     }
 
     function brandText(raw) {
@@ -48,45 +56,115 @@
         return data[(iy * width + ix) * 4 + 3];
     }
 
+    function brandTracking(size) {
+        return size * 0.045;
+    }
+
+    function measureBrandText(ctx, text, size) {
+        var tracking = brandTracking(size);
+        var chars;
+        var total;
+        var i;
+        if ('letterSpacing' in ctx) {
+            ctx.letterSpacing = tracking + 'px';
+            total = ctx.measureText(text).width;
+            ctx.letterSpacing = '0px';
+            return total;
+        }
+        chars = Array.from(text);
+        total = 0;
+        for (i = 0; i < chars.length; i += 1) {
+            total += ctx.measureText(chars[i]).width;
+        }
+        return total + tracking * Math.max(0, chars.length - 1);
+    }
+
+    function fillBrandText(ctx, text, x, y, size) {
+        var tracking = brandTracking(size);
+        var chars;
+        var widths;
+        var total;
+        var cursor;
+        var i;
+        if ('letterSpacing' in ctx) {
+            ctx.letterSpacing = tracking + 'px';
+            ctx.fillText(text, x, y);
+            ctx.letterSpacing = '0px';
+            return;
+        }
+        chars = Array.from(text);
+        widths = [];
+        total = 0;
+        for (i = 0; i < chars.length; i += 1) {
+            widths[i] = ctx.measureText(chars[i]).width;
+            total += widths[i];
+        }
+        total += tracking * Math.max(0, chars.length - 1);
+        cursor = x - total / 2;
+        ctx.textAlign = 'left';
+        for (i = 0; i < chars.length; i += 1) {
+            ctx.fillText(chars[i], cursor, y);
+            cursor += widths[i] + tracking;
+        }
+        ctx.textAlign = 'center';
+    }
+
+    function collectTextHits(img, width, height, scale, gap, psize) {
+        var hits = [];
+        var step = gap * scale;
+        var start = step * 0.5;
+        var y;
+        var x;
+        for (y = start; y < height - start; y += step) {
+            for (x = start; x < width - start; x += step) {
+                if (sampleAlpha(img, width, height, x, y) > 128) {
+                    hits.push(point(x / scale, y / scale, 0.72, 'text', psize));
+                }
+            }
+        }
+        return hits;
+    }
+
     function sampleText(text, w, h) {
+        var scale = 2;
         var off = document.createElement('canvas');
-        off.width = Math.max(1, Math.floor(w));
-        off.height = Math.max(1, Math.floor(h));
+        off.width = Math.max(1, Math.floor(w * scale));
+        off.height = Math.max(1, Math.floor(h * scale));
         var ctx = off.getContext('2d', { willReadFrequently: true });
         if (!ctx) {
             return [];
         }
 
-        var size = Math.min(w * 0.3, h * 0.34, 104);
+        var size = Math.min(w * 0.4, h * 0.48, 148);
+        ctx.setTransform(scale, 0, 0, scale, 0, 0);
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = '#ffffff';
-        ctx.strokeStyle = '#ffffff';
-        ctx.lineJoin = 'round';
-        do {
-            ctx.font = '800 ' + size + 'px ' + FONT_STACK;
-            ctx.lineWidth = Math.max(1.1, size * 0.022);
+        ctx.font = '700 ' + size + 'px ' + FONT_STACK;
+        while (size > 22 && measureBrandText(ctx, text, size) > w * 0.84) {
             size -= 2;
-        } while (size > 24 && ctx.measureText(text).width > w * 0.72);
+            ctx.font = '700 ' + size + 'px ' + FONT_STACK;
+        }
 
-        ctx.strokeText(text, w * 0.5, h * 0.5);
-        ctx.fillText(text, w * 0.5, h * 0.5);
+        fillBrandText(ctx, text, w * 0.5, h * 0.5, size);
 
         var img = ctx.getImageData(0, 0, off.width, off.height).data;
-        var gap = Math.max(3.6, Math.min(w, h) / 126);
-        var hits = [];
-        var y;
-        var x;
-        for (y = gap; y < off.height - gap; y += gap) {
-            for (x = gap; x < off.width - gap; x += gap) {
-                if (
-                    sampleAlpha(img, off.width, off.height, x, y) > 90
-                    || sampleAlpha(img, off.width, off.height, x + 1, y) > 140
-                    || sampleAlpha(img, off.width, off.height, x, y + 1) > 140
-                ) {
-                    hits.push(point(x, y, 0.72, 'text', 1.3));
-                }
-            }
+        var gap = clamp(size / 52, 2.15, 2.95);
+        var psize = clamp(gap * 0.38, 0.86, 1.14);
+        var hits = collectTextHits(img, off.width, off.height, scale, gap, psize);
+        var guard = 0;
+        while (hits.length > 2600 && gap < 3.6 && guard < 8) {
+            gap += 0.18;
+            psize = clamp(gap * 0.38, 0.86, 1.18);
+            hits = collectTextHits(img, off.width, off.height, scale, gap, psize);
+            guard += 1;
+        }
+        guard = 0;
+        while (hits.length > 0 && hits.length < 420 && gap > 1.85 && guard < 8) {
+            gap -= 0.12;
+            psize = clamp(gap * 0.38, 0.82, 1.14);
+            hits = collectTextHits(img, off.width, off.height, scale, gap, psize);
+            guard += 1;
         }
 
         return hits;
@@ -308,6 +386,8 @@
         var pausedAt = 0;
         var pausedTotal = 0;
         var gatherReady = false;
+        var rimReady = false;
+        var snapReady = false;
         var interactRunning = false;
         var mouseOn = false;
         var mouseX = 0;
@@ -370,10 +450,19 @@
                     hy: textTargets[i].y,
                     vx: 0,
                     vy: 0,
+                    a: 1,
+                    snap: 0,
+                    flaking: false,
+                    ox: start.x,
+                    oy: start.y,
+                    wx: 0,
+                    wy: 0,
                 });
                 order.push(i);
             }
             gatherReady = false;
+            rimReady = false;
+            snapReady = false;
         }
 
         function drawGlow(pulse) {
@@ -420,7 +509,10 @@
                 var p = particles[order[i]];
                 var depth = clamp((p.z + 1) * 0.5, 0.18, 1);
                 var radius = Math.max(0.7, p.size * (0.84 + depth * 0.26));
-                var alpha = fadeIn * (0.62 + depth * 0.38);
+                var alpha = fadeIn * (0.62 + depth * 0.38) * (p.a == null ? 1 : p.a);
+                if (alpha < 0.02) {
+                    continue;
+                }
                 ctx.fillStyle = 'rgb(' + (p.r | 0) + ',' + (p.g | 0) + ',' + (p.b | 0) + ')';
 
                 if (streaks) {
@@ -440,7 +532,7 @@
                 if (glow) {
                     ctx.globalAlpha = alpha * (p.kind === 'text' ? 0.16 : 0.1 + depth * 0.14);
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, radius * (p.kind === 'text' ? 1.7 : 2.05), 0, Math.PI * 2);
+                    ctx.arc(p.x, p.y, radius * (p.kind === 'text' ? 1.38 : 2.05), 0, Math.PI * 2);
                     ctx.fill();
                 }
 
@@ -471,6 +563,8 @@
                 particles[i].r = rgb[0];
                 particles[i].g = rgb[1];
                 particles[i].b = rgb[2];
+                particles[i].a = 1;
+                particles[i].flaking = false;
             }
             ctx.clearRect(0, 0, w, h);
             drawGlow(0.04);
@@ -560,6 +654,72 @@
             p.kind = kind;
         }
 
+        function drawSnapFlash(snapT) {
+            var flash = snapT < 0.1 ? 1 - snapT / 0.1 : 0;
+            var ringT = clamp(snapT / 0.38, 0, 1);
+            var cx = w * 0.5;
+            var cy = h * 0.5;
+            var radius = Math.min(w, h) * 0.29;
+            if (flash > 0.02) {
+                ctx.fillStyle = 'rgba(255, 236, 198, ' + (flash * 0.34) + ')';
+                ctx.fillRect(0, 0, w, h);
+            }
+            if (ringT < 1) {
+                ctx.save();
+                ctx.globalAlpha = (1 - ringT) * 0.82;
+                ctx.strokeStyle = 'rgba(255, 224, 176, 0.95)';
+                ctx.lineWidth = 1.8 + (1 - ringT) * 2.6;
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius * (0.18 + ringT * 1.72), 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(cx, cy, radius * (0.08 + ringT * 1.18), 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            }
+        }
+
+        function beginSnap() {
+            var i;
+            for (i = 0; i < particles.length; i += 1) {
+                var p = particles[i];
+                var wave = clamp((p.x / Math.max(1, w) - 0.18) / 0.64, 0, 1);
+                p.snap = clamp(wave * 0.78 + ((p.slot * 37) % 100) / 100 * 0.1, 0, 0.82);
+                p.flaking = false;
+                p.ox = p.x;
+                p.oy = p.y;
+                p.wx = 34 + (p.slot % 9) * 7;
+                p.wy = -62 - (p.slot % 6) * 9;
+                p.a = 1;
+            }
+            snapReady = true;
+        }
+
+        function beginRim() {
+            var cx = w * 0.5;
+            var cy = h * 0.5;
+            var ranked = particles.map(function (p, i) {
+                return { i: i, a: Math.atan2(p.y - cy, p.x - cx) };
+            }).sort(function (a, b) {
+                return a.a - b.a;
+            });
+            var i;
+            for (i = 0; i < ranked.length; i += 1) {
+                var p = particles[ranked[i].i];
+                var ang = -Math.PI / 2 + (i / Math.max(1, ranked.length)) * Math.PI * 2;
+                var band = 0.52 + ((p.slot * 17) % 13) / 13 * 0.46;
+                var corner = (p.slot % 5 === 0) ? 1.08 : 1;
+                p.sx = p.x;
+                p.sy = p.y;
+                p.ssize = p.size;
+                p.sa = p.a == null ? 0.42 : p.a;
+                p.rx = clamp(cx + Math.cos(ang) * w * 0.48 * band * corner, 6, w - 6);
+                p.ry = clamp(cy + Math.sin(ang) * h * 0.46 * band * corner, 6, h - 6);
+            }
+            rimReady = true;
+            gatherReady = false;
+        }
+
         function beginGather() {
             if (!particles.length || !textTargets.length) {
                 return;
@@ -587,12 +747,21 @@
                     r: src.r,
                     g: src.g,
                     b: src.b,
-                    delay: particles[map[i]].delay,
+                    delay: ((i * 17) % 11) / 11 * 0.06,
                     spin: particles[map[i]].spin,
                     hx: textTargets[i].x,
                     hy: textTargets[i].y,
                     vx: 0,
                     vy: 0,
+                    a: particles[map[i]].a == null ? 0 : particles[map[i]].a,
+                    sa: particles[map[i]].a == null ? 0 : particles[map[i]].a,
+                    ssize: src.size,
+                    snap: 0,
+                    flaking: false,
+                    ox: src.x,
+                    oy: src.y,
+                    wx: 0,
+                    wy: 0,
                 });
             }
             particles = next;
@@ -638,35 +807,105 @@
                     particles[i].y = lerp(particles[i].sy, slot.y, formT);
                     particles[i].z = lerp(particles[i].sz, slot.z, formT);
                     particles[i].size = lerp(particles[i].ssize, slot.size, formT);
+                    particles[i].a = 1;
                     tint(particles[i], formT > 0.55 ? slot.kind : 'dust', particles[i].z, 0.16 + formT * 0.2);
                 }
+            } else if (progress < SNAP_UNTIL) {
+                if (!snapReady) {
+                    beginSnap();
+                }
+                var snapT = clamp((progress - SPHERE_UNTIL) / (SNAP_UNTIL - SPHERE_UNTIL), 0, 1);
+                var snapSphere = spherePoints(w, h, particles.length, time);
+                for (i = 0; i < particles.length; i += 1) {
+                    var sp = particles[i];
+                    var holdSlot = snapSphere[sp.slot] || snapSphere[i];
+                    if (snapT < sp.snap) {
+                        sp.x = holdSlot.x;
+                        sp.y = holdSlot.y;
+                        sp.z = holdSlot.z;
+                        sp.size = holdSlot.size;
+                        sp.a = 1;
+                        tint(sp, holdSlot.kind, sp.z, 0.2);
+                        continue;
+                    }
+                    if (!sp.flaking) {
+                        sp.flaking = true;
+                        sp.ox = sp.x;
+                        sp.oy = sp.y;
+                    }
+                    var flake = clamp((snapT - sp.snap) / Math.max(0.16, 0.92 - sp.snap), 0, 1);
+                    var drift = smootherstep(flake);
+                    sp.x = clamp(sp.ox + sp.wx * drift + Math.sin(flake * 11 + sp.slot) * 7, 3, w - 3);
+                    sp.y = clamp(sp.oy + sp.wy * drift + flake * flake * 22, 3, h - 3);
+                    sp.z = lerp(sp.z, 0.15, 0.14);
+                    sp.size = lerp(sp.size, 0.52, 0.12 + flake * 0.18);
+                    sp.a = Math.max(0.46, 1 - smootherstep(flake) * 0.7);
+                    sp.r = lerp(sp.r, 176, 0.2);
+                    sp.g = lerp(sp.g, 150, 0.2);
+                    sp.b = lerp(sp.b, 122, 0.2);
+                    sp.kind = 'dust';
+                }
+            } else if (progress < RIM_UNTIL) {
+                if (!rimReady) {
+                    beginRim();
+                }
+                var rimRaw = clamp((progress - SNAP_UNTIL) / (RIM_UNTIL - SNAP_UNTIL), 0, 1);
+                var rimT = smootherstep(rimRaw);
+                var rimLit = 1 - Math.pow(1 - rimRaw, 2);
+                for (i = 0; i < particles.length; i += 1) {
+                    var rim = particles[i];
+                    rim.x = lerp(rim.sx, rim.rx, rimT);
+                    rim.y = lerp(rim.sy, rim.ry, rimT);
+                    rim.size = lerp(rim.ssize, 0.82, rimLit);
+                    rim.a = lerp(Math.max(0.46, rim.sa), 0.9, rimLit);
+                    rim.kind = 'dust';
+                    rim.r = lerp(rim.r, 214, 0.12);
+                    rim.g = lerp(rim.g, 182, 0.12);
+                    rim.b = lerp(rim.b, 146, 0.12);
+                }
             } else {
+                var skippedRim = !rimReady;
+                if (!rimReady) {
+                    beginRim();
+                }
                 if (!gatherReady) {
+                    if (skippedRim) {
+                        for (i = 0; i < particles.length; i += 1) {
+                            particles[i].x = particles[i].rx;
+                            particles[i].y = particles[i].ry;
+                            particles[i].size = 0.82;
+                            particles[i].a = 0.9;
+                        }
+                    }
                     beginGather();
                 }
-                var gatherT = clamp((progress - SPHERE_UNTIL) / (1 - SPHERE_UNTIL), 0, 1);
+                var gatherT = progress >= GATHER_DONE ? 1 : clamp((progress - RIM_UNTIL) / (GATHER_DONE - RIM_UNTIL), 0, 1);
                 for (i = 0; i < particles.length; i += 1) {
                     var dest = textTargets[i];
                     var local = clamp((gatherT - particles[i].delay) / (1 - particles[i].delay), 0, 1);
-                    var t = smootherstep(local);
+                    var t = easeGather(local);
                     var dx = dest.x - particles[i].sx;
                     var dy = dest.y - particles[i].sy;
                     var dist = Math.sqrt(dx * dx + dy * dy) || 1;
                     var nx = -dy / dist;
                     var ny = dx / dist;
-                    var arc = Math.sin(t * Math.PI) * (3.5 + dist * 0.025) * (particles[i].spin >= 0 ? 1 : -1);
+                    var arc = Math.sin(t * Math.PI) * Math.min(12, 2 + dist * 0.02) * (1 - t) * (particles[i].spin >= 0 ? 1 : -1);
                     particles[i].x = lerp(particles[i].sx, dest.x, t) + nx * arc;
                     particles[i].y = lerp(particles[i].sy, dest.y, t) + ny * arc;
                     particles[i].z = lerp(particles[i].sz, dest.z, t);
-                    particles[i].size = lerp(particles[i].size, dest.size, t);
-                    tint(particles[i], t > 0.62 ? dest.kind : particles[i].kind, particles[i].z, 0.18 + t * 0.22);
+                    particles[i].size = lerp(particles[i].ssize, dest.size, t);
+                    particles[i].a = lerp(Math.max(0.78, particles[i].sa), 1, clamp(t / 0.45, 0, 1));
+                    tint(particles[i], t > 0.42 ? dest.kind : 'dust', particles[i].z, 0.1 + t * 0.22);
                 }
             }
 
             ctx.clearRect(0, 0, w, h);
-            drawGlow(progress < SPHERE_UNTIL ? 0.18 : 0.08);
-            drawOrbits(time, progress < FORM_UNTIL ? progress / FORM_UNTIL : (progress < SPHERE_UNTIL ? 1 : 1 - (progress - SPHERE_UNTIL) / (1 - SPHERE_UNTIL)));
-            drawParticles(progress < 0.9, fadeIn, progress < 0.96);
+            drawGlow(progress < SPHERE_UNTIL ? 0.18 : (progress < RIM_UNTIL ? 0.06 : 0.1));
+            drawOrbits(time, progress < FORM_UNTIL ? progress / FORM_UNTIL : (progress < SPHERE_UNTIL ? 1 : (progress < SNAP_UNTIL ? 1 - clamp((progress - SPHERE_UNTIL) / 0.04, 0, 1) : 0)));
+            if (progress >= SPHERE_UNTIL && progress < SNAP_UNTIL) {
+                drawSnapFlash(clamp((progress - SPHERE_UNTIL) / (SNAP_UNTIL - SPHERE_UNTIL), 0, 1));
+            }
+            drawParticles(progress < GATHER_DONE, fadeIn, (progress >= SPHERE_UNTIL && progress < SNAP_UNTIL) || (progress >= RIM_UNTIL && progress < GATHER_DONE));
             raf = window.requestAnimationFrame(tick);
         }
 
@@ -702,6 +941,14 @@
                 particles[i].py *= sy;
                 particles[i].sx *= sx;
                 particles[i].sy *= sy;
+                particles[i].ox *= sx;
+                particles[i].oy *= sy;
+                particles[i].wx *= sx;
+                particles[i].wy *= sy;
+                if (particles[i].rx != null) {
+                    particles[i].rx *= sx;
+                    particles[i].ry *= sy;
+                }
             }
         }
 

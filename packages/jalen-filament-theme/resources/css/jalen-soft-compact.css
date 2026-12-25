@@ -395,10 +395,17 @@ textarea.fi-textarea {
     }
 
     .fi-input,
-    .fi-select-input {
+    select.fi-select-input {
         font-size: 0.8125rem !important;
         line-height: 1.25rem !important;
         padding-block: 0.3rem !important;
+    }
+
+    /* 自定义下拉是容器，padding 加在外壳会叠上内部 min-h-9，比文本框更高 */
+    .fi-select-input:not(select) {
+        font-size: 0.8125rem !important;
+        line-height: 1.25rem !important;
+        padding-block: 0 !important;
     }
 
     .fi-fo-field-wrp {

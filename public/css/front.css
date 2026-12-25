@@ -165,18 +165,34 @@ a:hover {
 
 .jf-skip {
   position: absolute;
-  left: -9999px;
+  left: auto;
+  inset-inline-start: -9999px;
   top: 0;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
   background: var(--jf-teal-500);
   color: #fff;
-  padding: 0.5rem 0.75rem;
   z-index: 100;
   border-radius: var(--jf-radius-sm);
 }
 
 .jf-skip:focus {
-  left: 0.75rem;
+  width: auto;
+  height: auto;
+  margin: 0;
+  overflow: visible;
+  clip: auto;
+  clip-path: none;
+  left: auto;
+  inset-inline-start: 0.75rem;
   top: 0.75rem;
+  padding: 0.5rem 0.75rem;
 }
 
 .jf-container {

@@ -649,7 +649,19 @@
                     ensureTitle(item, name)
                     ensureActionPanel(item)
 
-                    if (!url) {
+                    const itemState = item.getAttribute('data-filepond-item-state') || ''
+                    const loadFailed = /error|invalid/.test(itemState)
+                    if (!item.dataset.jalenLoadStarted) {
+                        item.dataset.jalenLoadStarted = String(Date.now())
+                    }
+                    const loadTimedOut = Date.now() - Number(item.dataset.jalenLoadStarted) > 8000
+                    const missing = !url && (loadFailed || loadTimedOut)
+
+                    if (!url && !missing) {
+                        if (!item.dataset.jalenLoadWatch) {
+                            item.dataset.jalenLoadWatch = '1'
+                            setTimeout(scheduleThumbs, 8100)
+                        }
                         return
                     }
 
@@ -660,11 +672,20 @@
                         thumb.decoding = 'async'
                         item.insertBefore(thumb, item.firstChild)
                     }
+                    bindThumbFallback(thumb)
 
                     if (thumb.getAttribute('alt') !== name) {
                         thumb.alt = name
                     }
+
+                    if (missing) {
+                        thumb.classList.add('jalen-upload-thumb--missing')
+                        thumb.removeAttribute('src')
+                        return
+                    }
+
                     if (thumb.getAttribute('src') !== url) {
+                        thumb.classList.remove('jalen-upload-thumb--missing')
                         thumb.src = url
                     }
                 })
@@ -826,6 +847,22 @@
             }
         })
 
+        const bindThumbFallback = (img) => {
+            if (!(img instanceof HTMLImageElement) || img.dataset.jalenThumbBound === '1') {
+                return
+            }
+
+            img.dataset.jalenThumbBound = '1'
+            img.addEventListener('error', () => {
+                img.classList.add('jalen-upload-thumb--missing')
+                img.removeAttribute('src')
+            })
+        }
+
+        const bindBootThumbs = () => {
+            document.querySelectorAll('[data-jalen-boot-thumb]').forEach(bindThumbFallback)
+        }
+
         let scheduled = false
         const scheduleThumbs = () => {
             if (scheduled) {
@@ -834,6 +871,7 @@
             scheduled = true
             requestAnimationFrame(() => {
                 scheduled = false
+                bindBootThumbs()
                 ensureDcatThumbs()
                 bindPondProgress()
             })
@@ -862,6 +900,7 @@
         observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-filepond-item-state'] })
         document.addEventListener('livewire:navigated', scheduleThumbs)
         document.addEventListener('livewire:update', scheduleThumbs)
+        bindBootThumbs()
         ensureDcatThumbs()
         bindPondProgress()
     })()

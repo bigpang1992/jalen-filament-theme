@@ -206,6 +206,38 @@
     }
 }
 
+.admin-dashboard-jalen .dash-kpis--quad {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+    .admin-dashboard-jalen .dash-kpis--quad {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-dashboard-jalen .dash-kpis--quad {
+        grid-template-columns: 1fr;
+    }
+}
+
+.admin-dashboard-jalen .dash-kpis--wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+    .admin-dashboard-jalen .dash-kpis--wide {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 520px) {
+    .admin-dashboard-jalen .dash-kpis--wide {
+        grid-template-columns: 1fr;
+    }
+}
+
 .admin-dashboard-jalen .dash-kpi {
     --kpi-accent: var(--dash-accent);
     --kpi-soft: var(--dash-accent-soft);
@@ -419,6 +451,17 @@
     font-size: 1.1rem;
 }
 
+.admin-dashboard-jalen .dash-check {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--dash-muted);
+}
+
+.admin-dashboard-jalen .dash-check.is-warn {
+    color: var(--dash-alert);
+}
+
 .admin-dashboard-jalen .dash-empty {
     display: flex;
     align-items: center;
@@ -582,6 +625,12 @@
     font-size: 0.75rem;
     color: var(--dash-faint);
     line-height: 1.5;
+}
+
+.admin-dashboard-jalen .dash-footnote a {
+    color: var(--dash-accent);
+    text-decoration: none;
+    font-weight: 650;
 }
 
 /* 去掉旧 eyebrow（craft-floor ban） */

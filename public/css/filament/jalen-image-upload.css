@@ -422,6 +422,121 @@
     background: #1a1b22;
 }
 
+/* FilePond 初始化前的占位：与空态 / 预览卡同尺寸，避免整块「加载中」 */
+.fi-async-component:has(> .fi-fo-file-upload) > .fi-async-component-loading {
+    min-height: 0;
+    place-items: stretch;
+    display: block;
+}
+
+.fi-async-component:has(> .fi-fo-file-upload) .fi-loading-placeholder-content {
+    display: block;
+    width: 100%;
+}
+
+.jalen-upload-boot {
+    width: 100%;
+}
+
+.jalen-upload-boot__drop {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.85rem;
+    max-width: 22rem;
+    min-height: 11rem;
+    padding: 1.25rem 1rem;
+    border: 3px dashed #e6e6e6;
+    border-radius: 3px;
+    background: #fafbfd;
+    color: #999;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.jalen-upload-boot--plain .jalen-upload-boot__drop {
+    max-width: none;
+    min-height: 8.5rem;
+}
+
+.jalen-upload-boot__cloud {
+    display: block;
+    width: 3.25rem;
+    height: 2.6rem;
+    opacity: 0.45;
+    background-color: #b0b6c2;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='black'%3E%3Cpath d='M50.4 18.2A14.2 14.2 0 0 0 23.6 12 11.5 11.5 0 0 0 4 22.8c0 .4 0 .8.05 1.2A10.8 10.8 0 0 0 12.5 44h35A14.2 14.2 0 0 0 50.4 18.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 48' fill='black'%3E%3Cpath d='M50.4 18.2A14.2 14.2 0 0 0 23.6 12 11.5 11.5 0 0 0 4 22.8c0 .4 0 .8.05 1.2A10.8 10.8 0 0 0 12.5 44h35A14.2 14.2 0 0 0 50.4 18.2z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.jalen-upload-boot .jalen-upload-pick {
+    pointer-events: none;
+}
+
+.jalen-upload-boot__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+}
+
+.jalen-upload-boot__card {
+    position: relative;
+    width: 120px;
+    height: 160px;
+    padding: 6px;
+    border: 1px solid #d9d9d9;
+    border-radius: 2px;
+    background: #ffffff;
+    overflow: hidden;
+}
+
+.jalen-image-upload--cover .jalen-upload-boot__card {
+    width: 168px;
+    height: 140px;
+}
+
+.jalen-upload-boot .jalen-upload-thumb {
+    display: block;
+    width: 100%;
+    height: 120px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    object-fit: cover;
+    background: #f0f0f0;
+}
+
+.jalen-image-upload--cover .jalen-upload-boot .jalen-upload-thumb {
+    height: 100px;
+}
+
+.jalen-upload-thumb--missing {
+    object-fit: contain;
+    background-color: #f3f4f6;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='1.6'%3E%3Crect x='3' y='5' width='18' height='14' rx='2'/%3E%3Cpath d='M3 16l5-4 4 3 3-2 6 5'/%3E%3Ccircle cx='9' cy='10' r='1.4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 40px;
+}
+
+.dark .jalen-upload-boot__drop {
+    border-color: var(--jalen-dark-line, #2f3340);
+    background: var(--jalen-dark-input, #1c1f2a);
+    color: var(--jalen-dark-muted, #9ca3af);
+}
+
+.dark .jalen-upload-boot__card {
+    border-color: var(--jalen-dark-line, #2f3340);
+    background: var(--jalen-dark-elevated, #1c1f2a);
+}
+
+.dark .jalen-upload-thumb--missing {
+    background-color: #1a1b22;
+}
+
 /*
  * 富文本插图：编辑区按栏宽/视口缩放，避免原图像素撑满整屏。
  * SoftCompact / native / Dcat 都挂本文件，不依赖 jalen-style.css。

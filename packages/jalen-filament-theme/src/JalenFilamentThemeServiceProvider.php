@@ -2,6 +2,8 @@
 
 namespace Jalen\FilamentTheme;
 
+use Filament\Forms\Components\Select;
+use Filament\Tables\Table;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Auth\Events\Logout;
@@ -9,6 +11,8 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Jalen\FilamentTheme\Forms\Components\JalenSelect;
+use Jalen\FilamentTheme\Tables\JalenTable;
 use Jalen\FilamentTheme\Foundation\Commands\CheckPublicAssetsCommand;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
 use Jalen\FilamentTheme\Foundation\Commands\ResetAdminPasswordCommand;
@@ -39,6 +43,10 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         $this->app->singleton(ImageLogic::class);
         $this->app->singleton(FileLogic::class);
         $this->app->singleton(AuditLogger::class);
+
+        // Table::make / Select::make 通过容器解析；子类仍会跑父类 configureUsing。
+        $this->app->bind(Table::class, JalenTable::class);
+        $this->app->bind(Select::class, JalenSelect::class);
     }
 
     public function boot(): void

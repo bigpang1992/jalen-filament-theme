@@ -117,6 +117,38 @@ final class JalenForm
         return $this;
     }
 
+    /**
+     * 与菜单编辑页相同的 Fieldset 分区。默认桌面两列。
+     *
+     * @param  array<int, mixed>  $schema
+     * @param  int|array<string, int|null>  $columns
+     */
+    public static function fieldset(string $title, array $schema, int|array $columns = 2): Fieldset
+    {
+        $resolved = is_int($columns)
+            ? ['default' => 1, 'md' => $columns, 'lg' => $columns]
+            : $columns;
+
+        return Fieldset::make($title)
+            ->columns($resolved)
+            ->dense()
+            ->gridContainer()
+            ->columnSpanFull()
+            ->extraAttributes(['class' => 'jalen-form-row-band'])
+            ->schema($schema);
+    }
+
+    /**
+     * @param  array<int, mixed>  $components
+     */
+    public static function schema(Schema $schema, array $components): Schema
+    {
+        return $schema
+            ->columns(1)
+            ->extraAttributes(['class' => 'jalen-form jalen-form--row'])
+            ->components($components);
+    }
+
     public function toSchema(): Schema
     {
         if ($this->parts === []) {

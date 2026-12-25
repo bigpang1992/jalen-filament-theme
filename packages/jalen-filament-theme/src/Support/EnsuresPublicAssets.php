@@ -34,6 +34,8 @@ final class EnsuresPublicAssets
             'js/jalen-visual-edit.js' => 'js/filament/jalen-visual-edit.js',
             'js/admin-login-screensaver.js' => 'js/filament/admin-login-screensaver.js',
             'js/admin-login-particles.js' => 'js/filament/admin-login-particles.js',
+            'js/jalen-modal-chrome.js' => 'js/filament/jalen-modal-chrome.js',
+            'js/jalen-select-pager.js' => 'js/filament/jalen-select-pager.js',
             'js/apexcharts.min.js' => 'js/filament/apexcharts.min.js',
             'images/jalen-logo.svg' => 'images/jalen-logo.svg',
             'images/jalen-logo.png' => 'images/jalen-logo.png',

@@ -1,29 +1,24 @@
 <x-filament-panels::page class="admin-dashboard-jalen">
     @php
-        $adminName = $stats['admin_name'] ?? __('jalen-filament-theme::foundation.dash.admin_fallback');
-        $hour = (int) now()->format('G');
-        $greeting = match (true) {
-            $hour < 6 => __('jalen-filament-theme::foundation.dash.greeting.night'),
-            $hour < 12 => __('jalen-filament-theme::foundation.dash.greeting.morning'),
-            $hour < 18 => __('jalen-filament-theme::foundation.dash.greeting.afternoon'),
-            default => __('jalen-filament-theme::foundation.dash.greeting.evening'),
-        };
         $today = now()->translatedFormat((string) __('jalen-filament-theme::foundation.dash.date_format'));
         $kpis = $stats['kpis'] ?? [];
         $quickLinks = $stats['quick_links'] ?? [];
         $meters = $stats['meters'] ?? [];
         $serverItems = $stats['server'] ?? [];
+        $checks = $stats['checks'] ?? [];
         $pendingHint = $stats['pending_hint'] ?? null;
+        $opsHref = $stats['ops_href'] ?? '';
+        $deskHref = $stats['desk_href'] ?? '';
     @endphp
 
     <section class="dash-hero">
         <div class="dash-hero-main">
-            <h2 class="dash-hero-title">{{ $greeting }}{{ app()->getLocale() === 'en' ? ', ' : '，' }}{{ $adminName }}</h2>
+            <h2 class="dash-hero-title">{{ __('jalen-filament-theme::foundation.nav.system_overview') }}</h2>
             <p class="dash-hero-sub">
                 <span>{{ $today }}</span>
                 @if (filled($pendingHint))
                     <span class="dash-dot" aria-hidden="true"></span>
-                    <span>{!! $pendingHint !!}</span>
+                    <span>{{ $pendingHint }}</span>
                 @endif
             </p>
         </div>
@@ -39,46 +34,56 @@
         @endif
     </section>
 
-    <section class="dash-kpis">
-        @foreach ($kpis as $kpi)
-            @php
-                $tone = $kpi['tone'] ?? 'brand';
-                $href = $kpi['href'] ?? null;
-                $tag = filled($href) ? 'a' : 'div';
-            @endphp
-            <{{ $tag }}
-                @if (filled($href)) href="{{ $href }}" @endif
-                class="dash-kpi dash-kpi--{{ $tone }}"
-            >
-                @if (! empty($kpi['icon']))
-                    <span class="dash-kpi-icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="{{ $kpi['icon'] }}" />
-                        </svg>
-                    </span>
-                @endif
-                <span class="dash-kpi-label">{{ $kpi['label'] }}</span>
-                <span class="dash-kpi-value">{{ $kpi['value'] }}</span>
-                <span class="dash-kpi-meta">{{ $kpi['meta'] ?? '' }}</span>
-            </{{ $tag }}>
-        @endforeach
-    </section>
+    @if ($kpis !== [])
+        <section @class(['dash-kpis', 'dash-kpis--quad' => count($kpis) === 4, 'dash-kpis--wide' => count($kpis) > 4])>
+            @foreach ($kpis as $kpi)
+                @php
+                    $tone = $kpi['tone'] ?? 'brand';
+                    $href = $kpi['href'] ?? null;
+                    $tag = filled($href) ? 'a' : 'div';
+                @endphp
+                <{{ $tag }}
+                    @if (filled($href)) href="{{ $href }}" @endif
+                    class="dash-kpi dash-kpi--{{ $tone }}{{ ! empty($kpi['alert']) ? ' is-alert' : '' }}"
+                >
+                    @if (! empty($kpi['icon']))
+                        <span class="dash-kpi-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="{{ $kpi['icon'] }}" />
+                            </svg>
+                        </span>
+                    @endif
+                    <span class="dash-kpi-label">{{ $kpi['label'] }}</span>
+                    <span class="dash-kpi-value">{{ $kpi['value'] }}</span>
+                    <span class="dash-kpi-meta">{{ $kpi['meta'] ?? '' }}</span>
+                </{{ $tag }}>
+            @endforeach
+        </section>
+    @endif
 
     <div class="dash-columns">
         <div class="dash-col-main">
             <section class="dash-card">
                 <header class="dash-card-head">
                     <div>
-                        <h3 class="dash-card-title">{{ __('jalen-filament-theme::foundation.dash.todo_title') }}</h3>
-                        <p class="dash-card-sub">{{ __('jalen-filament-theme::foundation.dash.todo_sub') }}</p>
+                        <h3 class="dash-card-title">{{ __('jalen-filament-theme::foundation.dash.health_title') }}</h3>
+                        <p class="dash-card-sub">{{ __('jalen-filament-theme::foundation.dash.health_sub') }}</p>
                     </div>
+                    @if (filled($opsHref))
+                        <a class="dash-more" href="{{ $opsHref }}">{{ __('jalen-filament-theme::foundation.dash.health_more') }}</a>
+                    @endif
                 </header>
-                <div class="dash-empty">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="m4.5 12.75 6 6 9-13.5" />
-                    </svg>
-                    {{ __('jalen-filament-theme::foundation.dash.todo_empty') }}
-                </div>
+                @forelse ($checks as $check)
+                    <div class="dash-row">
+                        <span class="dash-row-body">
+                            <span class="dash-row-title">{{ $check['label'] }}</span>
+                            <span class="dash-row-meta">{{ $check['value'] }}</span>
+                        </span>
+                        <span @class(['dash-check', 'is-warn' => ! empty($check['alert'])])>{{ $check['status'] }}</span>
+                    </div>
+                @empty
+                    <div class="dash-empty">{{ __('jalen-filament-theme::foundation.dash.health_empty') }}</div>
+                @endforelse
             </section>
 
             @if ($serverItems !== [])
@@ -132,7 +137,7 @@
                     <header class="dash-card-head">
                         <div>
                             <h3 class="dash-card-title">{{ __('jalen-filament-theme::foundation.dash.quick_title') }}</h3>
-                            <p class="dash-card-sub">{{ __('jalen-filament-theme::foundation.dash.quick_sub') }}</p>
+                            <p class="dash-card-sub">{{ __('jalen-filament-theme::foundation.dash.system_quick_sub') }}</p>
                         </div>
                     </header>
                     <div class="dash-links">
@@ -149,6 +154,9 @@
     </div>
 
     <p class="dash-footnote">
-        {{ __('jalen-filament-theme::foundation.dash.footnote') }}
+        {{ __('jalen-filament-theme::foundation.dash.system_footnote') }}
+        @if (filled($deskHref))
+            <a href="{{ $deskHref }}">{{ __('jalen-filament-theme::foundation.nav.dashboard') }}</a>
+        @endif
     </p>
 </x-filament-panels::page>

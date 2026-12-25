@@ -42,6 +42,404 @@
 }
 
 /*
+ * 非树形列表：列头 / 列值居中。树形标题列另作左对齐，避免打散缩进。
+ * SoftCompact 不加载 jalen-style，居中契约放这里，所有外观共用。
+ */
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-header-cell,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-header-group-cell,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell {
+    text-align: center !important;
+}
+
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-header-cell .fi-ta-header-cell-sort-btn,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-header-group-cell-label {
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-text,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-icon,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-image,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-color,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-checkbox,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-toggle,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell .fi-ta-select {
+    width: 100%;
+    justify-content: center !important;
+}
+
+/* 操作列三点按钮：桌面行是 .fi-ta-row，堆叠是 .fi-ta-record。工具栏动作不改。 */
+.fi-ta-row > .fi-ta-cell > .fi-ta-actions,
+.fi-ta-record > .fi-ta-actions,
+.fi-ta-cell > .fi-ta-actions {
+    display: flex !important;
+    width: 100% !important;
+    justify-content: center !important;
+    align-items: center !important;
+}
+
+/* 标题列保持可读宽度，避免居中后挤成一字一行 */
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-header-cell-title,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell-title,
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-cell:has(.fi-ta-text) {
+    min-width: 8.5rem;
+}
+
+.fi-ta-ctn:not(:has(.fi-tree-node)) .fi-ta-text-item-label {
+    overflow-wrap: break-word;
+    word-break: normal;
+}
+
+/* 树形列表：标题列保持左对齐缩进，其余列与普通列表一样居中 */
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell:not(.fi-align-start),
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-group-cell,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) {
+    text-align: center !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell:not(.fi-align-start) .fi-ta-header-cell-sort-btn,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-group-cell-label {
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-text,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-icon,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-image,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-color,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-checkbox,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-toggle {
+    width: 100%;
+    justify-content: center !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell.fi-align-start,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell.fi-align-start,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:has(.fi-tree-node) {
+    text-align: start !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell.fi-align-start .fi-ta-header-cell-sort-btn {
+    justify-content: flex-start !important;
+    text-align: start !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:has(.fi-tree-node) .fi-ta-text,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:has(.fi-tree-node) .fi-ta-icon,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:has(.fi-tree-node) .fi-ta-image {
+    justify-content: flex-start !important;
+}
+
+/*
+ * 操作列：Filament 列头写死 fi-align-end，单元格默认 flex-end。
+ * 树表其它列仍按上面规则，这里只保证列头和三点按钮居中。
+ */
+.fi-ta-table .fi-ta-header-cell.fi-align-end,
+.fi-ta-table .fi-ta-actions-header-cell {
+    text-align: center !important;
+    padding-inline: 0.75rem !important;
+}
+
+.fi-ta-table .fi-ta-cell:has(> .fi-ta-actions) {
+    text-align: center !important;
+    min-width: 4.5rem;
+    padding-inline: 0.75rem !important;
+}
+
+/*
+ * 操作列三点下拉：编辑/删除的图标+文字作为一组在菜单项里居中。
+ * 下拉会 teleport 到 body，不能依赖表格祖先。标签默认 flex:1 会撑满，
+ * 只改 justify-content 仍会看起来左对齐。
+ */
+.fi-dropdown-panel:has(.fi-ac-grouped-action) .fi-dropdown-list-item {
+    justify-content: center !important;
+}
+
+.fi-dropdown-panel:has(.fi-ac-grouped-action) .fi-dropdown-list-item-label {
+    flex: 0 1 auto !important;
+    text-align: center !important;
+}
+
+.fi-dropdown-panel:has(.fi-ac-icon-btn-action) .fi-dropdown-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/*
+ * 表单视觉契约：对齐菜单编辑页（Fieldset 分区、间距、字段、底栏按钮）。
+ * 创建/编辑页、设置页、资料页、弹窗表单共用。
+ */
+.fi-sc-form,
+.fi-modal .fi-sc-form,
+.fi-modal .jalen-form {
+    gap: 0.85rem;
+}
+
+.fi-sc-form .fi-fieldset,
+.fi-modal .fi-fieldset,
+.fi-sc-form .jalen-form-row-band.fi-fieldset {
+    padding: 1.15rem 1.25rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950) 10%, transparent);
+    background: color-mix(in oklab, var(--gray-50) 70%, white);
+}
+
+.dark .fi-sc-form .fi-fieldset,
+.dark .fi-modal .fi-fieldset,
+.dark .fi-sc-form .jalen-form-row-band.fi-fieldset {
+    border-color: color-mix(in oklab, #fff 12%, transparent);
+    background: color-mix(in oklab, var(--gray-900) 88%, black);
+}
+
+.fi-sc-form .fi-fieldset > legend,
+.fi-modal .fi-fieldset > legend {
+    padding-inline: 0.35rem;
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+}
+
+.fi-sc-form .fi-section:not(.fi-section-not-contained),
+.fi-modal .fi-section:not(.fi-section-not-contained) {
+    position: relative;
+    margin-top: 0.55rem;
+    padding: 1.15rem 1.25rem 1.25rem;
+    border-radius: 0.75rem;
+    border: 1px solid color-mix(in oklab, var(--gray-950) 10%, transparent);
+    background: color-mix(in oklab, var(--gray-50) 70%, white);
+}
+
+.dark .fi-sc-form .fi-section:not(.fi-section-not-contained),
+.dark .fi-modal .fi-section:not(.fi-section-not-contained) {
+    border-color: color-mix(in oklab, #fff 12%, transparent);
+    background: color-mix(in oklab, var(--gray-900) 88%, black);
+}
+
+.fi-sc-form .fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn,
+.fi-modal .fi-section:not(.fi-section-not-contained) > .fi-section-content-ctn {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+}
+
+.fi-sc-form .fi-section-has-header > .fi-section-header,
+.fi-modal .fi-section-has-header > .fi-section-header {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0.9rem;
+    z-index: 1;
+    width: auto;
+    max-width: calc(100% - 1.8rem);
+    padding: 0 0.35rem;
+    background: inherit;
+    transform: translateY(-50%);
+}
+
+.fi-sc-form .fi-section-header-heading,
+.fi-modal .fi-section-header-heading {
+    font-size: 0.8125rem;
+    font-weight: 650;
+    letter-spacing: 0.01em;
+}
+
+.fi-sc-form .fi-section-header-description,
+.fi-modal .fi-section-header-description {
+    display: none;
+}
+
+.fi-sc-form .fi-section.fi-collapsed:not(.fi-section-not-contained),
+.fi-modal .fi-section.fi-collapsed:not(.fi-section-not-contained) {
+    min-height: 3.15rem;
+    padding-bottom: 0.9rem;
+}
+
+.fi-sc-form .fi-fo-field-wrp,
+.fi-modal .fi-fo-field-wrp {
+    gap: 0.3rem;
+}
+
+.fi-sc-form .fi-fo-field-wrp-label,
+.fi-modal .fi-fo-field-wrp-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.fi-sc-form .fi-fo-field-wrp-helper-text,
+.fi-sc-form .fi-fo-field-wrp-hint,
+.fi-modal .fi-fo-field-wrp-helper-text,
+.fi-modal .fi-fo-field-wrp-hint {
+    font-size: 0.72rem;
+    line-height: 1.35;
+    opacity: 0.82;
+}
+
+.fi-sc-form .fi-input-wrp,
+.fi-modal .fi-input-wrp {
+    min-height: 2.35rem;
+}
+
+/*
+ * 单行输入内容垂直居中。外框 min-height 2.35rem 后，.fi-input 仍按
+ * padding + line-height 自高并贴顶，下方会空出一截。
+ * textarea / 富文本 / 多选徽章保持自然高度，不锁成单行。
+ */
+.fi-body-has-navigation .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)),
+.fi-modal .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) {
+    align-items: stretch;
+}
+
+.fi-body-has-navigation .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-content-ctn,
+.fi-modal .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-content-ctn {
+    display: flex;
+    align-items: stretch;
+    align-self: stretch;
+    min-width: 0;
+    min-height: 0;
+}
+
+.fi-body-has-navigation .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) input.fi-input,
+.fi-modal .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) input.fi-input {
+    align-self: stretch;
+    box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
+    padding-block: 0 !important;
+}
+
+.fi-body-has-navigation .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-prefix,
+.fi-body-has-navigation .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-suffix,
+.fi-modal .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-prefix,
+.fi-modal .fi-input-wrp:not(:has(textarea)):not(:has(.fi-fo-rich-editor)):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-suffix {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+}
+
+/*
+ * 单行下拉与文本框同高。Filament 内部 min-h-9，Soft Compact 桌面又给
+ * .fi-select-input 加 padding-block，叠完会高出文本框。多选徽章可换行，不锁高度。
+ */
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)),
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) {
+    align-items: center;
+    height: 2.35rem;
+}
+
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-content-ctn,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-input-wrp-content-ctn,
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input,
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input > div,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input > div,
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input-ctn,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input-ctn {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    height: 100%;
+    min-height: 0 !important;
+}
+
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input {
+    padding-block: 0 !important;
+}
+
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input-btn,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input-btn,
+.fi-sc-form .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) select.fi-select-input,
+.fi-modal .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) select.fi-select-input {
+    min-height: 0 !important;
+    height: 100%;
+    padding-block: 0 !important;
+    align-items: center;
+}
+
+.fi-sc-form .fi-sc-actions,
+.fi-modal .fi-sc-actions,
+.fi-modal-window-has-content .fi-modal-footer-actions {
+    margin-top: 0.25rem;
+    padding-top: 0.85rem;
+}
+
+.fi-sc-form .fi-sc-actions .fi-ac,
+.fi-modal-footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/*
+ * 确认框：Filament 默认居中 + 底栏竖排；布局 CSS 又把底栏锁成 flex，
+ * 盖掉宽屏横排网格。确认框单独收紧，表单弹窗不走这套。
+ */
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) {
+    max-width: 22.5rem;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) .fi-modal-header {
+    padding: 1.15rem 2.5rem 0;
+    gap: 0.55rem;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center .fi-modal-icon-ctn {
+    margin-bottom: 0;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center .fi-modal-icon-bg {
+    padding: 0.45rem;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center .fi-modal-icon-bg > .fi-icon {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) .fi-modal-heading {
+    font-size: 0.9375rem;
+    line-height: 1.35;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) .fi-modal-description {
+    margin-top: 0.3rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) .fi-modal-close-btn {
+    top: 0.7rem;
+    inset-inline-end: 0.7rem;
+}
+
+.fi-modal:not(.fi-modal-has-sticky-footer) > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) .fi-modal-footer {
+    margin-top: 0.95rem;
+    padding: 0 1.15rem 1.1rem;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-footer.fi-align-center > .fi-modal-footer-actions {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.fi-modal > .fi-modal-window-ctn > .fi-modal-window .fi-modal-footer.fi-align-center > .fi-modal-footer-actions .fi-btn {
+    min-width: 4.5rem;
+}
+
+.fi-sc-actions:has(.jalen-form-actions__danger) .fi-ac,
+.fi-ac:has(.jalen-form-actions__danger) {
+    width: 100%;
+}
+
+/*
  * 粘贴 HTML 编辑器（PasteHtmlEditor）
  * 尽量少覆盖内容内联样式，让 Word/网页粘贴结果接近原文。
  */
@@ -463,6 +861,11 @@
         margin-inline: auto;
     }
 
+    .fi-modal > .fi-modal-window-ctn > .fi-modal-window.fi-modal-window-has-icon.fi-align-center:not(.fi-modal-window-has-content) {
+        width: min(22.5rem, calc(100vw - 1.25rem)) !important;
+        max-width: min(22.5rem, calc(100vw - 1.25rem)) !important;
+    }
+
     .fi-global-search .fi-input-wrp-suffix,
     .fi-global-search kbd {
         display: none;
@@ -493,6 +896,134 @@
 .dark .jalen-security__chip.is-warn .jalen-security__chip-value,
 .dark .jalen-security__state.is-warn {
     color: #e0b15a;
+}
+
+/*
+ * 后台弹窗拖拽 / 放大缩小。SoftCompact 不加载 jalen-style，契约放布局 CSS。
+ * 位移只走 transform，拖拽中关掉过渡，避免 layout 与拖影。
+ */
+.fi-modal:not(.fi-modal-slide-over):not(.fi-width-screen) .fi-modal-window.jalen-modal-chrome {
+    will-change: auto;
+}
+
+.fi-modal-window.jalen-modal-chrome .fi-modal-header.jalen-modal-drag-handle {
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+    padding-inline-end: 6.25rem;
+}
+
+/* 确认框没有放大按钮，标题居中，不能再给右侧留出表单弹窗那截空位 */
+.fi-modal-window.jalen-modal-chrome.fi-modal-window-has-icon.fi-align-center .fi-modal-header.jalen-modal-drag-handle {
+    padding-inline-end: 2.5rem;
+}
+
+.fi-modal-window.jalen-modal-dragging,
+.fi-modal-window.jalen-modal-dragging * {
+    transition: none !important;
+    animation: none !important;
+}
+
+.fi-modal-window.jalen-modal-dragging {
+    cursor: grabbing;
+    will-change: transform;
+}
+
+.fi-modal-window.jalen-modal-dragging .fi-modal-header.jalen-modal-drag-handle {
+    cursor: grabbing;
+}
+
+.jalen-modal-fs-btn {
+    position: absolute;
+    top: 1rem;
+    inset-inline-end: 3.75rem;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin: -6px;
+    padding: 0;
+    border: 0;
+    border-radius: 0.5rem;
+    background: transparent;
+    color: color-mix(in oklab, var(--gray-500) 100%, transparent);
+    cursor: pointer;
+}
+
+.jalen-modal-fs-btn:hover,
+.jalen-modal-fs-btn:focus-visible {
+    background: color-mix(in oklab, var(--gray-950) 6%, transparent);
+    color: var(--gray-700);
+    outline: none;
+}
+
+.dark .jalen-modal-fs-btn {
+    color: var(--gray-400);
+}
+
+.dark .jalen-modal-fs-btn:hover,
+.dark .jalen-modal-fs-btn:focus-visible {
+    background: color-mix(in oklab, #fff 8%, transparent);
+    color: var(--gray-200);
+}
+
+.jalen-modal-fs-btn svg {
+    width: 1.15rem;
+    height: 1.15rem;
+}
+
+.fi-modal-window.jalen-modal-chrome-bar-host > .jalen-modal-chrome-bar,
+.fi-modal-window > .fi-modal-header.jalen-modal-chrome-bar {
+    min-height: 3rem;
+}
+
+.fi-modal:not(.fi-modal-slide-over) > .fi-modal-window-ctn > .fi-modal-window.jalen-modal-fullscreen {
+    position: fixed !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: min(calc(100vw - 3rem), 86rem) !important;
+    max-width: min(calc(100vw - 3rem), 86rem) !important;
+    height: auto !important;
+    max-height: calc(100dvh - 3rem) !important;
+    margin: 0 !important;
+    border-radius: 0.75rem !important;
+    transform: translate(-50%, -50%) !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.fi-modal-window.jalen-modal-fullscreen > .fi-modal-header {
+    cursor: default;
+    flex-shrink: 0;
+}
+
+.fi-modal-window.jalen-modal-fullscreen > .fi-modal-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+}
+
+.fi-modal-window.jalen-modal-fullscreen > .fi-modal-footer {
+    flex-shrink: 0;
+}
+
+@media (max-width: 899px) {
+    .fi-modal-window.jalen-modal-chrome .fi-modal-header.jalen-modal-drag-handle {
+        cursor: default;
+        touch-action: auto;
+        user-select: auto;
+    }
+
+    .fi-modal:not(.fi-modal-slide-over) > .fi-modal-window-ctn > .fi-modal-window.jalen-modal-fullscreen {
+        width: calc(100vw - 1.25rem) !important;
+        max-width: calc(100vw - 1.25rem) !important;
+        max-height: calc(100dvh - 1.25rem) !important;
+    }
 }
 
 /* 系统级「减少动态效果」：后台所有页面（含组件库 / 仪表盘 / 上传）统一收敛动画 */

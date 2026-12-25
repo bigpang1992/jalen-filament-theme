@@ -2,6 +2,7 @@
 
 namespace Jalen\FilamentTheme;
 
+use Alareqi\FilamentTree\Columns\TreeColumn;
 use Filament\Actions\Action;
 use Filament\Auth\Pages\Login as FilamentLogin;
 use Filament\Contracts\Plugin;
@@ -14,7 +15,10 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\RichEditor;
+use Filament\Tables\Filters\SelectFilter;
+use Jalen\FilamentTheme\Forms\Components\JalenSelect;
 use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\Enums\GlobalSearchPosition;
 use Filament\Enums\UserMenuPosition;
@@ -488,6 +492,8 @@ class JalenStyleTheme implements Plugin
         $this->registerImageUploadStylesRenderHook($panel);
         $this->registerFormPickersStylesRenderHook($panel);
         $this->registerImageLightboxRenderHook($panel);
+        $this->registerModalChromeRenderHook($panel);
+        $this->registerSelectPagerRenderHook($panel);
     }
 
     protected function registerLocaleSwitchRoutes(Panel $panel): void
@@ -660,7 +666,6 @@ class JalenStyleTheme implements Plugin
     public function boot(Panel $panel): void
     {
         $mode = $this->filtersDisplay;
-        $dcatSkin = ! $this->nativeAppearance && ! $this->softCompactAppearance;
 
         // 面板内 Action 默认 Medium，与 Buttons::SIZE / 全局按钮壳一致
         Action::configureUsing(function (Action $action) use ($panel): void {
@@ -679,7 +684,15 @@ class JalenStyleTheme implements Plugin
             $editor->resizableImages();
         });
 
-        Table::configureUsing(function (Table $table) use ($panel, $mode, $dcatSkin): void {
+        FileUpload::configureUsing(function (FileUpload $upload) use ($panel): void {
+            if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                return;
+            }
+
+            ImageUpload::applyBootPlaceholder($upload);
+        });
+
+        Table::configureUsing(function (Table $table) use ($panel, $mode): void {
             if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
                 return;
             }
@@ -687,25 +700,38 @@ class JalenStyleTheme implements Plugin
             static::applyFiltersDisplay($table, $mode);
             // 列表操作列统一列头；单表可再覆盖 recordActionsColumnLabel()
             $table->recordActionsColumnLabel(__('jalen-filament-theme::theme.table_actions'));
-            if ($dcatSkin) {
-                $table->recordActionsAlignment(Alignment::Center->value);
-            }
+            $table->recordActionsAlignment(Alignment::Center->value);
             // Dcat 默认刷新；Resource 若调用 toolbarActions() 会整组替换，需改用 TableToolbar::actions()
             $table->pushToolbarActions([
                 TableToolbar::refreshAction(),
             ]);
         });
 
-        // 列值默认居中；单列可再 ->alignStart() / ->alignEnd() 覆盖（官方风 / SoftCompact 不强制居中）
-        if ($dcatSkin) {
-            Column::configureUsing(function (Column $column) use ($panel): void {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return;
-                }
+        // 列值默认居中；单列可再 ->alignStart() / ->alignEnd() 覆盖。树表由 CSS 排除强制居中。
+        Column::configureUsing(function (Column $column) use ($panel): void {
+            if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                return;
+            }
 
-                $column->alignCenter();
-            });
-        }
+            $column->alignCenter();
+        });
+
+        TreeColumn::configureUsing(function (TreeColumn $column) use ($panel): void {
+            if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                return;
+            }
+
+            $column->alignStart();
+        });
+
+        // 筛选下拉改非原生并预加载；是否带搜索由 JalenSelect::isSearchable() 按选项数量决定。
+        SelectFilter::configureUsing(function (SelectFilter $filter) use ($panel): void {
+            if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                return;
+            }
+
+            $filter->native(false)->preload()->optionsLimit(JalenSelect::PAGE_SIZE);
+        });
     }
 
     /**
@@ -887,6 +913,69 @@ class JalenStyleTheme implements Plugin
                 }
 
                 return view('jalen-filament-theme::components.image-lightbox')->render();
+            }
+        );
+    }
+
+    /**
+     * 后台弹窗拖拽 / 放大缩小脚本（登录页不挂）。
+     */
+    protected function registerModalChromeRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                if ($this->isLoginRequest($panel)) {
+                    return '';
+                }
+
+                $absolute = public_path('js/filament/jalen-modal-chrome.js');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $src = asset('js/filament/jalen-modal-chrome.js').'?v='.filemtime($absolute);
+
+                return '<script src="'.e($src).'" defer data-jalen-style="modal-chrome"'
+                    .' data-label-fullscreen="'.e(__('jalen-filament-theme::theme.modal_fullscreen')).'"'
+                    .' data-label-restore="'.e(__('jalen-filament-theme::theme.modal_restore')).'"'
+                    .'></script>';
+            }
+        );
+    }
+
+    /**
+     * 可搜索的表单与筛选下拉：选项分页。
+     */
+    protected function registerSelectPagerRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::BODY_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
+                    return '';
+                }
+
+                if ($this->isLoginRequest($panel)) {
+                    return '';
+                }
+
+                $absolute = public_path('js/filament/jalen-select-pager.js');
+                if (! is_file($absolute)) {
+                    return '';
+                }
+
+                $src = asset('js/filament/jalen-select-pager.js').'?v='.filemtime($absolute);
+
+                return '<script src="'.e($src).'" defer data-jalen-style="select-pager"'
+                    .' data-label-prev="'.e(__('jalen-filament-theme::theme.select_prev')).'"'
+                    .' data-label-next="'.e(__('jalen-filament-theme::theme.select_next')).'"'
+                    .' data-label-page="'.e(__('jalen-filament-theme::theme.select_page')).'"'
+                    .'></script>';
             }
         );
     }

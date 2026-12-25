@@ -52,6 +52,9 @@ final class AdminUpload
         $limit = self::formatMb(self::maxKilobytes($desiredKb));
 
         return [
+            // max 同时作用在单文件体积和多图数量上，不能共用「2 MB」文案。
+            'max.file' => ':attribute 不能超过 '.$limit.'，请压缩后再上传。',
+            'max.array' => ':attribute 最多 :max 个。',
             'max' => ':attribute 不能超过 '.$limit.'，请压缩后再上传。',
             'image' => ':attribute 必须是图片（JPG、PNG、WebP、GIF 等）。',
             'required' => '请上传 :attribute。',

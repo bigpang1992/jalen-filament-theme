@@ -1724,8 +1724,18 @@ a.fi-breadcrumbs-item-label:focus-visible {
     justify-content: center !important;
 }
 
-.fi-ta-record .fi-ta-actions {
+.fi-ta-row .fi-ta-actions,
+.fi-ta-record .fi-ta-actions,
+.fi-ta-cell > .fi-ta-actions {
+    display: flex !important;
+    width: 100% !important;
     justify-content: center !important;
+    align-items: center !important;
+}
+
+.fi-ta-header-cell.fi-align-end,
+.fi-ta-actions-header-cell {
+    text-align: center !important;
 }
 
 :root:not(.dark) .fi-ta-row:hover {
@@ -2032,9 +2042,19 @@ a.fi-breadcrumbs-item-label:focus-visible {
 }
 
 .jalen-form--row .fi-input-wrp,
-.jalen-form--row .fi-select-input,
 .jalen-form--row .jalen-icon-picker {
     min-height: 2.35rem;
+}
+
+.jalen-form--row .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) {
+    align-items: center;
+    height: 2.35rem;
+}
+
+.jalen-form--row .fi-input-wrp:has(.fi-select-input):not(:has(.fi-select-input-ctn-multiple)) .fi-select-input {
+    min-height: 0;
+    height: 100%;
+    padding-block: 0;
 }
 
 /* 注意：Filament 开关按钮自身 class 含 fi-fo-toggle，禁止再给它加 padding，会把圆钮顶歪 */
@@ -2073,13 +2093,32 @@ a.fi-breadcrumbs-item-label:focus-visible {
     padding-inline: 0.45rem !important;
 }
 
-/* 标题列必须左对齐，全局居中会打散树形缩进 */
-.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell-title,
+/* 树形列表：标题列保持左对齐缩进，其余列居中 */
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell:not(.fi-align-start),
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-group-cell,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) {
+    text-align: center !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell:not(.fi-align-start) .fi-ta-header-cell-sort-btn {
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-text,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-icon,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:not(.fi-align-start):not(.fi-ta-selection-cell) .fi-ta-image {
+    justify-content: center !important;
+    text-align: center !important;
+}
+
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell.fi-align-start,
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell.fi-align-start,
 .fi-ta-ctn:has(.fi-tree-node) .fi-ta-cell:has(.fi-tree-node) {
     text-align: start !important;
 }
 
-.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell-title .fi-ta-header-cell-sort-btn {
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-header-cell.fi-align-start .fi-ta-header-cell-sort-btn {
     justify-content: flex-start !important;
     text-align: start !important;
 }
@@ -2283,9 +2322,11 @@ a.fi-breadcrumbs-item-label:focus-visible {
     min-height: 0 !important;
 }
 
+.fi-ta-ctn:has(.fi-tree-node) .fi-ta-row .fi-ta-actions,
 .fi-ta-ctn:has(.fi-tree-node) .fi-ta-record .fi-ta-actions {
     gap: 0.15rem;
     align-items: center;
+    justify-content: center !important;
     min-height: 0;
 }
 

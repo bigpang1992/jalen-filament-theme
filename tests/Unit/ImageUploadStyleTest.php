@@ -29,6 +29,19 @@ class ImageUploadStyleTest extends TestCase
         $this->assertSame(ImageUpload::VARIANT_SQUARE, $squareAttributes['data-jalen-upload'] ?? null);
     }
 
+    public function test_style_uses_boot_placeholder_instead_of_default_loading_text(): void
+    {
+        $upload = ImageUpload::style(FileUpload::make('cover')->disk('public'));
+        $placeholder = $upload->getLoadingPlaceholder();
+
+        $this->assertNotNull($placeholder);
+        $html = $placeholder->render();
+
+        $this->assertStringContainsString('jalen-upload-boot', $html);
+        $this->assertStringContainsString('添加文件', $html);
+        $this->assertStringNotContainsString('加载中', $html);
+    }
+
     /**
      * @param  array<string, mixed>  $attributes
      */
