@@ -24,6 +24,7 @@ use Filament\Enums\GlobalSearchPosition;
 use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Platform;
 use Filament\Support\Enums\Width;
 use Filament\Support\Facades\FilamentView;
 use Filament\Support\Enums\Alignment;
@@ -422,7 +423,7 @@ class JalenStyleTheme implements Plugin
 
         if ($this->softCompactAppearance) {
             // Panel 会把 family 包进单引号 CSS 变量；只传单一族名，回退栈写在 jalen-soft-compact.css
-            // 布局对齐官方 demo：关闭顶栏 → 搜索进侧栏上方，通知铃/用户菜单进侧栏 footer（左下）
+            // 布局对齐官方 demo：关闭顶栏 → 搜索/通知进侧栏上方，用户菜单进侧栏 footer（左下）
             $panel
                 ->colors(SoftCompactColors::filamentColors())
                 ->font('system-ui', provider: LocalFontProvider::class)
@@ -430,11 +431,12 @@ class JalenStyleTheme implements Plugin
                 ->topbar(false)
                 ->maxContentWidth(Width::Full)
                 ->globalSearch(true, GlobalSearchPosition::Sidebar)
-                ->globalSearchKeyBindings(['command+k', 'ctrl+k'])
-                ->globalSearchFieldKeyBindingSuffix()
+                ->globalSearchKeyBindings(['ctrl+k', 'command+k'])
+                ->globalSearchFieldSuffix(fn (): string => Platform::detect() === Platform::Mac ? '⌘K' : 'Ctrl K')
+                // 顶栏已关闭，此处用 Topbar 停用 footer 默认实例；实际由 GLOBAL_SEARCH_END 挂载 Sidebar 触发器并与搜索框同行显示。
                 ->databaseNotifications(
                     true,
-                    position: DatabaseNotificationsPosition::Sidebar,
+                    position: DatabaseNotificationsPosition::Topbar,
                 )
                 ->userMenu(true, UserMenuPosition::Sidebar);
         } elseif ($this->nativeAppearance) {
@@ -463,6 +465,7 @@ class JalenStyleTheme implements Plugin
 
         if ($this->softCompactAppearance) {
             $this->registerSoftCompactStylesRenderHook($panel);
+            $this->registerSoftCompactSidebarNotificationsRenderHook($panel);
             $this->registerSoftCompactLoginStylesRenderHook($panel);
             // Soft+Compact 不挂 Dcat tokens；桥接 --jalen-teal-* → 当前人民币 primary（默认 CNY_20）
             $this->registerSoftCompactTokenStyleRenderHook($panel);
@@ -551,6 +554,23 @@ class JalenStyleTheme implements Plugin
     protected function registerSoftCompactStylesRenderHook(Panel $panel): void
     {
         $this->registerStylesheetHook($panel, 'css/filament/jalen-soft-compact.css', 'data-jalen-style="soft-compact"');
+    }
+
+    /**
+     * 通知入口与侧栏搜索框同行置于搜索栏右侧；显式使用 Sidebar 触发器以保留收起态与未读角标。
+     */
+    protected function registerSoftCompactSidebarNotificationsRenderHook(Panel $panel): void
+    {
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::GLOBAL_SEARCH_END,
+            function () use ($panel): string {
+                if (Filament::getCurrentPanel()?->getId() !== $panel->getId() || ! Filament::auth()->check()) {
+                    return '';
+                }
+
+                return view('jalen-filament-theme::components.sidebar-notifications')->render();
+            },
+        );
     }
 
     /**

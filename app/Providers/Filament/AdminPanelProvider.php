@@ -60,7 +60,7 @@ class AdminPanelProvider extends PanelProvider
                 NavigationGroup::make(fn (): string => __('admin.group.rbac')),
                 NavigationGroup::make(fn (): string => __('admin.group.system')),
             ])
-            // Soft+Compact 主题内会 ->topbar(false) 并把搜索/通知/用户菜单放到侧栏；
+            // Soft+Compact 主题内会 ->topbar(false) 并把搜索/通知放到侧栏上方、用户菜单放到侧栏 footer；
             // 若改回 nativeAppearance()，此处 databaseNotifications() 仍启用顶栏铃铛。
             ->databaseNotifications()
             ->renderHook(

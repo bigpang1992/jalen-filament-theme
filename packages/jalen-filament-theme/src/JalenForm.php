@@ -10,8 +10,11 @@ use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View as SchemaView;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Model;
 use InvalidArgumentException;
+use Jalen\FilamentTheme\Support\HtmlSanitizer;
 
 /**
  * Jalen 表单布局构建器：column / row / tab / block。
@@ -348,6 +351,29 @@ final class JalenForm
             ->gridContainer()
             ->extraAttributes(['class' => 'jalen-form-grid jalen-form-grid--row'])
             ->schema($schema);
+    }
+
+    /**
+     * 只读富文本安全预览：避免把 HTML 正文放进只读 Textarea 直接暴露标签代码。
+     * 含 HTML 标签时经 HtmlSanitizer::clean() 清洗，纯文本走 nl2br(e())。
+     */
+    public static function htmlPreview(string $field, string $label, ?Closure $stateUsing = null): SchemaView
+    {
+        return SchemaView::make('jalen-filament-theme::components.html-preview')
+            ->viewData(function (?Model $record) use ($field, $label, $stateUsing): array {
+                $raw = $stateUsing instanceof Closure
+                    ? (string) ($stateUsing($record) ?? '')
+                    : (string) ($record?->{$field} ?? '');
+                $html = $raw === ''
+                    ? ''
+                    : (str_contains($raw, '<') ? HtmlSanitizer::clean($raw) : nl2br(e($raw)));
+
+                return [
+                    'label' => $label,
+                    'html' => $html,
+                ];
+            })
+            ->columnSpanFull();
     }
 
     /**
