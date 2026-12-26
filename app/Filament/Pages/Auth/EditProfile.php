@@ -2,11 +2,12 @@
 
 namespace App\Filament\Pages\Auth;
 
+use Closure;
+use Filament\Actions\Action;
 use Filament\Auth\Pages\EditProfile as BaseEditProfile;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
-use Filament\Actions\Action;
 use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -14,13 +15,12 @@ use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\FormActions;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
-use Jalen\FilamentTheme\JalenForm;
 use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
 use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
 use Jalen\FilamentTheme\ImageUpload;
+use Jalen\FilamentTheme\JalenForm;
 use Jalen\FilamentTheme\Security\InitialPasswordGate;
 use Jalen\FilamentTheme\Support\AdminUpload;
-use Closure;
 use SensitiveParameter;
 
 /**

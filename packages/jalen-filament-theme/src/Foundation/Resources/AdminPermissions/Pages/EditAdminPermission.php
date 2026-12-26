@@ -2,10 +2,10 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\Pages;
 
+use Filament\Resources\Pages\EditRecord;
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
 use Jalen\FilamentTheme\Foundation\Concerns\HasJalenEditFormActions;
 use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
-use Filament\Resources\Pages\EditRecord;
 
 class EditAdminPermission extends EditRecord
 {

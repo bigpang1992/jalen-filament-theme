@@ -24,4 +24,3 @@ class TicketSupport extends SingleRound
         $this->footer('<span class="jalen-metric-trend is-up">↑ 4% 较上周</span>');
     }
 }
-

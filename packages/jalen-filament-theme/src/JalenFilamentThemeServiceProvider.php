@@ -12,7 +12,6 @@ use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Forms\Components\JalenSelect;
-use Jalen\FilamentTheme\Tables\JalenTable;
 use Jalen\FilamentTheme\Foundation\Commands\CheckPublicAssetsCommand;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
 use Jalen\FilamentTheme\Foundation\Commands\ResetAdminPasswordCommand;
@@ -27,6 +26,7 @@ use Jalen\FilamentTheme\Security\LogAuthenticationEvents;
 use Jalen\FilamentTheme\Support\EnsuresPublicAssets;
 use Jalen\FilamentTheme\Support\Image\FileLogic;
 use Jalen\FilamentTheme\Support\Image\ImageLogic;
+use Jalen\FilamentTheme\Tables\JalenTable;
 
 /**
  * Jalen Filament Theme 包入口：视图、语言包、静态资源发布。

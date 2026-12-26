@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\HR\LeaveRequests;
 
-use App\Filament\Concerns\HasDemoResourceLabels;
-
 use App\Enums\LeaveStatus;
+
+use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\DemoIconAlias;
 use App\Filament\Resources\HR\LeaveRequests\Pages\CreateLeaveRequest;
 use App\Filament\Resources\HR\LeaveRequests\Pages\EditLeaveRequest;

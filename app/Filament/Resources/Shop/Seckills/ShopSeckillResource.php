@@ -8,6 +8,7 @@ use App\Filament\Resources\Shop\Seckills\Pages\EditShopSeckill;
 use App\Filament\Resources\Shop\Seckills\Pages\ListShopSeckills;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopSeckill;
+use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -19,7 +20,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ShopSeckillResource extends Resource

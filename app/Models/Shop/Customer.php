@@ -20,6 +20,7 @@ class Customer extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<CustomerFactory> */
     use Authenticatable;
+
     use HasFactory;
     use SoftDeletes;
 

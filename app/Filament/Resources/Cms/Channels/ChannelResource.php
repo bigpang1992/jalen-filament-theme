@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Cms\Channels;
 
 use App\Filament\Concerns\GatesAppModule;
-use App\Filament\Support\FrontI18nForm;
 use App\Filament\Resources\Cms\Channels\Pages\ManageChannels;
+use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsChannel;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -23,7 +23,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 
 /**
- * @extends Resource<CmsChannel>
+ * @extends resource<CmsChannel>
  */
 class ChannelResource extends Resource
 {

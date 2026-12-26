@@ -47,6 +47,9 @@ jobs:
             php -l "$file" >/dev/null
           done < <(find app packages/jalen-filament-theme/src packages/jalen-filament-theme/database tests routes database bootstrap -name '*.php' -print0)
 
+      - name: PHPStan
+        run: vendor/bin/phpstan analyse --memory-limit=1G
+
       - name: PHPUnit
         run: vendor/bin/phpunit
 

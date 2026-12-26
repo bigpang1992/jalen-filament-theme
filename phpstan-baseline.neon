@@ -1,0 +1,1201 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Expression on left side of \?\? is not nullable\.$#'
+			identifier: nullCoalesce.expr
+			count: 2
+			path: app/Http/Controllers/Front/ShopContentController.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type Carbon\\Carbon\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 2
+			path: app/Http/Controllers/Front/ShopContentController.php
+
+		-
+			message: '#^Parameter \#1 \$boolean of function abort_unless expects bool, App\\Models\\Shop\\ShopAfterSale\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Http/Controllers/Front/ShopOrderController.php
+
+		-
+			message: '#^ArrayObject\<\*NEVER\*, \*NEVER\*\> does not accept null\.$#'
+			identifier: offsetAssign.valueType
+			count: 1
+			path: app/Support/CmsMedia.php
+
+		-
+			message: '#^ArrayObject\<\*NEVER\*, \*NEVER\*\> does not accept string\.$#'
+			identifier: offsetAssign.valueType
+			count: 3
+			path: app/Support/CmsMedia.php
+
+		-
+			message: '#^Cannot assign offset non\-empty\-string to ArrayObject\<\*NEVER\*, \*NEVER\*\>\.$#'
+			identifier: offsetAssign.dimType
+			count: 3
+			path: app/Support/CmsMedia.php
+
+		-
+			message: '#^Cannot assign offset non\-falsy\-string to ArrayObject\<\*NEVER\*, \*NEVER\*\>\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: app/Support/CmsMedia.php
+
+		-
+			message: '#^Offset non\-empty\-string does not exist on ArrayObject\<\*NEVER\*, \*NEVER\*\>\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: app/Support/CmsMedia.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/FrontLocale.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 4
+			path: app/Support/FrontLocale.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between bool and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: app/Support/FrontLocale.php
+
+		-
+			message: '#^Method App\\Support\\FrontNav\:\:channelUrl\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: app/Support/FrontNav.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/FrontNotify.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/FrontNotify.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/FrontNotify.php
+
+		-
+			message: '#^Method App\\Support\\FrontSearch\:\:query\(\) should return array\{pages\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsPage\>, articles\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsArticle\>, products\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsProduct\>, cases\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsCase\>\} but returns array\{pages\: Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>, articles\: Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>, products\: Illuminate\\Support\\Collection\<\(int\|string\), mixed\>, cases\: Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\}\.$#'
+			identifier: return.type
+			count: 1
+			path: app/Support/FrontSearch.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method App\\Support\\FrontSearch\:\:match\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Cms\\CmsArticle\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/FrontSearch.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method App\\Support\\FrontSearch\:\:match\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Cms\\CmsCase\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/FrontSearch.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method App\\Support\\FrontSearch\:\:match\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Cms\\CmsPage\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/FrontSearch.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method App\\Support\\FrontSearch\:\:match\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>, Illuminate\\Database\\Eloquent\\Builder\<App\\Models\\Cms\\CmsProduct\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: app/Support/FrontSearch.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: app/Support/FrontTemplates.php
+
+		-
+			message: '#^Offset ''de''\|''en''\|''es''\|''fr''\|''ja''\|''zh_TW'' on array\{titles\: array\{''产品试用落地页'', ''產品試用到達頁'', ''Product trial…'', ''Landing de prueba'', ''Landing d’essai…'', ''Produkt\-Test\-Landing'', ''製品トライアル到達ページ''\}\|array\{''到店预约落地页'', ''到店預約到達頁'', ''Visit booking…'', ''Landing de reserva'', ''Landing de…'', ''Besuchsreservierung'', ''来店予約ページ''\}\|array\{''活动报名落地页'', ''活動報名到達頁'', ''Event signup landing'', ''Landing de…'', ''Landing…'', ''Event\-Anmeldung'', ''イベント申込ページ''\}, zh_TW\: array\<string, mixed\>, en\: array\<string, mixed\>, es\: array\<string, mixed\>, fr\: array\<string, mixed\>, de\: array\<string, mixed\>, ja\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/LandingDemo.php
+
+		-
+			message: '#^Offset ''en'' on array\{titles\: array\{''产品试用落地页'', ''產品試用到達頁'', ''Product trial…'', ''Landing de prueba'', ''Landing d’essai…'', ''Produkt\-Test\-Landing'', ''製品トライアル到達ページ''\}\|array\{''到店预约落地页'', ''到店預約到達頁'', ''Visit booking…'', ''Landing de reserva'', ''Landing de…'', ''Besuchsreservierung'', ''来店予約ページ''\}\|array\{''活动报名落地页'', ''活動報名到達頁'', ''Event signup landing'', ''Landing de…'', ''Landing…'', ''Event\-Anmeldung'', ''イベント申込ページ''\}, zh_TW\: array\<string, mixed\>, en\: array\<string, mixed\>, es\: array\<string, mixed\>, fr\: array\<string, mixed\>, de\: array\<string, mixed\>, ja\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: app/Support/LandingDemo.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\{value\?\: string, label\?\: string\} will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: app/Support/OfficialCatalog.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$titles$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Support/OfficialCatalog.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>fee" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/ShopFreight.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>free_over" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: app/Support/ShopFreight.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: app/Support/ShopPlaceholder.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$extension\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/SiteAdminMenus.php
+
+		-
+			message: '#^Static method Filament\\Pages\\Page\<Filament\\Pages\\PageConfiguration\>\:\:getRoutePath\(\) invoked with 0 parameters, 1 required\.$#'
+			identifier: arguments.count
+			count: 1
+			path: app/Support/SiteAdminMenus.php
+
+		-
+			message: '#^ArrayObject\<\*NEVER\*, \*NEVER\*\> does not accept true\.$#'
+			identifier: offsetAssign.valueType
+			count: 1
+			path: app/Support/TableExists.php
+
+		-
+			message: '#^Cannot assign offset string to ArrayObject\<\*NEVER\*, \*NEVER\*\>\.$#'
+			identifier: offsetAssign.dimType
+			count: 1
+			path: app/Support/TableExists.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Cms\\CmsArticle\:\:\$i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Cms\\CmsCase\:\:\$i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Cms\\CmsChannel\:\:\$i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Cms\\CmsPage\:\:\$i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Cms\\CmsProfile\:\:\$i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property App\\Models\\Landing\\LandingPage\:\:\$i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$contact_note\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: app/Support/TemplateApplier.php
+
+		-
+			message: '#^PHPDoc tag @param references unknown parameter\: \$overrides$#'
+			identifier: parameter.notFound
+			count: 1
+			path: app/Support/Templates/OfficialTemplates.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''组件'' \(''组件'', ''组件''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Support/ZhTw.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''质量'' \(''质量'', ''质量''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Support/ZhTw.php
+
+		-
+			message: '#^Array has 2 duplicate keys with value ''默认'' \(''默认'', ''默认''\)\.$#'
+			identifier: array.duplicateKey
+			count: 1
+			path: app/Support/ZhTw.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$provider\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/AiChatClient.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$provider\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
+
+		-
+			message: '#^Cannot call method getAuthIdentifier\(\) on class\-string\|object\.$#'
+			identifier: method.nonObject
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
+
+		-
+			message: '#^Using nullsafe method call on non\-nullable type class\-string\|object\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$timeout\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
+
+		-
+			message: '#^Offset ''content'' on array\{role\: string, content\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
+
+		-
+			message: '#^Offset ''role'' on array\{role\: string, content\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Drivers/OpenAiCompatibleDriver.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$timeout\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Drivers/OpenAiCompatibleDriver.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$api_key\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$base_url\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 2
+			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$default_locale\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Ai/Prompts/ContentPrompts.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$tone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Prompts/ContentPrompts.php
+
+		-
+			message: '#^Offset ''label'' on array\{label\: string, driver\: string, base_url\: string, models\: list\<string\>, default_model\: string, docs_url\?\: string, hint\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Ai/Providers/AiProviderCatalog.php
+
+		-
+			message: '#^Template type T of method Jalen\\FilamentTheme\\Buttons\:\:icon\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: packages/jalen-filament-theme/src/Buttons.php
+
+		-
+			message: '#^Template type T of method Jalen\\FilamentTheme\\Buttons\:\:outline\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: packages/jalen-filament-theme/src/Buttons.php
+
+		-
+			message: '#^Template type T of method Jalen\\FilamentTheme\\Buttons\:\:primary\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: packages/jalen-filament-theme/src/Buttons.php
+
+		-
+			message: '#^Template type T of method Jalen\\FilamentTheme\\Buttons\:\:secondary\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: packages/jalen-filament-theme/src/Buttons.php
+
+		-
+			message: '#^Template type T of method Jalen\\FilamentTheme\\Buttons\:\:success\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: packages/jalen-filament-theme/src/Buttons.php
+
+		-
+			message: '#^Template type T of method Jalen\\FilamentTheme\\Buttons\:\:warning\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: packages/jalen-filament-theme/src/Buttons.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 4
+			path: packages/jalen-filament-theme/src/Foundation/Concerns/TranslatesAdminLabels.php
+
+		-
+			message: '#^Right side of && is always true\.$#'
+			identifier: booleanAnd.rightAlwaysTrue
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Concerns/TranslatesAdminPageLabels.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Livewire\\CatalogSchemaDemo\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Livewire/CatalogSchemaDemo.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Livewire\\UploadFieldDemo\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Livewire/UploadFieldDemo.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$title_i18n\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminMenu.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$uri\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminMenu.php
+
+		-
+			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\)\: void given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminMenu.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$menus\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$permissions\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser\:\:\$avatar\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser\:\:\$username\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$favicon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_logo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
+
+		-
+			message: '#^Unsafe usage of new static\(\)\.$#'
+			identifier: new.static
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$base_url\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$default_locale\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$enabled\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$provider\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$timeout\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$tone\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Pages\\AiSettings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Offset ''base_url'' on array\{label\: string, driver\: string, base_url\: string, models\: list\<string\>, default_model\: string, docs_url\?\: string, hint\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Offset ''default_model'' on array\{label\: string, driver\: string, base_url\: string, models\: list\<string\>, default_model\: string, docs_url\?\: string, hint\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\AiSettings\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
+
+		-
+			message: '#^Offset ''id'' on array\{id\: string, name\: string, category\: string, summary\: string, class\?\: class\-string\|null, demo\: string\} in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/ComponentLibrary.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\ComponentLibrary\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/ComponentLibrary.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\Dashboard\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/Dashboard.php
+
+		-
+			message: '#^PHPDoc tag @return has invalid value \(array\<string, array\{label\: string, items\: list\<array\<string, mixed\>\}\>\)\: Unexpected token "\:", expected ''\}'' at offset 52 on line 1$#'
+			identifier: phpDoc.parseError
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/FilamentDocs.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\FilamentDocs\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/FilamentDocs.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\OpsStatus\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/OpsStatus.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\SecurityOverview\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SecurityOverview.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$announcement\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$contact_note\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$currency_code\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$favicon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$front_maintenance\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$maintenance_message\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_email\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$phone\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_logo\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$visual_edit_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Pages\\SiteSettings\:\:\$form\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Pages\\SiteSettings\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Tables\\Table\:\:tree\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
+
+		-
+			message: '#^Method Jalen\\FilamentTheme\\Foundation\\Resources\\AdminMenus\\AdminMenuResource\:\:getEloquentQuery\(\) should return Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\> but returns Illuminate\\Database\\Eloquent\\Builder\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\>\|Illuminate\\Database\\Eloquent\\Relations\\Relation\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu, Illuminate\\Database\\Eloquent\\Model, \*\>\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method Jalen\\FilamentTheme\\Foundation\\Support\\AdminMenus\:\:constrainActiveModules\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\>\|Illuminate\\Database\\Eloquent\\Relations\\Relation\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu, Illuminate\\Database\\Eloquent\\Model, \*\>, Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminMenus\\AdminMenuResource\:\:\$adminGroupKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminMenus\\AdminMenuResource\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Call to an undefined method Filament\\Tables\\Table\:\:tree\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Method Jalen\\FilamentTheme\\Foundation\\Resources\\AdminPermissions\\AdminPermissionResource\:\:getEloquentQuery\(\) should return Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\> but returns Illuminate\\Database\\Eloquent\\Builder\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\>\.$#'
+			identifier: return.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method Jalen\\FilamentTheme\\Foundation\\Support\\AdminPermissions\:\:constrainActiveQuery\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\>, Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminPermissions\\AdminPermissionResource\:\:\$adminGroupKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminPermissions\\AdminPermissionResource\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminRole\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 5
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Parameter \#1 \$query of static method Jalen\\FilamentTheme\\Foundation\\Support\\AdminMenus\:\:constrainActiveModules\(\) expects Illuminate\\Database\\Eloquent\\Builder\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\>\|Illuminate\\Database\\Eloquent\\Relations\\Relation\<Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu, Illuminate\\Database\\Eloquent\\Model, \*\>, Illuminate\\Database\\Eloquent\\Relations\\HasMany given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminRoles\\AdminRoleResource\:\:\$adminGroupKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminRoles\\AdminRoleResource\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:menus\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/Pages/CreateAdminRole.php
+
+		-
+			message: '#^Call to an undefined method Illuminate\\Database\\Eloquent\\Model\:\:permissions\(\)\.$#'
+			identifier: method.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/Pages/CreateAdminRole.php
+
+		-
+			message: '#^Cannot access property \$permissions on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/Pages/EditAdminRole.php
+
+		-
+			message: '#^Cannot access property \$slug on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: property.nonObject
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/Pages/EditAdminRole.php
+
+		-
+			message: '#^Cannot call method menus\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/Pages/EditAdminRole.php
+
+		-
+			message: '#^Cannot call method permissions\(\) on Illuminate\\Database\\Eloquent\\Model\|int\|string\.$#'
+			identifier: method.nonObject
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/Pages/EditAdminRole.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminUsers\\AdminUserResource\:\:\$adminGroupKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminUsers/AdminUserResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\AdminUsers\\AdminUserResource\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminUsers/AdminUserResource.php
+
+		-
+			message: '#^Parameter \#1 \$record of static method Jalen\\FilamentTheme\\Foundation\\Resources\\AdminUsers\\AdminUserResource\:\:guardSuperAdminRole\(\) expects Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser, Illuminate\\Database\\Eloquent\\Model\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminUsers/Pages/CreateAdminUser.php
+
+		-
+			message: '#^Parameter \#1 \$record of static method Jalen\\FilamentTheme\\Foundation\\Resources\\AdminUsers\\AdminUserResource\:\:guardSuperAdminRole\(\) expects Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser, Illuminate\\Database\\Eloquent\\Model\|int\|string\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminUsers/Pages/EditAdminUser.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\Users\\UserResource\:\:\$adminGroupKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Resources/Users/UserResource.php
+
+		-
+			message: '#^Static property Jalen\\FilamentTheme\\Foundation\\Resources\\Users\\UserResource\:\:\$adminLabelKey \(string\) in isset\(\) is not nullable\.$#'
+			identifier: isset.property
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Resources/Users/UserResource.php
+
+		-
+			message: '#^Property Jalen\\FilamentTheme\\Foundation\\Rules\\StrongPassword\:\:\$email is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Rules/StrongPassword.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser\:\:\$locale\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminLocale.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$icon\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$order\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$title\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$uri\.$#'
+			identifier: property.notFound
+			count: 4
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
+
+		-
+			message: '#^Offset ''/'' on array\{''/''\: ''dashboard'', system\: ''system_overview'', users\: ''users'', admin\-users\: ''admins'', admin\-roles\: ''roles'', admin\-permissions\: ''permissions'', admin\-menus\: ''menus'', settings\: ''settings'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
+
+		-
+			message: '#^Offset ''show'' on array\{title\: string, icon\: string\|null, uri\: string\|null, show\: int\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenus.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$name\.$#'
+			identifier: property.notFound
+			count: 3
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$parent_id\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$slug\.$#'
+			identifier: property.notFound
+			count: 4
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
+
+		-
+			message: '#^Call to function is_int\(\) with false will always evaluate to false\.$#'
+			identifier: function.impossibleType
+			count: 2
+			path: packages/jalen-filament-theme/src/Foundation/Support/ServerSnapshot.php
+
+		-
+			message: '#^Offset 2 on array\{non\-empty\-string, numeric\-string, string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/ServerSnapshot.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between list\{0\: ''BSD''\|''Darwin''\|''Linux''\|''Solaris''\|''Unknown''\|''Windows'', 1\?\: non\-falsy\-string, 2\?\: non\-falsy\-string\} and array\{\} will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/ServerSnapshot.php
+
+		-
+			message: '#^Offset ''foot'' on array\{label\: string, value\: int, foot\: string, warn\?\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/SystemHealth.php
+
+		-
+			message: '#^Offset ''label'' on array\{label\: string, value\: int, foot\: string, warn\?\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/SystemHealth.php
+
+		-
+			message: '#^Offset ''value'' on array\{label\: string, value\: int, foot\: string, warn\?\: bool\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Foundation/Support/SystemHealth.php
+
+		-
+			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
+			identifier: larastan.noEnvCallsOutsideOfConfig
+			count: 1
+			path: packages/jalen-filament-theme/src/Http/JalenMiddleware.php
+
+		-
+			message: '#^Call to function is_array\(\) with \(array\{\}\|array\<int, Illuminate\\Http\\UploadedFile\>\) will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/jalen-filament-theme/src/Http/Middleware/ClarifyLivewireUploadErrors.php
+
+		-
+			message: '#^Instanceof between Illuminate\\Http\\UploadedFile and Illuminate\\Http\\UploadedFile will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: packages/jalen-filament-theme/src/Http/Middleware/ClarifyLivewireUploadErrors.php
+
+		-
+			message: '#^Call to function is_string\(\) with non\-falsy\-string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 2
+			path: packages/jalen-filament-theme/src/Http/Middleware/NormalizeFilamentAssetPaths.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 3
+			path: packages/jalen-filament-theme/src/ImageUpload.php
+
+		-
+			message: '#^Offset ''name'' on array\{name\: string, size\: int, type\: string, url\: string, openableUrl\?\: string, downloadableUrl\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/ImageUpload.php
+
+		-
+			message: '#^Offset ''url'' on array\{name\: string, size\: int, type\: string, url\: string, openableUrl\?\: string, downloadableUrl\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/ImageUpload.php
+
+		-
+			message: '#^Call to function is_array\(\) with array\<int, mixed\> will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/jalen-filament-theme/src/JalenForm.php
+
+		-
+			message: '#^Method Jalen\\FilamentTheme\\JalenForm\:\:resolveRowColumns\(\) never returns int so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/jalen-filament-theme/src/JalenForm.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>\(Expression\)" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: packages/jalen-filament-theme/src/JalenForm.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{name\?\: string, data\: list\<float\|int\>\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Bar.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<float\|int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Donut.php
+
+		-
+			message: '#^Parameter \#1 \$dropdown of method Jalen\\FilamentTheme\\Metrics\\MetricCard\:\:dropdown\(\) expects array\<string, string\>, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Examples/NewUsers.php
+
+		-
+			message: '#^Parameter \#1 \$dropdown of method Jalen\\FilamentTheme\\Metrics\\MetricCard\:\:dropdown\(\) expects array\<string, string\>, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Examples/ProductOrders.php
+
+		-
+			message: '#^Parameter \#1 \$dropdown of method Jalen\\FilamentTheme\\Metrics\\MetricCard\:\:dropdown\(\) expects array\<string, string\>, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Examples/Sessions.php
+
+		-
+			message: '#^Parameter \#1 \$dropdown of method Jalen\\FilamentTheme\\Metrics\\MetricCard\:\:dropdown\(\) expects array\<string, string\>, array\<int, string\> given\.$#'
+			identifier: argument.type
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Examples/TotalUsers.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<float\|int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Line.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: packages/jalen-filament-theme/src/Metrics/MetricCard.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<float\|int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/RadialBar.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<float\|int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: packages/jalen-filament-theme/src/Metrics/Round.php
+
+		-
+			message: '#^PHPDoc tag @param for parameter \$content with type \(Closure\)\|string\|null is not subtype of native type Closure\|null\.$#'
+			identifier: parameter.phpDocType
+			count: 1
+			path: packages/jalen-filament-theme/src/RowExpand.php
+
+		-
+			message: '#^Call to function is_object\(\) with Illuminate\\Contracts\\Auth\\Authenticatable will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/jalen-filament-theme/src/Security/LogAuthenticationEvents.php
+
+		-
+			message: '#^Anonymous function never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: packages/jalen-filament-theme/src/Support/AdminUpload.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/jalen-filament-theme/src/Support/FilamentValidation.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/jalen-filament-theme/src/Support/Image/FileLogic.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: packages/jalen-filament-theme/src/Support/Security.php
+
+		-
+			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: packages/jalen-filament-theme/src/VisualEdit/Http/SavesVisualEditPatches.php
+
+		-
+			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$visual_edit_enabled\.$#'
+			identifier: property.notFound
+			count: 1
+			path: packages/jalen-filament-theme/src/VisualEdit/VisualEdit.php

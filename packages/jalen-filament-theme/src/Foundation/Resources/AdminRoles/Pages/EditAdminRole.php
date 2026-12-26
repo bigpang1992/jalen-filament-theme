@@ -2,6 +2,7 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages;
 
+use Filament\Resources\Pages\EditRecord;
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
 use Jalen\FilamentTheme\Foundation\Concerns\HasJalenEditFormActions;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
@@ -9,7 +10,6 @@ use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
 use Jalen\FilamentTheme\Foundation\Support\AdminMenus;
 use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
-use Filament\Resources\Pages\EditRecord;
 
 class EditAdminRole extends EditRecord
 {

@@ -7,7 +7,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -19,6 +18,7 @@ use Jalen\FilamentTheme\Foundation\Resources\Users\Pages\CreateUser;
 use Jalen\FilamentTheme\Foundation\Resources\Users\Pages\EditUser;
 use Jalen\FilamentTheme\Foundation\Resources\Users\Pages\ListUsers;
 use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
+use Jalen\FilamentTheme\JalenForm;
 use Jalen\FilamentTheme\TableToolbar;
 
 /**

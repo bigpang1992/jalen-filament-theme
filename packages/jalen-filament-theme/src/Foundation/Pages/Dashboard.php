@@ -9,10 +9,6 @@ use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
-use Jalen\FilamentTheme\Foundation\Pages\AiSettings;
-use Jalen\FilamentTheme\Foundation\Pages\OpsStatus;
-use Jalen\FilamentTheme\Foundation\Pages\SecurityOverview;
-use Jalen\FilamentTheme\Foundation\Pages\SiteSettings;
 use Jalen\FilamentTheme\Foundation\Support\ServerSnapshot;
 use Jalen\FilamentTheme\Foundation\Support\SystemHealth;
 

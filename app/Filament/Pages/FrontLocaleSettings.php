@@ -12,10 +12,10 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
-use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\JalenForm;
 use UnitEnum;
 
 class FrontLocaleSettings extends Page

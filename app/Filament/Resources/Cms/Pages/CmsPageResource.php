@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Cms\Pages;
 
 use App\Filament\Concerns\GatesAppModule;
-use App\Filament\Support\FrontI18nForm;
 use App\Filament\Resources\Cms\Pages\Pages\CreateCmsPage;
 use App\Filament\Resources\Cms\Pages\Pages\EditCmsPage;
 use App\Filament\Resources\Cms\Pages\Pages\ListCmsPages;
+use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsPage;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -32,7 +32,7 @@ use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 
 /**
- * @extends Resource<CmsPage>
+ * @extends resource<CmsPage>
  */
 class CmsPageResource extends Resource
 {

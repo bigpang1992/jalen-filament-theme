@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\HR\Expenses;
 
-use App\Filament\Concerns\HasDemoResourceLabels;
-
 use App\Enums\ExpenseStatus;
+
+use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\DemoIconAlias;
 use App\Filament\Resources\HR\Expenses\Pages\CreateExpense;
 use App\Filament\Resources\HR\Expenses\Pages\EditExpense;

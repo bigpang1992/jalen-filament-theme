@@ -19,7 +19,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @extends Resource<LandingLead>
+ * @extends resource<LandingLead>
  */
 class LeadResource extends Resource
 {

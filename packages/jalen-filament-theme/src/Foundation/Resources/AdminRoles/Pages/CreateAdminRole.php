@@ -2,10 +2,10 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminRoles\Pages;
 
+use Filament\Resources\Pages\CreateRecord;
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
 use Jalen\FilamentTheme\Foundation\Concerns\HasJalenCreateFormActions;
 use Jalen\FilamentTheme\Foundation\Resources\AdminRoles\AdminRoleResource;
-use Filament\Resources\Pages\CreateRecord;
 
 class CreateAdminRole extends CreateRecord
 {

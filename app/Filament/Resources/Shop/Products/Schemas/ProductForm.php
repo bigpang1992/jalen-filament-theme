@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Shop\Products\Schemas;
 
 use App\Filament\Resources\Shop\Brands\RelationManagers\ProductsRelationManager;
 use App\Models\Shop\Product;
-use App\Support\FrontSlug;
 use App\Models\Shop\ShopAttribute;
+use App\Support\FrontSlug;
 use Filament\Forms\Components\Checkbox;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Repeater;

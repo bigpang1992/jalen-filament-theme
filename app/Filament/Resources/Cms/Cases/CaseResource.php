@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Cms\Cases;
 
 use App\Filament\Concerns\GatesAppModule;
-use App\Filament\Support\FrontI18nForm;
 use App\Filament\Resources\Cms\Cases\Pages\CreateCase;
 use App\Filament\Resources\Cms\Cases\Pages\EditCase;
 use App\Filament\Resources\Cms\Cases\Pages\ListCases;
+use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsCase;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -31,7 +31,7 @@ use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 
 /**
- * @extends Resource<CmsCase>
+ * @extends resource<CmsCase>
  */
 class CaseResource extends Resource
 {

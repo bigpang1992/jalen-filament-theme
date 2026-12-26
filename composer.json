@@ -34,6 +34,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.23",
+        "larastan/larastan": "^3.16",
         "laravel/pail": "^1.2.2",
         "laravel/pint": "^1.13",
         "mockery/mockery": "^1.6",
@@ -81,6 +82,7 @@
             "@php artisan storage:link --ansi"
         ],
         "lint": "@php vendor/bin/pint --test",
+        "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
         "check-assets": "@php scripts/check-jalen-assets.php",
         "sync-ai": "@php scripts/sync-ai-tooling.php",
         "check-ai": "@php scripts/sync-ai-tooling.php --check",

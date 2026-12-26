@@ -43,4 +43,3 @@ class NewUsers extends Line
         };
     }
 }
-

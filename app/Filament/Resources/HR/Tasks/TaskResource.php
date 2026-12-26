@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\HR\Tasks;
 
-use App\Filament\Concerns\HasDemoResourceLabels;
-
 use App\Enums\TaskStatus;
+
+use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\DemoIconAlias;
 use App\Filament\Resources\HR\Tasks\Pages\CreateTask;
 use App\Filament\Resources\HR\Tasks\Pages\EditTask;

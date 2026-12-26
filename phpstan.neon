@@ -1,0 +1,13 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+    - phpstan-baseline.neon
+
+parameters:
+    paths:
+        - app/Support
+        - app/Http/Controllers/Front
+        - packages/jalen-filament-theme/src
+
+    level: 5
+
+    reportUnmatchedIgnoredErrors: false

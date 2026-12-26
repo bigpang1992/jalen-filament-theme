@@ -7,6 +7,7 @@ use App\Filament\Resources\Shop\Articles\Pages\CreateShopArticle;
 use App\Filament\Resources\Shop\Articles\Pages\EditShopArticle;
 use App\Filament\Resources\Shop\Articles\Pages\ListShopArticles;
 use App\Models\Shop\ShopArticle;
+use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\RichEditor;
@@ -19,7 +20,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ShopArticleResource extends Resource

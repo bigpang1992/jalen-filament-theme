@@ -7,6 +7,7 @@ use App\Filament\Resources\Shop\Freight\Pages\CreateShopFreight;
 use App\Filament\Resources\Shop\Freight\Pages\EditShopFreight;
 use App\Filament\Resources\Shop\Freight\Pages\ListShopFreight;
 use App\Models\Shop\ShopFreightTemplate;
+use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -16,7 +17,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ShopFreightResource extends Resource

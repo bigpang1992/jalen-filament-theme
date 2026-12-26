@@ -7,6 +7,7 @@ use App\Filament\Resources\Shop\Coupons\Pages\CreateShopCoupon;
 use App\Filament\Resources\Shop\Coupons\Pages\EditShopCoupon;
 use App\Filament\Resources\Shop\Coupons\Pages\ListShopCoupons;
 use App\Models\Shop\ShopCoupon;
+use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -18,7 +19,6 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ShopCouponResource extends Resource

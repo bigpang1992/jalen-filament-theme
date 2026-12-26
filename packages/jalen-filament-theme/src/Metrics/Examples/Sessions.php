@@ -45,4 +45,3 @@ class Sessions extends Bar
         };
     }
 }
-

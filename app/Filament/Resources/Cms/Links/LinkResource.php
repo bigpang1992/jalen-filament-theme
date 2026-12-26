@@ -3,8 +3,8 @@
 namespace App\Filament\Resources\Cms\Links;
 
 use App\Filament\Concerns\GatesAppModule;
-use App\Filament\Support\FrontI18nForm;
 use App\Filament\Resources\Cms\Links\Pages\ManageLinks;
+use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsLink;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -20,7 +20,7 @@ use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
 
 /**
- * @extends Resource<CmsLink>
+ * @extends resource<CmsLink>
  */
 class LinkResource extends Resource
 {

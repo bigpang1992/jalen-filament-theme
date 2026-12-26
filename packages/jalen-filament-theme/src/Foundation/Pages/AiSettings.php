@@ -13,7 +13,6 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
-use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Enums\Width;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Collection;
@@ -26,6 +25,7 @@ use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminPageLabels;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Models\AiUsageLog;
+use Jalen\FilamentTheme\JalenForm;
 use Throwable;
 
 class AiSettings extends Page

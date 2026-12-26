@@ -19,7 +19,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * @extends Resource<CmsInquiry>
+ * @extends resource<CmsInquiry>
  */
 class InquiryResource extends Resource
 {

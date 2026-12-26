@@ -2,8 +2,8 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages;
 
-use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\AdminUserResource;
 use Filament\Resources\Pages\ListRecords;
+use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\AdminUserResource;
 
 class ListAdminUsers extends ListRecords
 {

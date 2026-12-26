@@ -2,10 +2,10 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages;
 
+use Filament\Resources\Pages\CreateRecord;
 use Jalen\FilamentTheme\Foundation\Concerns\HasFullWidthForm;
 use Jalen\FilamentTheme\Foundation\Concerns\HasJalenCreateFormActions;
 use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\AdminUserResource;
-use Filament\Resources\Pages\CreateRecord;
 
 class CreateAdminUser extends CreateRecord
 {

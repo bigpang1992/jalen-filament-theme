@@ -7,9 +7,9 @@ use Filament\Forms\Components\Concerns\HasPlaceholder;
 use Filament\Forms\Components\Contracts\CanBeLengthConstrained as CanBeLengthConstrainedContract;
 use Filament\Forms\Components\Field;
 use Filament\Support\Enums\IconSize;
-use Filament\Support\Icons\Heroicon;
-
 use function Filament\Support\generate_icon_html;
+
+use Filament\Support\Icons\Heroicon;
 
 /**
  * 可视化图标选择器：对齐 Dcat Admin `$form->icon()`（fontawesome-iconpicker）。

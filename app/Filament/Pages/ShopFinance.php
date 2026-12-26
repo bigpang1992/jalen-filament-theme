@@ -7,11 +7,11 @@ use App\Filament\Concerns\GatesDemoDashboard;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopAfterSale;
-use Illuminate\Support\Facades\Schema;
 use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Schema;
 
 class ShopFinance extends Page
 {

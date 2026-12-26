@@ -2,15 +2,6 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminUsers;
 
-use Jalen\FilamentTheme\Foundation\Concerns\ConfiguresAdminForm;
-use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
-use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminLabels;
-use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages\CreateAdminUser;
-use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages\EditAdminUser;
-use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages\ListAdminUsers;
-use Jalen\FilamentTheme\Foundation\Models\AdminRole;
-use Jalen\FilamentTheme\Foundation\Models\AdminUser;
-use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
@@ -19,16 +10,25 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
-use Jalen\FilamentTheme\JalenForm;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Jalen\FilamentTheme\AvatarProviders\InitialsAvatarProvider;
-use Jalen\FilamentTheme\ImageUpload;
-use Jalen\FilamentTheme\Support\AdminUpload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Jalen\FilamentTheme\AvatarProviders\InitialsAvatarProvider;
+use Jalen\FilamentTheme\Foundation\Concerns\ConfiguresAdminForm;
+use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
+use Jalen\FilamentTheme\Foundation\Concerns\TranslatesAdminLabels;
+use Jalen\FilamentTheme\Foundation\Models\AdminRole;
+use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages\CreateAdminUser;
+use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages\EditAdminUser;
+use Jalen\FilamentTheme\Foundation\Resources\AdminUsers\Pages\ListAdminUsers;
+use Jalen\FilamentTheme\Foundation\Rules\StrongPassword;
+use Jalen\FilamentTheme\ImageUpload;
+use Jalen\FilamentTheme\JalenForm;
+use Jalen\FilamentTheme\Support\AdminUpload;
 
 /**
  * 管理员管理：账号 CRUD + 角色绑定。

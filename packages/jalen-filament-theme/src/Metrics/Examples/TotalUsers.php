@@ -31,4 +31,3 @@ class TotalUsers extends Card
         };
     }
 }
-

@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Cms\Articles;
 
 use App\Filament\Concerns\GatesAppModule;
-use App\Filament\Support\FrontI18nForm;
 use App\Filament\Resources\Cms\Articles\Pages\CreateArticle;
 use App\Filament\Resources\Cms\Articles\Pages\EditArticle;
 use App\Filament\Resources\Cms\Articles\Pages\ListArticles;
+use App\Filament\Support\FrontI18nForm;
 use App\Models\Cms\CmsArticle;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
@@ -34,7 +34,7 @@ use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 
 /**
- * @extends Resource<CmsArticle>
+ * @extends resource<CmsArticle>
  */
 class ArticleResource extends Resource
 {

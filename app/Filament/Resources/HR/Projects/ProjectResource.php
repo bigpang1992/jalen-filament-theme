@@ -2,9 +2,9 @@
 
 namespace App\Filament\Resources\HR\Projects;
 
-use App\Filament\Concerns\HasDemoResourceLabels;
-
 use App\Enums\ProjectStatus;
+
+use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\DemoIconAlias;
 use App\Filament\Resources\HR\Projects\Pages\CreateProject;
 use App\Filament\Resources\HR\Projects\Pages\EditProject;

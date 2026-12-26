@@ -348,4 +348,3 @@ final class TableToolbar
         return $table->toolbarActions(self::actions($bulkActions, $create, $trailing));
     }
 }
-

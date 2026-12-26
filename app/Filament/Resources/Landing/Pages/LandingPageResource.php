@@ -3,10 +3,10 @@
 namespace App\Filament\Resources\Landing\Pages;
 
 use App\Filament\Concerns\GatesAppModule;
-use App\Filament\Support\FrontI18nForm;
 use App\Filament\Resources\Landing\Pages\Pages\CreateLandingPage;
 use App\Filament\Resources\Landing\Pages\Pages\EditLandingPage;
 use App\Filament\Resources\Landing\Pages\Pages\ListLandingPages;
+use App\Filament\Support\FrontI18nForm;
 use App\Models\Landing\LandingPage;
 use App\Support\FrontTemplates;
 use App\Support\SiteRuntime;
@@ -32,7 +32,7 @@ use Illuminate\Support\Str;
 use Jalen\FilamentTheme\Ai\Support\AiTextActions;
 
 /**
- * @extends Resource<LandingPage>
+ * @extends resource<LandingPage>
  */
 class LandingPageResource extends Resource
 {

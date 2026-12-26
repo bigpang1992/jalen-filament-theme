@@ -6,6 +6,7 @@ use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Groups\Pages\EditShopGroup;
 use App\Filament\Resources\Shop\Groups\Pages\ListShopGroups;
 use App\Models\Shop\ShopGroup;
+use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
@@ -14,7 +15,6 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use BackedEnum;
 use Illuminate\Contracts\Support\Htmlable;
 
 class ShopGroupResource extends Resource

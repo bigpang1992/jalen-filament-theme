@@ -34,7 +34,7 @@ use Jalen\FilamentTheme\ImageUpload;
 use Jalen\FilamentTheme\Support\AdminUpload;
 
 /**
- * @extends Resource<CmsProduct>
+ * @extends resource<CmsProduct>
  */
 class CmsProductResource extends Resource
 {

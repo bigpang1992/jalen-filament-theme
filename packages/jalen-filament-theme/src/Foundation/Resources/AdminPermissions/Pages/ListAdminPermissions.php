@@ -2,10 +2,6 @@
 
 namespace Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\Pages;
 
-use Jalen\FilamentTheme\Foundation\Concerns\ConfiguresAdminTreeToolbar;
-use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
-use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
-use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 use Alareqi\FilamentTree\Concerns\InteractsWithTreeTable;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -13,6 +9,10 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Database\Eloquent\Model;
+use Jalen\FilamentTheme\Foundation\Concerns\ConfiguresAdminTreeToolbar;
+use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
+use Jalen\FilamentTheme\Foundation\Resources\AdminPermissions\AdminPermissionResource;
+use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 
 class ListAdminPermissions extends ListRecords
 {

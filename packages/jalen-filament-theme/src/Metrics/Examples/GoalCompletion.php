@@ -30,4 +30,3 @@ class GoalCompletion extends RadialBar
         );
     }
 }
-

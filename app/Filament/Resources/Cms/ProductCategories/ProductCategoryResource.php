@@ -23,7 +23,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Str;
 
 /**
- * @extends Resource<CmsProductCategory>
+ * @extends resource<CmsProductCategory>
  */
 class ProductCategoryResource extends Resource
 {
