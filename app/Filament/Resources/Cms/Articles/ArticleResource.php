@@ -19,6 +19,8 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -60,57 +62,73 @@ class ArticleResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make()->columns(2)->schema([
-                AiTextActions::attach(
-                    TextInput::make('title')
-                        ->label(__('admin.fields.title'))
-                        ->required()
-                        ->maxLength(180)
-                        ->live(onBlur: true)
-                        ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state) ?: 'article') : null),
-                    ['generate', 'rewrite', 'translate'],
-                    ['fieldKind' => 'title'],
-                ),
-                TextInput::make('slug')->label(__('admin.fields.slug'))->required()->maxLength(160)->unique(ignoreRecord: true),
-                TextInput::make('category')->label(__('admin.fields.category'))->maxLength(80),
-                Select::make('status')->label(__('admin.fields.status'))->options([
-                    'draft' => __('admin.cms.status_draft'),
-                    'published' => __('admin.cms.status_published'),
-                ])->required()->default('draft'),
-                TextInput::make('sort')->label(__('admin.fields.sort'))->numeric()->default(0),
-                DateTimePicker::make('published_at')->label(__('admin.fields.published_at')),
-                Textarea::make('excerpt')->label(__('admin.fields.description'))->rows(2)->columnSpanFull(),
-                AiTextActions::attach(
-                    RichEditor::make('body')->label(__('admin.fields.content'))->columnSpanFull(),
-                    ['generate', 'rewrite', 'translate'],
-                    ['fieldKind' => 'body'],
-                ),
-                AdminUpload::applyImageLimits(
-                    ImageUpload::style(
-                        FileUpload::make('cover')->label(__('admin.fields.cover'))->disk('public')->directory('cms/articles')->nullable(),
-                        ImageUpload::VARIANT_COVER
-                    ),
-                    2048
-                ),
-            ]),
-            Section::make(__('admin.sections.seo'))->columns(2)->schema([
-                AiTextActions::attach(
-                    TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
-                    ['seo', 'rewrite', 'translate'],
-                    [
-                        'titleField' => 'title',
-                        'contentField' => 'body',
-                        'seoTitleField' => 'seo_title',
-                        'seoDescriptionField' => 'seo_description',
-                    ],
-                ),
-                AiTextActions::attach(
-                    TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
-                    ['rewrite', 'translate'],
-                    ['fieldKind' => 'seo'],
-                ),
-            ]),
-            FrontI18nForm::section(self::frontI18nSpec()),
+            Tabs::make('cms_article_tabs')
+                ->tabs([
+                    Tab::make('内容编辑')
+                        ->schema([
+                            Section::make()->columns(2)->schema([
+                                AiTextActions::attach(
+                                    TextInput::make('title')
+                                        ->label(__('admin.fields.title'))
+                                        ->required()
+                                        ->maxLength(180)
+                                        ->live(onBlur: true)
+                                        ->afterStateUpdated(fn (string $operation, $state, Set $set) => $operation === 'create' ? $set('slug', Str::slug((string) $state) ?: 'article') : null),
+                                    ['generate', 'rewrite', 'translate'],
+                                    ['fieldKind' => 'title'],
+                                ),
+                                TextInput::make('slug')->label(__('admin.fields.slug'))->required()->maxLength(160)->unique(ignoreRecord: true),
+                                TextInput::make('category')->label(__('admin.fields.category'))->maxLength(80),
+                                Select::make('status')->label(__('admin.fields.status'))->options([
+                                    'draft' => __('admin.cms.status_draft'),
+                                    'published' => __('admin.cms.status_published'),
+                                ])->required()->default('draft'),
+                                Textarea::make('excerpt')->label(__('admin.fields.description'))->rows(2)->columnSpanFull(),
+                                AiTextActions::attach(
+                                    RichEditor::make('body')->label(__('admin.fields.content'))->columnSpanFull(),
+                                    ['generate', 'rewrite', 'translate'],
+                                    ['fieldKind' => 'body'],
+                                ),
+                                AdminUpload::applyImageLimits(
+                                    ImageUpload::style(
+                                        FileUpload::make('cover')->label(__('admin.fields.cover'))->disk('public')->directory('cms/articles')->nullable(),
+                                        ImageUpload::VARIANT_COVER
+                                    ),
+                                    2048
+                                ),
+                            ]),
+                        ]),
+                    Tab::make('发布与 SEO')
+                        ->schema([
+                            Section::make(__('admin.sections.publish'))->columns(2)->schema([
+                                TextInput::make('sort')->label(__('admin.fields.sort'))->numeric()->default(0),
+                                DateTimePicker::make('published_at')->label(__('admin.fields.published_at')),
+                            ]),
+                            Section::make(__('admin.sections.seo'))->columns(2)->schema([
+                                AiTextActions::attach(
+                                    TextInput::make('seo_title')->label(__('admin.fields.seo_title'))->maxLength(80),
+                                    ['seo', 'rewrite', 'translate'],
+                                    [
+                                        'titleField' => 'title',
+                                        'contentField' => 'body',
+                                        'seoTitleField' => 'seo_title',
+                                        'seoDescriptionField' => 'seo_description',
+                                    ],
+                                ),
+                                AiTextActions::attach(
+                                    TextInput::make('seo_description')->label(__('admin.fields.seo_description'))->maxLength(180),
+                                    ['rewrite', 'translate'],
+                                    ['fieldKind' => 'seo'],
+                                ),
+                            ]),
+                        ]),
+                    Tab::make((string) __('admin.sections.i18n'))
+                        ->schema([
+                            FrontI18nForm::section(self::frontI18nSpec()),
+                        ]),
+                ])
+                ->persistTabInQueryString()
+                ->columnSpanFull(),
         ]);
     }
 
