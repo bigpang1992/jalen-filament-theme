@@ -23,6 +23,7 @@
 | 规则 | 作用 |
 |------|------|
 | `00-agent-gate` | 门禁、验收、禁止项 |
+| `architect-mindset` | 全栈架构师思维：根因定位、边界分层、数据优先、权衡与安全默认 |
 | `project-structure` | 目录与定制边界 |
 | `ai-change-map` | 常见需求该改哪些文件 |
 | `dev-runtime` | PHP/冒烟/composer |
