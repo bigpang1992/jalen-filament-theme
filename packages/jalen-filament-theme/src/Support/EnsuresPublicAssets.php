@@ -21,6 +21,7 @@ final class EnsuresPublicAssets
         return [
             'css/jalen-style.css' => 'css/filament/jalen-style.css',
             'css/jalen-image-upload.css' => 'css/filament/jalen-image-upload.css',
+            'css/jalen-image-lightbox.css' => 'css/filament/jalen-image-lightbox.css',
             'css/jalen-form-pickers.css' => 'css/filament/jalen-form-pickers.css',
             'css/jalen-soft-compact.css' => 'css/filament/jalen-soft-compact.css',
             'css/jalen-catalog.css' => 'css/filament/jalen-catalog.css',
@@ -36,6 +37,7 @@ final class EnsuresPublicAssets
             'js/admin-login-particles.js' => 'js/filament/admin-login-particles.js',
             'js/jalen-modal-chrome.js' => 'js/filament/jalen-modal-chrome.js',
             'js/jalen-select-pager.js' => 'js/filament/jalen-select-pager.js',
+            'js/jalen-image-lightbox.js' => 'js/filament/jalen-image-lightbox.js',
             'js/apexcharts.min.js' => 'js/filament/apexcharts.min.js',
             'images/jalen-logo.svg' => 'images/jalen-logo.svg',
             'images/jalen-logo.png' => 'images/jalen-logo.png',

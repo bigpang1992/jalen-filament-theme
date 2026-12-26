@@ -1,0 +1,251 @@
+    .ail[hidden] { display: none; }
+
+    .ail {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+    }
+
+    .ail-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgb(12 13 16 / 0.78);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+    }
+
+    .ail-shell {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        max-width: 100%;
+        max-height: 100%;
+    }
+
+    .ail-stage {
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        max-width: 100%;
+    }
+
+    .ail-image {
+        display: block;
+        max-width: min(88vw, 1400px);
+        max-height: 78vh;
+        width: auto;
+        height: auto;
+        object-fit: contain;
+        border-radius: 10px;
+        background: #ffffff;
+        box-shadow: 0 24px 70px -24px rgb(0 0 0 / 0.75);
+    }
+
+    .ail-caption {
+        max-width: min(88vw, 1400px);
+        color: #e8e9ed;
+        font-size: 12px;
+        line-height: 1.4;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .ail-close,
+    .ail-nav {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+        border: 1px solid rgb(255 255 255 / 0.24);
+        background: rgb(255 255 255 / 0.1);
+        color: #fff;
+        cursor: pointer;
+        transition: background-color 140ms ease, border-color 140ms ease;
+    }
+
+    .ail-close:hover,
+    .ail-nav:hover:not(:disabled) {
+        background: rgb(255 255 255 / 0.2);
+        border-color: rgb(255 255 255 / 0.45);
+    }
+
+    .ail-close:focus-visible,
+    .ail-nav:focus-visible {
+        outline: 2px solid #e8bc66;
+        outline-offset: 2px;
+    }
+
+    .ail-close {
+        position: absolute;
+        top: -18px;
+        right: -18px;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        font-size: 24px;
+        line-height: 1;
+    }
+
+    .ail-nav {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        font-size: 28px;
+        line-height: 1;
+    }
+
+    .ail-nav:disabled {
+        opacity: 0.35;
+        cursor: default;
+    }
+
+    .ail-counter {
+        position: absolute;
+        bottom: -22px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgb(255 255 255 / 0.75);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .fi-fo-file-upload .filepond--image-preview,
+    .fi-fo-file-upload .filepond--image-preview-wrapper {
+        background: #ffffff;
+    }
+
+    .fi-fo-file-upload .filepond--image-preview,
+    .fi-fo-file-upload .filepond--image-preview-wrapper,
+    .fi-ta-cell img,
+    .fi-ta-image img {
+        cursor: zoom-in;
+    }
+
+    /* 鎮仠鏉℃牱寮忓凡杩佸叆 jalen-style.css锛圖cat .file-panel锛?*/
+    @media (max-width: 640px) {
+        .ail { padding: 12px; }
+        .ail-shell { gap: 6px; }
+        .ail-nav { width: 34px; height: 34px; font-size: 22px; }
+        .ail-close { top: -12px; right: -12px; width: 32px; height: 32px; }
+        .ail-image { max-width: 82vw; max-height: 74vh; }
+    }
+
+    .juc[hidden] { display: none; }
+
+    .juc {
+        position: fixed;
+        inset: 0;
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+    }
+
+    .juc-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgb(12 13 16 / 0.55);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+    }
+
+    .juc-dialog {
+        position: relative;
+        width: min(92vw, 22rem);
+        padding: 1.15rem 1.2rem 1rem;
+        border: 1px solid var(--jalen-line, #e5e7eb);
+        border-radius: 8px;
+        background: #fff;
+        box-shadow: 0 18px 48px -20px rgb(0 0 0 / 0.45);
+        color: var(--jalen-graphite, #1f2937);
+    }
+
+    .juc-title {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.35;
+    }
+
+    .juc-body {
+        margin: 0.55rem 0 0;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--jalen-muted, #6b7280);
+    }
+
+    .juc-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.55rem;
+        margin-top: 1.1rem;
+    }
+
+    .juc-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 4.5rem;
+        padding: 0.4rem 0.9rem;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        font-size: 0.875rem;
+        font-weight: 600;
+        line-height: 1.3;
+        cursor: pointer;
+    }
+
+    .juc-btn--ghost {
+        border-color: var(--jalen-line, #d1d5db);
+        background: #fff;
+        color: var(--jalen-graphite, #374151);
+    }
+
+    .juc-btn--ghost:hover {
+        background: #f3f4f6;
+    }
+
+    .juc-btn--danger {
+        background: #ea5455;
+        color: #fff;
+    }
+
+    .juc-btn--danger:hover {
+        background: #d63333;
+    }
+
+    .juc-btn:focus-visible {
+        outline: 2px solid var(--jalen-teal-500, #4b7bec);
+        outline-offset: 2px;
+    }
+
+    .dark .juc-dialog {
+        border-color: var(--jalen-dark-line, #2f3340);
+        background: var(--jalen-dark-elevated, #1c1f2a);
+        color: var(--jalen-dark-text, #e8e9ed);
+        box-shadow: 0 18px 48px -16px rgb(0 0 0 / 0.7);
+    }
+
+    .dark .juc-body {
+        color: var(--jalen-dark-muted, #9ca3af);
+    }
+
+    .dark .juc-btn--ghost {
+        border-color: var(--jalen-dark-line, #3a3f4e);
+        background: transparent;
+        color: var(--jalen-dark-text, #e8e9ed);
+    }
+
+    .dark .juc-btn--ghost:hover {
+        background: rgba(255, 255, 255, 0.06);
+    }

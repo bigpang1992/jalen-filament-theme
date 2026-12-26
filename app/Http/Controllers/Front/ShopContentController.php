@@ -19,7 +19,7 @@ class ShopContentController extends Controller
     public function seckills(Request $request): View
     {
         $all = ShopSeckill::query()->with('product')->where('is_active', true)->orderBy('starts_at')->get();
-        $slots = $all->groupBy(fn (ShopSeckill $row): string => ($row->starts_at?->format('Y-m-d H:i') ?? '').'|'.($row->ends_at?->format('Y-m-d H:i') ?? ''));
+        $slots = $all->groupBy(fn (ShopSeckill $row): string => $row->starts_at->format('Y-m-d H:i').'|'.$row->ends_at->format('Y-m-d H:i'));
         $slot = (string) $request->query('slot', '');
         if ($slot === '' || ! $slots->has($slot)) {
             $live = $slots->first(fn ($rows): bool => $rows->contains(fn (ShopSeckill $row): bool => $row->isLive()));

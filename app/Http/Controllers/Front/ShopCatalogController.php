@@ -40,17 +40,26 @@ class ShopCatalogController extends Controller
         $seckills = ShopSeckill::query()->with('product')->where('is_active', true)->where('starts_at', '<=', now())->where('ends_at', '>=', now())->limit(4)->get();
         $groups = $this->visibleProducts()->where('group_enabled', true)->limit(4)->get();
         $news = ShopArticle::query()->visible()->where('kind', 'news')->orderByDesc('published_at')->limit(4)->get();
-        $floors = $categories->map(function (ProductCategory $category) {
-            $ids = $category->children->pluck('id')->push($category->id);
+        $allCategoryIds = $categories
+            ->flatMap(fn (ProductCategory $category) => $category->children->pluck('id')->push($category->id))
+            ->unique()
+            ->values();
+        $floorPool = $allCategoryIds->isEmpty()
+            ? collect()
+            : $this->visibleProducts()
+                ->whereHas('productCategories', fn ($query) => $query->whereIn('product_categories.id', $allCategoryIds))
+                ->orderByDesc('featured')
+                ->orderByDesc('id')
+                ->get();
+        $floors = $categories->map(function (ProductCategory $category) use ($floorPool) {
+            $ids = $category->children->pluck('id')->push($category->id)->all();
 
             return [
                 'category' => $category,
-                'products' => $this->visibleProducts()
-                    ->whereHas('productCategories', fn ($query) => $query->whereIn('product_categories.id', $ids))
-                    ->orderByDesc('featured')
-                    ->orderByDesc('id')
-                    ->limit(4)
-                    ->get(),
+                'products' => $floorPool
+                    ->filter(fn (Product $product): bool => $product->productCategories->pluck('id')->intersect($ids)->isNotEmpty())
+                    ->take(4)
+                    ->values(),
             ];
         })->filter(fn (array $floor): bool => $floor['products']->isNotEmpty());
 

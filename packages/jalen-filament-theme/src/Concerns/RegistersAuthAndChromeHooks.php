@@ -201,7 +201,15 @@ trait RegistersAuthAndChromeHooks
                     return '';
                 }
 
-                return view('jalen-filament-theme::components.image-lightbox')->render();
+                $html = view('jalen-filament-theme::components.image-lightbox')->render();
+                $absolute = public_path('js/filament/jalen-image-lightbox.js');
+                if (! is_file($absolute)) {
+                    return $html;
+                }
+
+                $src = asset('js/filament/jalen-image-lightbox.js').'?v='.filemtime($absolute);
+
+                return $html."\n".'<script src="'.e($src).'" defer data-jalen-style="image-lightbox"></script>';
             }
         );
     }

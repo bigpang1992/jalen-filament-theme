@@ -112,6 +112,7 @@ trait RegistersThemeStyles
                 if ($this->isLoginRequest($panel) && in_array($relativePath, [
                     'css/filament/admin-layout-jalen.css',
                     'css/filament/jalen-image-upload.css',
+                    'css/filament/jalen-image-lightbox.css',
                     'css/filament/jalen-form-pickers.css',
                 ], true)) {
                     return '';
@@ -181,6 +182,7 @@ trait RegistersThemeStyles
     protected function registerImageUploadStylesRenderHook(Panel $panel): void
     {
         $this->registerStylesheetHook($panel, 'css/filament/jalen-image-upload.css', 'data-jalen-style="image-upload"');
+        $this->registerStylesheetHook($panel, 'css/filament/jalen-image-lightbox.css', 'data-jalen-style="image-lightbox"');
     }
 
     /**

@@ -250,7 +250,7 @@ class ShopOrderController extends Controller
             ->whereIn('status', ['approved', 'returning'])
             ->latest('id')
             ->first();
-        abort_unless($sale, 422);
+        abort_unless($sale !== null, 422);
         $data = $request->validate([
             'return_express_company' => ['required', 'string', 'max:80'],
             'return_express_no' => ['required', 'string', 'max:80'],

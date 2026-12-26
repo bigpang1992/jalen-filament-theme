@@ -31,6 +31,10 @@ jobs:
       - name: composer validate
         run: composer validate --no-check-publish
 
+      - name: Composer security audit
+        run: composer audit --no-dev --no-interaction
+        continue-on-error: true
+
       - name: AI 规则镜像一致
         run: composer check-ai
 
