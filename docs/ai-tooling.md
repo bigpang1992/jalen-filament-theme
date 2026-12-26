@@ -30,7 +30,7 @@ php scripts/sync-ai-tooling.php --check
 | CodeBuddy 中文版 / 国际版 | `.codebuddy/rules/`（`*.md` + `*/RULE.mdc`） | `.codebuddy/skills/` | `CODEBUDDY.md` + `AGENTS.md` |
 | Qoder 中文版 / 国际版 | `.qoder/rules/*.md` | `.qoder/skills/` | `AGENTS.md` |
 | DeepSeek Harness | （读 `AGENTS.md` / `CLAUDE.md`） | `.dsh/skills/` | `AGENTS.md` |
-| Agent Skills 规范 | — | `.agents/skills/` | — |
+| Agent Skills 规范（含 Antigravity） | `.agents/rules/*.md` | `.agents/skills/` | `AGENTS.md` |
 | Claude Code | — | `.claude/skills/` | `CLAUDE.md` → `AGENTS.md` |
 | GitHub Copilot | `.github/copilot-instructions.md` | — | 指向 `AGENTS.md` |
 

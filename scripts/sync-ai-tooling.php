@@ -46,10 +46,10 @@ $tools = [
         'userHomes' => ['默认' => '~/.dsh'],
     ],
     'agents' => [
-        'label' => 'Agent Skills 规范（.agents，Trae/DSH 等可导入）',
-        'rulesDir' => null,
+        'label' => 'Agent Skills 规范（.agents，Antigravity/Trae/DSH 等可识别）',
+        'rulesDir' => '.agents/rules',
         'skillsDir' => '.agents/skills',
-        'rulesFormat' => null,
+        'rulesFormat' => 'md',
         'userHomes' => ['默认' => '~/.agents'],
     ],
     'claude' => [

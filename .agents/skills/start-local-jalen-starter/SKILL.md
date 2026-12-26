@@ -70,4 +70,4 @@ curl.exe -s http://127.0.0.1:8002/ | findstr /i "tailwindcss fonts.googleapis"
 php artisan route:list --path=j7p3w8
 ```
 
-前台「没样式」→ 先查 CSP + `front.css`（`.cursor/rules/front-blade.mdc`）。后台样式 404 → `publish-jalen-assets`。
+前台「没样式」→ 先查 CSP + `front.css`（`.agents/rules/front-blade.md`）。后台样式 404 → `publish-jalen-assets`。
