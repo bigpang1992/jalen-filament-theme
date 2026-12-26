@@ -14,6 +14,16 @@
 | 密钥 | 禁止写入**真实生产**密钥；本仓**刻意跟踪演示 `.env`**（MySQL + APP_KEY + 默认管理员），`.gitignore` 不忽略它；禁止再 `git rm --cached .env`；上线必改 |
 | PHP | 须 **8.3+**（Windows 勿用系统自带 8.2 跑 composer） |
 
+## 核心开发红线（所有工具必守）
+
+写代码、重构或做架构设计前，请读 `.cursor/rules/architect-mindset.mdc` 与 `.cursor/rules/engineering-standards.mdc` 全文。以下底线即使未展开细则也必须遵守：
+
+- **规模硬上限（增量治理）**：新建 PHP 业务类 ≤ 600 行（400 警戒）、单函数/方法 ≤ 120 行（60 警戒）、Filament `form()`/`table()` ≤ 150 行（80 警戒）、Blade 视图 ≤ 400 行（250 警戒）；纯字典/演示数据/模板数组/迁移/生成文件豁免；按业务职责拆，禁 `step1/step2` 假拆分；存量超限旧文件修改时不继续膨胀。
+- **架构与分层**：先查根因再动代码；单一真源；包不反向依赖业务；Controller 只做校验、鉴权、调服务与返回；复用现有原语，不为假想需求过度设计；早返回、嵌套 ≤ 3 层。
+- **性能与数据**：杜绝 N+1（列表必 `with()`），禁循环查库/逐条写库；大表必分页、批量用 `chunkById()`；多表写入用 `DB::transaction()`；迁移向前兼容，禁改已执行的旧迁移；缓存必带失效策略。
+- **安全与异常**：禁 `$request->all()` 直传 `create()`/`update()`；服务端强制鉴权与归属校验；禁用户输入拼入 SQL Raw；Blade 富文本 `{!! !!}` 前必经 `HtmlSanitizer::clean()`；禁空 `catch` 静默吞错。
+- **交付闭环**：改完必自验（`php -l`、必要时 Pint / 测试 / 冒烟），不顺手改动无关文件；区分已验证事实与剩余风险。
+
 ## 细则与技能
 
 **真源**在 `.cursor/rules/` 与 `.cursor/skills/`。改完后执行 `php scripts/sync-ai-tooling.php`（或 `composer sync-ai`），会镜像到 Trae / CodeBuddy / Qoder / DeepSeek Harness / `.agents` / Claude Code 等项目目录。矩阵与中英文版说明见 [`docs/ai-tooling.md`](docs/ai-tooling.md)。
