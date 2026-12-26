@@ -85,6 +85,7 @@
 
             <form method="post" action="{{ route('front.shop.checkout.place') }}" class="jf-mall-checkout__main" id="jf-mall-place">
                 @csrf
+                <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey ?? '' }}">
                 <input type="hidden" name="delivery_type" value="{{ $deliveryNow }}">
                 @if ($deliveryNow === 'pickup' && ($stores ?? collect())->isNotEmpty())
                     <section class="jf-mall-block">

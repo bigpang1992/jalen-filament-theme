@@ -25,6 +25,7 @@ log() { printf '[%s] %s\n' "$(date '+%Y-%m-%d %H:%M:%S')" "$*" | tee -a "$LOG"; 
 
 PRESERVE_ROOT="/tmp/jalen-runtime-preserve-$TS"
 IN_MAINTENANCE=0
+PREV_HEAD=
 
 # 把 reset 前暂存的 .env 等文件放回去；失败路径也要调，否则生产 .env 会被仓库里的演示 .env 覆盖
 restore_preserved() {
@@ -47,7 +48,11 @@ on_error() {
     if [ "$IN_MAINTENANCE" = "1" ]; then
         "$PHP" artisan up >>"$LOG" 2>&1 || log "ERROR: artisan up 失败，请手工执行"
     fi
-    log "       如需回滚：cd $APP_DIR && git log --oneline -5"
+    if [ -n "$PREV_HEAD" ]; then
+        log "       如需回滚：cd $APP_DIR && git reset --hard $PREV_HEAD（注意先保护 .env）"
+    else
+        log "       如需回滚：cd $APP_DIR && git log --oneline -5"
+    fi
     exit "$exit_code"
 }
 trap on_error ERR
@@ -62,7 +67,8 @@ touch "$LOG" && chmod 640 "$LOG"
 cd "$APP_DIR"
 # 旧版脚本曾把整个目录（含 .git）改为 www 属主；保留 safe.directory 兼容这类历史部署
 git config --global --add safe.directory "$APP_DIR" 2>/dev/null || true
-log "当前版本: $(git rev-parse --short HEAD)"
+PREV_HEAD=$(git rev-parse --short HEAD)
+log "当前版本: $PREV_HEAD"
 
 env_get() {
     local key=$1

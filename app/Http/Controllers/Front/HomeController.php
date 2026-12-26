@@ -30,7 +30,7 @@ class HomeController extends Controller
         }
 
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->home();
+            return app(ShopCatalogController::class)->home();
         }
 
         if (SiteKind::is(SiteKind::OFFICIAL) && AppModules::enabled('cms')) {

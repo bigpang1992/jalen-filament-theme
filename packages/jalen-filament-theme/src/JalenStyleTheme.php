@@ -4,43 +4,25 @@ namespace Jalen\FilamentTheme;
 
 use Alareqi\FilamentTree\Columns\TreeColumn;
 use Filament\Actions\Action;
-use Filament\Auth\Pages\Login as FilamentLogin;
 use Filament\Contracts\Plugin;
-use Filament\Facades\Filament;
-use Filament\Panel;
-use Filament\Schemas\Components\Component;
-use Filament\Schemas\Components\Grid;
-use Filament\Schemas\Components\Group;
-use Filament\Schemas\Components\Section;
-use Filament\Schemas\Components\Tabs;
-use Filament\Schemas\Components\Tabs\Tab;
-use Filament\Schemas\Schema;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\RichEditor;
-use Filament\Tables\Filters\SelectFilter;
-use Jalen\FilamentTheme\Forms\Components\JalenSelect;
 use Filament\Enums\DatabaseNotificationsPosition;
 use Filament\Enums\GlobalSearchPosition;
 use Filament\Enums\UserMenuPosition;
+use Filament\Facades\Filament;
 use Filament\FontProviders\LocalFontProvider;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Filament\Panel;
 use Filament\Support\Colors\Color;
+use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\Platform;
 use Filament\Support\Enums\Width;
-use Filament\Support\Facades\FilamentView;
-use Filament\Support\Enums\Alignment;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Enums\FiltersLayout;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
-use Filament\View\PanelsRenderHook;
-use Illuminate\Contracts\Support\Htmlable;
-use Illuminate\Support\Facades\Route;
 use Jalen\FilamentTheme\AvatarProviders\InitialsAvatarProvider;
-use Jalen\FilamentTheme\Foundation\Pages\ComponentLibrary;
-use Jalen\FilamentTheme\Foundation\Pages\Dashboard as FoundationDashboard;
-use Jalen\FilamentTheme\Foundation\Pages\FilamentDocs;
-use Jalen\FilamentTheme\Foundation\Support\AdminLocale;
-use Jalen\FilamentTheme\Http\Controllers\SwitchAdminLocaleController;
+use Jalen\FilamentTheme\Forms\Components\JalenSelect;
 use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
 use Jalen\FilamentTheme\Http\Middleware\RequireInitialPasswordChange;
 use Jalen\FilamentTheme\Http\Middleware\SetAdminLocale;
@@ -57,7 +39,10 @@ use Jalen\FilamentTheme\Http\Middleware\SetAdminLocale;
  */
 class JalenStyleTheme implements Plugin
 {
+    use Concerns\AppliesFormLayout;
+    use Concerns\RegistersAuthAndChromeHooks;
     use Concerns\RegistersMetricsAssets;
+    use Concerns\RegistersThemeStyles;
 
     protected ?string $brandName = null;
 
@@ -118,7 +103,7 @@ class JalenStyleTheme implements Plugin
     {
         $this->filtersDisplay = $mode instanceof TableFiltersDisplay
             ? $mode
-            : (TableFiltersDisplay::tryFrom($mode) ?? TableFiltersDisplay::RightSide);
+            : (TableFiltersDisplay::tryFrom((string) $mode) ?? TableFiltersDisplay::RightSide);
 
         return $this;
     }
@@ -129,13 +114,13 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
-     * 主题级表单布局：column | row | tab | block。
+     * 主题级表单默认布局：block | column | row | tab。
      */
     public function formLayout(FormLayout|string $layout): static
     {
         $this->formLayout = $layout instanceof FormLayout
             ? $layout
-            : (FormLayout::tryFrom($layout) ?? FormLayout::Block);
+            : (FormLayout::tryFrom((string) $layout) ?? FormLayout::Block);
 
         return $this;
     }
@@ -146,7 +131,8 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
-     * 启用 Foundation 后台基础模块（也可单独使用 FoundationPlugin）。
+     * 启用 Foundation：自动注册 AdminUser/Role/Permission/Menu/Logs/Settings Resource 与页面、
+     * 库驱动侧栏与默认 Dashboard。需先执行 migrate 与 JalenFoundationSeeder。
      */
     public function withFoundation(bool $enabled = true): static
     {
@@ -161,9 +147,7 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
-     * 官方 demo 风：关掉 jalen-style / 登录皮肤 / Dcat token，主色改 Filament Blue。
-     * Foundation 仪表盘仍注入局部 admin-dashboard-jalen.css（作用域仅该页，非整套重皮肤）。
-     * RBAC（withFoundation）与 image-lightbox 不受影响。
+     * 使用接近 Filament 官方 demo 的原生外观（Blue 主色、不加载 Jalen/Dcat 自定义主题 CSS 与登录壳）。
      */
     public function nativeAppearance(bool $enabled = true): static
     {
@@ -182,8 +166,7 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
-     * Soft+Compact 自有外观：暖灰/森绿、大圆角轻阴影、桌面紧凑间距；登录页贴近 Soft 气质。
-     * 回退官方默认：改调 nativeAppearance()。回退 Dcat 重皮肤：两者都不要调。
+     * 启用 Soft+Compact 主题：暖灰画布、高圆角卡片、柔和阴影、桌面紧凑控件。
      */
     public function softCompactAppearance(bool $enabled = true): static
     {
@@ -202,7 +185,7 @@ class JalenStyleTheme implements Plugin
     }
 
     /**
-     * Dcat Admin 主题色（对照 admin.layout.color）。
+     * 切换 Dcat 主题色：indigo | blue | blue-light | green（默认 indigo）。
      */
     public function dcatTheme(string $theme): static
     {
@@ -244,162 +227,6 @@ class JalenStyleTheme implements Plugin
                     ->slideOver()
                     ->modalWidth(Width::Medium)),
         };
-    }
-
-    /**
-     * 把 column / row / tab / block 应用到 Schema（扁平 components 或已由 JalenForm 组装好的结构）。
-     *
-     * @param  array<int, mixed>  $components
-     */
-    public static function applyFormLayout(Schema $schema, FormLayout|string $layout, array $components): Schema
-    {
-        $mode = $layout instanceof FormLayout
-            ? $layout
-            : (FormLayout::tryFrom((string) $layout) ?? FormLayout::Block);
-
-        $class = 'jalen-form jalen-form--'.$mode->value;
-
-        return match ($mode) {
-            FormLayout::Row => $schema
-                ->columns(1)
-                ->extraAttributes(['class' => $class])
-                ->components($components),
-
-            FormLayout::Column => $schema
-                ->columns(1)
-                ->extraAttributes(['class' => $class])
-                ->components(self::wrapAsColumns($components)),
-
-            FormLayout::Tab => $schema
-                ->columns(1)
-                ->extraAttributes(['class' => $class])
-                ->components(self::wrapAsTabs($components)),
-
-            FormLayout::Block => $schema
-                ->columns(1)
-                ->extraAttributes(['class' => $class])
-                ->components(self::wrapAsBlocks($components)),
-
-            FormLayout::Wizard => $schema
-                ->columns(1)
-                ->extraAttributes(['class' => $class])
-                ->components($components),
-        };
-    }
-
-    /**
-     * @param  array<int, mixed>  $components
-     * @return array<int, mixed>
-     */
-    private static function wrapAsColumns(array $components): array
-    {
-        if (self::alreadyHasGrid($components)) {
-            return $components;
-        }
-
-        $count = max(1, count($components));
-        $span = max(1, intdiv(12, $count));
-
-        return [
-            Grid::make(12)
-                ->extraAttributes(['class' => 'jalen-form-grid jalen-form-grid--column'])
-                ->schema(array_map(
-                    function (mixed $component) use ($span): mixed {
-                        if ($component instanceof Component) {
-                            return $component->columnSpan($span);
-                        }
-
-                        return Group::make([$component])->columnSpan($span);
-                    },
-                    $components,
-                )),
-        ];
-    }
-
-    /**
-     * @param  array<int, mixed>  $components
-     * @return array<int, mixed>
-     */
-    private static function wrapAsTabs(array $components): array
-    {
-        if (count($components) === 1 && $components[0] instanceof Tabs) {
-            return $components;
-        }
-
-        $tabs = [];
-        foreach ($components as $index => $component) {
-            if ($component instanceof Tab) {
-                $tabs[] = $component;
-
-                continue;
-            }
-
-            if ($component instanceof Section) {
-                $heading = $component->getHeading();
-                $label = is_string($heading) && $heading !== ''
-                    ? $heading
-                    : '分区 '.($index + 1);
-                $tabs[] = Tab::make($label)->schema([$component->compact()]);
-
-                continue;
-            }
-
-            $tabs[] = Tab::make('分区 '.($index + 1))->schema(
-                is_array($component) ? $component : [$component]
-            );
-        }
-
-        return [
-            Tabs::make('jalen_form_tabs')
-                ->persistTabInQueryString('jalen_tab')
-                ->contained(false)
-                ->extraAttributes(['class' => 'jalen-form-tabs'])
-                ->tabs($tabs),
-        ];
-    }
-
-    /**
-     * @param  array<int, mixed>  $components
-     * @return array<int, mixed>
-     */
-    private static function wrapAsBlocks(array $components): array
-    {
-        if (self::alreadyHasGrid($components) || self::allSections($components)) {
-            return $components;
-        }
-
-        return [
-            Section::make()
-                ->compact()
-                ->schema($components)
-                ->extraAttributes(['class' => 'jalen-form-block']),
-        ];
-    }
-
-    /**
-     * @param  array<int, mixed>  $components
-     */
-    private static function alreadyHasGrid(array $components): bool
-    {
-        return count($components) === 1 && $components[0] instanceof Grid;
-    }
-
-    /**
-     * @param  array<int, mixed>  $components
-     */
-    private static function allSections(array $components): bool
-    {
-        if ($components === []) {
-            return false;
-        }
-
-        foreach ($components as $component) {
-            if (! $component instanceof Section) {
-                return false;
-            }
-        }
-
-        return true;
     }
 
     /**
@@ -499,190 +326,6 @@ class JalenStyleTheme implements Plugin
         $this->registerSelectPagerRenderHook($panel);
     }
 
-    protected function registerLocaleSwitchRoutes(Panel $panel): void
-    {
-        $panel->routes(function (): void {
-            Route::post('/locale/{locale}', SwitchAdminLocaleController::class)
-                ->whereIn('locale', AdminLocale::switchableCodes())
-                ->name('jalen.locale.switch');
-        });
-    }
-
-    /**
-     * 登录等 simple 页保留右上角紧凑切换（未登录无头像菜单）。
-     * 已登录后台语言改走用户菜单，不再占侧栏 footer。
-     */
-    protected function registerLocaleSwitcherRenderHooks(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::SIMPLE_PAGE_START,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                return view('jalen-filament-theme::components.locale-switcher', [
-                    'variant' => 'auth',
-                ])->render();
-            },
-        );
-    }
-
-    protected function registerLocaleUserMenuItems(Panel $panel): void
-    {
-        $items = [];
-        $sort = 50;
-
-        foreach (array_keys(AdminLocale::SWITCHABLE) as $code) {
-            $items['locale_'.$code] = Action::make('locale_'.$code)
-                ->label(fn (): string => AdminLocale::nativeName($code))
-                ->icon(fn (): Heroicon => AdminLocale::resolve() === $code
-                    ? Heroicon::CheckCircle
-                    : Heroicon::Language)
-                ->url(fn (): string => AdminLocale::switchUrl($code))
-                ->postToUrl()
-                ->disabled(fn (): bool => AdminLocale::resolve() === $code)
-                ->sort($sort++);
-        }
-
-        $panel->userMenuItems($items);
-    }
-
-    /**
-     * Soft+Compact 主样式：public/css/filament/jalen-soft-compact.css。
-     */
-    protected function registerSoftCompactStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/jalen-soft-compact.css', 'data-jalen-style="soft-compact"');
-    }
-
-    /**
-     * 通知入口与侧栏搜索框同行置于搜索栏右侧；显式使用 Sidebar 触发器以保留收起态与未读角标。
-     */
-    protected function registerSoftCompactSidebarNotificationsRenderHook(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::GLOBAL_SEARCH_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId() || ! Filament::auth()->check()) {
-                    return '';
-                }
-
-                return view('jalen-filament-theme::components.sidebar-notifications')->render();
-            },
-        );
-    }
-
-    /**
-     * Soft+Compact 登录页样式（勿挂到已登录后台页）。
-     */
-    protected function registerSoftCompactLoginStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/admin-login-soft-compact.css', 'data-jalen-style="soft-compact-login"', $this->loginScope($panel));
-    }
-
-    /**
-     * 主题主样式：放 public/css，经 HEAD_END 注入（避免 Filament app 包资源 404）。
-     */
-    protected function registerThemeStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/jalen-style.css', 'data-jalen-style="sheet"');
-    }
-
-    /**
-     * 后台主布局边距 + PasteHtml 编辑器样式。
-     */
-    protected function registerLayoutStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/admin-layout-jalen.css', 'data-jalen-style="layout"');
-    }
-
-    /**
-     * 登录页专用样式（勿挂到已登录后台页）。
-     */
-    protected function registerLoginStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/admin-login-jalen.css', 'data-jalen-style="login"', $this->loginScope($panel));
-    }
-
-    /**
-     * 仪表盘专用样式（KPI 卡片 / 问候条）。
-     */
-    protected function registerDashboardStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/admin-dashboard-jalen.css', 'data-jalen-style="dashboard"', FoundationDashboard::class);
-    }
-
-    /**
-     * 组件库目录页样式（仅 ComponentLibrary）。
-     */
-    protected function registerCatalogStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/jalen-catalog.css', 'data-jalen-catalog="sheet"', ComponentLibrary::class);
-    }
-
-    /**
-     * 离线 Filament 文档页样式（仅 FilamentDocs）。
-     */
-    protected function registerDocsStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/filament-docs.css', 'data-filament-docs="sheet"', FilamentDocs::class);
-    }
-
-    /**
-     * HEAD_END 注入 public 下的样式表（带 mtime 版本号）；仅本面板生效，$scopes 可限定到具体 Page。
-     *
-     * @param  string|array<class-string>|null  $scopes
-     */
-    protected function registerStylesheetHook(Panel $panel, string $relativePath, string $dataAttribute, string|array|null $scopes = null): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::HEAD_END,
-            function () use ($panel, $relativePath, $dataAttribute): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                if ($this->isLoginRequest($panel) && in_array($relativePath, [
-                    'css/filament/admin-layout-jalen.css',
-                    'css/filament/jalen-image-upload.css',
-                    'css/filament/jalen-form-pickers.css',
-                ], true)) {
-                    return '';
-                }
-
-                return static::stylesheetTag($relativePath, $dataAttribute);
-            },
-            scopes: $scopes,
-        );
-    }
-
-    /** 文件缺失时返回空串，避免 404 噪音。 */
-    public static function stylesheetTag(string $relativePath, string $dataAttribute = ''): string
-    {
-        $absolute = public_path($relativePath);
-
-        if (! is_file($absolute)) {
-            return '';
-        }
-
-        $href = asset($relativePath).'?v='.filemtime($absolute);
-
-        return '<link rel="stylesheet" href="'.e($href).'"'.($dataAttribute !== '' ? ' '.$dataAttribute : '').'>';
-    }
-
-    protected function loginScope(Panel $panel): string
-    {
-        $loginScope = $panel->getLoginRouteAction();
-
-        return is_string($loginScope) ? $loginScope : FilamentLogin::class;
-    }
-
-    protected function isLoginRequest(Panel $panel): bool
-    {
-        return (string) (request()->route()?->getActionName() ?? '') === $this->loginScope($panel);
-    }
-
     public function boot(Panel $panel): void
     {
         $mode = $this->filtersDisplay;
@@ -752,251 +395,5 @@ class JalenStyleTheme implements Plugin
 
             $filter->native(false)->preload()->optionsLimit(JalenSelect::PAGE_SIZE);
         });
-    }
-
-    /**
-     * 登录页动态背景：Windows 屏保式撞边反弹；脚本内自检 .admin-login-jalen。
-     */
-    protected function registerLoginScreensaverRenderHook(Panel $panel): void
-    {
-        $loginScope = $this->loginScope($panel);
-
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::BODY_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                $absolute = public_path('js/filament/admin-login-screensaver.js');
-                if (! is_file($absolute)) {
-                    return '';
-                }
-
-                $src = asset('js/filament/admin-login-screensaver.js').'?v='.filemtime($absolute);
-
-                return '<script src="'.e($src).'" defer data-jalen-style="login-screensaver"></script>';
-            },
-            scopes: $loginScope,
-        );
-    }
-
-    /**
-     * 仅登录页 simple layout：卡片上方渲染 Jalen 品牌块（勿挂到资料页等其它 simple 页）。
-     */
-    protected function registerAuthBrandRenderHook(Panel $panel): void
-    {
-        $loginScope = $this->loginScope($panel);
-
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::SIMPLE_LAYOUT_START,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                $brandName = $this->getBrandName();
-
-                if (blank($brandName)) {
-                    $panelBrandName = $panel->getBrandName();
-                    $brandName = $panelBrandName instanceof Htmlable
-                        ? strip_tags($panelBrandName->toHtml())
-                        : (string) $panelBrandName;
-                }
-
-                return view('jalen-filament-theme::themes.jalen.login-brand', [
-                    'brandName' => $brandName,
-                    'brandTagline' => $this->getBrandTagline(),
-                    'brandLogo' => $panel->getBrandLogo(),
-                    'brandLogoHeight' => $panel->getBrandLogoHeight(),
-                ])->render();
-            },
-            scopes: $loginScope,
-        );
-    }
-
-    /**
-     * 登录页左侧粒子点阵（仅登录 scope；脚本自检 .jalen-login-particles）。
-     */
-    protected function registerLoginParticleRenderHook(Panel $panel): void
-    {
-        $loginScope = $this->loginScope($panel);
-
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::BODY_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                $absolute = public_path('js/filament/admin-login-particles.js');
-                if (! is_file($absolute)) {
-                    return '';
-                }
-
-                $src = asset('js/filament/admin-login-particles.js').'?v='.filemtime($absolute);
-
-                return '<script src="'.e($src).'" defer data-jalen-style="login-particles"></script>';
-            },
-            scopes: $loginScope,
-        );
-    }
-
-    /**
-     * 登录页全屏极光氛围（挂 BODY_START，避免被 layout 的 backdrop-filter 裁成局部）。
-     */
-    protected function registerLoginAuroraRenderHook(Panel $panel): void
-    {
-        $loginScope = $this->loginScope($panel);
-
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::BODY_START,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                return view('jalen-filament-theme::themes.jalen.login-aurora')->render();
-            },
-            scopes: $loginScope,
-        );
-    }
-
-    /**
-     * 注入 Dcat 色板 CSS 变量，保证排在主题 stylesheet 之后。
-     */
-    protected function registerTokenStyleRenderHook(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::HEAD_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                $css = DcatColors::cssCustomProperties($this->dcatTheme);
-
-                return '<style data-jalen-style="tokens" data-dcat-theme="'.e($this->dcatTheme).'">'."\n".$css."\n</style>";
-            }
-        );
-    }
-
-    /**
-     * Soft+Compact：注入 --jalen-teal-* 等桥接 token（值来自 RmbColors，默认 CNY_20）。
-     */
-    protected function registerSoftCompactTokenStyleRenderHook(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::HEAD_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                $css = SoftCompactColors::cssCustomProperties();
-
-                return '<style data-jalen-style="tokens" data-jalen-tokens="soft-compact">'."\n".$css."\n</style>";
-            }
-        );
-    }
-
-    /**
-     * JL-FIELD-UPLOAD 卡片样式：SoftCompact / native 不加载 jalen-style，须单独注入。
-     */
-    protected function registerImageUploadStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/jalen-image-upload.css', 'data-jalen-style="image-upload"');
-    }
-
-    /**
-     * JL-FIELD-ICON + TreeSelect：SoftCompact / native 不加载 jalen-style，须单独注入。
-     */
-    protected function registerFormPickersStylesRenderHook(Panel $panel): void
-    {
-        $this->registerStylesheetHook($panel, 'css/filament/jalen-form-pickers.css', 'data-jalen-style="form-pickers"');
-    }
-
-    /**
-     * JL-FIELD-UPLOAD：注入缩略图卡 + 大图预览层（CSS 会隐藏 FilePond 原生预览）。
-     */
-    protected function registerImageLightboxRenderHook(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::BODY_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                if ($this->isLoginRequest($panel)) {
-                    return '';
-                }
-
-                return view('jalen-filament-theme::components.image-lightbox')->render();
-            }
-        );
-    }
-
-    /**
-     * 后台弹窗拖拽 / 放大缩小脚本（登录页不挂）。
-     */
-    protected function registerModalChromeRenderHook(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::BODY_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                if ($this->isLoginRequest($panel)) {
-                    return '';
-                }
-
-                $absolute = public_path('js/filament/jalen-modal-chrome.js');
-                if (! is_file($absolute)) {
-                    return '';
-                }
-
-                $src = asset('js/filament/jalen-modal-chrome.js').'?v='.filemtime($absolute);
-
-                return '<script src="'.e($src).'" defer data-jalen-style="modal-chrome"'
-                    .' data-label-fullscreen="'.e(__('jalen-filament-theme::theme.modal_fullscreen')).'"'
-                    .' data-label-restore="'.e(__('jalen-filament-theme::theme.modal_restore')).'"'
-                    .'></script>';
-            }
-        );
-    }
-
-    /**
-     * 可搜索的表单与筛选下拉：选项分页。
-     */
-    protected function registerSelectPagerRenderHook(Panel $panel): void
-    {
-        FilamentView::registerRenderHook(
-            PanelsRenderHook::BODY_END,
-            function () use ($panel): string {
-                if (Filament::getCurrentPanel()?->getId() !== $panel->getId()) {
-                    return '';
-                }
-
-                if ($this->isLoginRequest($panel)) {
-                    return '';
-                }
-
-                $absolute = public_path('js/filament/jalen-select-pager.js');
-                if (! is_file($absolute)) {
-                    return '';
-                }
-
-                $src = asset('js/filament/jalen-select-pager.js').'?v='.filemtime($absolute);
-
-                return '<script src="'.e($src).'" defer data-jalen-style="select-pager"'
-                    .' data-label-prev="'.e(__('jalen-filament-theme::theme.select_prev')).'"'
-                    .' data-label-next="'.e(__('jalen-filament-theme::theme.select_next')).'"'
-                    .' data-label-page="'.e(__('jalen-filament-theme::theme.select_page')).'"'
-                    .'></script>';
-            }
-        );
     }
 }

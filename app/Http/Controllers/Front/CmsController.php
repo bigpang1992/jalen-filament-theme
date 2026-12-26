@@ -17,9 +17,9 @@ use App\Support\FrontNotify;
 use App\Support\FrontSearch;
 use App\Support\OfficialCatalog;
 use App\Support\SiteKind;
+use App\Support\TableExists;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use App\Support\TableExists;
 use Illuminate\View\View;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
 
@@ -28,7 +28,7 @@ class CmsController extends Controller
     public function about(): View
     {
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->pageShow(app()->getLocale(), 'about');
+            return app(ShopContentController::class)->pageShow(app()->getLocale(), 'about');
         }
 
         if (! SiteKind::is(SiteKind::STARTER)) {
@@ -63,7 +63,7 @@ class CmsController extends Controller
     public function page(string $locale, string $slug): View
     {
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->pageShow($locale, $slug);
+            return app(ShopContentController::class)->pageShow($locale, $slug);
         }
         abort_unless(AppModules::enabled('cms'), 404);
 
@@ -75,7 +75,7 @@ class CmsController extends Controller
     public function news(Request $request): View
     {
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->news();
+            return app(ShopContentController::class)->news();
         }
         abort_unless(AppModules::enabled('cms'), 404);
 
@@ -111,7 +111,7 @@ class CmsController extends Controller
     public function newsShow(string $locale, string $slug): View
     {
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->newsShow($locale, $slug);
+            return app(ShopContentController::class)->newsShow($locale, $slug);
         }
         abort_unless(AppModules::enabled('cms'), 404);
 

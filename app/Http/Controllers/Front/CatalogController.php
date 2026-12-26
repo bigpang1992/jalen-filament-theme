@@ -16,7 +16,7 @@ class CatalogController extends Controller
             return app(CmsController::class)->products($request);
         }
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->index($request);
+            return app(ShopCatalogController::class)->index($request);
         }
 
         abort(404);
@@ -28,7 +28,7 @@ class CatalogController extends Controller
             return app(CmsController::class)->productShow($locale, $slug);
         }
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->show($locale, $slug);
+            return app(ShopCatalogController::class)->show($locale, $slug);
         }
 
         abort(404);
@@ -40,7 +40,7 @@ class CatalogController extends Controller
             return app(CmsController::class)->search($request);
         }
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
-            return app(ShopController::class)->search($request);
+            return app(ShopCatalogController::class)->search($request);
         }
 
         abort(404);
