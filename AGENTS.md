@@ -24,6 +24,7 @@
 |------|------|
 | `00-agent-gate` | 门禁、验收、禁止项 |
 | `architect-mindset` | 全栈架构师思维：根因定位、边界分层、数据优先、权衡与安全默认 |
+| `engineering-standards` | 全栈代码与工程规范：规模阈值、分层、SQL 性能、安全底线与反模式清单 |
 | `project-structure` | 目录与定制边界 |
 | `ai-change-map` | 常见需求该改哪些文件 |
 | `dev-runtime` | PHP/冒烟/composer |
