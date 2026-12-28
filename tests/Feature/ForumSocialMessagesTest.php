@@ -9,6 +9,7 @@ use App\Models\Forum\ForumMessage;
 use App\Models\Forum\ForumMessageReport;
 use App\Models\Forum\ForumProfile;
 use App\Models\Forum\ForumSensitiveWord;
+use App\Models\Forum\ForumThread;
 use App\Models\Shop\Customer;
 use App\Support\Forum\ForumSettings;
 use App\Support\Forum\Social\ForumInbox;
@@ -107,7 +108,8 @@ class ForumSocialMessagesTest extends ForumTestCase
         $this->login($this->alice);
 
         ForumSettings::save(['pm_enabled' => false]);
-        $this->send($this->bob, 'one')->assertSessionHasErrors('forum');
+        $this->get('/forum/my/messages')->assertNotFound();
+        $this->send($this->bob, 'one')->assertNotFound();
 
         ForumSettings::save(['pm_enabled' => true, 'pm_min_exp' => 50]);
         $this->send($this->bob, 'two')->assertSessionHasErrors('forum');
@@ -177,6 +179,22 @@ class ForumSocialMessagesTest extends ForumTestCase
         $report = ForumMessageReport::query()->sole();
         $this->assertSame(ForumMessageReportStatus::Pending, $report->status);
         $this->get('/forum/my/messages/'.$this->alice->id)->assertOk()->assertSee(__('forum_social.reported'));
+    }
+
+    public function test_disabled_messages_hide_entries_and_keep_other_settings(): void
+    {
+        ForumSettings::save(['pm_enabled' => false]);
+        Once::flush();
+
+        $thread = ForumThread::query()->published()->where('price', 0)->firstOrFail();
+        $this->login($this->alice);
+        $this->get('/forum/t/'.$thread->id)->assertOk()->assertDontSee('/forum/my/messages/', false);
+        $this->get('/forum/my/relations')->assertOk()->assertDontSee('/forum/my/messages/', false);
+        $this->get('/forum/u/'.$this->bob->id)->assertOk()->assertDontSee('/forum/my/messages/', false);
+        $this->get('/forum/my/settings')->assertOk()->assertDontSee('name="pm_policy"', false);
+        $this->post('/forum/my/settings', ['muted' => ['like']])->assertRedirect('/forum/my/settings');
+        $this->assertSame(ForumProfile::PM_ALL, ForumProfile::query()->where('customer_id', $this->alice->id)->value('pm_policy'));
+        $this->get('/')->assertOk()->assertDontSee('/forum/my/messages', false);
     }
 
     private function send(Customer $to, string $body)

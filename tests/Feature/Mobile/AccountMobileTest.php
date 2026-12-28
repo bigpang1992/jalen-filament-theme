@@ -291,9 +291,8 @@ class AccountMobileTest extends MobileTestCase
         $this->mobile('/forum/my/messages/'.$alice->id)->assertOk()->assertSee('/forum/my/messages/report/'.$message->id, false);
 
         ForumSettings::save(['pm_enabled' => false]);
-        $html = $this->assertMobileParity('/forum/my/messages/'.$alice->id, 'forum.social.conversation');
-        $this->assertStringContainsString('jf-m-account-denial', $html);
-        $this->assertStringNotContainsString('jf-m-account-compose', $html);
+        $this->mobile('/forum/my/messages/'.$alice->id)->assertNotFound();
+        $this->get('/forum/my/messages')->assertNotFound();
     }
 
     public function test_locales_render_account_copy(): void

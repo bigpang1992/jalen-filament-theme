@@ -7,6 +7,7 @@ use App\Filament\Resources\Forum\MessageReports\Pages\ManageMessageReports;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
 use App\Models\Forum\ForumMessageReport;
+use App\Support\Forum\Social\ForumMessagePolicy;
 use App\Support\Forum\Social\ForumMessageReports;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -40,6 +41,16 @@ class MessageReportsResource extends ForumExtensionResource
     public static function canCreate(): bool
     {
         return false;
+    }
+
+    public static function canAccess(): bool
+    {
+        return ForumMessagePolicy::enabled() && parent::canAccess();
+    }
+
+    public static function shouldRegisterNavigation(): bool
+    {
+        return ForumMessagePolicy::enabled() && parent::shouldRegisterNavigation();
     }
 
     public static function getNavigationBadge(): ?string

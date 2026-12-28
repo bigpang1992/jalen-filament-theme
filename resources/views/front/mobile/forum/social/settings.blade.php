@@ -17,15 +17,17 @@
             </div>
         </fieldset>
     </x-m::card>
-    <x-m::card as="section">
-        <x-m::field :label="__('forum_social.pm_policy')">
-            <select name="pm_policy" required>
-                @foreach ($policies as $option)
-                    <option value="{{ $option }}" @selected(old('pm_policy', $policy) === $option)>{{ __('forum_social.policy_'.$option) }}</option>
-                @endforeach
-            </select>
-        </x-m::field>
-    </x-m::card>
+    @if (\App\Support\Forum\Social\ForumMessagePolicy::enabled())
+        <x-m::card as="section">
+            <x-m::field :label="__('forum_social.pm_policy')">
+                <select name="pm_policy" required>
+                    @foreach ($policies as $option)
+                        <option value="{{ $option }}" @selected(old('pm_policy', $policy) === $option)>{{ __('forum_social.policy_'.$option) }}</option>
+                    @endforeach
+                </select>
+            </x-m::field>
+        </x-m::card>
+    @endif
 </form>
 @endsection
 

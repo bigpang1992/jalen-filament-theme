@@ -42,7 +42,7 @@ final class ForumSettings
         'paid_thread_max_price' => 500,
         'paid_thread_author_percent' => 70,
         'group_discount_enabled' => true,
-        'pm_enabled' => true,
+        'pm_enabled' => false,
         'pm_min_exp' => 0,
         'pm_daily_limit' => 100,
         'pm_stranger_limit' => 3,

@@ -6,6 +6,7 @@ use App\Models\Shop\Customer;
 use App\Support\AppModules;
 use App\Support\Forum\ForumImages;
 use App\Support\Forum\ForumProfiles;
+use App\Support\Forum\ForumSettings;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -34,6 +35,9 @@ abstract class ForumTestCase extends TestCase
         SiteRuntime::setKind(SiteKind::FORUM_SHOP);
         Once::flush();
         AppModules::applyRuntimeConfig();
+        // 线上默认关闭私信；既有用例按功能开启后覆盖。
+        ForumSettings::save(['pm_enabled' => true]);
+        Once::flush();
     }
 
     protected function beforeForumSeed(): void {}

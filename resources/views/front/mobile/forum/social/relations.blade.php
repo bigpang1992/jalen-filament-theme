@@ -46,9 +46,9 @@
                                 @elseif (! $peer->isBanned())
                                     @include('front.forum.social.action-form', ['action' => 'follow', 'target' => $peerId])
                                 @endif
-                                @unless ($peer->isBanned())
+                                @if (! $peer->isBanned() && \App\Support\Forum\Social\ForumMessagePolicy::enabled())
                                     <x-m::button size="sm" :href="route('front.forum.my.messages.show', ['id' => $peerId])"><x-m::icon name="chat" size="16" />{{ __('forum_social.message') }}</x-m::button>
-                                @endunless
+                                @endif
                             @endif
                         </div>
                     </div>

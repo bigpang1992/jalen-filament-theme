@@ -14,6 +14,11 @@ use Illuminate\Validation\ValidationException;
 
 final class ForumMessagePolicy
 {
+    public static function enabled(): bool
+    {
+        return ForumSettings::bool('pm_enabled');
+    }
+
     public static function canSend(ForumProfile $sender): bool
     {
         return ForumSettings::bool('pm_enabled')
@@ -31,7 +36,7 @@ final class ForumMessagePolicy
 
     public static function authorize(ForumProfile $sender, ForumProfile $recipient): void
     {
-        if (! ForumSettings::bool('pm_enabled')) {
+        if (! self::enabled()) {
             ForumAccess::fail('forum_social.error_pm_disabled');
         }
         ForumAccess::authorize($sender, ForumAccess::MESSAGE);

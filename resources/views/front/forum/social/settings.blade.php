@@ -15,14 +15,16 @@
             @endforeach
         </div>
     </fieldset>
-    <label class="jf-forum-field">
-        <span>{{ __('forum_social.pm_policy') }}</span>
-        <select name="pm_policy" required>
-            @foreach ($policies as $option)
-                <option value="{{ $option }}" @selected(old('pm_policy', $policy) === $option)>{{ __('forum_social.policy_'.$option) }}</option>
-            @endforeach
-        </select>
-    </label>
+    @if (\App\Support\Forum\Social\ForumMessagePolicy::enabled())
+        <label class="jf-forum-field">
+            <span>{{ __('forum_social.pm_policy') }}</span>
+            <select name="pm_policy" required>
+                @foreach ($policies as $option)
+                    <option value="{{ $option }}" @selected(old('pm_policy', $policy) === $option)>{{ __('forum_social.policy_'.$option) }}</option>
+                @endforeach
+            </select>
+        </label>
+    @endif
     <button class="jf-forum-btn" type="submit">{{ __('forum_social.save') }}</button>
 </form>
 @endsection

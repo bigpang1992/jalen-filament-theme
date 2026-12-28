@@ -9,6 +9,8 @@ use App\Filament\Support\ForumSettingsSections\PlaySettings;
 use App\Filament\Support\ForumSettingsSections\SocialSettings;
 use App\Support\AppModules;
 use App\Support\Forum\ForumSettings;
+use App\Support\Forum\Social\ForumMessagePolicy;
+use App\Support\SiteAdminMenus;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -120,7 +122,11 @@ class ForumSettingsPage extends Page
         $user = FoundationConfig::authUser();
         abort_unless(AppModules::hasForum() && $user instanceof AdminUser && $user->hasPermission('forum.update'), 403);
 
+        $messagesWereOn = ForumMessagePolicy::enabled();
         ForumSettings::save($this->form->getState());
+        if ($messagesWereOn !== ForumMessagePolicy::enabled()) {
+            SiteAdminMenus::sync();
+        }
 
         Notification::make()->title(__('admin.site.saved'))->success()->send();
     }

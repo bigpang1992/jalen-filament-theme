@@ -8,6 +8,8 @@ use App\Models\Shop\Product;
 use App\Support\AppModules;
 use App\Support\Forum\ForumImages;
 use App\Support\Forum\ForumProfiles;
+use App\Support\Forum\ForumSettings;
+use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use DOMDocument;
 use DOMElement;
@@ -49,6 +51,10 @@ abstract class MobileTestCase extends TestCase
         SiteRuntime::setKind($kind);
         Once::flush();
         AppModules::applyRuntimeConfig();
+        if ($kind === SiteKind::FORUM_SHOP) {
+            ForumSettings::save(['pm_enabled' => true]);
+            Once::flush();
+        }
     }
 
     protected function mobile(string $url): TestResponse

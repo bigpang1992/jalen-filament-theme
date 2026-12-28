@@ -97,6 +97,7 @@ class ForumSocialAdminTest extends ForumAdminTestCase
             ->assertHasNoErrors();
 
         $this->assertFalse(ForumSettings::bool('pm_enabled'));
+        $this->get($this->adminUrl('forum/message-reports'))->assertForbidden();
         $this->assertSame(20, ForumSettings::int('pm_min_exp'));
         $this->assertSame(30, ForumSettings::int('pm_daily_limit'));
         $this->assertSame(2, ForumSettings::int('pm_stranger_limit'));

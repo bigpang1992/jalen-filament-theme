@@ -42,9 +42,9 @@
                         @elseif (! $peer->isBanned())
                             @include('front.forum.social.action-form', ['action' => 'follow', 'target' => $peerId])
                         @endif
-                        @unless ($peer->isBanned())
+                        @if (! $peer->isBanned() && \App\Support\Forum\Social\ForumMessagePolicy::enabled())
                             <a class="jf-forum-btn jf-forum-btn--sm jf-forum-btn--ghost" href="{{ route('front.forum.my.messages.show', ['id' => $peerId]) }}">{{ __('forum_social.message') }}</a>
-                        @endunless
+                        @endif
                     @endif
                 </div>
             </li>

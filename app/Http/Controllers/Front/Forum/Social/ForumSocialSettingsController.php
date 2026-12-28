@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Front\Forum\Social;
 use App\Enums\Forum\ForumNoticeType;
 use App\Enums\Forum\ForumPmPolicy;
 use App\Http\Controllers\Front\Forum\ForumController;
+use App\Support\Forum\Social\ForumMessagePolicy;
 use App\Support\Forum\Social\ForumSocialPreferences;
 use App\Support\Mobile\FrontView;
 use Illuminate\Http\RedirectResponse;
@@ -31,12 +32,15 @@ class ForumSocialSettingsController extends ForumController
     public function update(Request $request): RedirectResponse
     {
         $optional = ForumNoticeType::optional();
+        $profile = $this->profile();
+        $policyRule = ForumMessagePolicy::enabled() ? 'required' : 'nullable';
         $data = $request->validate([
             'muted' => ['nullable', 'array', 'max:'.count($optional)],
             'muted.*' => ['string', Rule::in($optional)],
-            'pm_policy' => ['required', 'string', Rule::in(ForumPmPolicy::values())],
+            'pm_policy' => [$policyRule, 'string', Rule::in(ForumPmPolicy::values())],
         ]);
-        ForumSocialPreferences::save($this->profile(), $data['muted'] ?? [], $data['pm_policy']);
+        $policy = $data['pm_policy'] ?? ForumPmPolicy::fromStored($profile->pm_policy)->value;
+        ForumSocialPreferences::save($profile, $data['muted'] ?? [], $policy);
 
         return redirect()->route('front.forum.my.settings')->with('forum_ok', __('forum_social.settings_saved'));
     }
