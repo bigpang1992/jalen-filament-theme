@@ -51,9 +51,9 @@ class GuardAdminAccess
 
         $requestPath = $request->path();
         if (str_starts_with($requestPath, 'livewire-') || $request->is('livewire/*')) {
-            $referer = (string) $request->headers->get('referer');
-
-            return $prefix !== '' && str_contains($referer, '/'.$prefix);
+            // Livewire 面板更新/资源请求统一按后台请求校验 IP，
+            // 不依赖 Referer 与会话状态（本中间件在 StartSession 之前执行）。
+            return true;
         }
 
         return false;

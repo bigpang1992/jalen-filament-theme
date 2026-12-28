@@ -22,7 +22,7 @@ class SecurityHeaders
             'Referrer-Policy' => 'strict-origin-when-cross-origin',
             'Permissions-Policy' => 'geolocation=(), microphone=(), camera=(), payment=()',
             'X-Permitted-Cross-Domain-Policies' => 'none',
-            'Content-Security-Policy' => (string) config('security.headers.csp'),
+            'Content-Security-Policy' => $this->cspFor($request),
         ];
 
         if (config('security.headers.hsts', false) && $request->isSecure()) {
@@ -43,5 +43,37 @@ class SecurityHeaders
         }
 
         return $response;
+    }
+
+    /**
+     * 前台使用不含 unsafe-eval 的严格 CSP；后台面板与 Livewire（Filament / Alpine）使用 csp_admin。
+     */
+    private function cspFor(Request $request): string
+    {
+        $csp = (string) config('security.headers.csp');
+        $adminCsp = (string) config('security.headers.csp_admin', '');
+
+        if ($adminCsp === '' || ! $this->isAdminRequest($request)) {
+            return $csp;
+        }
+
+        return $adminCsp;
+    }
+
+    private function isAdminRequest(Request $request): bool
+    {
+        $prefix = trim((string) config('jalen-foundation.admin_path', ''), '/');
+
+        if ($prefix !== '' && ($request->is($prefix) || $request->is($prefix.'/*'))) {
+            return true;
+        }
+
+        if ($request->is('livewire/*') || str_starts_with($request->path(), 'livewire-')) {
+            return true;
+        }
+
+        $routeName = $request->route()?->getName();
+
+        return is_string($routeName) && str_starts_with($routeName, 'filament.');
     }
 }

@@ -75,11 +75,13 @@
         "setup": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan migrate --graceful --ansi",
-            "@php artisan db:seed --force --ansi",
             "@php artisan filament:assets --ansi",
             "@php artisan vendor:publish --tag=jalen-assets --force --ansi",
             "@php artisan vendor:publish --tag=jalen-foundation-config --ansi",
             "@php artisan storage:link --ansi"
+        ],
+        "seed": [
+            "@php artisan db:seed --force --ansi"
         ],
         "lint": "@php vendor/bin/pint --test",
         "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",

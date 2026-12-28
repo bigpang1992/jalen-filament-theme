@@ -14,6 +14,17 @@ class EditAdminUser extends EditRecord
 
     protected static string $resource = AdminUserResource::class;
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeSave(array $data): array
+    {
+        AdminUserResource::assertRolesAssignable($data);
+
+        return $data;
+    }
+
     protected function afterSave(): void
     {
         AdminUserResource::guardSuperAdminRole($this->record);

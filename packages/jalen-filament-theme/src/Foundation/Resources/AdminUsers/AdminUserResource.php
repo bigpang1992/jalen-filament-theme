@@ -187,6 +187,33 @@ class AdminUserResource extends Resource
     }
 
     /**
+     * 保存前校验：非超级管理员提交 administrator 角色时直接拒绝，避免角色先落库再回滚。
+     *
+     * @param  array<string, mixed>  $data
+     */
+    public static function assertRolesAssignable(array $data): void
+    {
+        $actor = auth(\Jalen\FilamentTheme\Foundation\FoundationConfig::$guard)->user();
+
+        if (! $actor instanceof AdminUser || $actor->isSuperAdmin()) {
+            return;
+        }
+
+        $roles = $data['roles'] ?? [];
+        $ids = array_values(array_filter(array_map('intval', is_array($roles) ? $roles : [$roles])));
+        if ($ids === []) {
+            return;
+        }
+
+        $superAdminRoleId = AdminRole::query()->where('slug', 'administrator')->value('id');
+        if ($superAdminRoleId && in_array((int) $superAdminRoleId, $ids, true)) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'data.roles' => '只有超级管理员可以分配 administrator 角色。',
+            ]);
+        }
+    }
+
+    /**
      * 服务端二次校验：非超级管理员不能把 administrator 角色分配给任何账号。
      *
      * 用于防止绕过表单角色选项过滤（伪造请求）的越权提权。

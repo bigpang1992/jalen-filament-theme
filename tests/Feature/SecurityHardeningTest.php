@@ -53,6 +53,16 @@ class SecurityHardeningTest extends TestCase
         $this->get('/'.$this->adminPath.'/login')->assertOk();
     }
 
+    public function test_csp_omits_unsafe_eval_on_front_and_allows_it_on_admin(): void
+    {
+        $front = (string) $this->get('/')->headers->get('Content-Security-Policy');
+        $admin = (string) $this->get('/'.$this->adminPath.'/login')->headers->get('Content-Security-Policy');
+
+        $this->assertNotSame('', $front);
+        $this->assertStringNotContainsString('unsafe-eval', $front);
+        $this->assertStringContainsString('unsafe-eval', $admin);
+    }
+
     public function test_initial_password_forces_profile_page_when_enforced(): void
     {
         config(['security.force_initial_password_change' => true]);

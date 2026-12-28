@@ -28,9 +28,10 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 cd C:\code\2026\jalen-filament-theme
 $env:Path = "C:\phpEnv\php\php-8.3;" + $env:Path
 composer run setup
+composer run seed
 ```
 
-`setup` 含：migrate → **db:seed** → **filament:assets** → **jalen-assets** → foundation-config → **storage:link**。链接已存在时再跑一次 `php artisan storage:link` 也可以。
+`setup` 含：migrate → **filament:assets** → **jalen-assets** → foundation-config → **storage:link**；`seed` 独立执行，仅空库首次初始化时跑（已有运营数据不要跑，避免覆盖）。链接已存在时再跑一次 `php artisan storage:link` 也可以。
 
 本地/演示 `.env` 默认 `QUEUE_CONNECTION=sync`，留言邮件会当场处理。若改成 `database`，必须另开 `php artisan queue:work`。
 

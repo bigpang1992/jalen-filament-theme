@@ -260,7 +260,8 @@ final class AdminMenuNavigation
   {
     $occupied = [];
 
-    foreach (self::visibleMenus() as $menu) {
+    // 包含 show=false 的隐藏菜单：否则自动发现会把这些页面重新追加回导航
+    foreach (AdminMenu::query()->get() as $menu) {
       $uri = $menu->uri;
 
       if (! is_string($uri) || $uri === '') {

@@ -60,8 +60,11 @@
 ```bash
 composer install
 composer run setup
+composer run seed    # 仅空库首次初始化；已有运营数据不要跑
 php artisan serve --host=127.0.0.1 --port=8002
 ```
+
+- `composer run setup` 只做迁移、资源发布与存储链接，不再自动播种；`seed` 拆成独立脚本，避免误覆盖已有运营数据
 
 - 前台：http://127.0.0.1:8002/
 - 后台：http://127.0.0.1:8002/j7p3w8（路径取 `.env` 的 `ADMIN_PATH`）

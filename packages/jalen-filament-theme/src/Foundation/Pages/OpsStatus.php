@@ -6,6 +6,7 @@ use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
@@ -46,15 +47,17 @@ class OpsStatus extends Page
      */
     public function doctorRows(): array
     {
-        try {
-            return (new DoctorCommand)->snapshot(app()->environment('production'));
-        } catch (Throwable $e) {
-            return [[
-                'label' => 'jalen:doctor',
-                'status' => 'FAIL',
-                'detail' => class_basename($e).': '.$e->getMessage(),
-            ]];
-        }
+        return Cache::remember('ops:doctor_rows:'.app()->environment(), now()->addMinutes(5), function (): array {
+            try {
+                return (new DoctorCommand)->snapshot(app()->environment('production'));
+            } catch (Throwable $e) {
+                return [[
+                    'label' => 'jalen:doctor',
+                    'status' => 'FAIL',
+                    'detail' => class_basename($e).': '.$e->getMessage(),
+                ]];
+            }
+        });
     }
 
     /** @return list<array{label: string, value: string}> */

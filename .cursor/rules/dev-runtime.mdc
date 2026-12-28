@@ -27,7 +27,9 @@ $env:Path = "C:\phpEnv\php\php-8.3;" + $env:Path
 
 ```bash
 composer run setup
-# migrate → db:seed → filament:assets → jalen-assets → foundation-config → storage:link
+composer run seed
+# setup：migrate → filament:assets → jalen-assets → foundation-config → storage:link
+# seed 独立执行：仅空库首次初始化，已有运营数据不要跑（setup 不再自动播种）
 ```
 
 ## 轻量冒烟

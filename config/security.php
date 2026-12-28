@@ -120,7 +120,21 @@ return [
         'hsts_max_age' => 31536000,
         'csp' => env('SECURITY_CSP', implode('; ', [
             "default-src 'self'",
-            "img-src 'self' data: https: blob:",
+            "img-src 'self' data: blob:",
+            "style-src 'self' 'unsafe-inline'",
+            "script-src 'self' 'unsafe-inline'",
+            "worker-src 'self' blob:",
+            "font-src 'self' data:",
+            "connect-src 'self'",
+            "frame-ancestors 'self'",
+            "base-uri 'self'",
+            "form-action 'self'",
+            "object-src 'none'",
+        ])),
+        // 后台 Filament / Livewire / Alpine 依赖 Function 构造器求值表达式，需要 unsafe-eval
+        'csp_admin' => env('SECURITY_CSP_ADMIN', implode('; ', [
+            "default-src 'self'",
+            "img-src 'self' data: blob:",
             "style-src 'self' 'unsafe-inline'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
             "worker-src 'self' blob:",

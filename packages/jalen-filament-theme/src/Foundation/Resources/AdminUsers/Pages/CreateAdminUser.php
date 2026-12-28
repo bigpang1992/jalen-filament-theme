@@ -14,6 +14,17 @@ class CreateAdminUser extends CreateRecord
 
     protected static string $resource = AdminUserResource::class;
 
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        AdminUserResource::assertRolesAssignable($data);
+
+        return $data;
+    }
+
     protected function afterCreate(): void
     {
         AdminUserResource::guardSuperAdminRole($this->record);

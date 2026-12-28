@@ -56,11 +56,11 @@ final class TableToolbar
     {
         return Buttons::outline(
             Action::make('jalenRefresh')
-                ->label('刷新')
+                ->label(__('jalen-filament-theme::toolbar.refresh'))
                 ->icon(Heroicon::OutlinedArrowPath)
                 ->extraAttributes([
                     'class' => 'jalen-toolbar-btn jalen-toolbar-btn--refresh',
-                    'title' => '刷新列表',
+                    'title' => __('jalen-filament-theme::toolbar.refresh_list'),
                 ], merge: true)
                 ->action(function (mixed $livewire): void {
                     if (is_object($livewire) && method_exists($livewire, 'deselectAllTableRecords')) {
@@ -84,15 +84,15 @@ final class TableToolbar
         string $filename = 'export.csv',
         array $columns = [],
         ?Closure $queryUsing = null,
-        string $label = '导出',
+        string $label = '',
     ): Action {
         return Buttons::outline(
             Action::make('jalenExportCsv')
-                ->label($label)
+                ->label($label !== '' ? $label : __('jalen-filament-theme::toolbar.export'))
                 ->icon(Heroicon::OutlinedArrowDownTray)
                 ->extraAttributes([
                     'class' => 'jalen-toolbar-btn jalen-toolbar-btn--export',
-                    'title' => '导出 CSV',
+                    'title' => __('jalen-filament-theme::toolbar.export_csv'),
                 ], merge: true)
                 ->action(function (mixed $livewire) use ($filename, $columns, $queryUsing): StreamedResponse {
                 $query = null;
@@ -104,39 +104,48 @@ final class TableToolbar
                 }
 
                 if (! $query instanceof Builder) {
-                    Notification::make()->title('无法导出：缺少表格查询')->danger()->send();
+                    Notification::make()->title(__('jalen-filament-theme::toolbar.missing_query'))->danger()->send();
 
                     return response()->streamDownload(static function (): void {}, $filename);
                 }
 
-                $rows = $query->limit(5000)->get();
+                $relations = self::exportRelations($columns);
+                if ($relations !== []) {
+                    $query = (clone $query)->with($relations);
+                }
+                $first = (clone $query)->limit(1)->first();
+                $headers = $columns !== []
+                    ? $columns
+                    : ($first ? array_keys($first->getAttributes()) : ['id']);
+                $query->orderBy($query->getModel()->getQualifiedKeyName());
 
-                return response()->streamDownload(static function () use ($rows, $columns): void {
+                return response()->streamDownload(static function () use ($query, $headers): void {
                     $out = fopen('php://output', 'w');
                     if ($out === false) {
                         return;
                     }
 
                     fwrite($out, "\xEF\xBB\xBF");
-
-                    $first = $rows->first();
-                    $headers = $columns !== []
-                        ? $columns
-                        : ($first ? array_keys($first->getAttributes()) : ['id']);
-
                     fputcsv($out, $headers);
 
-                    foreach ($rows as $row) {
-                        $line = [];
-                        foreach ($headers as $key) {
-                            $value = data_get($row, $key);
-                            if (is_array($value) || is_object($value)) {
-                                $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+                    // 分批 chunk（每批 500、上限 5000 行）并预加载关联，避免一次性水合全部模型
+                    $written = 0;
+                    $query->chunk(500, static function ($rows) use ($out, $headers, &$written): bool {
+                        foreach ($rows as $row) {
+                            $line = [];
+                            foreach ($headers as $key) {
+                                $value = data_get($row, $key);
+                                if (is_array($value) || is_object($value)) {
+                                    $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+                                }
+                                $line[] = $value;
                             }
-                            $line[] = $value;
+                            fputcsv($out, $line);
+                            $written++;
                         }
-                        fputcsv($out, $line);
-                    }
+
+                        return $written < 5000;
+                    });
 
                     fclose($out);
                 }, $filename, [
@@ -156,7 +165,7 @@ final class TableToolbar
         string $filename = 'export.xls',
         array $columns = [],
         ?Closure $queryUsing = null,
-        string $label = '导出 Excel',
+        string $label = '',
     ): Action {
         if (! str_ends_with(strtolower($filename), '.xls') && ! str_ends_with(strtolower($filename), '.xlsx')) {
             $filename .= '.xls';
@@ -164,11 +173,11 @@ final class TableToolbar
 
         return Buttons::outline(
             Action::make('jalenExportExcel')
-                ->label($label)
+                ->label($label !== '' ? $label : __('jalen-filament-theme::toolbar.export_excel'))
                 ->icon(Heroicon::OutlinedTableCells)
                 ->extraAttributes([
                     'class' => 'jalen-toolbar-btn jalen-toolbar-btn--export-excel',
-                    'title' => '导出 Excel',
+                    'title' => __('jalen-filament-theme::toolbar.export_excel'),
                 ], merge: true)
                 ->action(function (mixed $livewire) use ($filename, $columns, $queryUsing): StreamedResponse {
                 $query = null;
@@ -180,19 +189,22 @@ final class TableToolbar
                 }
 
                 if (! $query instanceof Builder) {
-                    Notification::make()->title('无法导出：缺少表格查询')->danger()->send();
+                    Notification::make()->title(__('jalen-filament-theme::toolbar.missing_query'))->danger()->send();
 
                     return response()->streamDownload(static function (): void {}, $filename);
                 }
 
-                $rows = $query->limit(5000)->get();
+                $relations = self::exportRelations($columns);
+                if ($relations !== []) {
+                    $query = (clone $query)->with($relations);
+                }
+                $first = (clone $query)->limit(1)->first();
+                $headers = $columns !== []
+                    ? $columns
+                    : ($first ? array_keys($first->getAttributes()) : ['id']);
+                $query->orderBy($query->getModel()->getQualifiedKeyName());
 
-                return response()->streamDownload(static function () use ($rows, $columns): void {
-                    $first = $rows->first();
-                    $headers = $columns !== []
-                        ? $columns
-                        : ($first ? array_keys($first->getAttributes()) : ['id']);
-
+                return response()->streamDownload(static function () use ($query, $headers): void {
                     echo '<?xml version="1.0" encoding="UTF-8"?>'."\n";
                     echo '<?mso-application progid="Excel.Sheet"?>'."\n";
                     echo '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" '
@@ -205,21 +217,28 @@ final class TableToolbar
                     }
                     echo '</Row>'."\n";
 
-                    foreach ($rows as $row) {
-                        echo '<Row>';
-                        foreach ($headers as $key) {
-                            $value = data_get($row, $key);
-                            if (is_array($value) || is_object($value)) {
-                                $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+                    // 分批 chunk（每批 500、上限 5000 行）并预加载关联，避免一次性水合全部模型
+                    $written = 0;
+                    $query->chunk(500, static function ($rows) use ($headers, &$written): bool {
+                        foreach ($rows as $row) {
+                            echo '<Row>';
+                            foreach ($headers as $key) {
+                                $value = data_get($row, $key);
+                                if (is_array($value) || is_object($value)) {
+                                    $value = json_encode($value, JSON_UNESCAPED_UNICODE);
+                                }
+                                $type = is_numeric($value) && ! is_string($value) ? 'Number' : 'String';
+                                if (is_string($value) && is_numeric($value) && ! str_starts_with($value, '0')) {
+                                    $type = 'Number';
+                                }
+                                echo '<Cell><Data ss:Type="'.$type.'">'.self::xmlEscape((string) ($value ?? '')).'</Data></Cell>';
                             }
-                            $type = is_numeric($value) && ! is_string($value) ? 'Number' : 'String';
-                            if (is_string($value) && is_numeric($value) && ! str_starts_with($value, '0')) {
-                                $type = 'Number';
-                            }
-                            echo '<Cell><Data ss:Type="'.$type.'">'.self::xmlEscape((string) ($value ?? '')).'</Data></Cell>';
+                            echo '</Row>'."\n";
+                            $written++;
                         }
-                        echo '</Row>'."\n";
-                    }
+
+                        return $written < 5000;
+                    });
 
                     echo '</Table></Worksheet></Workbook>';
                 }, $filename, [
@@ -232,6 +251,28 @@ final class TableToolbar
     private static function xmlEscape(string $value): string
     {
         return htmlspecialchars($value, ENT_QUOTES | ENT_XML1, 'UTF-8');
+    }
+
+    /**
+     * 从列名（如 roles.name、user.profile.name）提取需要预加载的关系路径，避免流式导出时逐行懒加载。
+     *
+     * @param  list<string>  $columns
+     * @return list<string>
+     */
+    private static function exportRelations(array $columns): array
+    {
+        $relations = [];
+
+        foreach ($columns as $key) {
+            $parts = explode('.', $key);
+            array_pop($parts);
+
+            if ($parts !== []) {
+                $relations[] = implode('.', $parts);
+            }
+        }
+
+        return array_values(array_unique($relations));
     }
 
     /**
@@ -282,7 +323,7 @@ final class TableToolbar
         }
 
         return BulkActionGroup::make($bulkActions)
-            ->label('批量操作')
+            ->label(__('jalen-filament-theme::toolbar.batch'))
             ->icon(Heroicon::OutlinedBars3BottomLeft)
             ->button()
             ->outlined()
@@ -296,9 +337,9 @@ final class TableToolbar
     public static function defaultDeleteBulkAction(): DeleteBulkAction
     {
         return DeleteBulkAction::make()
-            ->label('批量删除')
-            ->modalHeading('确认批量删除？')
-            ->modalDescription('删除后不可恢复，请确认。');
+            ->label(__('jalen-filament-theme::toolbar.batch_delete'))
+            ->modalHeading(__('jalen-filament-theme::toolbar.confirm_batch_delete'))
+            ->modalDescription(__('jalen-filament-theme::toolbar.delete_irreversible'));
     }
 
     /**

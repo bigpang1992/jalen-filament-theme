@@ -260,7 +260,7 @@ class DoctorCommand extends Command
             return;
         }
 
-        $offenders = AdminUser::query()->get()
+        $offenders = AdminUser::query()->get(['id', 'username', 'password'])
             ->filter(fn (AdminUser $user): bool => InitialPasswordGate::matches($user))
             ->pluck('username')
             ->all();

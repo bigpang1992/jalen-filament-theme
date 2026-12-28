@@ -71,10 +71,11 @@
 ```bash
 composer install
 composer run setup
+composer run seed    # 仅空库首次初始化；已有运营数据不要跑
 php artisan storage:link
 ```
 
-`composer run setup` 已包含 `storage:link`。缺链接时后台上传的图片前台会裂图。
+`composer run setup` 已包含 `storage:link`，且不再自动播种；空库首次初始化再执行 `composer run seed`（已有运营数据的库不要执行，避免覆盖配置与内容）。缺链接时后台上传的图片前台会裂图。
 
 5. 若 8002 已被占用，先确认是不是本项目已经在跑；是则直接验收，不是则换端口并同步改 `APP_URL`。
 6. 启动：
