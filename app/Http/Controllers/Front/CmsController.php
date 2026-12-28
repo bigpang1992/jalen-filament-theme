@@ -15,6 +15,7 @@ use App\Models\Cms\CmsProfile;
 use App\Support\AppModules;
 use App\Support\FrontNotify;
 use App\Support\FrontSearch;
+use App\Support\Mobile\FrontView;
 use App\Support\OfficialCatalog;
 use App\Support\SiteKind;
 use App\Support\TableExists;
@@ -27,7 +28,7 @@ class CmsController extends Controller
 {
     public function about(): View
     {
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasStorefront()) {
             return app(ShopContentController::class)->pageShow(app()->getLocale(), 'about');
         }
 
@@ -41,7 +42,7 @@ class CmsController extends Controller
             }
         }
 
-        return view('front.about', [
+        return FrontView::page('front.about', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
         ]);
     }
@@ -62,7 +63,7 @@ class CmsController extends Controller
 
     public function page(string $locale, string $slug): View
     {
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasStorefront()) {
             return app(ShopContentController::class)->pageShow($locale, $slug);
         }
         abort_unless(AppModules::enabled('cms'), 404);
@@ -74,7 +75,7 @@ class CmsController extends Controller
 
     public function news(Request $request): View
     {
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasStorefront()) {
             return app(ShopContentController::class)->news();
         }
         abort_unless(AppModules::enabled('cms'), 404);
@@ -100,7 +101,7 @@ class CmsController extends Controller
             ->sort()
             ->values();
 
-        return view('front.cms.news-index', [
+        return FrontView::page('front.cms.news-index', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'articles' => $query->paginate(10)->withQueryString(),
             'categories' => $categories,
@@ -110,7 +111,7 @@ class CmsController extends Controller
 
     public function newsShow(string $locale, string $slug): View
     {
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasStorefront()) {
             return app(ShopContentController::class)->newsShow($locale, $slug);
         }
         abort_unless(AppModules::enabled('cms'), 404);
@@ -143,7 +144,7 @@ class CmsController extends Controller
             ->orderByDesc('id')
             ->first();
 
-        return view('front.cms.news-show', [
+        return FrontView::page('front.cms.news-show', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'article' => $article,
             'prev' => $prev,
@@ -167,7 +168,7 @@ class CmsController extends Controller
             $query->where('category_id', $activeCategory->id);
         }
 
-        return view('front.cms.products-index', [
+        return FrontView::page('front.cms.products-index', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'products' => $query->paginate(12)->withQueryString(),
             'categories' => CmsProductCategory::query()->visible()->get(),
@@ -188,7 +189,7 @@ class CmsController extends Controller
             ->limit(3)
             ->get();
 
-        return view('front.cms.product-show', [
+        return FrontView::page('front.cms.product-show', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'product' => $product,
             'related' => $related,
@@ -199,7 +200,7 @@ class CmsController extends Controller
     {
         $term = trim((string) $request->query('q', ''));
 
-        return view('front.cms.search', [
+        return FrontView::page('front.cms.search', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'term' => $term,
             'results' => FrontSearch::query($term),
@@ -208,7 +209,7 @@ class CmsController extends Controller
 
     public function cases(): View
     {
-        return view('front.cms.cases-index', [
+        return FrontView::page('front.cms.cases-index', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'cases' => CmsCase::query()->published()->paginate(12),
         ]);
@@ -218,7 +219,7 @@ class CmsController extends Controller
     {
         $case = CmsCase::query()->published()->where('slug', $slug)->firstOrFail();
 
-        return view('front.cms.case-show', [
+        return FrontView::page('front.cms.case-show', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'case' => $case,
         ]);
@@ -229,7 +230,7 @@ class CmsController extends Controller
         $site = SiteSetting::current();
         $subject = trim((string) $request->query('subject', $request->query('product', '')));
 
-        return view('front.cms.contact', [
+        return FrontView::page('front.cms.contact', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'site' => $site,
             'profile' => CmsProfile::current(),
@@ -279,7 +280,7 @@ class CmsController extends Controller
         $isAbout = $showStats;
         $isCareers = $page->slug === 'careers';
 
-        return view('front.cms.page', [
+        return FrontView::page('front.cms.page', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'page' => $page,
             'stats' => $showStats ? $profile->statItems() : [],

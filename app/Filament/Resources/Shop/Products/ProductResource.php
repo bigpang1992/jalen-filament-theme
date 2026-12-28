@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Products;
 
+use App\Enums\ProductKind;
 use App\Filament\Concerns\HasDemoResourceLabels;
 
 use App\Filament\DemoIconAlias;
@@ -10,6 +11,7 @@ use App\Filament\Resources\Shop\Products\Pages\EditProduct;
 use App\Filament\Resources\Shop\Products\Pages\ListProducts;
 use App\Filament\Resources\Shop\Products\RelationManagers\CommentsRelationManager;
 use App\Filament\Resources\Shop\Products\RelationManagers\SkusRelationManager;
+use App\Filament\Resources\Shop\Products\RelationManagers\VirtualCodesRelationManager;
 use App\Filament\Resources\Shop\Products\Schemas\ProductForm;
 use App\Filament\Resources\Shop\Products\Tables\ProductsTable;
 use App\Filament\Resources\Shop\Products\Widgets\ProductStats;
@@ -50,6 +52,11 @@ class ProductResource extends Resource
         return FilamentIcon::resolve(DemoIconAlias::RESOURCES_SHOP_PRODUCTS_NAVIGATION) ?? Heroicon::OutlinedBolt;
     }
 
+    public static function getEloquentQuery(): Builder
+    {
+        return parent::getEloquentQuery()->where('product_kind', '!=', ProductKind::PaidThread->value);
+    }
+
     public static function form(Schema $schema): Schema
     {
         return ProductForm::configure($schema);
@@ -65,6 +72,7 @@ class ProductResource extends Resource
         return [
             CommentsRelationManager::class,
             SkusRelationManager::class,
+            VirtualCodesRelationManager::class,
         ];
     }
 

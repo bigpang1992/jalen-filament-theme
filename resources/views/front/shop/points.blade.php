@@ -1,10 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.points');
-    $description = __('front.shop.points_rule');
-@endphp
-
 @section('content')
 <div class="jf-container jf-mall-account">
     @include('front.shop.partials-account-nav')

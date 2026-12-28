@@ -21,6 +21,10 @@ final class FrontNav
     {
         $kind = SiteKind::current();
 
+        if ($kind === SiteKind::FORUM_SHOP && AppModules::hasForum()) {
+            return self::forumShopItems();
+        }
+
         if ($kind === SiteKind::SHOP && AppModules::enabled('shop')) {
             return self::shopItems();
         }
@@ -52,7 +56,22 @@ final class FrontNav
     /**
      * @return list<array{label: string, url: string, active: bool}>
      */
-    private static function shopItems(): array
+    private static function forumShopItems(): array
+    {
+        $request = request();
+
+        return [
+            ['label' => __('front.forum.nav_portal'), 'url' => FrontLocale::homeUrl(), 'active' => $request->routeIs('front.home')],
+            ['label' => __('front.forum.nav_forum'), 'url' => route('front.forum.index'), 'active' => $request->routeIs('front.forum.index', 'front.forum.board', 'front.forum.thread', 'front.forum.create')],
+            ['label' => __('front.forum.nav_shop'), 'url' => route('front.forum.shop'), 'active' => $request->routeIs('front.forum.shop', 'front.cms.products*', 'front.shop.*')],
+            ['label' => __('front.forum.nav_membership'), 'url' => route('front.forum.membership'), 'active' => $request->routeIs('front.forum.membership')],
+        ];
+    }
+
+    /**
+     * @return list<array{label: string, url: string, active: bool}>
+     */
+    public static function shopItems(): array
     {
         return [
             ['label' => __('front.nav.home'), 'url' => FrontLocale::homeUrl(), 'active' => request()->routeIs('front.home')],

@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Support\Templates\ForumTemplates;
 use App\Support\Templates\LandingTemplates;
 use App\Support\Templates\OfficialTemplates;
 use App\Support\Templates\ShopTemplates;
@@ -123,6 +124,7 @@ final class FrontTemplates
             OfficialTemplates::definitions(),
             LandingTemplates::definitions(),
             ShopTemplates::definitions(),
+            ForumTemplates::definitions(),
         );
     }
 

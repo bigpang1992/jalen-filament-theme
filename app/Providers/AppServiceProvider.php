@@ -5,9 +5,12 @@ namespace App\Providers;
 use App\Enums\OrderStatus;
 use App\Models\Shop\Order;
 use App\Support\AppModules;
+use App\Support\Feedback\FrontValidator;
+use App\Support\Forum\ForumCatalog;
 use App\Support\FrontBrand;
 use App\Support\FrontDoctorChecks;
 use App\Support\FrontLocale;
+use App\Support\FrontPage\FrontPageComposers;
 use App\Support\OfficialCatalog;
 use App\Support\ShopCart;
 use App\Support\ShopCatalog;
@@ -61,6 +64,7 @@ class AppServiceProvider extends ServiceProvider
                 report($e);
             }
         });
+        FrontValidator::register();
         Paginator::defaultView('front.pagination');
         Paginator::defaultSimpleView('front.pagination');
         Blade::directive('money', function (string $expression): string {
@@ -92,7 +96,10 @@ class AppServiceProvider extends ServiceProvider
 
             $announcement = (string) $site->announcement;
             $frontLocale = FrontLocale::normalize(app()->getLocale());
-            if (SiteKind::is(SiteKind::SHOP)) {
+            if (SiteKind::is(SiteKind::FORUM_SHOP)) {
+                $siteName = ForumCatalog::siteName($siteName, $frontLocale);
+                $announcement = ForumCatalog::announcement($announcement, $frontLocale);
+            } elseif (SiteKind::is(SiteKind::SHOP)) {
                 $announcement = ShopCatalog::displayAnnouncement($announcement, $frontLocale);
             } elseif (! in_array($frontLocale, ['zh_CN', 'zh_TW'], true) && preg_match('/\p{Han}/u', $announcement)) {
                 $announcement = '';
@@ -103,8 +110,10 @@ class AppServiceProvider extends ServiceProvider
                 'siteLogo' => $site->brandLogoUrl() ?? FrontBrand::defaultLogoUrl(),
                 'announcement' => $announcement,
                 'adminPath' => $data['adminPath'] ?? trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
-                'cartCount' => SiteKind::is(SiteKind::SHOP) ? ShopCart::count() : 0,
+                'cartCount' => AppModules::hasStorefront() ? ShopCart::count() : 0,
             ]);
         });
+        FrontPageComposers::register();
+        Blade::anonymousComponentPath(resource_path('views/front/mobile/components'), 'm');
     }
 }

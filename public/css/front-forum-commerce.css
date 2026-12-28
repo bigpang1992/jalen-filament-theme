@@ -1,0 +1,17 @@
+.jf-forum-commerce-deliveries { margin: 0.8rem 0; padding: 0.2rem 1rem; border: 1px solid var(--jf-forum-line); border-radius: var(--jf-forum-radius); background: var(--jf-forum-card); }
+.jf-forum-commerce-deliveries:empty { display: none; }
+.jf-forum-commerce-reveal { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin: 0; }
+.jf-forum-delivery .jf-forum-commerce-warn { margin: 0; padding: 0.6rem 0.8rem; border-radius: 6px; background: var(--jf-forum-err-bg); color: var(--jf-forum-err); }
+.jf-forum-commerce-manage { padding-top: 0.8rem; border-top: 1px dashed var(--jf-forum-line); }
+.jf-forum-commerce-manage label { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--jf-forum-muted); font-size: 0.9rem; }
+.jf-forum-commerce-manage input[type="number"] { width: 7rem; padding: 0.3rem 0.5rem; border: 1px solid var(--jf-forum-line); border-radius: 2px; background: var(--jf-forum-card); color: var(--jf-forum-ink); }
+.jf-forum-commerce-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.8rem; flex-basis: 100%; padding: 0.7rem 1rem; border-radius: 8px; background: var(--jf-forum-warm-soft); color: var(--jf-forum-ink); border-inline-start: 3px solid var(--jf-forum-warm); }
+.jf-forum-commerce-notice form { margin: 0; }
+.jf-forum-commerce-earnings__sum { display: flex; flex-direction: column; align-items: flex-end; gap: 0.3rem; white-space: nowrap; }
+.jf-forum-commerce-earnings .is-revoked b { text-decoration: line-through; }
+
+@media (max-width: 640px) {
+  .jf-forum-commerce-manage form.jf-forum-inline { width: 100%; }
+  .jf-forum-commerce-manage input[type="number"] { width: 6rem; }
+  .jf-forum-commerce-notice { flex-direction: column; align-items: flex-start; }
+}

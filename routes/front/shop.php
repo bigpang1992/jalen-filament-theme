@@ -40,25 +40,32 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
         ->name('front.shop.order');
     Route::post('/orders/{number}/cancel', [ShopOrderController::class, 'cancelOrder'])
         ->where('number', '[A-Za-z0-9]+')
+        ->middleware('throttle:20,1,shop-order-cancel')
         ->name('front.shop.order.cancel');
     Route::post('/orders/{number}/confirm', [ShopOrderController::class, 'confirmOrder'])
         ->where('number', '[A-Za-z0-9]+')
+        ->middleware('throttle:20,1,shop-order-confirm')
         ->name('front.shop.order.confirm');
     Route::post('/orders/{number}/pay', [ShopOrderController::class, 'payOrder'])
         ->where('number', '[A-Za-z0-9]+')
+        ->middleware('throttle:20,1,shop-order-pay')
         ->name('front.shop.order.pay');
     Route::post('/orders/{number}/after-sale', [ShopOrderController::class, 'applyAfterSale'])
         ->where('number', '[A-Za-z0-9]+')
+        ->middleware('throttle:10,1,shop-after-sale')
         ->name('front.shop.order.after_sale');
     Route::post('/orders/{number}/after-sale/return', [ShopOrderController::class, 'submitReturnExpress'])
         ->where('number', '[A-Za-z0-9]+')
+        ->middleware('throttle:10,1,shop-after-sale-return')
         ->name('front.shop.order.after_sale.return');
     Route::post('/orders/{number}/after-sale/{id}/cancel', [ShopOrderController::class, 'cancelAfterSale'])
         ->where('number', '[A-Za-z0-9]+')
         ->whereNumber('id')
+        ->middleware('throttle:10,1,shop-after-sale-cancel')
         ->name('front.shop.order.after_sale.cancel');
     Route::post('/orders/{number}/review', [ShopOrderController::class, 'review'])
         ->where('number', '[A-Za-z0-9]+')
+        ->middleware('throttle:10,1,shop-review')
         ->name('front.shop.order.review');
 
     Route::get('/help', [ShopContentController::class, 'help'])->name('front.shop.help');
@@ -96,20 +103,22 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
     Route::post('/register', [ShopAccountController::class, 'register'])
         ->middleware('throttle:10,1')
         ->name('front.shop.register.submit');
-    Route::post('/logout', [ShopAccountController::class, 'logout'])->name('front.shop.logout');
+    Route::post('/logout', [ShopAccountController::class, 'logout'])->middleware('throttle:30,1,shop-logout')->name('front.shop.logout');
 
     Route::middleware(EnsureShopMember::class)->group(function (): void {
         Route::get('/account', [ShopAccountController::class, 'account'])->name('front.shop.account');
         Route::get('/account/profile', [ShopAccountController::class, 'profile'])->name('front.shop.profile');
-        Route::post('/account/profile', [ShopAccountController::class, 'saveProfile'])->name('front.shop.profile.save');
-        Route::post('/account/password', [ShopAccountController::class, 'savePassword'])->name('front.shop.password.save');
+        Route::post('/account/profile', [ShopAccountController::class, 'saveProfile'])->middleware('throttle:10,1,shop-profile')->name('front.shop.profile.save');
+        Route::post('/account/password', [ShopAccountController::class, 'savePassword'])->middleware('throttle:5,1,shop-password')->name('front.shop.password.save');
         Route::get('/account/addresses', [ShopAccountController::class, 'addresses'])->name('front.shop.addresses');
-        Route::post('/account/addresses', [ShopAccountController::class, 'saveAddress'])->name('front.shop.addresses.save');
+        Route::post('/account/addresses', [ShopAccountController::class, 'saveAddress'])->middleware('throttle:10,1,shop-address-save')->name('front.shop.addresses.save');
         Route::post('/account/addresses/{id}', [ShopAccountController::class, 'updateAddress'])
             ->whereNumber('id')
+            ->middleware('throttle:20,1,shop-address-update')
             ->name('front.shop.addresses.update');
         Route::post('/account/addresses/{id}/delete', [ShopAccountController::class, 'deleteAddress'])
             ->whereNumber('id')
+            ->middleware('throttle:20,1,shop-address-delete')
             ->name('front.shop.addresses.delete');
         Route::get('/account/favorites', [ShopAccountController::class, 'favorites'])->name('front.shop.favorites');
         Route::get('/account/points', [ShopAccountController::class, 'points'])->name('front.shop.points');
@@ -121,6 +130,6 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
         Route::get('/account/reviews', [ShopAccountController::class, 'reviews'])->name('front.shop.reviews');
         Route::get('/account/history', [ShopAccountController::class, 'history'])->name('front.shop.history');
         Route::get('/account/coupons', [ShopAccountController::class, 'coupons'])->name('front.shop.coupons');
-        Route::post('/account/coupons', [ShopAccountController::class, 'claimCoupon'])->name('front.shop.coupons.claim');
+        Route::post('/account/coupons', [ShopAccountController::class, 'claimCoupon'])->middleware('throttle:10,1,shop-coupon-claim')->name('front.shop.coupons.claim');
     });
 });

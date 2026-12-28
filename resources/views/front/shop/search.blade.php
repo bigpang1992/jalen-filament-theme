@@ -10,6 +10,9 @@
     <div class="jf-mall-pagehead">
         <h1>{{ __('front.cms.search') }}</h1>
     </div>
+    @if (! empty($forumSearch))
+        @include('front.forum.partials.search-tabs', ['active' => 'products'])
+    @endif
     @if ($term === '')
         <div class="jf-mall-empty">
             <p>{{ __('front.cms.search_empty_query') }}</p>

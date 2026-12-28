@@ -22,6 +22,9 @@
             <a class="jf-mall-btn" href="{{ route('front.cms.products') }}">{{ __('front.shop.shop_now') }}</a>
         </div>
     @else
+        @if (\App\Support\Shop\ShopDigital::cartMode($lines) === 'mixed')
+            @include('front.forum.shop.cart-split')
+        @endif
         <form method="post" action="{{ route('front.shop.cart.select') }}" id="jf-mall-cart-select">
             @csrf
         </form>
@@ -46,9 +49,12 @@
                             <div class="jf-mall-goods">
                                 <img src="{{ \App\Support\ShopPlaceholder::product($product) }}" alt="" loading="lazy" decoding="async">
                                 <div>
-                                    <a href="{{ route('front.cms.products.show', ['slug' => $product->slug]) }}">
+                                    <a href="{{ \App\Support\Shop\ShopDigital::url($product) }}">
                                         {{ \App\Support\ShopCatalog::productName($product->slug, $product->name) }}
                                     </a>
+                                    @if (\App\Support\Shop\ShopDigital::isDigital($product))
+                                        <span class="jf-mall-tag">{{ __('front.forum.kind_'.\App\Support\Shop\ShopDigital::kindOf($product)->value) }}</span>
+                                    @endif
                                     @if ($line['specs_label'])
                                         <div class="jf-mall-muted">{{ \App\Support\ShopCatalog::display($line['specs_label']) }}</div>
                                     @endif

@@ -79,7 +79,7 @@ final class FrontNotify
         return filter_var($email, FILTER_VALIDATE_EMAIL) ? $email : null;
     }
 
-    private static function notifyAdmins(string $permission, string $title, string $body, ?string $url): void
+    public static function notifyAdmins(string $permission, string $title, string $body, ?string $url): void
     {
         try {
             $users = AdminUser::query()

@@ -1,0 +1,1 @@
+<span class="jf-forum-medal jf-forum-medal--{{ $medal->colorKey() }} {{ $size ?? '' }}" title="{{ $medal->label() }}{{ $medal->summary() !== '' ? ' · '.$medal->summary() : '' }}" role="img" aria-label="{{ $medal->label() }}">{{ $medal->glyph() }}</span>

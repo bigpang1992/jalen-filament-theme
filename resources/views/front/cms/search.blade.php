@@ -1,17 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.cms.search');
-    $description = __('front.cms.search_lead');
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-    $groups = [
-        'pages' => __('front.cms.search_pages'),
-        'articles' => __('front.cms.news'),
-        'products' => __('front.cms.products'),
-        'cases' => __('front.cms.cases'),
-    ];
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => __('front.cms.search'),
@@ -39,19 +27,7 @@
                     <h2>{{ $label }}</h2>
                     <div class="jf-site-list">
                         @foreach ($results[$key] as $row)
-                            @php
-                                $url = match ($key) {
-                                    'pages' => in_array($row->slug, ['home'], true) || $row->kind === 'home'
-                                        ? \App\Support\FrontLocale::homeUrl()
-                                        : (in_array($row->slug, ['about'], true) || $row->kind === 'about'
-                                            ? route('front.about')
-                                            : route('front.cms.page', ['slug' => $row->slug])),
-                                    'articles' => route('front.cms.news.show', ['slug' => $row->slug]),
-                                    'products' => route('front.cms.products.show', ['slug' => $row->slug]),
-                                    default => route('front.cms.cases.show', ['slug' => $row->slug]),
-                                };
-                            @endphp
-                            <a class="jf-site-row" href="{{ $url }}">
+                            <a class="jf-site-row" href="{{ \App\Support\FrontPage\ContentCmsPages::searchUrl($key, $row) }}">
                                 <div>
                                     <h3>{{ $row->t('title') }}</h3>
                                     <p>{{ $row->t('excerpt') }}</p>

@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.forgot');
-    $demoReset = \App\Support\ShopPasswordReset::usesDemoForm();
-    $description = $demoReset ? __('front.shop.forgot_lead') : __('front.shop.reset_email_lead');
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <section class="jf-container jf-mall-auth">

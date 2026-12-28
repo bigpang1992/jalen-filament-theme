@@ -1,16 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $page->t('seo_title') ?: $page->t('title');
-    $description = $page->t('seo_description') ?: ($page->t('excerpt') ?: __('front.meta.default_description'));
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-    $isAbout = $page->kind === 'about' || $page->slug === 'about';
-    $isCareers = $page->slug === 'careers';
-    $certs = $certs ?? [];
-    $timeline = $timeline ?? [];
-    $jobs = $jobs ?? [];
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $page->t('title'),

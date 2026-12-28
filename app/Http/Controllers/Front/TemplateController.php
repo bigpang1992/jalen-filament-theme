@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Front;
 use App\Http\Controllers\Controller;
 use App\Support\FrontSkin;
 use App\Support\FrontTemplates;
+use App\Support\Mobile\FrontView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -16,7 +17,7 @@ class TemplateController extends Controller
         $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
         $templates = FrontTemplates::all();
 
-        return view('front.templates.index', [
+        return FrontView::page('front.templates.index', [
             'adminPath' => $adminPath,
             'templates' => $templates,
             'groups' => FrontTemplates::groupedByIndustry(),
@@ -34,7 +35,7 @@ class TemplateController extends Controller
 
         $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
 
-        return view('front.templates.show', [
+        return FrontView::page('front.templates.show', [
             'adminPath' => $adminPath,
             'template' => $template,
             'prompt' => FrontTemplates::prompt($slug),

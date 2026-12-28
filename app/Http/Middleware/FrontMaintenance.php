@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Support\Mobile\FrontView;
 use Closure;
 use Illuminate\Http\Request;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
@@ -24,7 +25,7 @@ class FrontMaintenance
             return $next($request);
         }
 
-        return response()->view('front.maintenance', [
+        return response()->view(FrontView::name('front.maintenance'), [
             'message' => filled($site->maintenance_message)
                 ? (string) $site->maintenance_message
                 : __('jalen-filament-theme::foundation.site.maintenance_default'),

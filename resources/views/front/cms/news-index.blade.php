@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.cms.news');
-    $description = __('front.cms.news_lead');
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => __('front.cms.news'),

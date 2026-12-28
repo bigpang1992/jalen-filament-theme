@@ -37,6 +37,9 @@ final class TemplateApplier
         if ($kind === SiteKind::SHOP && class_exists(ShopSiteSeeder::class)) {
             (new ShopSiteSeeder)->run();
         }
+        if ($kind === SiteKind::FORUM_SHOP) {
+            SiteSeeder::seedForCurrentKind();
+        }
     }
 
     private static function applyOfficial(string $slug): void

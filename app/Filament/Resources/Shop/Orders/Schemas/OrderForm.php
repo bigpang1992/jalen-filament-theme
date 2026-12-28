@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Shop\Orders\Schemas;
 
 use App\Enums\OrderStatus;
 use App\Filament\DemoIconAlias;
+use App\Filament\Resources\Shop\Orders\Pages\EditOrder;
 use App\Filament\Resources\Shop\Products\ProductResource;
 use App\Forms\Components\AddressForm;
 use App\Models\Shop\Order;
@@ -44,6 +45,7 @@ class OrderForm
                                     ->modalHeading(__('admin.actions.reset_items_confirm'))
                                     ->modalDescription(__('admin.actions.reset_items_description'))
                                     ->requiresConfirmation()
+                                    ->hidden(fn (?Order $record): bool => OrderEditGuard::isLocked($record))
                                     ->color('danger')
                                     ->action(fn (Set $set) => $set('items', [])),
                             ])
@@ -86,6 +88,7 @@ class OrderForm
 
             Select::make('customer_id')
                 ->label(__('admin.fields.customer'))
+                ->disabled(fn (?Order $record): bool => OrderEditGuard::isLocked($record))
                 ->relationship('customer', 'name')
                 ->searchable()
                 ->required()
@@ -116,7 +119,8 @@ class OrderForm
             ToggleButtons::make('status')
                 ->label(__('admin.fields.status'))
                 ->inline()
-                ->options(OrderStatus::class)
+                ->options(fn (?Order $record): string|array => OrderEditGuard::isActive() ? OrderEditGuard::statusOptions($record) : OrderStatus::class)
+                ->helperText(fn (): ?string => OrderEditGuard::isActive() ? __('forum_commerce.status_help') : null)
                 ->required(),
 
             AddressForm::make('address')
@@ -124,6 +128,7 @@ class OrderForm
 
             TextInput::make('payment_method')
                 ->label(__('admin.fields.payment_method'))
+                ->disabled(fn (?Order $record): bool => OrderEditGuard::isLocked($record))
                 ->maxLength(40),
 
             TextInput::make('delivery_type')
@@ -168,6 +173,7 @@ class OrderForm
     {
         return Repeater::make('items')
             ->relationship('orderItems')
+            ->disabled(fn (?Order $record): bool => OrderEditGuard::isLocked($record))
             ->table([
                 TableColumn::make(__('admin.nav.products')),
                 TableColumn::make(__('admin.fields.quantity'))
@@ -197,7 +203,7 @@ class OrderForm
                 TextInput::make('unit_price')
                     ->label(__('admin.fields.unit_price'))
                     ->disabled()
-                    ->dehydrated()
+                    ->dehydrated(fn ($livewire): bool => ! ($livewire instanceof EditOrder && OrderEditGuard::isLocked($livewire->getRecord())))
                     ->numeric()
                     ->minValue(0)
                     ->maxValue(99999999.99)

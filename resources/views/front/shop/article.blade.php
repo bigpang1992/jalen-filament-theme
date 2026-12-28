@@ -1,10 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = \App\Support\ShopCatalog::articleField($article->slug, 'title', $article->title);
-    $description = \App\Support\ShopCatalog::articleField($article->slug, 'excerpt', $article->excerpt) ?: $title;
-@endphp
-
 @section('content')
 <article class="jf-container jf-mall-page">
     <div class="jf-mall-pagehead">

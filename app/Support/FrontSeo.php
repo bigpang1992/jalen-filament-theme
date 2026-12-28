@@ -30,6 +30,16 @@ final class FrontSeo
         'front.shop.history',
         'front.shop.coupons',
         'front.shop.group',
+        'front.forum.create',
+        'front.forum.edit',
+        'front.forum.post.edit',
+        'front.forum.moderate',
+        'front.forum.my.posts',
+        'front.forum.my.favorites',
+        'front.forum.my.notifications',
+        'front.forum.my.purchases',
+        'front.forum.my.credits',
+        'front.forum.membership',
     ];
 
     /** @var array<string, string> 前台 locale => og:locale */

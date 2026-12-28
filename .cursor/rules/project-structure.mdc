@@ -11,9 +11,11 @@ alwaysApply: true
 |------|------|
 | `app/Providers/Filament/` | `AdminPanelProvider`（路径、品牌 Logo、profile、Foundation 插件） |
 | `app/Filament/Pages/Auth/` | `Login`（username）、`EditProfile`（头像/改密） |
-| `resources/views/front/` | 公共前台 Blade（starter / 官网 cms / 落地页 / 商城 shop） |
+| `resources/views/front/` | 公共前台 Blade（starter / 官网 cms / 落地页 / 商城 shop / 论坛 forum） |
+| `resources/views/front/mobile/` | 移动端前台 Blade，与电脑版同路径；组件在 `components/`（`<x-m::*>`） |
+| `public/css/front-mobile*.css` `public/js/front-mobile*.js` | 移动端样式与脚本（`jf-m-`），由 `MobileAssets` 按页面加载 |
 | `public/css/front.css` | 前台基础样式（`jf-`；受 CSP 约束，**勿**挂 Tailwind CDN） |
-| `public/css/front-site.css` `front-corp.css` `front-mall.css` | 官网内页、制造企业皮肤、商城皮肤 |
+| `public/css/front-site.css` `front-corp.css` `front-mall.css` `front-forum.css` | 官网内页、制造企业皮肤、商城皮肤、论坛商城皮肤 |
 | `public/css/filament/` | Filament 核心 CSS + `jalen-*.css` / `admin-login-jalen.css` / `filament-docs.css` / 仪表盘样式 |
 | `public/js/filament/` | `admin-login-screensaver.js`、`jalen-metrics.js` 等 |
 | `public/images/` | 默认 `jalen-logo.svg`、登录插画等（由包资源同步） |
@@ -30,7 +32,7 @@ alwaysApply: true
 - Filament：`admin` guard + `admin_users`（Foundation `AdminUser`）。
 - 登录：username + password；失败后可出图形验证码（`CAPTCHA_DISABLE`）。
 - `web` guard：默认 `App\Models\User`（骨架）。
-- `shop` guard：商城会员 `App\Models\Shop\Customer`；仅 `kind=shop` 使用。
+- `shop` guard：商城会员 `App\Models\Shop\Customer`；`shop` 与 `forum_shop` 使用，论坛资料在一对一的 `forum_profiles`。
 
 ## 定制边界
 

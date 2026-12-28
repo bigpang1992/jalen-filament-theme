@@ -5,7 +5,7 @@
  * 运行时以 jalen_site_runtime 为准，未写入时回退本配置与 .env。
  */
 return [
-    // starter | official | landing | shop；后续可扩 forum / crm / erp
+    // starter | official | landing | shop | forum_shop；后续可扩 forum / crm / erp
     'kind' => env('JALEN_SITE_KIND', 'starter'),
 
     // 当前前台皮肤 slug；空表示不套行业皮肤
@@ -33,6 +33,12 @@ return [
         'shop' => [
             'label' => '电商',
             'modules' => ['shop'],
+            'storefront' => true,
+        ],
+        'forum_shop' => [
+            'label' => '论坛商城',
+            'modules' => ['forum', 'shop'],
+            'storefront' => true,
         ],
         'forum' => [
             'label' => '论坛',
@@ -69,6 +75,10 @@ return [
             'label' => '落地页线索',
             'when' => 'landing',
             'permission' => ['label' => 'admin.group.landing_leads', 'order' => 195],
+        ],
+        'forum' => [
+            'label' => '论坛',
+            'permission' => ['label' => 'admin.group.forum', 'order' => 198],
         ],
         'shop' => [
             'label' => '商店',

@@ -3,6 +3,7 @@
 namespace App\Models\Shop;
 
 use App\Models\Comment;
+use App\Models\Forum\ForumMembershipPlan;
 use Database\Factories\Shop\ProductFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -82,6 +83,18 @@ class Product extends Model implements HasMedia
     public function productAttributes(): HasMany
     {
         return $this->hasMany(ShopProductAttribute::class, 'product_id');
+    }
+
+    /** @return HasMany<ShopVirtualCode, $this> */
+    public function virtualCodes(): HasMany
+    {
+        return $this->hasMany(ShopVirtualCode::class, 'product_id');
+    }
+
+    /** @return BelongsTo<ForumMembershipPlan, $this> */
+    public function membershipPlan(): BelongsTo
+    {
+        return $this->belongsTo(ForumMembershipPlan::class, 'membership_plan_id');
     }
 
     public function registerMediaCollections(): void

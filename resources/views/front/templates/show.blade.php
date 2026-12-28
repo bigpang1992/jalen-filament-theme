@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $template['title'];
-    $description = $template['summary'];
-    $promptId = 'jf-prompt-'.$template['slug'];
-@endphp
-
 @push('head')
     @if (! \App\Support\FrontSkin::usesCorpUi() && ($template['slug'] ?? '') === 'official-corp')
         <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
@@ -119,19 +113,6 @@
         </div>
     </details>
 
-    @php
-        $footKey = 'front.templates.foot_'.\App\Support\SiteKind::current();
-        $foot = __($footKey, [
-            'count' => count($templates),
-            'list' => '<a href="'.e(route('front.templates.index')).'">'.e(__('front.templates.list')).'</a>',
-        ]);
-        if ($foot === $footKey) {
-            $foot = __('front.templates.foot', [
-                'count' => count($templates),
-                'list' => '<a href="'.e(route('front.templates.index')).'">'.e(__('front.templates.list')).'</a>',
-            ]);
-        }
-    @endphp
     <p class="jf-tpl-show__foot">
         {!! $foot !!}
     </p>

@@ -1,0 +1,7 @@
+/* 缺少移动端模板时，给电脑版页面的兜底。 */
+body.jf-body { overflow-x: clip; }
+.jf-body img, .jf-body video { max-width: 100%; height: auto; }
+.jf-body table { display: block; max-width: 100%; overflow-x: auto; }
+.jf-body pre { overflow-x: auto; }
+.jf-body input, .jf-body select, .jf-body textarea { max-width: 100%; font-size: 16px; }
+.jf-body button, .jf-body .jf-btn, .jf-body .jf-mall-btn, .jf-body .jf-forum-btn { min-height: 44px; }

@@ -52,6 +52,7 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 NavigationGroup::make(fn (): string => __('admin.group.cms')),
                 NavigationGroup::make(fn (): string => __('admin.group.landing')),
+                NavigationGroup::make(fn (): string => __('admin.group.forum')),
                 NavigationGroup::make(fn (): string => __('admin.group.shop')),
                 NavigationGroup::make(fn (): string => __('admin.group.hr')),
                 NavigationGroup::make(fn (): string => __('admin.group.projects')),

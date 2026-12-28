@@ -291,6 +291,7 @@ mysqldump -u用户 -p --single-transaction 库名 | gzip > /backup/db-$(date +%F
 | `APP_KEY` | 非演示值（production 下仍是演示值时网站直接拒绝启动） |
 | `php artisan jalen:doctor` | 无 FAIL |
 | 队列 | 非 `sync` 时 Supervisor/systemd 常驻 `queue:work` |
+| 定时任务 | `forum_shop` 需每分钟执行 `php artisan schedule:run`（订单超时取消、交付重试、会员到期提醒） |
 | 发信 | `MAIL_MAILER` 非 log，`MAIL_FROM_ADDRESS` 非 example.com |
 | 两步验证 | 建议 `ADMIN_MFA_REQUIRED=true`，管理员在「个人资料」绑定 TOTP |
 | 演示模块 | 交付业务项目时 `JALEN_DEMO_MODULES=false` 或 `php artisan jalen:demo:strip --force` |

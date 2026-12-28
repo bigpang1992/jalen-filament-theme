@@ -55,6 +55,8 @@ class ProductForm
                             ])
                             ->columns(2),
 
+                        ProductKindSection::make(),
+
                         Section::make(__('admin.sections.images'))
                             ->schema([
                                 ImageUpload::gallery(

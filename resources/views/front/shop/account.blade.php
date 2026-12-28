@@ -1,10 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.account');
-    $description = __('front.shop.account');
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <div class="jf-container jf-mall-account">

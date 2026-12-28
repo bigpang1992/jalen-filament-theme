@@ -12,9 +12,11 @@ use App\Models\Shop\Brand;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopArticle;
 use App\Support\AppModules;
+use App\Support\Forum\ForumSitemap;
 use App\Support\FrontLocale;
 use App\Support\FrontSeo;
 use App\Support\FrontTemplates;
+use App\Support\Shop\ShopDigital;
 use App\Support\SiteKind;
 use App\Support\TableExists;
 use Illuminate\Database\Eloquent\Model;
@@ -71,7 +73,7 @@ class SitemapController extends Controller
             }
         }
 
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop') && TableExists::has('products')) {
+        if (AppModules::hasStorefront() && TableExists::has('products')) {
             $pages[] = ['front.cms.products', [], null];
             $pages[] = ['front.shop.help', [], null];
             $pages[] = ['front.shop.seckills', [], null];
@@ -93,10 +95,12 @@ class SitemapController extends Controller
                     };
                 }
             }
-            foreach (Product::query()->where('is_visible', true)->get(['slug']) as $product) {
+            foreach (ShopDigital::scopeCatalog(Product::query()->where('is_visible', true))->get(['slug']) as $product) {
                 $pages[] = ['front.cms.products.show', ['slug' => $product->slug], null];
             }
         }
+
+        $pages = [...$pages, ...ForumSitemap::pages()];
 
         if (AppModules::enabled('landing') && TableExists::has('landing_pages')) {
             foreach (LandingPage::query()->published()->get(['slug', 'title', 'i18n']) as $landing) {

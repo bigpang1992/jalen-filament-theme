@@ -372,6 +372,34 @@ class ShopStoreTest extends TestCase
         ])->assertRedirect('/account');
     }
 
+    public function test_guest_customer_requires_email_verification_to_claim(): void
+    {
+        $this->becomeShop();
+        Mail::fake();
+        $guest = Customer::query()->create(['name' => '游客', 'email' => 'guest@example.com', 'phone' => '13800000000']);
+        $form = ['name' => '冒领', 'email' => 'guest@example.com', 'phone' => '13900000000', 'password' => 'Shop@1234'];
+
+        $this->post('/register', $form)->assertRedirect()->assertSessionHas('shop_ok', __('front.forum.guest_claim_sent'));
+        $this->post('/register', $form)->assertRedirect();
+        $this->assertFalse($guest->fresh()->isMember());
+        $this->assertSame('游客', $guest->fresh()->name);
+        $this->assertGuest('shop');
+        Mail::assertQueuedCount(1);
+
+        $captured = Mail::queued(ShopPasswordResetMail::class)->first();
+        $this->post(route('front.shop.reset.submit', ['token' => $captured->token]), [
+            'email' => 'guest@example.com',
+            'password' => 'Shop@5678',
+            'password_confirmation' => 'Shop@5678',
+        ])->assertRedirect('/login');
+
+        $claimed = $guest->fresh();
+        $this->assertTrue($claimed->isMember());
+        $this->assertNotNull($claimed->customer_group_id);
+        $this->post('/login', ['email' => 'guest@example.com', 'password' => 'Shop@5678'])->assertRedirect('/account');
+        $this->assertAuthenticatedAs($claimed, 'shop');
+    }
+
     public function test_demo_password_reset_sets_password_on_the_form(): void
     {
         config(['jalen-site.shop_password_reset' => 'demo']);

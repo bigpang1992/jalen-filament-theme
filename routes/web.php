@@ -9,10 +9,14 @@ use App\Http\Controllers\Front\SaveLandingHeroCopy;
 use App\Http\Controllers\Front\SaveOfficialHomeCopy;
 use App\Http\Controllers\Front\SitemapController;
 use App\Http\Controllers\Front\TemplateController;
+use App\Http\Controllers\Front\ViewModeController;
+use App\Http\Middleware\DetectFrontDevice;
 use App\Http\Middleware\EnsureStarterGuide;
 use App\Http\Middleware\FrontMaintenance;
 use App\Http\Middleware\SetFrontLocale;
+use App\Http\Middleware\TrackFrontFormFeedback;
 use App\Support\FrontLocale;
+use App\Support\Mobile\FrontView;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
@@ -22,11 +26,14 @@ $localePattern = implode('|', FrontLocale::codes());
 $front = static function () use ($adminPath): void {
     Route::get('/', HomeController::class)->name('front.home');
     Route::get('/about', [CmsController::class, 'about'])->name('front.about');
+    Route::post('/view-mode', ViewModeController::class)
+        ->middleware('throttle:20,1,front-view-mode')
+        ->name('front.view-mode');
 
     Route::middleware(EnsureStarterGuide::class)->group(function () use ($adminPath): void {
-        Route::view('/docs', 'front.docs', [
+        Route::get('/docs', static fn () => FrontView::page('front.docs', [
             'adminPath' => $adminPath,
-        ])->name('front.docs');
+        ]))->name('front.docs');
 
         Route::get('/ai', AiWorkflowController::class)->name('front.ai');
         Route::get('/templates', [TemplateController::class, 'index'])->name('front.templates.index');
@@ -64,8 +71,11 @@ $front = static function () use ($adminPath): void {
 
     require __DIR__.'/front/cms.php';
     require __DIR__.'/front/shop.php';
+    require __DIR__.'/front/forum.php';
     require __DIR__.'/front/landing.php';
 };
+
+require __DIR__.'/payments.php';
 
 Route::get('/robots.txt', RobotsController::class)->name('front.robots');
 Route::get('/sitemap.xml', SitemapController::class)->name('front.sitemap');
@@ -73,10 +83,10 @@ Route::get('/sitemap.xml', SitemapController::class)->name('front.sitemap');
 // 命名路由保留 /{locale}，route() 才能带语言；默认语言再由 URL 格式化剥掉前缀。
 Route::prefix('{locale}')
     ->where(['locale' => $localePattern])
-    ->middleware([SetFrontLocale::class, FrontMaintenance::class])
+    ->middleware([SetFrontLocale::class, DetectFrontDevice::class, FrontMaintenance::class, TrackFrontFormFeedback::class])
     ->group($front);
 
-Route::middleware([SetFrontLocale::class, FrontMaintenance::class])
+Route::middleware([SetFrontLocale::class, DetectFrontDevice::class, FrontMaintenance::class, TrackFrontFormFeedback::class])
     ->group($front);
 
 Route::any('/{locale}/{path?}', static function (Request $request, string $locale, ?string $path = null) {

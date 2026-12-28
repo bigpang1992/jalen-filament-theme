@@ -23,6 +23,19 @@ final class FrontI18nForm
     /**
      * @return list<array{name: string, type: string, label: string, max?: int, rows?: int, helper?: string}>
      */
+    public static function forumSpec(bool $withDescription = false): array
+    {
+        $spec = [self::text('name', (string) __('admin.fields.name'), 80)];
+        if ($withDescription) {
+            $spec[] = self::text('description', (string) __('admin.fields.description'), 255);
+        }
+
+        return $spec;
+    }
+
+    /**
+     * @return list<array{name: string, type: string, label: string, max?: int, rows?: int, helper?: string}>
+     */
     public static function channelSpec(): array
     {
         return [

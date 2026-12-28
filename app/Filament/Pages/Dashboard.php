@@ -3,6 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Filament\Widgets\FeaturesOverview;
+use App\Filament\Widgets\ForumStats;
 use App\Filament\Widgets\FrontDeskStats;
 use App\Filament\Widgets\RecentDrafts;
 use App\Support\DemoModules;
@@ -46,6 +47,7 @@ class Dashboard extends BaseDashboard
         return [
             AccountWidget::class,
             FilamentInfoWidget::class,
+            ...(SiteKind::is(SiteKind::FORUM_SHOP) ? [ForumStats::class] : []),
             FrontDeskStats::class,
             RecentDrafts::class,
             ...(DemoModules::enabled() ? [FeaturesOverview::class] : []),

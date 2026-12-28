@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Front\Concerns;
 
 use App\Models\Shop\Product;
 use App\Models\Shop\ProductCategory;
+use App\Support\Shop\ShopDigital;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 
@@ -14,9 +15,9 @@ trait HasShopCatalogQueries
      */
     protected function visibleProducts(): Builder
     {
-        return Product::query()
+        return ShopDigital::scopeCatalog(Product::query()
             ->with('productCategories')
-            ->where('is_visible', true);
+            ->where('is_visible', true));
     }
 
     /**
@@ -24,7 +25,7 @@ trait HasShopCatalogQueries
      */
     protected function categories(): Collection
     {
-        return ProductCategory::query()
+        return ShopDigital::scopeCategories(ProductCategory::query())
             ->where('is_visible', true)
             ->whereNull('parent_id')
             ->with(['children' => fn ($query) => $query->where('is_visible', true)->orderBy('position')])

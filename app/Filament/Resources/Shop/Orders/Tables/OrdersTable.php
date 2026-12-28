@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Shop\Orders\Tables;
 use App\Enums\OrderStatus;
 use App\Filament\DemoIconAlias;
 use App\Models\Shop\Order;
+use App\Support\Shop\ShopGroupJoin;
 use App\Support\ShopCheckout;
 use App\Support\ShopMoney;
 use Filament\Actions\Action;
@@ -33,6 +34,7 @@ class OrdersTable
     public static function configure(Table $table): Table
     {
         return $table
+            ->modifyQueryUsing(fn (Builder $query): Builder => $query->with('group'))
             ->columns([
                 TextColumn::make('number')
                     ->label(__('admin.fields.number'))
@@ -133,7 +135,7 @@ class OrdersTable
                         ->label(__('admin.actions.ready_pickup'))
                         ->icon(Heroicon::OutlinedBuildingStorefront)
                         ->color('success')
-                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing && $record->isPickup())
+                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing && $record->isPickup() && ! ShopGroupJoin::blocksShipping($record))
                         ->requiresConfirmation()
                         ->action(function (Order $record): void {
                             $record->update(['status' => OrderStatus::Shipped]);
@@ -148,7 +150,7 @@ class OrdersTable
                         ->label(__('admin.actions.verify_pickup'))
                         ->icon(Heroicon::OutlinedCheckBadge)
                         ->color('success')
-                        ->visible(fn (Order $record): bool => $record->isPickup() && in_array($record->status, [OrderStatus::Processing, OrderStatus::Shipped], true))
+                        ->visible(fn (Order $record): bool => $record->isPickup() && in_array($record->status, [OrderStatus::Processing, OrderStatus::Shipped], true) && ! ShopGroupJoin::blocksShipping($record))
                         ->schema([
                             TextInput::make('pickup_code')
                                 ->label(__('admin.fields.pickup_code'))
@@ -177,7 +179,7 @@ class OrdersTable
                         ->label(__('admin.actions.ship'))
                         ->icon(FilamentIcon::resolve(DemoIconAlias::RESOURCES_SHOP_ORDERS_ACTIONS_SHIP) ?? Heroicon::Truck)
                         ->color('success')
-                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing && ! $record->isPickup())
+                        ->visible(fn (Order $record): bool => $record->status === OrderStatus::Processing && ! $record->isPickup() && ! ShopGroupJoin::blocksShipping($record))
                         ->slideOver()
                         ->modalSubmitActionLabel(__('admin.actions.ship'))
                         ->schema([
@@ -247,7 +249,8 @@ class OrdersTable
                         ->label(__('admin.actions.cancel'))
                         ->icon(FilamentIcon::resolve(DemoIconAlias::RESOURCES_SHOP_ORDERS_ACTIONS_CANCEL) ?? Heroicon::XCircle)
                         ->color('danger')
-                        ->visible(fn (Order $record): bool => ! in_array($record->status, [OrderStatus::Delivered, OrderStatus::Cancelled]))
+                        ->visible(fn (Order $record): bool => ! in_array($record->status, [OrderStatus::Delivered, OrderStatus::Cancelled])
+                            || ($record->status === OrderStatus::Delivered && $record->fulfilled_at !== null))
                         ->disabled(fn (Order $record): bool => $record->status === OrderStatus::Shipped)
                         ->requiresConfirmation()
                         ->action(function (Order $record): void {

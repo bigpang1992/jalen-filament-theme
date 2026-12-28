@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.cms.contact');
-    $description = __('front.cms.contact_lead');
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => __('front.cms.contact'),
@@ -39,18 +33,6 @@
                 <p><strong>{{ __('front.cms.hours') }}</strong> {{ $profile->t('hours') }}</p>
             @endif
             @if (filled($site->contact_note))
-                @php
-                    $contactNote = $site->contact_note;
-                    if (app()->getLocale() !== 'zh_CN') {
-                        $contactNote = match ($contactNote) {
-                            '工作日 9:00–18:00 回复留言。' => __('front.cms.contact_note_default'),
-                            '工作日接待来访与书面咨询，留言后我们会尽快回复。' => __('front.cms.contact_note_corp'),
-                            default => preg_match('/\p{Han}/u', (string) $contactNote) && app()->getLocale() !== 'zh_TW'
-                                ? __('front.cms.contact_note_default')
-                                : $contactNote,
-                        };
-                    }
-                @endphp
                 <p>{{ $contactNote }}</p>
             @endif
             @if ($links->isNotEmpty())
@@ -80,9 +62,6 @@
             <label>{{ __('front.cms.message') }}
                 <textarea name="message" rows="5" required maxlength="4000">{{ old('message') }}</textarea>
             </label>
-            @if ($errors->any())
-                <p class="jf-site-error">{{ $errors->first() }}</p>
-            @endif
             <button class="jf-btn jf-btn--primary" type="submit">{{ __('front.cms.submit') }}</button>
         </form>
     </div>

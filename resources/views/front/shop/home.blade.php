@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.nav.home');
-    $description = __('front.shop.home_lead');
-    $banner = $banners->first();
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <section class="jf-container jf-mall-hero-wrap">

@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.coupons');
-    $description = __('front.shop.coupons');
-    $ownedIds = \App\Models\Shop\ShopCouponUsage::query()->where('customer_id', $owned)->pluck('coupon_id');
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <div class="jf-container jf-mall-account">

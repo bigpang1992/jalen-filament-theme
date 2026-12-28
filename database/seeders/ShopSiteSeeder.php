@@ -350,7 +350,8 @@ class ShopSiteSeeder extends Seeder
 
     private function seedProductMedia(): void
     {
-        if (! Schema::hasTable('media')) {
+        // 测试不复制演示图片，避免写入本地存储并拖慢播种。
+        if (app()->runningUnitTests() || ! Schema::hasTable('media')) {
             return;
         }
 

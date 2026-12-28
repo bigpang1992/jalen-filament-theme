@@ -1,29 +1,3 @@
-@php
-    /** @var array<string, mixed> $template */
-    $p = $template['preview'] ?? [];
-    $layout = $template['layout'] ?? 'hero';
-    $tone = $template['tone'] ?? 'teal';
-    $blocks = is_array($p['blocks'] ?? null) ? $p['blocks'] : [];
-    $nav = is_array($p['nav'] ?? null) ? $p['nav'] : [__('front.templates.preview_home'), __('front.templates.preview_highlights'), __('front.templates.preview_contact')];
-    $stats = is_array($p['stats'] ?? null) ? $p['stats'] : [];
-    $brand = (string) ($p['brand'] ?? $template['industry'] ?? __('front.templates.preview_brand'));
-    $siteName = $siteName ?? config('app.name', 'Jalen');
-    $sectionTitle = (string) ($p['section_title'] ?? __('front.templates.preview_why'));
-    $sectionLead = (string) ($p['section_lead'] ?? '');
-    $ctaBand = (string) ($p['cta_band'] ?? __('front.templates.preview_cta'));
-    $quote = $p['quote'] ?? null;
-    $visual = (string) ($p['visual'] ?? $layout);
-    $live = (bool) ($live ?? ($template['live'] ?? false));
-    $brand = $live ? (string) ($siteName ?: $brand) : $brand;
-    $kind = \App\Support\SiteKind::current();
-    $isOfficial = ($template['layout'] ?? '') === 'official' || $kind === \App\Support\SiteKind::OFFICIAL;
-    $news = is_array($p['news'] ?? null) ? $p['news'] : [];
-    $cases = is_array($p['cases'] ?? null) ? $p['cases'] : [];
-    $products = is_array($p['products'] ?? null) ? $p['products'] : [];
-    $ctaHref = $isOfficial && $live ? route('front.cms.contact') : '#jf-landing-form';
-    $secondaryHref = $isOfficial && $live ? route('front.about') : route('front.about');
-@endphp
-
 <div class="jf-pv jf-pv--{{ $tone }} jf-pv-layout--{{ $layout }}" data-visual="{{ $visual }}">
     {{-- 成品页顶栏 --}}
     <header class="jf-pv-nav">

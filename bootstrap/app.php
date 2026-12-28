@@ -14,6 +14,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // 安全头 / 后台 IP 白名单 / 扫描拦截 / 验证码限频 / 可信代理（TRUSTED_PROXIES）
         JalenMiddleware::register($middleware);
+        // 支付回调由通道验签保护。
+        $middleware->validateCsrfTokens(except: ['payments/callback/*']);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

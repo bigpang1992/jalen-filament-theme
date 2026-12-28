@@ -16,6 +16,9 @@ use App\Models\Shop\ShopFavorite;
 use App\Models\Shop\ShopGroup;
 use App\Models\Shop\ShopProductAttribute;
 use App\Models\Shop\ShopSeckill;
+use App\Support\Forum\ForumFeed;
+use App\Support\Mobile\FrontView;
+use App\Support\Shop\ShopDigital;
 use App\Support\ShopCatalog;
 use App\Support\ShopMember;
 use App\Support\ShopPlaceholder;
@@ -63,7 +66,7 @@ class ShopCatalogController extends Controller
             ];
         })->filter(fn (array $floor): bool => $floor['products']->isNotEmpty());
 
-        return view('front.shop.home', [
+        return FrontView::page('front.shop.home', [
             'categories' => $categories,
             'hot' => $hot,
             'featured' => $featured,
@@ -89,7 +92,7 @@ class ShopCatalogController extends Controller
         $brand = null;
 
         if ($categorySlug !== '') {
-            $active = ProductCategory::query()
+            $active = ShopDigital::scopeCategories(ProductCategory::query())
                 ->where('is_visible', true)
                 ->where('slug', $categorySlug)
                 ->with(['children' => fn ($query) => $query->where('is_visible', true)])
@@ -124,7 +127,7 @@ class ShopCatalogController extends Controller
             default => $query->orderByDesc('featured')->orderBy('name'),
         };
 
-        return view('front.shop.index', [
+        return FrontView::page('front.shop.index', [
             'products' => $query->paginate(12)->withQueryString(),
             'categories' => $this->categories(),
             'category' => $active,
@@ -161,7 +164,7 @@ class ShopCatalogController extends Controller
         $openGroups = ShopGroup::query()->where('product_id', $product->id)->where('status', 'open')->where('expires_at', '>', now())->latest()->limit(5)->get();
         $coupons = ShopCoupon::query()->where('is_active', true)->latest()->limit(3)->get()->filter(fn (ShopCoupon $coupon): bool => $coupon->isOpen())->values();
 
-        return view('front.shop.show', [
+        return FrontView::page('front.shop.show', [
             'product' => $product,
             'related' => $related,
             'seckill' => $seckill,
@@ -171,6 +174,7 @@ class ShopCatalogController extends Controller
             'coupons' => $coupons,
             'gallery' => ShopPlaceholder::gallery($product),
             'recent' => ShopRecent::products((int) $product->id),
+            'discussions' => ForumFeed::forProduct((int) $product->id),
         ]);
     }
 
@@ -193,7 +197,7 @@ class ShopCatalogController extends Controller
                 ->withQueryString();
         }
 
-        return view('front.shop.search', [
+        return FrontView::page('front.shop.search', [
             'term' => $term,
             'products' => $products,
             'categories' => $this->categories(),
@@ -209,7 +213,7 @@ class ShopCatalogController extends Controller
             return preg_match('/^[A-Z]$/', $letter) ? $letter : '#';
         })->sortKeys();
 
-        return view('front.shop.brands', [
+        return FrontView::page('front.shop.brands', [
             'groups' => $groups,
         ]);
     }
@@ -219,7 +223,7 @@ class ShopCatalogController extends Controller
         $brand = Brand::query()->where('is_visible', true)->where('slug', $slug)->firstOrFail();
         $products = $this->visibleProducts()->where('brand_id', $brand->id)->orderByDesc('featured')->paginate(12);
 
-        return view('front.shop.brand-show', [
+        return FrontView::page('front.shop.brand-show', [
             'brand' => $brand,
             'products' => $products,
         ]);

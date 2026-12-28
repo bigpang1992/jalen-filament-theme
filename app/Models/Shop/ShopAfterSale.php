@@ -21,6 +21,12 @@ class ShopAfterSale extends Model
         return $this->belongsTo(Order::class);
     }
 
+    /** @return BelongsTo<OrderItem, $this> */
+    public function orderItem(): BelongsTo
+    {
+        return $this->belongsTo(OrderItem::class, 'order_item_id');
+    }
+
     /** @return BelongsTo<Customer, $this> */
     public function customer(): BelongsTo
     {

@@ -39,9 +39,6 @@ class LandingPage extends Model
             });
     }
 
-    /**
-     * @return array<string, mixed>
-     */
     public function block(string $key, mixed $default = null): mixed
     {
         $translated = $this->t('blocks');

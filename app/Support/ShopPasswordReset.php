@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Mail\ShopPasswordResetMail;
 use App\Models\Shop\Customer;
+use App\Support\Shop\ShopRegistration;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -18,7 +19,7 @@ final class ShopPasswordReset
 
     public static function usesDemoForm(): bool
     {
-        if (! SiteKind::is(SiteKind::SHOP)) {
+        if (! AppModules::hasStorefront()) {
             return false;
         }
 
@@ -41,7 +42,7 @@ final class ShopPasswordReset
     public static function sendLink(string $email): void
     {
         $customer = Customer::query()->where('email', $email)->first();
-        if (! $customer || ! $customer->isMember()) {
+        if (! $customer || ! self::canReset($customer)) {
             return;
         }
 
@@ -70,14 +71,28 @@ final class ShopPasswordReset
             return false;
         }
 
-        $customer = Customer::query()->where('email', $email)->first();
-        if (! $customer || ! $customer->isMember()) {
-            return false;
-        }
+        return DB::transaction(function () use ($email, $token, $password): bool {
+            $customer = Customer::query()->where('email', $email)->lockForUpdate()->first();
+            if (! $customer || ! self::canReset($customer)) {
+                return false;
+            }
+            $used = DB::table(self::TABLE)->where('email', $email)->where('token', hash('sha256', $token))->delete();
+            if ($used === 0) {
+                return false;
+            }
+            $claiming = ! $customer->isMember();
+            $customer->forceFill(['password' => $password])->save();
+            if ($claiming) {
+                ShopRegistration::completeGuestClaim($customer);
+            }
 
-        $customer->forceFill(['password' => $password])->save();
-        DB::table(self::TABLE)->where('email', $email)->delete();
+            return true;
+        });
+    }
 
-        return true;
+    /** 无密码的游客记录只能凭邮件链接设置密码后认领。 */
+    private static function canReset(Customer $customer): bool
+    {
+        return $customer->isMember() || AppModules::hasStorefront();
     }
 }

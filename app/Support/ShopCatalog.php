@@ -2,6 +2,9 @@
 
 namespace App\Support;
 
+use App\Support\Forum\ForumCatalog;
+use App\Support\Shop\ShopLink;
+
 /**
  * 电商演示目录。品牌与商品均为虚构，不复用官网 CMS 产品。
  */
@@ -54,6 +57,9 @@ final class ShopCatalog
 
     public static function hasProduct(string $slug): bool
     {
+        if (AppModules::hasForum() && in_array($slug, ForumCatalog::PRODUCTS, true)) {
+            return true;
+        }
         foreach (self::products() as $product) {
             if ($product['slug'] === $slug) {
                 return true;
@@ -137,7 +143,7 @@ final class ShopCatalog
             }
         }
 
-        return self::safeFallback($fallback ?: $slug);
+        return ForumCatalog::categoryName($slug, $fallback) ?? self::safeFallback($fallback ?: $slug);
     }
 
     public static function productName(string $slug, ?string $fallback = null): string
@@ -153,7 +159,7 @@ final class ShopCatalog
             }
         }
 
-        return self::safeFallback($fallback ?: $slug);
+        return ForumCatalog::productName($slug, $fallback) ?? self::safeFallback($fallback ?: $slug);
     }
 
     public static function productExcerpt(string $slug, ?string $fallback = null): string
@@ -169,7 +175,7 @@ final class ShopCatalog
             }
         }
 
-        return self::safeFallback((string) $fallback);
+        return ForumCatalog::productExcerpt($slug, $fallback) ?? self::safeFallback((string) $fallback);
     }
 
     /**
@@ -388,7 +394,7 @@ final class ShopCatalog
     public static function frontUrl(?string $url): string
     {
         $url = trim((string) $url);
-        if ($url === '') {
+        if (! ShopLink::isSafe($url)) {
             return route('front.cms.products');
         }
         if (preg_match('#^https?://#i', $url) === 1) {
@@ -476,7 +482,7 @@ final class ShopCatalog
             }
         }
 
-        return array_values(array_unique($slugs));
+        return array_values(array_unique([...$slugs, ...ForumCatalog::matchingSlugs($term)]));
     }
 
     /**

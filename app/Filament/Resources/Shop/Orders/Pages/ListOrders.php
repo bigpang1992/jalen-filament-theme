@@ -5,11 +5,13 @@ namespace App\Filament\Resources\Shop\Orders\Pages;
 use App\Enums\OrderStatus;
 use App\Filament\Resources\Shop\Orders\OrderResource;
 use App\Models\Shop\Order;
+use App\Support\Shop\ShopCsv;
 use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Pages\Concerns\ExposesTableToWidgets;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
+use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ListOrders extends ListRecords
@@ -39,16 +41,16 @@ class ListOrders extends ListRecords
             fputcsv($out, ['number', 'status', 'total_price', 'payment_method', 'paid_at', 'receiver_name', 'receiver_phone', 'created_at']);
             (clone $query)->reorder()->orderBy('id')->chunkById(200, function ($orders) use ($out): void {
                 foreach ($orders as $order) {
-                    fputcsv($out, [
+                    fputcsv($out, ShopCsv::row([
                         $order->number,
                         $order->status?->value ?? $order->status,
                         $order->total_price,
                         $order->payment_method,
-                        optional($order->paid_at)?->toDateTimeString(),
+                        $order->paid_at ? Carbon::parse($order->paid_at)->toDateTimeString() : null,
                         $order->receiver_name,
                         $order->receiver_phone,
                         optional($order->created_at)?->toDateTimeString(),
-                    ]);
+                    ]));
                 }
             });
             fclose($out);

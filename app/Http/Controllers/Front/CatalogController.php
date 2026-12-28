@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Front\Forum\ForumSearchController;
 use App\Support\AppModules;
-use App\Support\SiteKind;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -15,7 +15,7 @@ class CatalogController extends Controller
         if (AppModules::enabled('cms')) {
             return app(CmsController::class)->products($request);
         }
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasStorefront()) {
             return app(ShopCatalogController::class)->index($request);
         }
 
@@ -27,7 +27,7 @@ class CatalogController extends Controller
         if (AppModules::enabled('cms')) {
             return app(CmsController::class)->productShow($locale, $slug);
         }
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasStorefront()) {
             return app(ShopCatalogController::class)->show($locale, $slug);
         }
 
@@ -39,7 +39,10 @@ class CatalogController extends Controller
         if (AppModules::enabled('cms')) {
             return app(CmsController::class)->search($request);
         }
-        if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
+        if (AppModules::hasForum()) {
+            return app(ForumSearchController::class)->search($request);
+        }
+        if (AppModules::hasStorefront()) {
             return app(ShopCatalogController::class)->search($request);
         }
 

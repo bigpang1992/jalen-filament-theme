@@ -1,15 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $category?->t('title') ?: __('front.cms.products');
-    $description = $category?->t('excerpt') ?: __('front.cms.products_lead');
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-    $bannerCrumbs = [['label' => __('front.cms.products'), 'url' => route('front.cms.products')]];
-    if ($category) {
-        $bannerCrumbs[] = ['label' => $category->t('title')];
-    }
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $category?->t('title') ?: __('front.cms.products'),

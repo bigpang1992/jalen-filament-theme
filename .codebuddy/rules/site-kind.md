@@ -17,11 +17,15 @@ alwaysApply: true
 | `official` | cms | 官网 CMS | `official-corp` |
 | `landing` | cms + landing | 落地页首页 + 官网内页 | 落地页自带 skin |
 | `shop` | shop | PC 商城 | `shop-mall` |
+| `forum_shop` | forum + shop（固定同时启用） | 社区门户 + 论坛 + 商城 | `forum-community` |
 | `forum` / `crm` / `erp` | 预留，`reserved: true` | 未实现，禁止半成品上线 | — |
 
 ## 硬性边界
 
 - 官网产品走 `cms_products`，商城商品走 `products` / `product_skus`，禁止互相复用。
+- 正式商城前台判断统一用 `AppModules::hasStorefront()`（kind 配置 `storefront`），论坛判断用 `AppModules::hasForum()`。只有首页、导航、品牌名、后台仪表盘等按类型区分的逻辑才直接比较 `SiteKind`。
+- `forum_shop` 不提供单独关闭商城的开关。`/` 是社区门户，`/shop` 是商城首页，论坛路由在 `routes/front/forum.php`（`/forum/...`）。
+- 商品类型 `products.product_kind` 默认实物；数字商品、论坛积分抵现只在 `forum_shop` 生效，纯 `shop` 行为保持不变。付费帖和有阅读权限的正文只能经 `ForumAccess::canReadBody()` 放行，`[hide]` 内容只能经 `ForumAccess::canSeeHidden()` 放行。受保护正文中的图片必须是私有论坛图片。
 - 皮肤 slug 必须属于当前 kind：`FrontTemplates::find($slug, $kind)`。后台「站点类型」的皮肤选项随所选类型变化。
 - 新业务 Resource 放 `app/Filament/Resources/`，用 `GatesAppModule` 或 `HasDemoResourceLabels`，`$permissionPrefix` 对上模块名。
 - 前台路由挂 `routes/web.php`：默认语言无前缀，其它语言 `/{locale}/...`，默认语言前缀 301 到无前缀页。关闭的模块必须 404，不能只藏导航。

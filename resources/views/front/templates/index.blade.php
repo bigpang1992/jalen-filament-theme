@@ -1,20 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $kind = \App\Support\SiteKind::current();
-    $title = __('front.templates.title');
-    $description = __('front.meta.templates_description_'.$kind);
-    if ($description === 'front.meta.templates_description_'.$kind) {
-        $description = __('front.meta.templates_description');
-    }
-    $heroTitle = __('front.templates.hero_title_'.$kind);
-    $heroLead = __('front.templates.hero_lead_'.$kind, ['count' => count($templates)]);
-    if ($heroTitle === 'front.templates.hero_title_'.$kind) {
-        $heroTitle = __('front.templates.hero_title');
-        $heroLead = __('front.templates.hero_lead', ['count' => count($templates)]);
-    }
-@endphp
-
 @push('head')
     @if (! \App\Support\FrontSkin::usesCorpUi() && collect($templates)->contains(fn (array $item): bool => ($item['slug'] ?? '') === 'official-corp'))
         <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">

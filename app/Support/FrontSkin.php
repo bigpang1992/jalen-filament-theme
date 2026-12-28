@@ -11,6 +11,8 @@ final class FrontSkin
 
     public const MALL = 'shop-mall';
 
+    public const FORUM = 'forum-community';
+
     public static function currentSlug(): ?string
     {
         $slug = SiteRuntime::skin();
@@ -19,6 +21,9 @@ final class FrontSkin
         }
         if ($slug === null && SiteKind::is(SiteKind::SHOP)) {
             $slug = self::MALL;
+        }
+        if ($slug === null && SiteKind::is(SiteKind::FORUM_SHOP)) {
+            $slug = self::FORUM;
         }
         if ($slug === null) {
             return null;
@@ -35,6 +40,11 @@ final class FrontSkin
     public static function usesMallUi(): bool
     {
         return SiteKind::is(SiteKind::SHOP);
+    }
+
+    public static function usesForumUi(): bool
+    {
+        return SiteKind::is(SiteKind::FORUM_SHOP);
     }
 
     /**

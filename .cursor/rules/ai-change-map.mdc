@@ -24,6 +24,7 @@ alwaysApply: true
 | 安全头 / IP 白名单 / 限流 / CSP | `config/security.php`、包内 `Http/Middleware/SecurityHeaders`、`bootstrap/app.php` |
 | 登录验证码 | `Auth/Pages/UsernameLogin.php`、`config/captcha.php`、`CAPTCHA_DISABLE` |
 | 公共前台 | `resources/views/front/`、`public/css/front.css`、`routes/web.php`；**禁止** Tailwind CDN / 未授权字体 CDN（见 `front-blade.mdc`） |
+| 移动端前台 | `resources/views/front/mobile/`、`public/css/front-mobile*.css`、`public/js/front-mobile*.js`、`lang/*/front_mobile*.php`；识别与切换 `config/front-mobile.php`、`app/Support/Mobile/`、`ViewModeController`；两端共用数据 `app/Support/FrontPage/` |
 | 前台「没样式」排查 | 先看 CSP 是否拦外链 → 确认 `asset('css/front.css')` 200 → 再查 `jf-` 类名是否对上 CSS |
 | 主题色 / 按钮契约 | `JalenStyleTheme`、`jalen-style.css`、`Buttons`/`FormActions` |
 | 业务模块权限点 | 根 `config/jalen-foundation.php` 的 `permission_modules`（或 `AdminPermissions::registerModule`）；Resource `use HasResourcePermissions` + `$permissionPrefix`；包内只留基线 |
@@ -31,8 +32,12 @@ alwaysApply: true
 | 官网内容 / 落地页 | `app/Filament/Resources/{Cms,Landing}`、`resources/views/front/{cms,landing}`、`routes/web.php` |
 | 电商前台 / 会员 / 结算 | `app/Http/Controllers/Front/Shop*`、`app/Support/Shop*`、`resources/views/front/shop/`、`public/css/front-mall.css`；商品走 `products`，不要用官网 CMS 产品 |
 | 电商后台 | `app/Filament/Resources/Shop/`、`ShopDashboard`、`ShopFinance`；图片上传后需 `storage:link` |
+| 论坛商城 | `app/Http/Controllers/Front/Forum/`、`app/Support/Forum/`、`app/Models/Forum/`、`resources/views/front/forum/`、`routes/front/forum.php`、`public/css/front-forum.css`；后台 `app/Filament/Resources/Forum/`、`ForumSettingsPage` |
+| 论坛私信 / 附件 / 勋章道具 / 扩展入口 | `app/Support/Forum/{Social,Content,Play}/`、`routes/front/forum/{area}.php`、`lang/*/forum_{area}.php`、`public/css/front-forum-{area}.css`、`ForumNav`、`app/Filament/Support/ForumSettingsSections/` |
+| 论坛商城支付通道 / 履约 / 定时任务 | `config/shop-payments.php`、`app/Support/Shop/{Payment,Fulfillment}/`、`routes/payments.php`、`routes/console.php` |
+| 虚拟商品 / 会员套餐 / 付费帖 / 论坛积分抵现 | `app/Support/Shop/`（`ShopDigital`、`ShopForumCheckout`、`ShopFulfillment`）、`ForumPaidThreads`、`ForumMemberships`、`ForumRewards`、`ForumSettings` |
 | 前台多语言 | `App\Support\FrontLocale`、`SetFrontLocale`、后台「前台语言」`FrontLocaleSettings`、`lang/{locale}/front.php`、内容 `i18n` JSON；默认语言无前缀，其它语言 `/{locale}/...` |
-| 演示模块开关 / 清理 | `JALEN_DEMO_MODULES`、`App\Support\DemoModules`（已收编进站点类型）；删代码 `php artisan jalen:demo:strip --force` |
+| 演示模块开关 / 清理 | `JALEN_DEMO_MODULES`、`App\Support\DemoModules`（已收编进站点类型）；删代码 `php artisan jalen:demo:strip --force`（保留商店与论坛代码） |
 | 前台公告条 / 维护模式 | `SiteSettings` 表单 + `app/Http/Middleware/FrontMaintenance.php` + `front/maintenance.blade.php` |
 | 前台 SEO / sitemap | `front/layouts/app.blade.php`（canonical/hreflang/OG）、`Front/SitemapController` |
 | 上线自检 / 改密 / MFA | `jalen:doctor`、`jalen:admin:reset-password`、`ProductionGuard`；MFA 开关 `jalen-foundation.mfa` |

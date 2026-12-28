@@ -14,13 +14,21 @@ use App\Models\Shop\ProductSku;
 use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
 use App\Models\Shop\ShopCouponUsage;
-use App\Models\Shop\ShopGroup;
 use App\Models\Shop\ShopGroupMember;
 use App\Models\Shop\ShopOrderTrace;
 use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopPointLog;
 use App\Models\Shop\ShopSeckill;
 use App\Models\Shop\ShopWalletLog;
+use App\Support\Shop\Payment\ShopPayments;
+use App\Support\Shop\ShopDigital;
+use App\Support\Shop\ShopForumCheckout;
+use App\Support\Shop\ShopFulfillment;
+use App\Support\Shop\ShopGroupJoin;
+use App\Support\Shop\ShopOrderAllocation;
+use App\Support\Shop\ShopOrderRewards;
+use App\Support\Shop\ShopOrderStock;
+use App\Support\Shop\ShopRefunds;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -32,11 +40,13 @@ final class ShopCheckout
     /**
      * @return array{subtotal: float, shipping: float, coupon: float, points: float, tax: float, tax_rate: float, payable: float, coupon_code: string, points_used: int}
      */
-    public static function quote(?string $couponCode = null, int $points = 0, ?string $deliveryType = null): array
+    public static function quote(?string $couponCode = null, int $points = 0, ?string $deliveryType = null, ?int $forumCredits = null): array
     {
-        $subtotal = ShopCart::subtotal(true);
+        $lines = ShopCart::lines(true);
+        $subtotal = round((float) $lines->sum('line'), 2);
         $deliveryType = $deliveryType ?: (string) session('shop_delivery', 'express');
-        $shipping = $deliveryType === 'pickup' ? 0.0 : ShopCart::shipping($subtotal, true);
+        $digital = ShopDigital::cartMode($lines) === ShopDigital::DELIVERY;
+        $shipping = $digital || $deliveryType === 'pickup' ? 0.0 : ShopCart::shippingFor($lines, $subtotal);
         $couponCode = strtoupper(trim((string) $couponCode));
         $couponOff = 0.0;
         $member = ShopMember::user();
@@ -58,6 +68,8 @@ final class ShopCheckout
         }
 
         $net = max(0, $afterCoupon - $pointsOff);
+        $forum = ShopForumCheckout::creditQuote($member, $forumCredits ?? (int) session(ShopForumCheckout::SESSION_KEY, 0), $net);
+        $net = max(0, $net - $forum['discount']);
         $taxRate = ShopMoney::taxRate();
         $tax = round(($net + $shipping) * $taxRate / 100, 2);
         $payable = round($net + $tax + $shipping, 2);
@@ -72,6 +84,8 @@ final class ShopCheckout
             'payable' => $payable,
             'coupon_code' => $couponOff > 0 ? $couponCode : '',
             'points_used' => $pointsUsed,
+            'forum_credits' => $forum['discount'],
+            'forum_credits_used' => $forum['used'],
         ];
     }
 
@@ -80,29 +94,36 @@ final class ShopCheckout
         return Str::random(32);
     }
 
+    public static function findPlaced(string $idempotencyKey): ?Order
+    {
+        $idempotencyKey = trim($idempotencyKey);
+        $existingNumber = $idempotencyKey === '' ? null : Cache::get('shop:checkout:idem:'.hash('sha256', $idempotencyKey));
+        if (! is_string($existingNumber) || $existingNumber === '') {
+            return null;
+        }
+
+        return Order::query()
+            ->with(['orderItems.product', 'customer', 'address', 'traces'])
+            ->where('number', $existingNumber)
+            ->first();
+    }
+
     /**
      * @param  array<string, mixed>  $data
      */
     public static function place(array $data): Order
     {
         $idempotencyKey = trim((string) ($data['idempotency_key'] ?? ''));
-        if ($idempotencyKey !== '') {
-            $cacheKey = 'shop:checkout:idem:'.hash('sha256', $idempotencyKey);
-            $existingNumber = Cache::get($cacheKey);
-            if (is_string($existingNumber) && $existingNumber !== '') {
-                $existing = Order::query()
-                    ->with(['orderItems.product', 'customer', 'address', 'traces'])
-                    ->where('number', $existingNumber)
-                    ->first();
-                if ($existing) {
-                    return $existing;
-                }
-            }
+        $existing = self::findPlaced($idempotencyKey);
+        if ($existing) {
+            return $existing;
         }
 
         [$lines, $member, $method] = self::validateCartAndResolveMethod($data);
+        ShopForumCheckout::assertCheckout($lines, $member, $method);
 
         $order = DB::transaction(function () use ($data, $lines, $member, $method) {
+            ShopForumCheckout::lockPaidThreads($lines);
             if ($member) {
                 $member = Customer::query()->lockForUpdate()->find($member->id);
             }
@@ -141,7 +162,7 @@ final class ShopCheckout
 
         $member = ShopMember::user();
         $requested = (string) ($data['payment_method'] ?? '');
-        $method = match ($requested) {
+        $method = ShopPayments::resolveMethod($requested) ?? match ($requested) {
             'demo_online' => PaymentMethod::DemoOnline,
             'wallet' => PaymentMethod::Wallet,
             default => PaymentMethod::CashOnDelivery,
@@ -159,6 +180,12 @@ final class ShopCheckout
      */
     private static function resolveDeliveryAndCustomer(array $data, ?Customer $member): array
     {
+        $forumCredits = isset($data['forum_credits']) ? (int) $data['forum_credits'] : null;
+        if ($member && ShopForumCheckout::isDigitalCart($member)) {
+            $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), ShopDigital::DELIVERY, $forumCredits);
+
+            return [ShopForumCheckout::digitalReceiver($data, $member), ShopDigital::DELIVERY, null, $quote, $member];
+        }
         $deliveryType = (($data['delivery_type'] ?? session('shop_delivery', 'express')) === 'pickup') ? 'pickup' : 'express';
         $store = null;
         if ($deliveryType === 'pickup') {
@@ -170,7 +197,7 @@ final class ShopCheckout
             $data['street'] = $store->name.' '.$store->address;
         }
 
-        $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), $deliveryType);
+        $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), $deliveryType, $forumCredits);
         $customer = $member;
         if (! $customer) {
             $existing = Customer::query()->where('email', $data['email'])->lockForUpdate()->first();
@@ -205,6 +232,7 @@ final class ShopCheckout
     ): Order {
         $groupId = $lines->first()['group_id'] ?? null;
         $seckillId = $lines->first()['seckill']?->id;
+        $channel = ShopPayments::checkoutChannel($data['payment_method'] ?? null);
 
         $order = Order::query()->create([
             'customer_id' => $customer->id,
@@ -213,7 +241,7 @@ final class ShopCheckout
             'tax_amount' => $quote['tax'],
             'currency' => ShopMoney::code(),
             'shipping_price' => $quote['shipping'],
-            'shipping_method' => $deliveryType === 'pickup' ? 'pickup' : 'standard',
+            'shipping_method' => in_array($deliveryType, ['pickup', ShopDigital::DELIVERY], true) ? $deliveryType : 'standard',
             'delivery_type' => $deliveryType,
             'pickup_store_id' => $store?->id,
             'pickup_code' => $store ? (string) random_int(100000, 999999) : null,
@@ -223,8 +251,8 @@ final class ShopCheckout
             'coupon_code' => $quote['coupon_code'] ?: null,
             'points_used' => $quote['points_used'],
             'points_discount' => $quote['points'],
-            'payment_method' => $method->value,
-            'paid_at' => in_array($method, [PaymentMethod::DemoOnline, PaymentMethod::Wallet], true) ? now() : null,
+            'payment_method' => $channel?->name() ?? $method->value,
+            'paid_at' => ! $channel && in_array($method, [PaymentMethod::DemoOnline, PaymentMethod::Wallet], true) ? now() : null,
             'invoice_type' => $data['invoice_type'] ?? 'none',
             'invoice_title' => $data['invoice_title'] ?? null,
             'invoice_tax_no' => $data['invoice_tax_no'] ?? null,
@@ -244,6 +272,7 @@ final class ShopCheckout
                 'product_name' => ShopCatalog::productName($line['product']->slug, $line['product']->name),
                 'qty' => $line['qty'],
                 'unit_price' => $line['price'],
+                'product_kind' => ShopDigital::kindOf($line['product'])->value,
             ]);
 
             $name = ShopCatalog::productName($line['product']->slug, $line['product']->name);
@@ -252,26 +281,28 @@ final class ShopCheckout
                 self::takeStock($seckill, (int) $line['qty'], false, $name);
             } elseif ($line['sku']) {
                 $sku = ProductSku::query()->lockForUpdate()->find($line['sku']->id);
-                self::takeStock($sku, (int) $line['qty'], (bool) $line['product']->backorder, $name);
+                self::takeStock($sku, (int) $line['qty'], ShopDigital::allowsBackorder($line['product']), $name);
             } else {
                 $product = Product::query()->lockForUpdate()->find($line['product']->id);
-                self::takeStock($product, (int) $line['qty'], (bool) $line['product']->backorder, $name);
+                self::takeStock($product, (int) $line['qty'], ShopDigital::allowsBackorder($line['product']), $name);
             }
 
             Product::query()->whereKey($line['product']->id)->increment('sales_count', (int) $line['qty']);
         }
 
-        if ($method === PaymentMethod::Wallet && $member) {
+        if (! $channel && $method === PaymentMethod::Wallet && $member) {
             ShopWallet::add($member, -1 * (float) $quote['payable'], 'pay', $order->id);
         }
 
-        $order->address()->create([
-            'country' => CountryCode::Cn,
-            'street' => $data['street'],
-            'city' => $data['city'],
-            'state' => $data['name'].' / '.$data['phone'],
-            'zip' => '',
-        ]);
+        if ($deliveryType !== ShopDigital::DELIVERY) {
+            $order->address()->create([
+                'country' => CountryCode::Cn,
+                'street' => $data['street'],
+                'city' => $data['city'],
+                'state' => $data['name'].' / '.$data['phone'],
+                'zip' => '',
+            ]);
+        }
 
         Payment::query()->create([
             'order_id' => $order->id,
@@ -287,32 +318,7 @@ final class ShopCheckout
         ]);
 
         if ($quote['coupon_code'] !== '') {
-            $coupon = ShopCoupon::query()->where('code', $quote['coupon_code'])->lockForUpdate()->first();
-            if ($coupon && ShopCouponBook::canUse($member, $coupon)) {
-                $order->forceFill(['coupon_id' => $coupon->id])->save();
-                $usage = $member
-                    ? ShopCouponUsage::query()
-                        ->where('coupon_id', $coupon->id)
-                        ->where('customer_id', $customer->id)
-                        ->whereNull('used_at')
-                        ->lockForUpdate()
-                        ->first()
-                    : null;
-                if ($usage) {
-                    $usage->forceFill([
-                        'order_id' => $order->id,
-                        'used_at' => now(),
-                    ])->save();
-                } else {
-                    ShopCouponUsage::query()->create([
-                        'coupon_id' => $coupon->id,
-                        'customer_id' => $customer->id,
-                        'order_id' => $order->id,
-                        'used_at' => now(),
-                    ]);
-                    $coupon->increment('claimed');
-                }
-            }
+            ShopCouponBook::redeem($order, $member, $customer, $quote['coupon_code']);
         }
 
         if ($member && $quote['points_used'] > 0) {
@@ -320,7 +326,7 @@ final class ShopCheckout
         }
 
         if ($groupId) {
-            self::joinGroup((int) $groupId, $customer, $order);
+            ShopGroupJoin::join((int) $groupId, $customer, $order);
         }
 
         ShopOrderTrace::query()->create([
@@ -329,6 +335,8 @@ final class ShopCheckout
             'content' => '订单已提交',
             'happened_at' => now(),
         ]);
+
+        ShopForumCheckout::afterPlaced($order, $member, $quote);
 
         $fresh = $order->fresh(['orderItems.product', 'customer', 'address', 'traces']);
         DB::afterCommit(function () use ($fresh): void {
@@ -345,7 +353,6 @@ final class ShopCheckout
         if ($order->paid_at || $order->status === OrderStatus::Cancelled) {
             return;
         }
-
         $order->forceFill([
             'payment_method' => PaymentMethod::DemoOnline->value,
             'paid_at' => now(),
@@ -355,6 +362,7 @@ final class ShopCheckout
             'method' => PaymentMethod::DemoOnline,
             'reference' => 'PAY-'.$order->number,
         ]);
+        ShopFulfillment::fulfill($order);
     }
 
     public static function cancel(Order $order, string $trace = '订单已取消'): void
@@ -365,45 +373,22 @@ final class ShopCheckout
                 return;
             }
 
-            foreach ($order->orderItems as $item) {
-                if ($order->seckill_id) {
-                    ShopSeckill::query()->whereKey($order->seckill_id)->increment('qty', (int) $item->qty);
-                } elseif ($item->sku_id) {
-                    ProductSku::query()->whereKey($item->sku_id)->increment('qty', (int) $item->qty);
-                } elseif ($item->product_id) {
-                    Product::query()->whereKey($item->product_id)->increment('qty', (int) $item->qty);
-                }
-                if ($item->product_id) {
-                    Product::query()->whereKey($item->product_id)->where('sales_count', '>=', (int) $item->qty)->decrement('sales_count', (int) $item->qty);
-                }
-            }
+            ShopOrderStock::restore($order, $order->orderItems->reject(fn (OrderItem $item): bool => $item->isRefunded()));
 
             if ($order->paid_at && $order->customer && $order->customer->isMember()) {
-                $paidByWallet = $order->payment_method === PaymentMethod::Wallet->value;
-                $paidByDemo = $order->payment_method === PaymentMethod::DemoOnline->value;
                 $alreadyRefunded = ShopWalletLog::query()
                     ->where('order_id', $order->id)
                     ->where('reason', 'refund')
                     ->exists();
-                if (($paidByWallet || $paidByDemo) && ! $alreadyRefunded) {
-                    ShopWallet::add($order->customer, (float) $order->total_price, 'refund', $order->id);
+                if (ShopPayments::isRefundable($order) && ! $alreadyRefunded) {
+                    ShopWallet::add($order->customer, max(0.0, (float) $order->total_price - ShopOrderAllocation::refundedTotal($order)), 'refund', $order->id);
                 }
             }
 
             if ((int) $order->points_used > 0 && $order->customer) {
-                ShopPoints::add($order->customer, (int) $order->points_used, 'refund', $order->id);
+                ShopPoints::add($order->customer, ShopOrderRewards::remainingPoints($order), 'refund', $order->id);
             }
-
-            $awarded = ShopPointLog::query()
-                ->where('order_id', $order->id)
-                ->whereIn('reason', ['order', 'invite'])
-                ->get();
-            foreach ($awarded as $log) {
-                $owner = Customer::query()->find($log->customer_id);
-                if ($owner) {
-                    ShopPoints::add($owner, -1 * (int) $log->delta, 'clawback', $order->id, false);
-                }
-            }
+            ShopOrderRewards::clawbackAllPoints($order);
 
             $usage = ShopCouponUsage::query()->where('order_id', $order->id)->first();
             if ($usage) {
@@ -420,6 +405,7 @@ final class ShopCheckout
             }
 
             ShopGroupMember::query()->where('order_id', $order->id)->delete();
+            ShopForumCheckout::onCancelled($order);
 
             $order->update(['status' => OrderStatus::Cancelled]);
             self::addTrace($order, 'cancelled', $trace);
@@ -433,6 +419,11 @@ final class ShopCheckout
             return;
         }
 
+        if (ShopRefunds::handlesItem($sale)) {
+            ShopRefunds::settleItemSale($sale);
+
+            return;
+        }
         if ($sale->order->status !== OrderStatus::Cancelled) {
             self::cancel($sale->order, '售后已完成');
         }
@@ -464,6 +455,8 @@ final class ShopCheckout
                 return;
             }
 
+            ShopForumCheckout::onDelivered($locked);
+
             $already = ShopPointLog::query()
                 ->where('order_id', $locked->id)
                 ->where('reason', 'order')
@@ -472,7 +465,8 @@ final class ShopCheckout
                 return;
             }
 
-            $earn = (int) floor((float) $locked->total_price);
+            $base = ShopOrderRewards::rewardBase($locked);
+            $earn = (int) floor($base);
             if ($earn > 0) {
                 ShopPoints::add($customer, $earn, 'order', $locked->id);
             } else {
@@ -488,7 +482,7 @@ final class ShopCheckout
             if ($customer->parent_id) {
                 $parent = Customer::query()->find($customer->parent_id);
                 if ($parent && $parent->isMember()) {
-                    $bonus = (int) floor((float) $locked->total_price * 0.05);
+                    $bonus = (int) floor($base * 0.05);
                     if ($bonus > 0) {
                         ShopPoints::add($parent, $bonus, 'invite', $locked->id);
                     }
@@ -520,38 +514,6 @@ final class ShopCheckout
             throw ValidationException::withMessages([
                 'cart' => __('front.shop.stock_short', ['name' => $name]),
             ]);
-        }
-    }
-
-    private static function joinGroup(int $groupId, Customer $customer, Order $order): void
-    {
-        $group = ShopGroup::query()->lockForUpdate()->find($groupId);
-        if (! $group || ! $group->isOpen()) {
-            throw ValidationException::withMessages(['cart' => __('front.shop.group_closed')]);
-        }
-
-        $already = ShopGroupMember::query()
-            ->where('group_id', $group->id)
-            ->where('customer_id', $customer->id)
-            ->exists();
-        if ($already) {
-            throw ValidationException::withMessages(['cart' => __('front.shop.group_joined')]);
-        }
-
-        if ($group->members()->count() >= (int) $group->need_size) {
-            throw ValidationException::withMessages(['cart' => __('front.shop.group_closed')]);
-        }
-
-        ShopGroupMember::query()->create([
-            'group_id' => $group->id,
-            'customer_id' => $customer->id,
-            'order_id' => $order->id,
-        ]);
-
-        if ($group->members()->count() >= (int) $group->need_size) {
-            $group->forceFill(['status' => 'success'])->save();
-            $orderIds = $group->members()->pluck('order_id')->filter();
-            Order::query()->whereIn('id', $orderIds)->update(['status' => OrderStatus::New]);
         }
     }
 

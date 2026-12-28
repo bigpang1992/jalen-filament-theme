@@ -9,6 +9,9 @@ use RuntimeException;
 
 abstract class TestCase extends BaseTestCase
 {
+    /** 与 phpunit.mysql.xml 的 DB_DATABASE 保持一致。 */
+    private const MYSQL_TEST_DATABASE = 'jalen_filament_test';
+
     protected function setUp(): void
     {
         $configCache = dirname(__DIR__).DIRECTORY_SEPARATOR.'bootstrap'.DIRECTORY_SEPARATOR.'cache'.DIRECTORY_SEPARATOR.'config.php';
@@ -28,12 +31,20 @@ abstract class TestCase extends BaseTestCase
         $app = parent::createApplication();
 
         $connection = (string) $app['config']->get('database.default');
-        $database = (string) $app['config']->get("database.connections.{$connection}.database");
+        $config = (array) $app['config']->get("database.connections.{$connection}", []);
+        $database = (string) ($config['database'] ?? '');
+        $allowed = match ($connection) {
+            'sqlite' => ':memory:',
+            'mysql' => self::MYSQL_TEST_DATABASE,
+            default => null,
+        };
 
-        if ($connection !== 'sqlite' || $database !== ':memory:') {
+        // DB_URL 会覆盖 database 配置，必须一并拒绝。
+        if ($allowed === null || $database !== $allowed || filled($config['url'] ?? null)) {
             throw new RuntimeException(
                 sprintf(
-                    '测试库必须为 sqlite :memory:，当前为 %s (%s)，已阻止运行以防误删业务数据。',
+                    '测试库必须为 sqlite :memory: 或 mysql %s，当前为 %s (%s)，已阻止运行以防误删业务数据。',
+                    self::MYSQL_TEST_DATABASE,
                     $connection,
                     $database,
                 )

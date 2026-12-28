@@ -68,10 +68,28 @@ class Order extends Model
         return $this->hasMany(ShopOrderTrace::class, 'order_id')->orderBy('happened_at');
     }
 
+    /** @return BelongsTo<ShopGroup, $this> */
+    public function group(): BelongsTo
+    {
+        return $this->belongsTo(ShopGroup::class, 'group_id');
+    }
+
     /** @return BelongsTo<ShopPickupStore, $this> */
     public function pickupStore(): BelongsTo
     {
         return $this->belongsTo(ShopPickupStore::class, 'pickup_store_id');
+    }
+
+    /** @return HasMany<ShopDigitalDelivery, $this> */
+    public function digitalDeliveries(): HasMany
+    {
+        return $this->hasMany(ShopDigitalDelivery::class, 'order_id');
+    }
+
+    /** @return HasMany<ShopPaymentIntent, $this> */
+    public function paymentIntents(): HasMany
+    {
+        return $this->hasMany(ShopPaymentIntent::class, 'order_id');
     }
 
     public function isPickup(): bool

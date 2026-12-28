@@ -14,6 +14,8 @@ final class SiteKind
 
     public const SHOP = 'shop';
 
+    public const FORUM_SHOP = 'forum_shop';
+
     /** @return list<string> */
     public static function implemented(): array
     {
@@ -54,7 +56,15 @@ final class SiteKind
     /** 官网 / 落地页 / 商城：可交付成品，不暴露 Starter 说明页与后台入口。 */
     public static function isDeliverable(): bool
     {
-        return in_array(self::current(), [self::OFFICIAL, self::LANDING, self::SHOP], true);
+        return in_array(self::current(), [self::OFFICIAL, self::LANDING, self::SHOP, self::FORUM_SHOP], true);
+    }
+
+    /** 该类型是否把商店当作正式商城前台，而不是 starter 演示模块。 */
+    public static function hasStorefront(?string $kind = null): bool
+    {
+        $kind ??= self::current();
+
+        return (bool) config('jalen-site.kinds.'.$kind.'.storefront', false);
     }
 
     public static function label(?string $kind = null): string

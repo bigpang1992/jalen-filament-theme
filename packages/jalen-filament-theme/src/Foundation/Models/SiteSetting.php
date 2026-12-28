@@ -9,6 +9,23 @@ use Jalen\FilamentTheme\Foundation\FoundationConfig;
 
 /**
  * 通用站点设置单例（foundation_site_settings 表）。
+ *
+ * 表名由 FoundationConfig 动态决定，静态分析无法从迁移推断字段；未落库的空实例各字段均为 null。
+ *
+ * @property string|null $site_name
+ * @property string|null $site_logo
+ * @property string|null $phone
+ * @property string|null $email
+ * @property string|null $notify_email
+ * @property bool|null $notify_enabled
+ * @property string|null $currency_code
+ * @property float|null $tax_rate
+ * @property string|null $favicon
+ * @property bool|null $visual_edit_enabled
+ * @property string|null $contact_note
+ * @property string|null $announcement
+ * @property bool|null $front_maintenance
+ * @property string|null $maintenance_message
  */
 class SiteSetting extends Model
 {

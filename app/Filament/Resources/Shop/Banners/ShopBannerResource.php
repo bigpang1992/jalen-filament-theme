@@ -7,7 +7,9 @@ use App\Filament\Resources\Shop\Banners\Pages\CreateShopBanner;
 use App\Filament\Resources\Shop\Banners\Pages\EditShopBanner;
 use App\Filament\Resources\Shop\Banners\Pages\ListShopBanners;
 use App\Models\Shop\ShopBanner;
+use App\Support\Shop\ShopLink;
 use BackedEnum;
+use Closure;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Hidden;
@@ -61,7 +63,14 @@ class ShopBannerResource extends Resource
                 ),
                 2048
             ),
-            TextInput::make('url')->label(__('admin.fields.url'))->maxLength(255),
+            TextInput::make('url')
+                ->label(__('admin.fields.url'))
+                ->maxLength(255)
+                ->rule(fn (): Closure => function (string $attribute, mixed $value, Closure $fail): void {
+                    if (filled($value) && ! ShopLink::isSafe(trim((string) $value))) {
+                        $fail(__('forum_commerce.error_link'));
+                    }
+                }),
             TextInput::make('sort')->label(__('admin.fields.sort'))->numeric()->default(0),
             Toggle::make('is_visible')->label(__('admin.fields.is_visible'))->default(true),
         ]);

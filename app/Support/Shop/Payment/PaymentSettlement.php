@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Support\Shop\Payment;
+
+use App\Enums\OrderStatus;
+use App\Enums\Shop\PaymentIntentStatus;
+use App\Models\Shop\Order;
+use App\Models\Shop\ShopPaymentIntent;
+use App\Support\Shop\ShopFulfillment;
+use App\Support\ShopCheckout;
+use Illuminate\Database\UniqueConstraintViolationException;
+use Illuminate\Support\Facades\DB;
+
+/** 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约束兜底。 */
+final class PaymentSettlement
+{
+    public static function settle(PaymentChannel $channel, PaymentReceipt $receipt): ShopPaymentIntent
+    {
+        $orderId = ShopPaymentIntent::query()
+            ->where('reference', $receipt->reference)
+            ->where('channel', $channel->name())
+            ->value('order_id');
+        if (! $orderId) {
+            throw new PaymentException('unknown_reference', 404);
+        }
+
+        try {
+            return DB::transaction(fn (): ShopPaymentIntent => self::apply($channel, $receipt, (int) $orderId));
+        } catch (UniqueConstraintViolationException) {
+            throw new PaymentException('duplicate_transaction', 409);
+        }
+    }
+
+    private static function apply(PaymentChannel $channel, PaymentReceipt $receipt, int $orderId): ShopPaymentIntent
+    {
+        $order = Order::withTrashed()->lockForUpdate()->findOrFail($orderId);
+        $intent = ShopPaymentIntent::query()->where('reference', $receipt->reference)->lockForUpdate()->firstOrFail();
+
+        self::assertAmount($intent, $order, $receipt);
+
+        if ($intent->transaction_id !== null) {
+            if (hash_equals((string) $intent->transaction_id, $receipt->transactionId)) {
+                return $intent;
+            }
+            throw new PaymentException('already_settled', 409);
+        }
+
+        $reused = ShopPaymentIntent::query()
+            ->where('channel', $channel->name())
+            ->where('transaction_id', $receipt->transactionId)
+            ->exists();
+        if ($reused) {
+            throw new PaymentException('duplicate_transaction', 409);
+        }
+
+        $applicable = ! $order->trashed() && ! $order->paid_at && $order->status !== OrderStatus::Cancelled;
+        $intent->forceFill([
+            'status' => $applicable ? PaymentIntentStatus::Paid : PaymentIntentStatus::Unapplied,
+            'transaction_id' => $receipt->transactionId,
+            'paid_at' => now(),
+        ])->save();
+
+        if (! $applicable) {
+            LatePayments::handle($order, $intent, $channel);
+
+            return $intent;
+        }
+
+        self::cancelPending((int) $order->id);
+        $order->forceFill(['payment_method' => $channel->name(), 'paid_at' => now()])->save();
+        $order->payments()->update([
+            'method' => $channel->method()->value,
+            'provider' => $channel->name(),
+            'reference' => $intent->reference,
+        ]);
+        ShopCheckout::addTrace($order, 'paid', '支付已完成');
+        ShopFulfillment::fulfill($order);
+
+        return $intent;
+    }
+
+    public static function cancelPending(int $orderId): void
+    {
+        ShopPaymentIntent::query()
+            ->where('order_id', $orderId)
+            ->where('status', PaymentIntentStatus::Pending->value)
+            ->update(['status' => PaymentIntentStatus::Cancelled->value]);
+    }
+
+    private static function assertAmount(ShopPaymentIntent $intent, Order $order, PaymentReceipt $receipt): void
+    {
+        $expected = PaymentReceipt::cents($intent->amount);
+        if ($receipt->amountCents !== $expected || $expected !== PaymentReceipt::cents($order->total_price)) {
+            throw new PaymentException('amount_mismatch', 422);
+        }
+        $currency = strtoupper((string) $intent->currency);
+        if (strtoupper($receipt->currency) !== $currency || strtoupper((string) $order->currency) !== $currency) {
+            throw new PaymentException('currency_mismatch', 422);
+        }
+    }
+}

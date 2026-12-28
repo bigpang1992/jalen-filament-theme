@@ -2239,3 +2239,37 @@ html[dir="rtl"] .jf-prose__steps li::before {
   color: var(--jf-muted);
   line-height: 1.7;
 }
+
+.jf-view-mode {
+  display: inline-flex;
+  margin: 0;
+  margin-inline-start: 12px;
+}
+
+.jf-view-mode button {
+  padding: 4px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  opacity: 0.8;
+}
+
+.jf-view-mode button:hover {
+  opacity: 1;
+}
+
+.jf-footer__bottom:has(> .jf-view-mode) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.jf-footer__bottom > .jf-view-mode {
+  margin-inline-start: 0;
+}

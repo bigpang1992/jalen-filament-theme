@@ -8,6 +8,7 @@ use App\Models\Landing\LandingPage;
 use App\Support\FrontNotify;
 use App\Support\FrontSkin;
 use App\Support\FrontTemplates;
+use App\Support\Mobile\FrontView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +27,7 @@ class LandingController extends Controller
         $skinSlug = $page->skin ?: FrontSkin::currentSlug();
         $template = $skinSlug ? FrontTemplates::find($skinSlug) : FrontSkin::current();
 
-        return view('front.landing.show', [
+        return FrontView::page('front.landing.show', [
             'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'page' => $page,
             'template' => $template,

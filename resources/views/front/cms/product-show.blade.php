@@ -1,12 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $product->t('seo_title') ?: $product->t('title');
-    $description = $product->t('seo_description') ?: ($product->t('excerpt') ?: __('front.meta.default_description'));
-    $gallery = is_array($product->gallery) ? $product->gallery : [];
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $product->t('title'),

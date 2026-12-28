@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $brandName = \App\Support\ShopCatalog::brandName($brand->slug, $brand->name);
-    $title = app()->getLocale() === 'zh_CN' ? ($brand->seo_title ?: $brandName) : $brandName;
-    $description = app()->getLocale() === 'zh_CN' ? ($brand->seo_description ?: strip_tags((string) $brand->description)) : \App\Support\ShopCatalog::brandDescription($brand->description);
-@endphp
-
 @section('content')
 <section class="jf-container jf-mall-page">
     <div class="jf-mall-pagehead">

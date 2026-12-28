@@ -1,10 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.reset_new_password');
-    $description = __('front.shop.reset_email_lead');
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <section class="jf-container jf-mall-auth">

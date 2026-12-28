@@ -1,0 +1,186 @@
+.jf-feedback,
+.jf-field-error,
+.jf-invalid {
+  --jf-fb-error: #b42318;
+  --jf-fb-error-bg: #fef3f2;
+  --jf-fb-error-line: #f4b4ae;
+  --jf-fb-success: #17663a;
+  --jf-fb-success-bg: #eef8f1;
+  --jf-fb-success-line: #b5dfc3;
+  --jf-fb-warning: #8a4b08;
+  --jf-fb-warning-bg: #fff7e8;
+  --jf-fb-warning-line: #f0d29c;
+  --jf-fb-info: #1d4f91;
+  --jf-fb-info-bg: #eef4fc;
+  --jf-fb-info-line: #bcd2ef;
+}
+
+.jf-feedback {
+  display: grid;
+  gap: 0.6rem;
+  margin-block: 0 1rem;
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+.jf-feedback:empty {
+  display: none;
+}
+
+.jf-feedback--wide {
+  width: min(100% - 2.5rem, var(--jf-mall-max, var(--jf-max)));
+  margin: 0.9rem auto 1rem;
+}
+
+.jf-alert {
+  --jf-alert-ink: var(--jf-fb-info);
+  --jf-alert-bg: var(--jf-fb-info-bg);
+  --jf-alert-line: var(--jf-fb-info-line);
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  box-sizing: border-box;
+  padding-block: 0.75rem;
+  padding-inline: 0.95rem 0.6rem;
+  border: 1px solid var(--jf-alert-line);
+  border-inline-start-width: 4px;
+  border-radius: 8px;
+  background: var(--jf-alert-bg);
+  color: var(--jf-alert-ink);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  text-align: start;
+  transition: opacity 0.25s ease;
+}
+
+.jf-alert--success { --jf-alert-ink: var(--jf-fb-success); --jf-alert-bg: var(--jf-fb-success-bg); --jf-alert-line: var(--jf-fb-success-line); }
+.jf-alert--error { --jf-alert-ink: var(--jf-fb-error); --jf-alert-bg: var(--jf-fb-error-bg); --jf-alert-line: var(--jf-fb-error-line); }
+.jf-alert--warning { --jf-alert-ink: var(--jf-fb-warning); --jf-alert-bg: var(--jf-fb-warning-bg); --jf-alert-line: var(--jf-fb-warning-line); }
+.jf-alert.is-leaving { opacity: 0; }
+
+.jf-alert__icon {
+  flex: none;
+  margin-block-start: 0.1rem;
+}
+
+.jf-alert__body {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.jf-alert .jf-alert__text {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.jf-alert .jf-alert__title {
+  font-weight: 650;
+}
+
+.jf-alert .jf-alert__list {
+  margin: 0.3rem 0 0;
+  padding: 0;
+  padding-inline-start: 1.1rem;
+  list-style: disc;
+}
+
+.jf-alert .jf-alert__list li + li {
+  margin-block-start: 0.15rem;
+}
+
+.jf-alert .jf-alert__list a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.jf-alert .jf-alert__close {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  min-height: 0;
+  margin-block: -0.3rem;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.jf-alert .jf-alert__close[hidden] { display: none; }
+.jf-alert .jf-alert__close:hover { background: rgb(0 0 0 / 0.06); }
+.jf-alert .jf-alert__close:focus-visible,
+.jf-alert a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+
+.jf-body .jf-invalid,
+.jf-body .jf-invalid:focus,
+.jf-m-body .jf-invalid,
+.jf-m-body .jf-invalid:focus {
+  border-color: var(--jf-fb-error);
+  background-color: #fffafa;
+  box-shadow: 0 0 0 1px var(--jf-fb-error);
+  scroll-margin-block: 6rem;
+}
+
+.jf-body .jf-invalid:focus,
+.jf-m-body .jf-invalid:focus {
+  outline: 2px solid var(--jf-fb-error);
+  outline-offset: 1px;
+}
+
+.jf-body input.jf-invalid[type="checkbox"],
+.jf-body input.jf-invalid[type="radio"],
+.jf-m-body input.jf-invalid[type="checkbox"],
+.jf-m-body input.jf-invalid[type="radio"] {
+  outline: 2px solid var(--jf-fb-error);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.jf-body .jf-field-error,
+.jf-m-body .jf-field-error {
+  display: block;
+  grid-column: 1 / -1;
+  margin: 0;
+  color: var(--jf-fb-error);
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.jf-mall-form > .jf-field-error,
+.jf-forum-form > .jf-field-error { margin-block-start: -0.3rem; }
+
+.jf-mall-qty:has(.jf-field-error),
+.jf-forum-report .jf-forum-form:has(.jf-field-error),
+.jf-forum-form.jf-forum-mod__form:has(.jf-field-error) { flex-wrap: wrap; }
+
+.jf-mall-qty > .jf-field-error,
+.jf-forum-inline > .jf-field-error,
+.jf-forum-play-inline > .jf-field-error,
+.jf-forum-bulkbar > .jf-field-error,
+.jf-forum-mod__form > .jf-field-error,
+.jf-forum-report .jf-forum-form > .jf-field-error { flex-basis: 100%; order: 10; margin-block-start: 0; }
+
+.jf-mall-offer-row:has(.jf-field-error) { align-items: start; }
+.jf-mall-offer-row:has(.jf-field-error) .jf-mall-btn { margin-block-start: 1.65rem; }
+
+[data-jf-checkout] [hidden] { display: none; }
+
+@media (max-width: 640px) {
+  .jf-feedback--wide { width: calc(100% - 1.5rem); }
+  .jf-alert { gap: 0.5rem; padding-block: 0.65rem; padding-inline: 0.75rem 0.4rem; font-size: 0.9rem; }
+  .jf-alert .jf-alert__close { width: 2.5rem; height: 2.5rem; margin-block: -0.55rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jf-alert { transition: none; }
+}

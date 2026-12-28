@@ -1,21 +1,3 @@
-@php
-    /** @var array<string, mixed> $template */
-    $p = $template['preview'] ?? [];
-    $nav = is_array($p['nav'] ?? null) ? $p['nav'] : [];
-    $stats = is_array($p['stats'] ?? null) ? $p['stats'] : [];
-    $news = is_array($p['news'] ?? null) ? $p['news'] : [];
-    $products = is_array($p['product_categories'] ?? null) && $p['product_categories'] !== []
-        ? $p['product_categories']
-        : (is_array($p['products'] ?? null) ? $p['products'] : []);
-    $brand = (string) ($p['brand'] ?? $template['industry'] ?? __('front.templates.preview_brand'));
-    $live = (bool) ($live ?? ($template['live'] ?? false));
-    $brand = $live ? (string) (($siteName ?? '') ?: $brand) : $brand;
-    $explore = (string) ($p['explore'] ?? __('front.templates.preview_explore'));
-    $half = (int) ceil(max(count($nav), 1) / 2);
-    $navLeft = array_slice($nav, 0, $half);
-    $navRight = array_slice($nav, $half);
-@endphp
-
 <div class="jf-corp-preview">
     <header class="jf-corp-preview__nav">
         <nav class="jf-corp-preview__links" aria-label="{{ __('front.templates.preview_nav') }}">

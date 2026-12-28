@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Support\AppModules;
 use App\Support\FrontLocale;
 use Illuminate\Http\Response;
 
@@ -34,6 +35,10 @@ class RobotsController extends Controller
             '/account',
             '/search',
         ];
+
+        if (AppModules::hasForum()) {
+            $private = [...$private, '/forum/my', '/forum/moderate', '/forum/new', '/forum/edit'];
+        }
 
         foreach ($private as $path) {
             $lines[] = 'Disallow: '.$path;

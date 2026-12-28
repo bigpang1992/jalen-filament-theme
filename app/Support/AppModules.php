@@ -69,9 +69,19 @@ final class AppModules
         return false;
     }
 
+    public static function hasStorefront(): bool
+    {
+        return SiteKind::hasStorefront() && self::enabled('shop');
+    }
+
+    public static function hasForum(): bool
+    {
+        return self::enabled('forum');
+    }
+
     public static function isDemo(string $module): bool
     {
-        if ($module === 'shop' && SiteKind::is(SiteKind::SHOP)) {
+        if ($module === 'shop' && SiteKind::hasStorefront()) {
             return false;
         }
 
@@ -85,8 +95,7 @@ final class AppModules
 
     public static function demoFilesPresent(): bool
     {
-        return is_dir(app_path('Filament/Resources/Shop'))
-            || is_dir(app_path('Filament/Resources/Blog'))
+        return is_dir(app_path('Filament/Resources/Blog'))
             || is_dir(app_path('Filament/Resources/HR'));
     }
 

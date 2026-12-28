@@ -19,6 +19,11 @@ final class ShopNotifier
         self::send($order, 'shipped', __('front.shop.order_mail_shipped_body', ['number' => $order->number]));
     }
 
+    public static function payment(Order $order, string $summary): void
+    {
+        self::send($order, 'payment', $summary);
+    }
+
     private static function send(Order $order, string $event, string $summary): void
     {
         $order->loadMissing('customer');

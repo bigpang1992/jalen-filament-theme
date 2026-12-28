@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Shop\Products\Tables;
 
 use App\Filament\DemoIconAlias;
 use App\Models\Shop\Product;
+use App\Support\AppModules;
+use App\Support\Shop\ShopDigital;
 use App\Support\ShopMoney;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -49,6 +51,12 @@ class ProductsTable
                     ->searchable()
                     ->sortable()
                     ->weight(FontWeight::Medium),
+
+                TextColumn::make('product_kind')
+                    ->label(__('admin.forum.product_kind'))
+                    ->badge()
+                    ->formatStateUsing(fn (Product $record): string => ShopDigital::kindOf($record)->getLabel())
+                    ->visible(fn (): bool => AppModules::hasForum()),
 
                 TextColumn::make('brand.name')
                     ->label(__('admin.fields.brand'))

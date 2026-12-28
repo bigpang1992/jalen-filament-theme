@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Shop\Customer;
+use App\Support\Forum\ForumDiscounts;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 
@@ -32,10 +33,8 @@ final class ShopMember
             return 1.0;
         }
         $group = $member->customerGroup;
-        if (! $group || ! $group->is_active) {
-            return 1.0;
-        }
+        $rate = $group && $group->is_active ? $group->payRate() : 1.0;
 
-        return $group->payRate();
+        return ForumDiscounts::bestRate($member, $rate);
     }
 }

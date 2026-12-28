@@ -23,9 +23,11 @@ class ShopOrderNotice extends Mailable implements ShouldQueue
 
     public function envelope(): Envelope
     {
-        $subject = $this->event === 'shipped'
-            ? __('front.shop.order_mail_shipped', ['number' => $this->number])
-            : __('front.shop.order_mail_placed', ['number' => $this->number]);
+        $subject = match ($this->event) {
+            'shipped' => __('front.shop.order_mail_shipped', ['number' => $this->number]),
+            'payment' => __('forum_common.payment_mail_subject', ['number' => $this->number]),
+            default => __('front.shop.order_mail_placed', ['number' => $this->number]),
+        };
 
         return new Envelope(subject: $subject);
     }

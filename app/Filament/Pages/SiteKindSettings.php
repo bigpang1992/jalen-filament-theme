@@ -166,6 +166,7 @@ class SiteKindSettings extends Page
             SiteKind::OFFICIAL => 'admin.site.seed_official',
             SiteKind::LANDING => 'admin.site.seed_landing',
             SiteKind::SHOP => 'admin.site.seed_shop',
+            SiteKind::FORUM_SHOP => 'admin.site.seed_forum_shop',
             default => 'admin.site.seed_starter',
         };
 

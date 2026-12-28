@@ -1,26 +1,12 @@
 @php
     use App\Support\FrontLocale;
-    use App\Support\FrontSeo;
 
-    $pageTitle = trim(($title ?? '').' · '.$siteName, ' ·');
     $locale = FrontLocale::normalize(app()->getLocale());
     $isRtl = FrontLocale::isRtl($locale);
-    $metaDescription = $description ?? __('front.meta.default_description');
-    $canonical = FrontSeo::canonical($canonical ?? null);
-    $hasPageImage = isset($ogImage) && filled($ogImage);
-    if ($hasPageImage) {
-        $ogImage = (str_starts_with((string) $ogImage, 'http://') || str_starts_with((string) $ogImage, 'https://'))
-            ? (string) $ogImage
-            : url($ogImage);
-    } else {
-        $ogImage = url($siteLogo);
-    }
-    $ogType = $ogType ?? 'website';
-    $twitterCard = $twitterCard ?? ($hasPageImage ? 'summary_large_image' : 'summary');
-    $robots = FrontSeo::robots($robots ?? null);
-    $ogLocale = FrontSeo::ogLocale($locale);
     $corpUi = \App\Support\FrontSkin::usesCorpUi();
     $mallUi = \App\Support\FrontSkin::usesMallUi();
+    $forumUi = \App\Support\FrontSkin::usesForumUi();
+    $forumMall = $forumUi && \App\Support\Forum\ForumLayout::isMallPage();
     $skinSlug = \App\Support\FrontSkin::currentSlug();
     $needSiteCss = \App\Support\AppModules::enabled('cms')
         || \App\Support\AppModules::enabled('landing')
@@ -28,7 +14,7 @@
         || request()->routeIs('front.templates.*');
     $needTemplatesCss = request()->routeIs('front.templates.*')
         || \App\Support\SiteKind::is(\App\Support\SiteKind::LANDING)
-        || (filled($skinSlug) && ! $corpUi && ! $mallUi);
+        || (filled($skinSlug) && ! $corpUi && ! $mallUi && ! $forumUi);
     $cartCount = (int) ($cartCount ?? 0);
     $navItems = \App\Support\FrontNav::items();
     $contactUrl = \App\Support\AppModules::enabled('cms') ? route('front.cms.contact') : null;
@@ -49,57 +35,13 @@
     $corpProfile = $corpUi ? \App\Models\Cms\CmsProfile::current() : null;
     $corpSite = $corpUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
     $mallSite = $mallUi ? \Jalen\FilamentTheme\Foundation\Models\SiteSetting::current() : null;
-    if (! isset($jsonLd) || ! is_array($jsonLd)) {
-    $jsonLd = [
-        '@context' => 'https://schema.org',
-        '@graph' => [
-            [
-                '@type' => 'Organization',
-                'name' => $siteName,
-                'url' => url('/'),
-                'logo' => url($siteLogo),
-            ],
-            [
-                '@type' => 'WebSite',
-                'name' => $siteName,
-                'url' => url('/'),
-                'inLanguage' => array_map(
-                    static fn (string $code): string => FrontLocale::htmlLang($code),
-                    FrontLocale::publicCodes()
-                ),
-            ],
-        ],
-    ];
-    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ FrontLocale::htmlLang($locale) }}" dir="{{ $isRtl ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="{{ $metaDescription }}">
-    <meta name="robots" content="{{ $robots }}">
-    <title>{{ $pageTitle }}</title>
-    <link rel="canonical" href="{{ $canonical }}">
-    @foreach (FrontLocale::publicCodes() as $code)
-        <link rel="alternate" hreflang="{{ FrontLocale::htmlLang($code) }}" href="{{ FrontLocale::switchUrl($code) }}">
-    @endforeach
-    <link rel="alternate" hreflang="x-default" href="{{ FrontLocale::switchUrl(FrontLocale::defaultCode()) }}">
-    <meta property="og:type" content="{{ $ogType }}">
-    <meta property="og:site_name" content="{{ $siteName }}">
-    <meta property="og:title" content="{{ $pageTitle }}">
-    <meta property="og:description" content="{{ $metaDescription }}">
-    <meta property="og:url" content="{{ $canonical }}">
-    <meta property="og:locale" content="{{ $ogLocale }}">
-    @foreach (FrontSeo::ogLocaleAlternates($locale) as $altLocale)
-        <meta property="og:locale:alternate" content="{{ $altLocale }}">
-    @endforeach
-    <meta property="og:image" content="{{ $ogImage }}">
-    <meta name="twitter:card" content="{{ $twitterCard }}">
-    <meta name="twitter:title" content="{{ $pageTitle }}">
-    <meta name="twitter:description" content="{{ $metaDescription }}">
-    <meta name="twitter:image" content="{{ $ogImage }}">
-    <script type="application/ld+json">{!! json_encode($jsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) !!}</script>
+    @include('front.layouts.partials.seo')
     <x-favicons />
     <link rel="preload" href="{{ asset('css/front.css') }}" as="style">
     <link rel="preload" href="{{ $siteLogo }}" as="image">
@@ -114,13 +56,23 @@
         <link rel="preload" href="{{ asset('css/front-corp.css') }}" as="style">
         <link rel="stylesheet" href="{{ asset('css/front-corp.css') }}">
     @endif
-    @if ($mallUi)
+    @if ($mallUi || $forumMall)
         <link rel="preload" href="{{ asset('css/front-mall.css') }}" as="style">
         <link rel="stylesheet" href="{{ asset('css/front-mall.css') }}">
     @endif
+    @if ($forumUi)
+        <link rel="stylesheet" href="{{ asset('css/front-forum.css') }}">
+        @foreach (['social', 'content', 'play', 'commerce'] as $forumCss)
+            <link rel="stylesheet" href="{{ asset('css/front-forum-'.$forumCss.'.css') }}">
+        @endforeach
+    @endif
+    @include('front.partials.feedback-assets', ['part' => 'head'])
+    @if (\App\Support\Mobile\FrontView::isFallback())
+        <link rel="stylesheet" href="{{ asset('css/front-mobile-fallback.css') }}">
+    @endif
     @stack('head')
 </head>
-<body class="jf-body{{ $corpUi ? ' jf-skin-corp' : '' }}{{ $mallUi ? ' jf-skin-mall' : '' }}">
+<body class="jf-body{{ $corpUi ? ' jf-skin-corp' : '' }}{{ $mallUi ? ' jf-skin-mall' : '' }}{{ $forumUi ? ' jf-skin-forum' : '' }}">
 <a class="jf-skip" href="#jf-main">{{ __('front.nav.skip') }}</a>
 @if (filled($announcement ?? null))
     <div class="jf-announce" role="status">
@@ -129,7 +81,9 @@
 @endif
 
 <header class="jf-header">
-    @if ($mallUi)
+    @if ($forumUi)
+        @include('front.forum.layout.header')
+    @elseif ($mallUi)
         <div class="jf-mall-top">
             <div class="jf-container jf-mall-top__inner">
                 <div class="jf-mall-top__meta">
@@ -155,48 +109,7 @@
                     @if (! \App\Support\SiteKind::isDeliverable())
                         <a href="{{ url('/'.$adminPath) }}">{{ __('front.nav.admin') }}</a>
                     @endif
-                    @if (FrontLocale::showSwitcher())
-                    <details class="jf-locale" data-jf-locale>
-                        <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
-                            <span class="jf-locale__globe" aria-hidden="true">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path d="M3 12h18"/>
-                                    <path d="M12 3a14 14 0 0 1 0 18"/>
-                                    <path d="M12 3a14 14 0 0 0 0 18"/>
-                                </svg>
-                            </span>
-                            <span class="jf-locale__short">{{ FrontLocale::short($locale) }}</span>
-                            <span class="jf-locale__chevron" aria-hidden="true">
-                                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                    <path d="M3 4.5 6 7.5 9 4.5"/>
-                                </svg>
-                            </span>
-                        </summary>
-                        <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
-                            @foreach (FrontLocale::switcherOptions() as $code => $label)
-                                <li role="none">
-                                    @if ($code === $locale)
-                                        <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
-                                            <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
-                                            <span class="jf-locale__label">{{ $label }}</span>
-                                            <span class="jf-locale__check" aria-hidden="true">
-                                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-                                                    <path d="M5 12.5 10 17.5 19 7"/>
-                                                </svg>
-                                            </span>
-                                        </span>
-                                    @else
-                                        <a class="jf-locale__option" role="option" aria-selected="false" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">
-                                            <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
-                                            <span class="jf-locale__label">{{ $label }}</span>
-                                        </a>
-                                    @endif
-                                </li>
-                            @endforeach
-                        </ul>
-                    </details>
-                    @endif
+                    @include('front.layouts.partials.locale')
                 </nav>
             </div>
         </div>
@@ -249,48 +162,7 @@
                         <button type="submit">{{ __('front.cms.search_submit') }}</button>
                     </form>
                 @endif
-                @if (FrontLocale::showSwitcher())
-                <details class="jf-locale" data-jf-locale>
-                    <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
-                        <span class="jf-locale__globe" aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path d="M3 12h18"/>
-                                <path d="M12 3a14 14 0 0 1 0 18"/>
-                                <path d="M12 3a14 14 0 0 0 0 18"/>
-                            </svg>
-                        </span>
-                        <span class="jf-locale__short">{{ FrontLocale::short($locale) }}</span>
-                        <span class="jf-locale__chevron" aria-hidden="true">
-                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 4.5 6 7.5 9 4.5"/>
-                            </svg>
-                        </span>
-                    </summary>
-                    <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
-                        @foreach (FrontLocale::switcherOptions() as $code => $label)
-                            <li role="none">
-                                @if ($code === $locale)
-                                    <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
-                                        <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
-                                        <span class="jf-locale__label">{{ $label }}</span>
-                                        <span class="jf-locale__check" aria-hidden="true">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M5 12.5 10 17.5 19 7"/>
-                                            </svg>
-                                        </span>
-                                    </span>
-                                @else
-                                    <a class="jf-locale__option" role="option" aria-selected="false" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">
-                                        <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
-                                        <span class="jf-locale__label">{{ $label }}</span>
-                                    </a>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ul>
-                </details>
-                @endif
+                @include('front.layouts.partials.locale')
                 <details class="jf-corp-menu">
                     <summary>{{ __('front.nav.main') }}</summary>
                     <div class="jf-corp-menu__panel">
@@ -325,48 +197,7 @@
                         <button type="submit">{{ __('front.cms.search_submit') }}</button>
                     </form>
                 @endif
-                @if (FrontLocale::showSwitcher())
-                <details class="jf-locale" data-jf-locale>
-                    <summary class="jf-locale__trigger" aria-label="{{ __('front.nav.locale') }}: {{ FrontLocale::label($locale) }}">
-                        <span class="jf-locale__globe" aria-hidden="true">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path d="M3 12h18"/>
-                                <path d="M12 3a14 14 0 0 1 0 18"/>
-                                <path d="M12 3a14 14 0 0 0 0 18"/>
-                            </svg>
-                        </span>
-                        <span class="jf-locale__short">{{ FrontLocale::short($locale) }}</span>
-                        <span class="jf-locale__chevron" aria-hidden="true">
-                            <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M3 4.5 6 7.5 9 4.5"/>
-                            </svg>
-                        </span>
-                    </summary>
-                    <ul class="jf-locale__menu" role="listbox" aria-label="{{ __('front.nav.locale') }}">
-                        @foreach (FrontLocale::switcherOptions() as $code => $label)
-                            <li role="none">
-                                @if ($code === $locale)
-                                    <span class="jf-locale__option is-active" role="option" aria-selected="true" aria-current="true">
-                                        <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
-                                        <span class="jf-locale__label">{{ $label }}</span>
-                                        <span class="jf-locale__check" aria-hidden="true">
-                                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
-                                                <path d="M5 12.5 10 17.5 19 7"/>
-                                            </svg>
-                                        </span>
-                                    </span>
-                                @else
-                                    <a class="jf-locale__option" role="option" aria-selected="false" href="{{ FrontLocale::switchUrl($code) }}" hreflang="{{ FrontLocale::htmlLang($code) }}">
-                                        <span class="jf-locale__code">{{ FrontLocale::short($code) }}</span>
-                                        <span class="jf-locale__label">{{ $label }}</span>
-                                    </a>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ul>
-                </details>
-                @endif
+                @include('front.layouts.partials.locale')
             </div>
         </div>
     @endif
@@ -380,7 +211,12 @@
             <span>{{ $title ?? __('front.shop.all_products') }}</span>
         </nav>
     @endif
-    @yield('content')
+    @php($pageContent = \App\Support\Feedback\FrontFeedbackPage::render($__env->yieldContent('content')))
+    @if ($forumMall)
+        @include('front.forum.layout.mall', ['mallContent' => $pageContent])
+    @else
+        {!! $pageContent !!}
+    @endif
     @if ($mallUi)
         <section class="jf-container jf-mall-services" aria-label="{{ __('front.shop.help') }}">
             <article>
@@ -403,6 +239,9 @@
     @endif
 </main>
 
+@if ($forumUi)
+@include('front.forum.layout.footer')
+@else
 <footer class="jf-footer">
     <div class="jf-container">
         <div class="jf-footer__top">
@@ -507,10 +346,16 @@
         </div>
         <div class="jf-footer__bottom">
             <p class="jf-footer__copy">&copy; {{ date('Y') }} · {{ ($corpUi || $mallUi) ? $siteName : __('front.footer.license') }}</p>
+            @include('front.layouts.partials.view-mode', ['mode' => 'mobile'])
         </div>
     </div>
 </footer>
+@endif
 <script src="{{ asset('js/front-locale.js') }}" defer></script>
+@include('front.partials.feedback-assets', ['part' => 'script'])
+@if ($forumUi)
+    <script src="{{ asset('js/front-forum.js') }}" defer></script>
+@endif
 @stack('scripts')
 </body>
 </html>

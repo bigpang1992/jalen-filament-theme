@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Shop\Product;
+use App\Support\Shop\ShopDigital;
 use Illuminate\Support\Collection;
 
 final class ShopRecent
@@ -28,7 +29,7 @@ final class ShopRecent
             return collect();
         }
 
-        $rows = Product::query()->where('is_visible', true)->whereIn('id', $ids)->get()->keyBy('id');
+        $rows = ShopDigital::scopeCatalog(Product::query())->where('is_visible', true)->whereIn('id', $ids)->get()->keyBy('id');
 
         return collect($ids)->map(fn (int $id) => $rows->get($id))->filter()->values();
     }

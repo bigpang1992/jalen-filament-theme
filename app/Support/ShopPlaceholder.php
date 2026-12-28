@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Models\Shop\Product;
+use App\Support\Forum\ForumCatalog;
 
 final class ShopPlaceholder
 {
@@ -85,6 +86,7 @@ final class ShopPlaceholder
             'cables' => 'digital',
             'tea' => 'food',
             'blocks' => 'toys',
+            ForumCatalog::CATEGORY => 'digital',
         ];
         $fallback = $parents[$slug] ?? 'home-living';
 

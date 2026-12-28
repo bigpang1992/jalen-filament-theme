@@ -1,32 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $name = \App\Support\ShopCatalog::productName($product->slug, $product->name);
-    $excerpt = \App\Support\ShopCatalog::productExcerpt($product->slug, strip_tags((string) $product->description));
-    $title = app()->getLocale() === 'zh_CN' ? ($product->seo_title ?: $name) : $name;
-    $description = app()->getLocale() === 'zh_CN' ? ($product->seo_description ?: $excerpt) : $excerpt;
-    $category = $product->productCategories->first();
-    $catalogBody = app()->getLocale() !== 'zh_CN' && \App\Support\ShopCatalog::hasProduct($product->slug);
-    $skus = $product->skus->where('is_visible', true);
-    $basePrice = $seckill?->price ?? ($skus->first()?->price ?? $product->price);
-    $memberPrice = (! $seckill && \App\Support\ShopMember::check() && $product->member_price) ? min((float) $basePrice, (float) $product->member_price) : null;
-    $displayPrice = $memberPrice ?? $basePrice;
-    $displayStock = $seckill?->qty ?? ($skus->isNotEmpty() ? $skus->sum('qty') : $product->qty);
-    $mainImage = ($gallery[0] ?? null) ?: \App\Support\ShopPlaceholder::product($product);
-    $ogImage = $mainImage;
-    $ogType = 'product';
-    $jsonLd = \App\Support\FrontJsonLd::product(
-        $name,
-        (string) $excerpt,
-        url()->current(),
-        $mainImage,
-        (float) $displayPrice,
-        \App\Support\ShopMoney::code(),
-        $product->sku ? (string) $product->sku : null,
-        (int) $displayStock > 0,
-    );
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <article class="jf-container jf-mall-detail">
@@ -52,6 +25,9 @@
         </p>
         <h1>{{ $name }}</h1>
         <p class="jf-mall-detail__lead">{{ $excerpt }}</p>
+        @if ($productKind->isDigital())
+            <p><span class="jf-mall-tag">{{ __('front.forum.kind_'.$productKind->value) }}</span> <span class="jf-mall-muted">{{ __('front.forum.digital_delivery') }}</span></p>
+        @endif
         @if ($seckill)
             <p><span class="jf-mall-tag">{{ __('front.shop.seckill') }} · {{ __('front.shop.seckill_price') }}</span></p>
         @endif
@@ -83,7 +59,7 @@
                 <span>SKU: {{ $product->sku }}</span>
             @endif
         </div>
-        @if ($product->group_enabled)
+        @if ($product->group_enabled && ! $productKind->isDigital())
             <p>{{ __('front.shop.group') }}: {{ (int) $product->group_size }} {{ __('front.shop.group_people') }} · @money($product->group_price ?: $product->price)</p>
         @endif
         <div class="jf-mall-purchase">
@@ -114,7 +90,7 @@
                     @unless ($seckill)
                         <button form="jf-mall-buy-form" class="jf-mall-btn" type="submit" name="buy_now" value="1">{{ __('front.shop.buy_now') }}</button>
                     @endunless
-                    @if ($product->group_enabled && ! $seckill)
+                    @if ($product->group_enabled && ! $seckill && ! $productKind->isDigital())
                         <button form="jf-mall-buy-form" class="jf-mall-btn jf-mall-btn--ghost" type="submit" name="start_group" value="1">{{ __('front.shop.start_group') }}</button>
                     @endif
                 </div>
@@ -135,7 +111,7 @@
                     @foreach ($openGroups as $group)
                         <li>
                             <a href="{{ route('front.shop.group', ['number' => $group->number]) }}">{{ $group->number }}</a>
-                            · {{ $group->members()->count() }}/{{ $group->need_size }}
+                            · {{ $groupCounts[$group->id] ?? 0 }}/{{ $group->need_size }}
                         </li>
                     @endforeach
                 </ul>
@@ -154,9 +130,6 @@
             {!! $product->description !!}
         @endif
     </div>
-    @php
-        $attrs = ($product->productAttributes ?? collect())->filter(fn ($row) => $row->attribute && $row->attribute->is_visible);
-    @endphp
     @if ($attrs->isNotEmpty())
         <section class="jf-mall-attrs">
             <h2>{{ __('front.shop.attributes') }}</h2>
@@ -176,13 +149,16 @@
         <h2>{{ __('front.shop.reviews') }}</h2>
         @forelse ($reviews as $review)
             <article>
-                <p>{{ str_repeat('★', (int) ($review->rating ?: 5)) }} · {{ $review->customer?->name }}</p>
+                <p>{{ str_repeat('★', (int) ($review->rating ?: 5)) }} · {{ $forumNames[$review->customer_id] ?? $review->customer?->name }}</p>
                 <p>{{ \App\Support\ShopCatalog::display($review->content) }}</p>
             </article>
         @empty
             <p class="jf-mall-muted">{{ __('front.shop.reviews_empty') }}</p>
         @endforelse
     </section>
+    @if (\App\Support\AppModules::hasForum())
+        @include('front.forum.shop.discussions')
+    @endif
 </section>
 @if (($recent ?? collect())->isNotEmpty())
     <section class="jf-container jf-mall-floor">

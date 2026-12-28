@@ -91,7 +91,7 @@ final class FrontJsonLd
     }
 
     /**
-     * @param  list<array{q?: string, a?: string}>  $faq
+     * @param  array<array-key, array{q?: mixed, a?: mixed}>  $faq
      * @return array<string, mixed>
      */
     public static function faqPage(string $name, string $description, string $url, array $faq): array

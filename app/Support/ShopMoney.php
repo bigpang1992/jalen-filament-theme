@@ -9,7 +9,7 @@ final class ShopMoney
 {
     public static function code(): string
     {
-        if (! SiteKind::is(SiteKind::SHOP)) {
+        if (! AppModules::hasStorefront()) {
             return 'USD';
         }
 

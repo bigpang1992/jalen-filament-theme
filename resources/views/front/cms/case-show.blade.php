@@ -1,11 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $case->t('seo_title') ?: $case->t('title');
-    $description = $case->t('seo_description') ?: ($case->t('excerpt') ?: __('front.meta.default_description'));
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-@endphp
-
 @section('content')
 @include('front.cms.partials-banner', [
     'bannerTitle' => $case->t('title'),

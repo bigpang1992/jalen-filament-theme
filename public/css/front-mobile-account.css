@@ -1,0 +1,454 @@
+/* 移动端：账号、订单与论坛个人中心 */
+
+.jf-m-account .jf-m-btn--sm { min-height: 44px; }
+.jf-m-account .jf-m-kv dd { overflow-wrap: anywhere; }
+.jf-m-account .jf-m-badge { white-space: normal; }
+
+.jf-m-account-tap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.jf-m-account-danger { color: var(--jf-m-err); }
+
+.jf-m-account-textbtn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--jf-m-muted);
+  font-size: 13px;
+}
+
+.jf-m-account-cardfoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--jf-m-line);
+}
+
+.jf-m-account-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jf-m-account-summary { display: inline-flex; align-items: center; gap: 8px; }
+
+.jf-m-account-notice {
+  padding: 10px 12px;
+  border-radius: var(--jf-m-radius-sm);
+  background: var(--jf-m-warn-bg);
+  color: var(--jf-m-warn);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.jf-m-account-rule {
+  padding: 10px 12px;
+  border-radius: var(--jf-m-radius-sm);
+  background: var(--jf-m-accent-soft);
+  color: var(--jf-m-accent-deep);
+  font-size: 13px;
+  line-height: 1.55;
+}
+
+.jf-m-account-filters > a { min-height: 44px; }
+.jf-m-account .jf-m-segment > a { min-height: 44px; }
+
+/* 登录注册 */
+.jf-m-account-auth { padding-top: 24px; padding-bottom: 24px; }
+.jf-m-account-auth .jf-m-pagehead h1 { font-size: 26px; }
+.jf-m-account-authlinks { display: flex; justify-content: center; margin-top: 8px; }
+.jf-m-account-authlinks a { display: inline-flex; align-items: center; min-height: 44px; padding-inline: 8px; font-size: 14px; }
+.jf-m-account-authmore { background: var(--jf-m-surface-2); box-shadow: none; }
+.jf-m-account-authmore .jf-m-btn { margin-top: 12px; }
+
+.jf-m-account-auth .jf-forum-trap {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+[dir="rtl"] .jf-m-account input[dir="ltr"],
+[dir="rtl"] .jf-m-account-auth input[dir="ltr"] { text-align: right; }
+
+/* 个人中心首页 */
+.jf-m-account-hero {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px 16px;
+  border-radius: var(--jf-m-radius);
+  background: linear-gradient(135deg, var(--jf-m-accent), var(--jf-m-accent-deep));
+  color: var(--jf-m-accent-ink);
+}
+
+.jf-m-account-hero .jf-m-avatar { background: var(--jf-m-accent-ink); color: var(--jf-m-accent-deep); }
+.jf-m-account-hero__who { min-width: 0; }
+.jf-m-account-hero h1 { color: inherit; font-size: 20px; }
+.jf-m-account-hero p { margin-top: 2px; font-size: 14px; opacity: 0.92; overflow-wrap: anywhere; }
+
+.jf-m-account-stats .jf-m-stat { min-width: 0; align-content: center; padding: 12px 6px; }
+.jf-m-account-stats .jf-m-stat strong { font-size: 17px; overflow-wrap: anywhere; }
+.jf-m-account-stats a.jf-m-stat:active { background: var(--jf-m-surface-2); }
+
+.jf-m-account-invite__row { display: flex; align-items: center; gap: 10px; }
+.jf-m-account-invite code {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: var(--jf-m-input-radius);
+  background: var(--jf-m-surface-2);
+  color: var(--jf-m-ink);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.jf-m-account-invite .jf-m-btn { flex: none; }
+
+/* 资料与地址 */
+.jf-m-account-identity { margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid var(--jf-m-line); }
+.jf-m-account-address__head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; color: var(--jf-m-ink); }
+.jf-m-account-address__line { font-size: 14px; overflow-wrap: anywhere; }
+
+/* 余额与流水 */
+.jf-m-account-balance {
+  display: grid;
+  gap: 4px;
+  padding: 20px 16px;
+  border-radius: var(--jf-m-radius);
+  background: linear-gradient(135deg, var(--jf-m-accent), var(--jf-m-accent-deep));
+  color: var(--jf-m-accent-ink);
+}
+
+.jf-m-account-balance span { font-size: 13px; opacity: 0.9; }
+.jf-m-account-balance strong { font-size: 32px; line-height: 1.2; overflow-wrap: anywhere; }
+.jf-m-account-balance p { margin-top: 6px; font-size: 13px; line-height: 1.5; opacity: 0.92; }
+
+.jf-m-account-ledger { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 14px; }
+.jf-m-account-ledger__main { display: grid; gap: 2px; min-width: 0; }
+.jf-m-account-ledger__reason { color: var(--jf-m-ink); font-size: 15px; overflow-wrap: anywhere; }
+.jf-m-account-ledger__sum { display: grid; justify-items: end; gap: 2px; flex: none; text-align: end; }
+.jf-m-account-ledger .is-plus { color: var(--jf-m-ok); }
+.jf-m-account-ledger .is-minus { color: var(--jf-m-err); }
+.jf-m-account-ledger.is-revoked .is-minus { color: var(--jf-m-muted); text-decoration: line-through; }
+[dir="rtl"] .jf-m-account-ledger__main time[dir="ltr"],
+[dir="rtl"] .jf-m-account-entry time[dir="ltr"] { text-align: right; }
+
+/* 优惠券 */
+.jf-m-account-coupon {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--jf-m-radius);
+  background: var(--jf-m-surface);
+  box-shadow: var(--jf-m-shadow);
+}
+
+.jf-m-account-coupon__value {
+  display: grid;
+  place-items: center;
+  flex: 0 0 96px;
+  padding: 12px 8px;
+  border-inline-end: 2px dashed var(--jf-m-surface);
+  background: var(--jf-m-accent);
+  color: var(--jf-m-accent-ink);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.jf-m-account-coupon.is-owned .jf-m-account-coupon__value { background: var(--jf-m-surface-2); color: var(--jf-m-muted); }
+.jf-m-account-coupon__body { display: grid; justify-items: start; gap: 6px; flex: 1; min-width: 0; padding: 12px 14px; }
+.jf-m-account-coupon__body h2 { font-size: 15px; }
+
+/* 评价 */
+.jf-m-account-reviewhead { display: grid; gap: 2px; min-width: 0; }
+.jf-m-account-reviewhead small { font-weight: 400; }
+[dir="rtl"] .jf-m-account-reviewhead small { text-align: right; }
+.jf-m-account-rating { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+
+.jf-m-account-rating label {
+  position: relative;
+  justify-content: center;
+  min-height: 44px;
+  border: 1px solid var(--jf-m-line);
+  border-radius: var(--jf-m-radius-sm);
+  color: var(--jf-m-ink);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.jf-m-account-rating input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.jf-m-account-rating label:has(input:checked) { border-color: var(--jf-m-accent); background: var(--jf-m-accent); color: var(--jf-m-accent-ink); }
+.jf-m-account-rating label:has(input:focus-visible) { outline: 2px solid var(--jf-m-accent); outline-offset: 2px; }
+.jf-m-account-stars { color: var(--jf-m-warn); letter-spacing: 2px; }
+
+/* 订单列表 */
+.jf-m-account-orderrow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 64px;
+  padding: 12px 14px;
+}
+
+.jf-m-account-orderrow:active { background: var(--jf-m-surface-2); }
+.jf-m-account-orderrow__main { display: grid; justify-items: start; gap: 4px; flex: 1; min-width: 0; }
+.jf-m-account-orderrow__main strong { color: var(--jf-m-ink); font-size: 15px; overflow-wrap: anywhere; }
+.jf-m-account-lookupnote { margin-bottom: 12px; }
+
+/* 订单详情 */
+.jf-m-account-order { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.jf-m-account-order .jf-m-badge { white-space: normal; }
+
+.jf-m-account-orderhead {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  padding: 16px;
+  border-radius: var(--jf-m-radius);
+  background: var(--jf-m-accent-soft);
+}
+
+.jf-m-account-orderhead .jf-m-badge { background: var(--jf-m-surface); }
+.jf-m-account-orderhead h2 { display: grid; gap: 2px; font-size: 18px; overflow-wrap: anywhere; }
+.jf-m-account-orderhead h2 span { color: var(--jf-m-muted); font-size: 12px; font-weight: 500; }
+.jf-m-account-orderhead p { font-size: 13px; color: var(--jf-m-text); }
+
+.jf-m-account-lines { display: grid; margin: 0; padding: 0; list-style: none; }
+.jf-m-account-lines li { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.jf-m-account-lines li:first-child { padding-top: 0; }
+.jf-m-account-lines li + li { border-top: 1px solid var(--jf-m-line); }
+.jf-m-account-lines__main { display: grid; justify-items: start; gap: 2px; min-width: 0; }
+.jf-m-account-lines__name { color: var(--jf-m-ink); font-size: 15px; font-weight: 600; line-height: 1.4; overflow-wrap: anywhere; }
+.jf-m-account-lines .jf-m-price { flex: none; }
+.jf-m-account-lines .jf-m-price strong { color: var(--jf-m-ink); font-size: 15px; }
+
+.jf-m-account-quote { padding-top: 12px; border-top: 1px solid var(--jf-m-line); }
+.jf-m-account-quote dt { flex: 0 1 auto; }
+.jf-m-account-quote dd { flex: none; }
+.jf-m-account-quote__total { align-items: baseline; padding-top: 8px; border-top: 1px dashed var(--jf-m-line); }
+.jf-m-account-quote__total dt { color: var(--jf-m-ink); font-weight: 600; }
+.jf-m-account-quote__total strong { color: var(--jf-m-accent); font-size: 22px; }
+
+.jf-m-account-shipping { font-size: 14px; overflow-wrap: anywhere; }
+.jf-m-account-shipping__type { display: flex; align-items: center; gap: 6px; color: var(--jf-m-ink); font-weight: 600; }
+.jf-m-account-shipping__type .jf-m-icon { color: var(--jf-m-accent); }
+.jf-m-account-shipping__who { color: var(--jf-m-ink); font-weight: 600; }
+
+.jf-m-account-pickup {
+  padding: 10px 12px;
+  border: 1px dashed var(--jf-m-accent);
+  border-radius: var(--jf-m-radius-sm);
+  background: var(--jf-m-accent-soft);
+  text-align: center;
+}
+
+.jf-m-account-pickup strong { display: block; color: var(--jf-m-accent-deep); font-family: var(--jf-m-mono); font-size: 22px; letter-spacing: 0.12em; }
+
+.jf-m-account-order .jf-forum-commerce-deliveries { display: grid; gap: 10px; min-width: 0; }
+.jf-m-account-order .jf-forum-commerce-deliveries:not(:has(*)) { display: none; }
+
+.jf-m-account-traces { display: grid; margin: 0; padding: 0; list-style: none; }
+.jf-m-account-traces li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding-inline-start: 22px;
+  padding-bottom: 14px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.jf-m-account-traces li:last-child { padding-bottom: 0; }
+.jf-m-account-traces li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 2px;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--jf-m-accent);
+}
+.jf-m-account-traces li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 6px;
+  top: 18px;
+  bottom: -4px;
+  width: 1px;
+  background: var(--jf-m-line);
+}
+[dir="rtl"] .jf-m-account-traces time { text-align: right; }
+
+.jf-m-account-order > .jf-mall-muted {
+  padding: 10px 12px;
+  border-radius: var(--jf-m-radius-sm);
+  background: var(--jf-m-warn-bg);
+  color: var(--jf-m-warn);
+  line-height: 1.5;
+}
+
+/* 共用订单操作片段 */
+.jf-m-account-orderops { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.jf-m-account-orderops .jf-mall-actions { display: flex; flex-direction: column; gap: 8px; }
+.jf-m-account-orderops .jf-mall-actions:not(:has(form)) { display: none; }
+.jf-m-account-orderops .jf-mall-actions form { margin: 0; }
+.jf-m-account-orderops .jf-mall-btn { width: 100%; min-height: 48px; border-radius: 12px; font-size: 15px; }
+
+.jf-m-account-orderops .jf-mall-btn--text {
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--jf-m-line);
+  border-radius: 12px;
+  background: var(--jf-m-surface);
+  color: var(--jf-m-text);
+}
+
+.jf-m-account-orderfold > summary { overflow-wrap: anywhere; }
+.jf-m-account-orderfold > .jf-mall-form { padding: 0 16px 16px; }
+.jf-m-account-orderops .jf-mall-form label { font-weight: 600; }
+.jf-m-account-orderops .jf-mall-form :is(input, select, textarea) { font-weight: 400; }
+.jf-m-account-orderops .jf-mall-form > .jf-mall-muted {
+  padding: 8px 10px;
+  border-radius: var(--jf-m-radius-sm);
+  background: var(--jf-m-surface-2);
+  line-height: 1.5;
+}
+
+.jf-m-account-orderops > h3 { margin-top: 4px; font-size: 16px; }
+.jf-m-account-orderops > ul {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 14px;
+  list-style: none;
+  border-radius: var(--jf-m-radius);
+  background: var(--jf-m-surface);
+  box-shadow: var(--jf-m-shadow);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.jf-m-account-orderops > ul > li:not(:first-child) { padding-top: 12px; border-top: 1px solid var(--jf-m-line); }
+
+/* 论坛个人中心条目 */
+.jf-m-account-entry { display: grid; gap: 4px; padding: 14px; min-width: 0; }
+.jf-m-account-entry__title { color: var(--jf-m-ink); font-size: 15px; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+a.jf-m-account-entry__title { display: block; padding-block: 2px; }
+.jf-m-account-entry__title.jf-m-link { color: var(--jf-m-accent-deep); }
+.jf-m-account-entry__text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.jf-m-account-entry__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--jf-m-muted); font-size: 12px; }
+
+.jf-m-account-note { position: relative; padding-inline-start: 30px; }
+.jf-m-account-note::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 12px;
+  top: 22px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--jf-m-line);
+}
+.jf-m-account-note.is-unread { background: color-mix(in srgb, var(--jf-m-accent-soft) 55%, var(--jf-m-surface)); }
+.jf-m-account-note.is-unread::before { background: var(--jf-m-accent); }
+.jf-m-account-note__text { color: var(--jf-m-ink); font-size: 15px; }
+.jf-m-account-note.is-unread .jf-m-account-note__text { font-weight: 600; }
+
+.jf-m-account-purchase { min-width: 0; overflow-wrap: anywhere; }
+.jf-m-account-prop__use { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--jf-m-line); }
+
+/* 私信 */
+.jf-m-account-inbox { display: flex; align-items: center; gap: 8px; padding-inline-end: 10px; }
+.jf-m-account-inbox.is-unread { background: color-mix(in srgb, var(--jf-m-accent-soft) 55%, var(--jf-m-surface)); }
+.jf-m-account-inbox__open { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; padding-block: 14px; padding-inline: 14px 0; }
+.jf-m-account-inbox__body { display: grid; gap: 2px; min-width: 0; flex: 1; }
+.jf-m-account-inbox__name { display: flex; align-items: center; gap: 6px; min-width: 0; color: var(--jf-m-ink); font-size: 15px; }
+.jf-m-account-inbox__name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.jf-m-account-inbox__preview { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--jf-m-muted); font-size: 13px; }
+.jf-m-account-inbox__side { display: grid; justify-items: end; flex: none; max-width: 34%; text-align: end; }
+.jf-m-account-inbox__side .jf-m-muted { font-size: 12px; }
+
+.jf-m-account-chatbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.jf-m-account-chat { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+.jf-m-account-msg { display: flex; align-items: flex-start; gap: 8px; min-width: 0; scroll-margin-top: calc(72px + var(--jf-m-safe-top)); }
+.jf-m-account-msg.is-own { justify-content: flex-end; }
+.jf-m-account-msg__avatar { width: 32px; height: 32px; font-size: 14px; }
+.jf-m-account-msg__col { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; max-width: 82%; }
+.jf-m-account-msg.is-own .jf-m-account-msg__col { align-items: flex-end; }
+.jf-m-account-msg__col:has(.jf-m-account-report[open]) { flex: 1; max-width: none; }
+
+.jf-m-account-bubble {
+  max-width: 100%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  border-start-start-radius: 4px;
+  background: var(--jf-m-surface);
+  box-shadow: var(--jf-m-shadow);
+  color: var(--jf-m-ink);
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.jf-m-account-msg.is-own .jf-m-account-bubble {
+  border-start-start-radius: 16px;
+  border-start-end-radius: 4px;
+  background: var(--jf-m-accent);
+  color: var(--jf-m-accent-ink);
+}
+
+.jf-m-account-msg .jf-m-account-bubble.is-removed {
+  border: 1px dashed var(--jf-m-line);
+  background: var(--jf-m-surface-2);
+  box-shadow: none;
+  color: var(--jf-m-muted);
+  font-size: 13px;
+}
+
+.jf-m-account-msg:target .jf-m-account-bubble { outline: 2px solid var(--jf-m-warn); outline-offset: 2px; }
+.jf-m-account-msg__meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0 10px; color: var(--jf-m-muted); font-size: 12px; }
+.jf-m-account-report[open] { flex: 1 1 100%; }
+.jf-m-account-report > summary { min-height: 44px; min-width: 44px; color: var(--jf-m-muted); text-decoration: underline dotted; text-underline-offset: 3px; }
+.jf-m-account-report > summary::after { content: none; }
+.jf-m-account-report .jf-m-form { gap: 8px; padding: 10px; border-radius: var(--jf-m-radius-sm); background: var(--jf-m-surface); box-shadow: var(--jf-m-shadow); }
+
+.jf-m-account-compose { display: flex; align-items: flex-end; gap: 8px; flex: 1; min-width: 0; margin: 0; }
+.jf-m-account-compose__field { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.jf-m-account-compose textarea { min-height: 48px; max-height: 30dvh; resize: none; field-sizing: content; }
+.jf-m-account-compose .jf-m-btn { flex: none; min-height: 48px; }
+.jf-m-has-actions:has(.jf-m-account-compose) .jf-m-shell { padding-bottom: calc(var(--jf-m-actionbar-h, calc(108px + var(--jf-m-safe-bottom))) + 12px); }
+
+/* 关系与设置 */
+.jf-m-account-person { display: flex; align-items: flex-start; gap: 12px; padding: 14px; }
+.jf-m-account-person__body { display: grid; gap: 4px; flex: 1; min-width: 0; }
+.jf-m-account-person__name { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.jf-m-account-person__ops { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.jf-m-account-person__ops form { margin: 0; }
+.jf-m-account-checks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.jf-m-account-checks > label { font-size: 14px; line-height: 1.35; }
+
+@media (max-width: 359px) {
+  .jf-m-account-checks { grid-template-columns: minmax(0, 1fr); }
+  .jf-m-account-coupon__value { flex-basis: 80px; font-size: 17px; }
+  .jf-m-account-stats .jf-m-stat strong { font-size: 15px; }
+}

@@ -9,13 +9,18 @@ use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
-use App\Models\Shop\ShopCustomerGroup;
+use App\Support\AppModules;
+use App\Support\Feedback\FrontFeedback;
+use App\Support\Forum\ForumProfiles;
+use App\Support\Forum\ForumRegistration;
+use App\Support\Mobile\FrontView;
+use App\Support\Shop\ShopForumAccount;
+use App\Support\Shop\ShopRegistration;
 use App\Support\ShopCouponBook;
 use App\Support\ShopMember;
 use App\Support\ShopPasswordReset;
 use App\Support\ShopRecent;
 use App\Support\ShopWallet;
-use App\Support\TableExists;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -26,7 +31,7 @@ class ShopAccountController extends Controller
 {
     public function loginForm(): View
     {
-        return view('front.shop.login');
+        return FrontView::page('front.shop.login');
     }
 
     public function login(Request $request): RedirectResponse
@@ -37,7 +42,7 @@ class ShopAccountController extends Controller
         ]);
 
         if (! Auth::guard('shop')->attempt(['email' => $data['email'], 'password' => $data['password']], true)) {
-            return back()->withInput()->with('shop_error', __('front.shop.login_failed'));
+            return FrontFeedback::onField(back()->withInput()->with('shop_error', __('front.shop.login_failed')), 'password');
         }
 
         $request->session()->regenerate();
@@ -47,11 +52,20 @@ class ShopAccountController extends Controller
 
     public function registerForm(): View
     {
-        return view('front.shop.register');
+        return FrontView::page('front.shop.register');
     }
 
     public function register(Request $request): RedirectResponse
     {
+        if (AppModules::hasForum()) {
+            $customer = ForumRegistration::register($request);
+            if (! $customer) {
+                return back()->with('shop_ok', __('front.forum.guest_claim_sent'));
+            }
+
+            return $this->finishRegistration($request, $customer);
+        }
+
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'email' => ['required', 'email', 'max:120'],
@@ -60,40 +74,22 @@ class ShopAccountController extends Controller
             'invite_code' => ['nullable', 'string', 'max:16'],
         ]);
 
-        $customer = Customer::query()->where('email', $data['email'])->first();
-        if ($customer && $customer->isMember()) {
-            return back()->withInput()->with('shop_error', __('front.shop.email_taken'));
+        $existing = ShopRegistration::find($data['email']);
+        if ($existing && ! $existing->isMember()) {
+            ShopRegistration::requestGuestClaim($existing);
+
+            return back()->with('shop_ok', __('front.forum.guest_claim_sent'));
+        }
+        $customer = $existing ? null : ShopRegistration::tryCreate($data);
+        if (! $customer) {
+            return FrontFeedback::onField(back()->withInput()->with('shop_error', __('front.shop.email_taken')), 'email');
         }
 
-        $parentId = null;
-        if (! empty($data['invite_code'])) {
-            $parentId = Customer::query()->where('invite_code', strtoupper($data['invite_code']))->value('id');
-        }
+        return $this->finishRegistration($request, $customer);
+    }
 
-        if ($customer) {
-            $customer->fill([
-                'name' => $data['name'],
-                'phone' => $data['phone'],
-                'password' => $data['password'],
-                'parent_id' => $parentId,
-            ])->save();
-        } else {
-            $customer = Customer::query()->create([
-                'name' => $data['name'],
-                'email' => $data['email'],
-                'phone' => $data['phone'],
-                'password' => $data['password'],
-                'parent_id' => $parentId,
-            ]);
-        }
-
-        if (TableExists::has('shop_customer_groups') && empty($customer->customer_group_id)) {
-            $groupId = ShopCustomerGroup::query()->where('is_default', true)->where('is_active', true)->value('id');
-            if ($groupId) {
-                $customer->forceFill(['customer_group_id' => $groupId])->save();
-            }
-        }
-
+    private function finishRegistration(Request $request, Customer $customer): RedirectResponse
+    {
         Auth::guard('shop')->login($customer, true);
         $request->session()->regenerate();
         $gifted = ShopCouponBook::giftOnRegister($customer);
@@ -105,6 +101,9 @@ class ShopAccountController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         Auth::guard('shop')->logout();
+        if (AppModules::hasForum()) {
+            ShopForumAccount::forgetSession();
+        }
         $request->session()->regenerateToken();
 
         return redirect()->route('front.home');
@@ -114,7 +113,7 @@ class ShopAccountController extends Controller
     {
         $member = ShopMember::user();
 
-        return view('front.shop.account', [
+        return FrontView::page('front.shop.account', [
             'member' => $member,
             'orders' => $member->orders()->latest()->limit(5)->get(),
         ]);
@@ -122,7 +121,7 @@ class ShopAccountController extends Controller
 
     public function addresses(): View
     {
-        return view('front.shop.addresses', [
+        return FrontView::page('front.shop.addresses', [
             'addresses' => ShopMember::user()->shopAddresses()->orderByDesc('is_default')->get(),
         ]);
     }
@@ -137,6 +136,11 @@ class ShopAccountController extends Controller
             'is_default' => ['nullable', 'boolean'],
         ]);
         $member = ShopMember::user();
+        if (AppModules::hasForum()) {
+            return ShopForumAccount::addAddress($member, $data)
+                ? back()->with('shop_ok', __('front.shop.address_saved'))
+                : back()->withInput()->with('shop_error', __('forum_commerce.error_address_limit', ['max' => ShopForumAccount::MAX_ADDRESSES]));
+        }
         if (! empty($data['is_default'])) {
             $member->shopAddresses()->update(['is_default' => false]);
         }
@@ -154,7 +158,7 @@ class ShopAccountController extends Controller
 
     public function favorites(): View
     {
-        return view('front.shop.favorites', [
+        return FrontView::page('front.shop.favorites', [
             'favorites' => ShopMember::user()->favorites()->with('product')->latest()->get(),
         ]);
     }
@@ -163,7 +167,7 @@ class ShopAccountController extends Controller
     {
         $member = ShopMember::user();
 
-        return view('front.shop.points', [
+        return FrontView::page('front.shop.points', [
             'member' => $member,
             'logs' => $member->pointLogs()->latest()->paginate(20),
         ]);
@@ -173,7 +177,7 @@ class ShopAccountController extends Controller
     {
         $member = ShopMember::user();
 
-        return view('front.shop.coupons', [
+        return FrontView::page('front.shop.coupons', [
             'coupons' => ShopCoupon::query()->where('is_active', true)->latest()->get(),
             'owned' => $member->id,
         ]);
@@ -191,7 +195,7 @@ class ShopAccountController extends Controller
 
     public function forgotForm(): View
     {
-        return view('front.shop.forgot');
+        return FrontView::page('front.shop.forgot');
     }
 
     public function resetPassword(Request $request): RedirectResponse
@@ -216,7 +220,7 @@ class ShopAccountController extends Controller
             ->where('phone', $data['phone'])
             ->first();
         if (! $customer || ! $customer->isMember()) {
-            return back()->withInput()->with('shop_error', __('front.shop.reset_mismatch'));
+            return FrontFeedback::onField(back()->withInput()->with('shop_error', __('front.shop.reset_mismatch')), 'email');
         }
 
         $customer->forceFill(['password' => $data['password']])->save();
@@ -226,7 +230,7 @@ class ShopAccountController extends Controller
 
     public function resetForm(string $locale, string $token): View
     {
-        return view('front.shop.reset', [
+        return FrontView::page('front.shop.reset', [
             'token' => $token,
             'email' => (string) request()->query('email', ''),
         ]);
@@ -248,7 +252,7 @@ class ShopAccountController extends Controller
 
     public function profile(): View
     {
-        return view('front.shop.profile', [
+        return FrontView::page('front.shop.profile', [
             'member' => ShopMember::user(),
         ]);
     }
@@ -256,10 +260,19 @@ class ShopAccountController extends Controller
     public function saveProfile(Request $request): RedirectResponse
     {
         $member = ShopMember::user();
+        $forum = AppModules::hasForum();
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'phone' => ['required', 'string', 'max:40'],
+            'phone' => [$forum ? 'nullable' : 'required', 'string', 'max:40'],
+            'signature' => ['nullable', 'string', 'max:120'],
         ]);
+        if ($forum) {
+            $forumProfile = ForumProfiles::for($member);
+            if ((string) ($data['signature'] ?? '') !== (string) $forumProfile->signature) {
+                ForumProfiles::updateSignature($forumProfile, $data['signature'] ?? null);
+            }
+        }
+        unset($data['signature']);
         $member->forceFill($data)->save();
 
         return back()->with('shop_ok', __('front.shop.profile_saved'));
@@ -273,7 +286,7 @@ class ShopAccountController extends Controller
             'password' => ['required', 'string', 'min:6', 'max:80', 'confirmed'],
         ]);
         if (! Hash::check($data['current_password'], (string) $member->password)) {
-            return back()->with('shop_error', __('front.shop.password_wrong'));
+            return FrontFeedback::onField(back()->with('shop_error', __('front.shop.password_wrong')), 'current_password');
         }
         $member->forceFill(['password' => $data['password']])->save();
 
@@ -300,14 +313,14 @@ class ShopAccountController extends Controller
 
     public function afterSales(): View
     {
-        return view('front.shop.after-sales', [
+        return FrontView::page('front.shop.after-sales', [
             'sales' => ShopAfterSale::query()->with('order')->where('customer_id', ShopMember::id())->latest()->paginate(10),
         ]);
     }
 
     public function history(): View
     {
-        return view('front.shop.history', [
+        return FrontView::page('front.shop.history', [
             'products' => ShopRecent::products(),
         ]);
     }
@@ -333,7 +346,7 @@ class ShopAccountController extends Controller
                     ->map(fn ($item): array => ['order' => $order, 'item' => $item]);
             });
 
-        return view('front.shop.reviews', [
+        return FrontView::page('front.shop.reviews', [
             'pending' => $pending,
             'done' => $done,
         ]);
@@ -343,7 +356,7 @@ class ShopAccountController extends Controller
     {
         $member = ShopMember::user();
 
-        return view('front.shop.wallet', [
+        return FrontView::page('front.shop.wallet', [
             'member' => $member,
             'logs' => $member->walletLogs()->latest()->paginate(20),
             'canRecharge' => ShopWallet::allowsSelfRecharge(),

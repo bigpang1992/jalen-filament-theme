@@ -1,16 +1,8 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.checkout');
-    $description = __('front.shop.checkout');
-    $deliveryNow = old('delivery_type', $delivery ?? 'express');
-    $couponNow = old('coupon_code', session('shop_coupon'));
-    $pointsNow = old('points', session('shop_points', 0));
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
-<section class="jf-container jf-mall-checkout">
+<section class="jf-container jf-mall-checkout" data-jf-checkout>
     <ol class="jf-mall-steps">
         <li>{{ __('front.shop.cart') }}</li>
         <li class="is-current">{{ __('front.shop.checkout') }}</li>
@@ -41,7 +33,7 @@
                 <h2>{{ __('front.shop.coupon') }}</h2>
                 <form method="get" action="{{ route('front.shop.checkout') }}" class="jf-mall-form jf-mall-form--wide jf-mall-offer">
                     <div class="jf-mall-offer-row">
-                        <label>{{ __('front.shop.coupon_code') }}<input type="text" name="coupon_code" value="{{ $couponNow }}" maxlength="40"></label>
+                        <label>{{ __('front.shop.coupon_code') }}<input type="text" name="coupon_code" value="{{ $rejectedCoupon ?? $couponNow }}" maxlength="40"></label>
                         <button class="jf-mall-btn" type="submit">{{ __('front.shop.apply_discount') }}</button>
                     </div>
                     @if ($member)
@@ -66,8 +58,21 @@
                 </section>
             @endif
 
+            @if ($forumCredits !== null)
+                @include('front.forum.shop.checkout-credits')
+            @endif
+
+            @if ($digital)
             <section class="jf-mall-block">
                 <h2>{{ __('front.shop.delivery') }}</h2>
+                <p class="jf-mall-muted">{{ __('front.forum.digital_delivery') }}</p>
+            </section>
+            @else
+            <section class="jf-mall-block">
+                <h2>{{ __('front.shop.delivery') }}</h2>
+                @if ($hasDigital)
+                    <p class="jf-mall-muted">{{ __('forum_commerce.mixed_hint') }}</p>
+                @endif
                 <form method="get" action="{{ route('front.shop.checkout') }}" class="jf-mall-choice" id="jf-mall-delivery">
                     <label><input type="radio" name="delivery_type" value="express" @checked($deliveryNow === 'express') onchange="this.form.submit()"> {{ __('front.shop.delivery_express') }}</label>
                     @if (($stores ?? collect())->isNotEmpty())
@@ -82,10 +87,12 @@
                     </noscript>
                 </form>
             </section>
+            @endif
 
             <form method="post" action="{{ route('front.shop.checkout.place') }}" class="jf-mall-checkout__main" id="jf-mall-place">
                 @csrf
                 <input type="hidden" name="idempotency_key" value="{{ $idempotencyKey ?? '' }}">
+                @unless ($digital)
                 <input type="hidden" name="delivery_type" value="{{ $deliveryNow }}">
                 @if ($deliveryNow === 'pickup' && ($stores ?? collect())->isNotEmpty())
                     <section class="jf-mall-block">
@@ -105,64 +112,51 @@
                     </section>
                 @endif
 
-                <section class="jf-mall-block">
-                    <h2>{{ $deliveryNow === 'pickup' ? __('front.cms.name') : __('front.shop.addresses') }}</h2>
-                    @if ($addresses->isNotEmpty() && $deliveryNow !== 'pickup')
-                        <div class="jf-mall-form jf-mall-form--wide">
-                            <label>{{ __('front.shop.addresses') }}
-                                <select name="address_id">
-                                    <option value="">{{ __('front.shop.use_new_address') }}</option>
-                                    @foreach ($addresses as $address)
-                                        <option value="{{ $address->id }}" @selected($defaultAddress && $defaultAddress->id === $address->id)>
-                                            {{ $address->name }} {{ $address->phone }} {{ $address->city }} {{ $address->street }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </label>
-                        </div>
-                    @endif
-                    <div class="jf-mall-form jf-mall-form--wide jf-mall-addr-grid">
-                        <label>{{ __('front.cms.name') }}<input type="text" name="name" value="{{ old('name', $defaultAddress?->name ?? $member?->name) }}" maxlength="80"></label>
-                        <label>{{ __('front.cms.phone') }}<input type="text" name="phone" value="{{ old('phone', $defaultAddress?->phone ?? $member?->phone) }}" maxlength="40"></label>
-                        @unless ($member)
-                            <label class="is-full">{{ __('front.cms.email') }}<input type="email" name="email" value="{{ old('email') }}" required maxlength="120"></label>
-                        @endunless
-                        @if ($deliveryNow !== 'pickup')
-                            <label>{{ __('front.shop.city') }}<input type="text" name="city" value="{{ old('city', $defaultAddress?->city) }}" maxlength="80"></label>
-                            <label>{{ __('front.cms.address') }}<input type="text" name="street" value="{{ old('street', $defaultAddress?->street) }}" maxlength="160"></label>
-                        @endif
-                        <label class="is-full">{{ __('front.shop.notes') }}<textarea name="notes" rows="3" maxlength="400">{{ old('notes') }}</textarea></label>
-                    </div>
-                </section>
+                @include('front.shop.partials-checkout-address')
+                @endunless
 
                 <section class="jf-mall-block">
                     <h2>{{ __('front.shop.pay_method') }}</h2>
                     <fieldset class="jf-mall-choice">
                         <legend class="jf-skip">{{ __('front.shop.pay_method') }}</legend>
-                        <label><input type="radio" name="payment_method" value="cash_on_delivery" @checked(old('payment_method', 'cash_on_delivery') === 'cash_on_delivery')> {{ __('front.shop.cod') }}</label>
-                        <label><input type="radio" name="payment_method" value="demo_online" @checked(old('payment_method') === 'demo_online')> {{ __('front.shop.pay_demo') }}</label>
+                        @unless ($hasDigital)
+                        <label><input type="radio" name="payment_method" value="cash_on_delivery" @checked($payNow === 'cash_on_delivery')> {{ __('front.shop.cod') }}</label>
+                        @endunless
+                        @if ($channels !== null)
+                        @foreach ($channels as $channelName => $channel)
+                            <label><input type="radio" name="payment_method" value="{{ $channelName }}" @checked($payNow === $channelName)> {{ $channel->label() }}@if ($channel instanceof \App\Support\Shop\Payment\WalletChannel && $member) · @money($member->balance)@endif</label>
+                        @endforeach
+                        @if ($hasDigital && $channels === [])
+                            <p class="jf-mall-muted">{{ __('forum_commerce.no_channel') }}</p>
+                        @endif
+                        @else
+                        <label><input type="radio" name="payment_method" value="demo_online" @checked($payNow === 'demo_online')> {{ __('front.shop.pay_demo') }}</label>
                         @if ($member)
                             <label><input type="radio" name="payment_method" value="wallet" @checked(old('payment_method') === 'wallet')> {{ __('front.shop.pay_wallet') }} · @money($member->balance)</label>
+                        @endif
                         @endif
                     </fieldset>
                 </section>
 
                 <section class="jf-mall-block">
                     <h2>{{ __('front.shop.invoice') }}</h2>
-                    <fieldset class="jf-mall-choice">
+                    <fieldset class="jf-mall-choice" data-jf-invoice>
                         <legend class="jf-skip">{{ __('front.shop.invoice') }}</legend>
                         <label><input type="radio" name="invoice_type" value="none" @checked(old('invoice_type', 'none') === 'none')> {{ __('front.shop.invoice_none') }}</label>
                         <label><input type="radio" name="invoice_type" value="personal" @checked(old('invoice_type') === 'personal')> {{ __('front.shop.invoice_personal') }}</label>
                         <label><input type="radio" name="invoice_type" value="company" @checked(old('invoice_type') === 'company')> {{ __('front.shop.invoice_company') }}</label>
-                        <div class="jf-mall-form jf-mall-form--wide">
-                            <label>{{ __('front.shop.invoice_title') }}<input type="text" name="invoice_title" value="{{ old('invoice_title') }}" maxlength="120"></label>
-                            <label>{{ __('front.shop.invoice_tax') }}<input type="text" name="invoice_tax_no" value="{{ old('invoice_tax_no') }}" maxlength="40"></label>
+                        <div class="jf-mall-form jf-mall-form--wide" data-jf-invoice-fields>
+                            <label data-jf-invoice-title>{{ __('front.shop.invoice_title') }}<input type="text" name="invoice_title" value="{{ old('invoice_title') }}" maxlength="120"></label>
+                            <label data-jf-invoice-tax>{{ __('front.shop.invoice_tax') }}<input type="text" name="invoice_tax_no" value="{{ old('invoice_tax_no') }}" maxlength="40"></label>
                         </div>
                     </fieldset>
                 </section>
 
                 <input type="hidden" name="coupon_code" value="{{ $quote['coupon_code'] ?: session('shop_coupon') }}">
                 <input type="hidden" name="points" value="{{ $quote['points_used'] }}">
+                @if ($forumCredits !== null)
+                    <input type="hidden" name="forum_credits" value="{{ $quote['forum_credits_used'] }}">
+                @endif
             </form>
         </div>
 
@@ -172,6 +166,9 @@
                 <div><span>{{ __('front.shop.subtotal') }}</span><span>@money($quote['subtotal'])</span></div>
                 <div><span>{{ __('front.shop.coupon') }}</span><span>-@money($quote['coupon'])</span></div>
                 <div><span>{{ __('front.shop.points') }}</span><span>-@money($quote['points'])</span></div>
+                @if ($forumCredits !== null)
+                    <div><span>{{ __('front.forum.credits') }}</span><span>-@money($quote['forum_credits'])</span></div>
+                @endif
                 @if (($quote['tax'] ?? 0) > 0)
                     <div><span>{{ __('front.shop.tax') }}</span><span>@money($quote['tax'])</span></div>
                 @endif

@@ -2,9 +2,12 @@
 
 namespace App\Support;
 
+use App\Enums\ProductKind;
 use App\Models\Shop\Product;
 use App\Models\Shop\ProductSku;
 use App\Models\Shop\ShopSeckill;
+use App\Support\Shop\ShopDigital;
+use App\Support\Shop\ShopForumCheckout;
 use Illuminate\Support\Collection;
 
 final class ShopCart
@@ -71,10 +74,11 @@ final class ShopCart
         $cart = self::raw();
         $next = ($cart[$key]['qty'] ?? 0) + $qty;
         $stock = self::stockOf($product, $sku, $seckill);
-        if ($stock < 1 && ! $product->backorder) {
+        $backorder = ShopDigital::allowsBackorder($product);
+        if ($stock < 1 && ! $backorder) {
             return;
         }
-        $limit = $product->backorder ? 99 : max(0, $stock);
+        $limit = $backorder ? 99 : max(0, $stock);
         $cart[$key] = [
             'product_id' => $product->id,
             'sku_id' => $sku?->id,
@@ -131,6 +135,7 @@ final class ShopCart
         session()->forget(self::KEY);
         session()->forget('shop_coupon');
         session()->forget('shop_points');
+        session()->forget(ShopForumCheckout::SESSION_KEY);
     }
 
     /**
@@ -143,12 +148,17 @@ final class ShopCart
             return collect();
         }
 
-        $products = Product::query()
+        $query = Product::query()
             ->with(['skus', 'productCategories'])
-            ->whereIn('id', array_column($cart, 'product_id'))
-            ->where('is_visible', true)
-            ->get()
-            ->keyBy('id');
+            ->whereIn('id', array_column($cart, 'product_id'));
+        if (AppModules::hasForum()) {
+            $query->with('membershipPlan')->where(fn ($inner) => $inner
+                ->where('is_visible', true)
+                ->orWhere('product_kind', ProductKind::PaidThread->value));
+        } else {
+            ShopDigital::scopeCatalog($query->where('is_visible', true));
+        }
+        $products = $query->get()->keyBy('id');
 
         $lines = collect();
         foreach ($cart as $key => $row) {
@@ -171,7 +181,10 @@ final class ShopCart
                 }
             }
             $stock = self::stockOf($product, $sku, $seckill);
-            $qty = $product->backorder ? $row['qty'] : min($row['qty'], $stock);
+            $qty = ShopDigital::allowsBackorder($product) ? $row['qty'] : min($row['qty'], $stock);
+            if (ShopDigital::kindOf($product) === ProductKind::PaidThread) {
+                $qty = min($qty, 1);
+            }
             if ($qty < 1) {
                 continue;
             }
@@ -203,6 +216,12 @@ final class ShopCart
         return ShopFreight::fee($subtotal ?? self::subtotal($selectedOnly));
     }
 
+    /** @param  Collection<int, array<string, mixed>>  $lines */
+    public static function shippingFor(Collection $lines, float $subtotal): float
+    {
+        return ShopFreight::fee(AppModules::hasForum() ? ShopDigital::physicalSubtotal($lines) : $subtotal);
+    }
+
     public static function removeSelected(): void
     {
         $cart = self::raw();
@@ -214,6 +233,7 @@ final class ShopCart
         session([self::KEY => $cart]);
         session()->forget('shop_coupon');
         session()->forget('shop_points');
+        session()->forget(ShopForumCheckout::SESSION_KEY);
     }
 
     public static function lineKey(int $productId, ?int $skuId, ?int $seckillId, ?int $groupId): string
@@ -242,6 +262,10 @@ final class ShopCart
             return (float) $product->group_price;
         }
         $base = $sku ? (float) $sku->price : (float) $product->price;
+        $kind = ShopDigital::kindOf($product);
+        if ($kind === ProductKind::PaidThread || $kind === ProductKind::Membership) {
+            return $base;
+        }
         if (ShopMember::check() && $product->member_price !== null && (float) $product->member_price > 0) {
             $base = min($base, (float) $product->member_price);
         }

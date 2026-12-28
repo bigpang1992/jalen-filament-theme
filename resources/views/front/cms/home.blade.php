@@ -1,17 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $page?->t('seo_title') ?: ($page?->t('title') ?: __('front.home.title'));
-    $description = $page?->t('seo_description') ?: ($page?->t('excerpt') ?: __('front.meta.home_description'));
-    $skin = $skin ?? null;
-    $stats = $profile?->statItems() ?? [];
-    $corpUi = \App\Support\FrontSkin::usesCorpUi();
-    $articles = $articles ?? collect();
-    $newsFeature = $articles->get(0);
-    $newsGold = $articles->get(1);
-    $newsRest = $articles->slice(2);
-@endphp
-
 @if ($corpUi)
 @push('head')
     <link rel="preload" href="{{ \App\Support\OfficialPlaceholder::hero() }}" as="image">
@@ -19,7 +7,7 @@
 @endif
 
 @section('content')
-@include('front.cms.partials-flash')
+@include('front.cms.partials-flash', ['feedbackWide' => true])
 
 @if ($corpUi)
     <section class="jf-corp-hero" style="background-image: linear-gradient(90deg, rgba(18, 32, 40, 0.48), rgba(18, 32, 40, 0.16) 55%, transparent), url('{{ \App\Support\OfficialPlaceholder::hero() }}');">

@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Shop\Orders\RelationManagers;
 use App\Enums\CurrencyCode;
 use App\Enums\PaymentMethod;
 use App\Filament\Concerns\HasTranslatedRelationTitle;
+use App\Filament\Resources\Shop\Orders\Schemas\OrderEditGuard;
 use Filament\Actions\CreateAction;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -29,6 +30,11 @@ class PaymentsRelationManager extends RelationManager
     protected static string $titleTranslationKey = 'nav.payments';
 
     protected static ?string $recordTitleAttribute = 'reference';
+
+    public function isReadOnly(): bool
+    {
+        return parent::isReadOnly() || OrderEditGuard::isLocked($this->getOwnerRecord());
+    }
 
     public function form(Schema $schema): Schema
     {

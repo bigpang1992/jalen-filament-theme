@@ -7,6 +7,9 @@ use App\Http\Controllers\Front\Concerns\HasShopCatalogQueries;
 use App\Models\Shop\ShopFavorite;
 use App\Models\Shop\ShopGroup;
 use App\Models\Shop\ShopSeckill;
+use App\Support\Feedback\FrontFeedback;
+use App\Support\Mobile\FrontView;
+use App\Support\Shop\ShopDigital;
 use App\Support\ShopCart;
 use App\Support\ShopCheckout;
 use App\Support\ShopMember;
@@ -23,7 +26,7 @@ class ShopCartController extends Controller
     {
         $quote = ShopCheckout::quote();
 
-        return view('front.shop.cart', [
+        return FrontView::page('front.shop.cart', [
             'lines' => ShopCart::lines(),
             'subtotal' => $quote['subtotal'],
             'shipping' => $quote['shipping'],
@@ -46,10 +49,13 @@ class ShopCartController extends Controller
 
         $product = $this->visibleProducts()->with('skus')->whereKey($data['product_id'])->firstOrFail();
         $sku = null;
-        if ($product->skus->where('is_visible', true)->isNotEmpty()) {
+        if (ShopDigital::isDigital($product) && (! empty($data['group_id']) || ! empty($data['start_group']))) {
+            return back()->with('shop_error', __('front.forum.error_digital_group'));
+        }
+        if (! ShopDigital::usesCodes($product) && $product->skus->where('is_visible', true)->isNotEmpty()) {
             $sku = $product->skus->firstWhere('id', (int) ($data['sku_id'] ?? 0));
             if (! $sku || ! $sku->is_visible) {
-                return back()->with('shop_error', __('front.shop.pick_sku'));
+                return FrontFeedback::onField(back()->with('shop_error', __('front.shop.pick_sku')), 'sku_id');
             }
         }
 
@@ -91,7 +97,7 @@ class ShopCartController extends Controller
         }
 
         $stock = ShopCart::stockOf($product, $sku, $seckill);
-        if ($stock < 1 && ! $product->backorder) {
+        if ($stock < 1 && ! ShopDigital::allowsBackorder($product)) {
             return back()->with('shop_error', __('front.shop.sold_out'));
         }
 

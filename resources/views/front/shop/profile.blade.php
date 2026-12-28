@@ -1,10 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = __('front.shop.profile');
-    $description = __('front.shop.profile');
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <div class="jf-container jf-mall-account">
@@ -16,7 +11,11 @@
         <form method="post" action="{{ route('front.shop.profile.save') }}" class="jf-mall-form">
             @csrf
             <label>{{ __('front.cms.name') }}<input type="text" name="name" value="{{ old('name', $member->name) }}" required maxlength="80"></label>
-            <label>{{ __('front.cms.phone') }}<input type="text" name="phone" value="{{ old('phone', $member->phone) }}" required maxlength="40"></label>
+            <label>{{ __('front.cms.phone') }}<input type="text" name="phone" value="{{ old('phone', $member->phone) }}" @required(! $forumProfile) maxlength="40"></label>
+            @if ($forumProfile)
+                <p>{{ __('front.forum.username') }}: {{ $forumProfile->username }}</p>
+                <label>{{ __('front.forum.signature') }}<input type="text" name="signature" value="{{ old('signature', $forumProfile->signature) }}" maxlength="120"></label>
+            @endif
             <p>{{ __('front.cms.email') }}: {{ $member->email }}</p>
             <button class="jf-mall-btn" type="submit">{{ __('front.cms.submit') }}</button>
         </form>

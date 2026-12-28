@@ -1,31 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $hero = is_array($page->block('hero')) ? $page->block('hero') : [];
-    $features = is_array($page->block('features')) ? $page->block('features') : [];
-    $stats = is_array($page->block('stats')) ? $page->block('stats') : [];
-    $process = is_array($page->block('process')) ? $page->block('process') : [];
-    $cases = is_array($page->block('cases')) ? $page->block('cases') : [];
-    $faq = is_array($page->block('faq')) ? $page->block('faq') : [];
-    $gallery = is_array($page->block('gallery')) ? $page->block('gallery') : [];
-    $form = is_array($page->block('form')) ? $page->block('form') : [];
-    $cta = is_array($page->block('cta')) ? $page->block('cta') : [];
-    $title = $page->t('seo_title') ?: $page->t('title');
-    $description = $page->t('seo_description') ?: ($hero['lead'] ?? __('front.meta.default_description'));
-    $formEnabled = (bool) ($form['enabled'] ?? true);
-    $heroImage = \App\Support\LandingMedia::url($hero['image'] ?? null);
-    $heroVideo = \App\Support\LandingMedia::exists($hero['video'] ?? null) ? \App\Support\LandingMedia::url($hero['video'] ?? null) : null;
-    $skinClass = 'jf-land--'.preg_replace('/[^a-z0-9\-]/', '', (string) ($page->skin ?: 'landing-trial'));
-    $pageName = (string) ($hero['headline'] ?? $page->t('title'));
-    $pageLead = (string) ($description);
-    if ($heroImage) {
-        $ogImage = $heroImage;
-    }
-    $jsonLd = $faq !== []
-        ? \App\Support\FrontJsonLd::faqPage($pageName, $pageLead, url()->current(), $faq)
-        : \App\Support\FrontJsonLd::webPage($pageName, $pageLead, url()->current());
-@endphp
-
 @push('head')
     <link rel="stylesheet" href="{{ asset('css/front-landing.css') }}">
     @if ($heroImage)
@@ -34,7 +8,6 @@
 @endpush
 
 @section('content')
-@include('front.cms.partials-flash')
 
 <article class="jf-land {{ $skinClass }}">
     <section class="jf-land-hero">
@@ -188,6 +161,7 @@
                 @if (! empty($cta['band']))
                     <p>{{ $cta['band'] }}</p>
                 @endif
+                @include('front.cms.partials-flash')
                 <form class="jf-site-form jf-land-form" method="post" action="{{ route('front.landing.submit', ['slug' => $page->slug]) }}">
                     @csrf
                     <label>{{ __('front.cms.name') }}
@@ -202,9 +176,6 @@
                     <label>{{ __('front.cms.message') }}
                         <textarea name="message" rows="4" maxlength="4000">{{ old('message') }}</textarea>
                     </label>
-                    @if ($errors->any())
-                        <p class="jf-site-error">{{ $errors->first() }}</p>
-                    @endif
                     <button class="jf-btn jf-btn--primary" type="submit">{{ $cta['button'] ?? __('front.landing.submit') }}</button>
                 </form>
             </div>

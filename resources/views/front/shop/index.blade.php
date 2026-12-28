@@ -1,43 +1,5 @@
 @extends('front.layouts.app')
 
-@php
-    $title = $category
-        ? \App\Support\ShopCatalog::categoryName($category->slug, $category->name)
-        : __('front.shop.all_products');
-    $description = __('front.shop.home_lead');
-    $attrFilters = $attrFilters ?? [];
-    $attrQuery = [];
-    foreach ($attrFilters as $attrId => $attrValue) {
-        $attrQuery[$attrId] = \App\Support\ShopCatalog::attrQueryValue((string) $attrValue);
-    }
-    $filter = array_filter([
-        'category' => $category?->slug,
-        'brand' => $brand?->slug,
-        'attr' => $attrQuery ?: null,
-    ]);
-    $listQuery = static function (array $overrides = []) use ($filter, $sort): array {
-        $query = $filter;
-        if (($sort ?? '') !== '') {
-            $query['sort'] = $sort;
-        }
-        foreach ($overrides as $key => $value) {
-            if ($value === null || $value === '' || $value === []) {
-                unset($query[$key]);
-            } else {
-                $query[$key] = $value;
-            }
-        }
-
-        return $query;
-    };
-    $subs = collect();
-    if ($category) {
-        $subs = $category->parent_id
-            ? ($categories->firstWhere('id', $category->parent_id)?->children ?? $category->children)
-            : $category->children;
-    }
-@endphp
-
 @section('content')
 @include('front.shop.partials-flash')
 <div class="jf-container jf-mall-listing">

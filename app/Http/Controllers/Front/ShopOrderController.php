@@ -10,6 +10,18 @@ use App\Models\Shop\Product;
 use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopRmaReason;
+use App\Support\AppModules;
+use App\Support\Feedback\FrontFeedback;
+use App\Support\Forum\ForumRewards;
+use App\Support\Mobile\FrontView;
+use App\Support\Shop\Payment\PaymentRegistry;
+use App\Support\Shop\ShopAfterSales;
+use App\Support\Shop\ShopCheckoutInput;
+use App\Support\Shop\ShopDigital;
+use App\Support\Shop\ShopForumCheckout;
+use App\Support\Shop\ShopForumOrderActions;
+use App\Support\Shop\ShopOrderTransitions;
+use App\Support\Shop\ShopReviews;
 use App\Support\ShopCart;
 use App\Support\ShopCheckout;
 use App\Support\ShopMember;
@@ -29,24 +41,23 @@ class ShopOrderController extends Controller
             return redirect()->route('front.shop.cart')->with('shop_error', ShopCart::lines()->isEmpty() ? __('front.shop.cart_empty') : __('front.shop.cart_none_selected'));
         }
 
-        if ($request->filled('coupon_code')) {
-            session(['shop_coupon' => strtoupper(trim((string) $request->query('coupon_code')))]);
+        $cartMode = ShopDigital::cartMode($lines);
+        $digital = $cartMode === ShopDigital::DELIVERY;
+        $hasDigital = ShopDigital::hasDigital($lines);
+        if ($hasDigital && ! ShopMember::check()) {
+            return redirect()->guest(route('front.shop.login'))->with('shop_error', __('front.forum.error_digital_login'));
         }
-        if ($request->filled('points')) {
-            session(['shop_points' => (int) $request->query('points')]);
-        }
-        if ($request->filled('delivery_type')) {
-            session(['shop_delivery' => $request->query('delivery_type') === 'pickup' ? 'pickup' : 'express']);
-        }
+        ShopCheckoutInput::rememberOffers($request);
 
-        $delivery = (string) session('shop_delivery', 'express');
+        $stores = ShopPickupStore::query()->where('is_active', true)->orderBy('sort')->orderBy('id')->get();
+        $delivery = $stores->isEmpty() ? 'express' : (string) session('shop_delivery', 'express');
         $quote = ShopCheckout::quote(session('shop_coupon'), (int) session('shop_points', 0), $delivery);
+        $rejectedCoupon = ShopCheckoutInput::dropRejectedCoupon($quote);
         $member = ShopMember::user();
         $addresses = $member ? $member->shopAddresses()->orderByDesc('is_default')->get() : collect();
         $default = $addresses->firstWhere('is_default', true) ?? $addresses->first();
-        $stores = ShopPickupStore::query()->where('is_active', true)->orderBy('sort')->orderBy('id')->get();
 
-        return view('front.shop.checkout', [
+        return FrontView::page('front.shop.checkout', [
             'lines' => $lines,
             'quote' => $quote,
             'member' => $member,
@@ -54,52 +65,30 @@ class ShopOrderController extends Controller
             'defaultAddress' => $default,
             'stores' => $stores,
             'delivery' => $delivery,
+            'rejectedCoupon' => $rejectedCoupon,
             'idempotencyKey' => ShopCheckout::issueIdempotencyKey(),
+            'digital' => $digital,
+            'hasDigital' => $hasDigital,
+            'channels' => AppModules::hasForum() ? PaymentRegistry::availableTo($member !== null) : null,
+            'forumCredits' => $member && ShopForumCheckout::isRedeemEnabled()
+                ? ForumRewards::balance((int) $member->id)
+                : null,
         ]);
     }
 
     public function placeOrder(Request $request): RedirectResponse
     {
         $member = ShopMember::user();
-        $pickup = $request->input('delivery_type') === 'pickup';
-        $data = $request->validate([
-            'idempotency_key' => ['nullable', 'string', 'max:80'],
-            'name' => [$pickup ? 'required' : 'required_without:address_id', 'nullable', 'string', 'max:80'],
-            'phone' => [$pickup ? 'required' : 'required_without:address_id', 'nullable', 'string', 'max:40'],
-            'email' => [$member ? 'nullable' : 'required', 'nullable', 'email', 'max:120'],
-            'city' => [$pickup ? 'nullable' : 'required_without:address_id', 'nullable', 'string', 'max:80'],
-            'street' => [$pickup ? 'nullable' : 'required_without:address_id', 'nullable', 'string', 'max:160'],
-            'notes' => ['nullable', 'string', 'max:400'],
-            'coupon_code' => ['nullable', 'string', 'max:40'],
-            'points' => ['nullable', 'integer', 'min:0'],
-            'payment_method' => ['nullable', 'in:cash_on_delivery,demo_online,wallet'],
-            'invoice_type' => ['nullable', 'in:none,personal,company'],
-            'invoice_title' => ['required_if:invoice_type,personal,company', 'nullable', 'string', 'max:120'],
-            'invoice_tax_no' => ['required_if:invoice_type,company', 'nullable', 'string', 'max:40'],
-            'address_id' => ['nullable', 'integer'],
-            'delivery_type' => ['nullable', 'in:express,pickup'],
-            'pickup_store_id' => [$pickup ? 'required' : 'nullable', 'integer'],
-        ]);
-
-        if ($member && ! empty($data['address_id'])) {
-            $address = $member->shopAddresses()->whereKey($data['address_id'])->first();
-            if ($address) {
-                $data['name'] = $address->name;
-                $data['phone'] = $address->phone;
-                $data['city'] = $address->city;
-                $data['street'] = $address->street;
-            }
+        $replay = ShopForumOrderActions::replayCheckout($request->input('idempotency_key'));
+        if ($replay) {
+            return $replay;
         }
-        if ($member) {
-            $data['email'] = $member->email;
-            $data['name'] = $data['name'] ?: $member->name;
-            $data['phone'] = $data['phone'] ?: $member->phone;
-        }
+        $data = ShopCheckoutInput::validate($request, $member);
 
         try {
             $order = ShopCheckout::place($data);
         } catch (ValidationException $e) {
-            return back()->withInput()->with('shop_error', collect($e->errors())->flatten()->first());
+            return FrontFeedback::fromException(back()->withInput(), $e);
         }
 
         ShopCart::removeSelected();
@@ -138,7 +127,11 @@ class ShopOrderController extends Controller
                 ->first();
         }
 
-        return view('front.shop.orders', [
+        if ($order) {
+            ShopForumOrderActions::load($order);
+        }
+
+        return FrontView::page('front.shop.orders', [
             'number' => $number,
             'phone' => $phone,
             'order' => $order,
@@ -158,11 +151,10 @@ class ShopOrderController extends Controller
             ->where('number', $number)
             ->firstOrFail();
 
-        $allowed = session('shop_last_order') === $order->number
-            || (ShopMember::id() && (int) $order->customer_id === (int) ShopMember::id());
-        abort_unless($allowed, 404);
+        abort_unless(ShopForumOrderActions::canAct($order), 404);
+        ShopForumOrderActions::load($order);
 
-        return view('front.shop.order-show', [
+        return FrontView::page('front.shop.order-show', [
             'order' => $order,
             'rmaReasons' => TableExists::has('shop_rma_reasons')
                 ? ShopRmaReason::query()->visible()->orderBy('sort')->get()
@@ -177,11 +169,10 @@ class ShopOrderController extends Controller
             ->where('number', $number)
             ->firstOrFail();
 
-        $allowed = session('shop_last_order') === $order->number
-            || (ShopMember::id() && (int) $order->customer_id === (int) ShopMember::id());
-        abort_unless($allowed, 404);
+        abort_unless(ShopForumOrderActions::canAct($order), 404);
+        ShopForumOrderActions::load($order);
 
-        return view('front.shop.checkout-success', [
+        return FrontView::page('front.shop.checkout-success', [
             'order' => $order,
         ]);
     }
@@ -190,6 +181,9 @@ class ShopOrderController extends Controller
     {
         $order = $this->ownedOrder($number);
         abort_unless(in_array($order->status, [OrderStatus::New, OrderStatus::Processing], true), 422);
+        if (AppModules::hasForum()) {
+            return ShopForumOrderActions::run('cancel', fn () => ShopAfterSales::cancelByBuyer($order), __('front.shop.order_cancelled'));
+        }
         ShopCheckout::cancel($order);
 
         return back()->with('shop_ok', __('front.shop.order_cancelled'));
@@ -199,6 +193,9 @@ class ShopOrderController extends Controller
     {
         $order = $this->ownedOrder($number);
         abort_unless($order->status === OrderStatus::Shipped, 422);
+        if (AppModules::hasForum()) {
+            return ShopForumOrderActions::run('confirm', fn () => ShopOrderTransitions::confirm($order), __('front.shop.order_confirmed'));
+        }
         $order->update(['status' => OrderStatus::Delivered]);
         ShopCheckout::addTrace($order, 'delivered', '已确认收货');
         ShopCheckout::rewardOnDelivered($order);
@@ -206,10 +203,15 @@ class ShopOrderController extends Controller
         return back()->with('shop_ok', __('front.shop.order_confirmed'));
     }
 
-    public function payOrder(string $locale, string $number): RedirectResponse
+    public function payOrder(Request $request, string $locale, string $number): RedirectResponse
     {
         $order = $this->ownedOrder($number);
         abort_if($order->paid_at || $order->status === OrderStatus::Cancelled, 422);
+        if (AppModules::hasForum()) {
+            $data = $request->validate(['channel' => ['nullable', 'string', 'max:32']]);
+
+            return ShopForumOrderActions::pay($order, $data['channel'] ?? null);
+        }
         ShopCheckout::markPaidDemo($order);
         ShopCheckout::addTrace($order, 'paid', '演示支付已完成');
 
@@ -219,13 +221,20 @@ class ShopOrderController extends Controller
     public function applyAfterSale(Request $request, string $locale, string $number): RedirectResponse
     {
         $order = $this->ownedOrder($number);
-        abort_unless(in_array($order->status, [OrderStatus::Shipped, OrderStatus::Delivered], true), 422);
-        abort_if(ShopAfterSale::query()->where('order_id', $order->id)->whereIn('status', ['pending', 'approved', 'returning'])->exists(), 422);
+        $forum = AppModules::hasForum();
+        if (! $forum) {
+            abort_unless(in_array($order->status, [OrderStatus::Shipped, OrderStatus::Delivered], true), 422);
+            abort_if(ShopAfterSale::query()->where('order_id', $order->id)->whereIn('status', ['pending', 'approved', 'returning'])->exists(), 422);
+        }
         $data = $request->validate([
             'type' => ['required', 'in:refund,return'],
             'reason' => ['required', 'string', 'max:200'],
             'detail' => ['nullable', 'string', 'max:400'],
+            ...($forum ? ['order_item_id' => ['nullable', 'integer', 'min:1']] : []),
         ]);
+        if ($forum) {
+            return ShopForumOrderActions::run('after_sale', fn () => ShopAfterSales::apply($order, $data), __('front.shop.after_sale_ok'));
+        }
 
         ShopAfterSale::query()->create([
             'number' => 'AS'.now()->format('ymdHis').Str::upper(Str::random(3)),
@@ -244,8 +253,11 @@ class ShopOrderController extends Controller
     public function submitReturnExpress(Request $request, string $locale, string $number): RedirectResponse
     {
         $order = $this->ownedOrder($number);
+        $forum = AppModules::hasForum();
+        $saleId = $request->validate(['after_sale_id' => [$forum ? 'required' : 'nullable', 'integer', 'min:1']])['after_sale_id'] ?? null;
         $sale = ShopAfterSale::query()
             ->where('order_id', $order->id)
+            ->when($saleId, fn ($query) => $query->whereKey((int) $saleId))
             ->where('type', 'return')
             ->whereIn('status', ['approved', 'returning'])
             ->latest('id')
@@ -255,6 +267,9 @@ class ShopOrderController extends Controller
             'return_express_company' => ['required', 'string', 'max:80'],
             'return_express_no' => ['required', 'string', 'max:80'],
         ]);
+        if ($forum) {
+            return ShopForumOrderActions::run('return', fn () => ShopOrderTransitions::submitReturn($sale, $data), __('front.shop.return_sent'));
+        }
         $sale->forceFill([
             'return_express_company' => $data['return_express_company'],
             'return_express_no' => $data['return_express_no'],
@@ -270,6 +285,9 @@ class ShopOrderController extends Controller
         $order = $this->ownedOrder($number);
         $sale = ShopAfterSale::query()->where('order_id', $order->id)->whereKey($id)->firstOrFail();
         abort_unless($sale->status === 'pending', 422);
+        if (AppModules::hasForum()) {
+            return ShopForumOrderActions::run('after_sale_cancel', fn () => ShopOrderTransitions::cancelAfterSale($sale), __('front.shop.after_sale_cancelled'));
+        }
         $sale->forceFill(['status' => 'cancelled'])->save();
 
         return back()->with('shop_ok', __('front.shop.after_sale_cancelled'));
@@ -285,6 +303,9 @@ class ShopOrderController extends Controller
             'content' => ['required', 'string', 'max:400'],
         ]);
         abort_unless($order->orderItems->contains('product_id', (int) $data['product_id']), 422);
+        if (AppModules::hasForum()) {
+            return ShopForumOrderActions::run('review', fn () => ShopReviews::submit($order, $data), __('front.shop.review_ok'));
+        }
         abort_if(Comment::query()->where('order_id', $order->id)->where('commentable_id', $data['product_id'])->where('commentable_type', Product::class)->exists(), 422);
 
         Comment::query()->create([
@@ -304,9 +325,7 @@ class ShopOrderController extends Controller
     private function ownedOrder(string $number): Order
     {
         $order = Order::query()->with('orderItems')->where('number', $number)->firstOrFail();
-        $allowed = session('shop_last_order') === $order->number
-            || (ShopMember::id() && (int) $order->customer_id === (int) ShopMember::id());
-        abort_unless($allowed, 404);
+        abort_unless(ShopForumOrderActions::canAct($order), 404);
 
         return $order;
     }

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Http\Controllers\Front\Forum\ForumHomeController;
 use App\Models\Cms\CmsArticle;
 use App\Models\Cms\CmsPage;
 use App\Models\Cms\CmsProductCategory;
@@ -10,6 +11,7 @@ use App\Models\Cms\CmsProfile;
 use App\Models\Landing\LandingPage;
 use App\Support\AppModules;
 use App\Support\FrontSkin;
+use App\Support\Mobile\FrontView;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use App\Support\TableExists;
@@ -27,6 +29,10 @@ class HomeController extends Controller
             if ($page) {
                 return app(LandingController::class)->render($page);
             }
+        }
+
+        if (SiteKind::is(SiteKind::FORUM_SHOP) && AppModules::hasForum()) {
+            return app(ForumHomeController::class)->portal();
         }
 
         if (SiteKind::is(SiteKind::SHOP) && AppModules::enabled('shop')) {
@@ -51,7 +57,7 @@ class HomeController extends Controller
                     ->get();
             }
 
-            return view('front.cms.home', [
+            return FrontView::page('front.cms.home', [
                 'adminPath' => $adminPath,
                 'page' => $home,
                 'about' => $about,
@@ -66,7 +72,7 @@ class HomeController extends Controller
 
         $skin = FrontSkin::current();
         if ($skin) {
-            return view('front.skins.applied', [
+            return FrontView::page('front.skins.applied', [
                 'adminPath' => $adminPath,
                 'template' => FrontSkin::liveTemplate($skin, [
                     'brand' => null,
@@ -74,7 +80,7 @@ class HomeController extends Controller
             ]);
         }
 
-        return view('front.home', [
+        return FrontView::page('front.home', [
             'adminPath' => $adminPath,
         ]);
     }

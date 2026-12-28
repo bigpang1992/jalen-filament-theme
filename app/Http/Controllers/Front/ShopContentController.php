@@ -8,6 +8,7 @@ use App\Models\Shop\ShopArticle;
 use App\Models\Shop\ShopCoupon;
 use App\Models\Shop\ShopGroup;
 use App\Models\Shop\ShopSeckill;
+use App\Support\Mobile\FrontView;
 use App\Support\ShopMember;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -26,7 +27,7 @@ class ShopContentController extends Controller
             $slot = $live ? (string) $slots->search($live) : (string) ($slots->keys()->first() ?? '');
         }
 
-        return view('front.shop.seckills', [
+        return FrontView::page('front.shop.seckills', [
             'slots' => $slots,
             'slot' => $slot,
             'seckills' => $slot !== '' ? $slots->get($slot, collect()) : $all,
@@ -37,14 +38,14 @@ class ShopContentController extends Controller
     {
         $group = ShopGroup::query()->with(['product', 'members'])->where('number', $number)->firstOrFail();
 
-        return view('front.shop.group', [
+        return FrontView::page('front.shop.group', [
             'group' => $group,
         ]);
     }
 
     public function help(): View
     {
-        return view('front.shop.help', [
+        return FrontView::page('front.shop.help', [
             'articles' => ShopArticle::query()->visible()->where('kind', 'help')->orderBy('sort')->get(),
         ]);
     }
@@ -53,12 +54,12 @@ class ShopContentController extends Controller
     {
         $article = ShopArticle::query()->visible()->where('kind', 'help')->where('slug', $slug)->firstOrFail();
 
-        return view('front.shop.article', ['article' => $article]);
+        return FrontView::page('front.shop.article', ['article' => $article]);
     }
 
     public function news(): View
     {
-        return view('front.shop.news', [
+        return FrontView::page('front.shop.news', [
             'articles' => ShopArticle::query()->visible()->where('kind', 'news')->orderByDesc('published_at')->paginate(10),
         ]);
     }
@@ -67,19 +68,19 @@ class ShopContentController extends Controller
     {
         $article = ShopArticle::query()->visible()->where('kind', 'news')->where('slug', $slug)->firstOrFail();
 
-        return view('front.shop.article', ['article' => $article]);
+        return FrontView::page('front.shop.article', ['article' => $article]);
     }
 
     public function pageShow(string $locale, string $slug): View
     {
         $article = ShopArticle::query()->visible()->where('kind', 'page')->where('slug', $slug)->firstOrFail();
 
-        return view('front.shop.article', ['article' => $article]);
+        return FrontView::page('front.shop.article', ['article' => $article]);
     }
 
     public function couponCenter(): View
     {
-        return view('front.shop.coupon-center', [
+        return FrontView::page('front.shop.coupon-center', [
             'coupons' => ShopCoupon::query()->where('is_active', true)->latest()->get(),
             'memberId' => ShopMember::id(),
         ]);
@@ -87,7 +88,7 @@ class ShopContentController extends Controller
 
     public function groups(): View
     {
-        return view('front.shop.groups', [
+        return FrontView::page('front.shop.groups', [
             'products' => $this->visibleProducts()->where('group_enabled', true)->paginate(12),
         ]);
     }

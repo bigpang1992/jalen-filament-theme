@@ -4,6 +4,7 @@ namespace App\Models\Shop;
 
 use App\Models\Address;
 use App\Models\Comment;
+use App\Models\Forum\ForumProfile;
 use Database\Factories\Shop\CustomerFactory;
 use Illuminate\Auth\Authenticatable;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
@@ -12,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
@@ -38,7 +40,14 @@ class Customer extends Model implements AuthenticatableContract
         'password' => 'hashed',
         'points' => 'integer',
         'balance' => 'float',
+        'forum_income_debt' => 'float',
     ];
+
+    /** @return HasOne<ForumProfile, $this> */
+    public function forumProfile(): HasOne
+    {
+        return $this->hasOne(ForumProfile::class, 'customer_id');
+    }
 
     /** @return HasMany<ShopWalletLog, $this> */
     public function walletLogs(): HasMany
