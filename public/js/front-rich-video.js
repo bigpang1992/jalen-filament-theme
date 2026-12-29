@@ -104,6 +104,7 @@
                 player.pause();
             } catch (err) {}
             player.removeAttribute('src');
+            player.removeAttribute('poster');
             try {
                 player.load();
             } catch (err) {}
@@ -165,13 +166,79 @@
         return modal;
     }
 
-    function openModal(src, trigger) {
+    function formatDuration(seconds) {
+        if (!isFinite(seconds) || seconds <= 0) {
+            return '';
+        }
+
+        var total = Math.round(seconds);
+        var h = Math.floor(total / 3600);
+        var m = Math.floor((total % 3600) / 60);
+        var s = total % 60;
+        var ss = s < 10 ? '0' + s : '' + s;
+        if (h > 0) {
+            var mm = m < 10 ? '0' + m : '' + m;
+            return h + ':' + mm + ':' + ss;
+        }
+        return m + ':' + ss;
+    }
+
+    function capturePosterDataUrl(video) {
+        var attrPoster = video.getAttribute('poster');
+        if (attrPoster && isSafePlaybackSrc(attrPoster)) {
+            return attrPoster;
+        }
+
+        if (!video.videoWidth || !video.videoHeight || video.readyState < 2) {
+            return '';
+        }
+
+        try {
+            var maxDim = 960;
+            var scale = Math.min(1, maxDim / Math.max(video.videoWidth, video.videoHeight));
+            var canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+            canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+            var ctx = canvas.getContext('2d');
+            if (!ctx) {
+                return '';
+            }
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            return canvas.toDataURL('image/jpeg', 0.82);
+        } catch (err) {
+            return '';
+        }
+    }
+
+    function drawAmbientBackdrop(stage, canvas, video) {
+        if (!canvas || !video.videoWidth || !video.videoHeight || video.readyState < 2) {
+            return;
+        }
+
+        try {
+            var ctx = canvas.getContext('2d');
+            if (!ctx) {
+                return;
+            }
+            canvas.width = 64;
+            canvas.height = 36;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            stage.classList.add('has-backdrop');
+        } catch (err) {}
+    }
+
+    function openModal(src, trigger, posterUrl) {
         if (!isSafePlaybackSrc(src)) {
             return;
         }
 
         ensureModal();
         lastFocus = trigger || document.activeElement;
+        if (posterUrl) {
+            player.setAttribute('poster', posterUrl);
+        } else {
+            player.removeAttribute('poster');
+        }
         player.src = src;
         modal.hidden = false;
         setScrollLock(true);
@@ -202,7 +269,7 @@
 
     function paintFrame(video) {
         try {
-            if (video.readyState >= 1 && video.currentTime < 0.05) {
+            if (video.readyState >= 1 && !video.getAttribute('poster') && video.currentTime < 0.05) {
                 video.currentTime = 0.1;
             }
         } catch (err) {}
@@ -249,18 +316,56 @@
         var stage = document.createElement('div');
         stage.className = 'jf-rich-video__stage';
         video.parentNode.insertBefore(stage, video);
+
+        var backdrop = document.createElement('canvas');
+        backdrop.className = 'jf-rich-video__backdrop';
+        backdrop.setAttribute('aria-hidden', 'true');
+        stage.appendChild(backdrop);
+
         stage.appendChild(video);
+
+        var eyebrow = document.createElement('span');
+        eyebrow.className = 'jf-rich-video__eyebrow';
+        eyebrow.setAttribute('aria-hidden', 'true');
+        eyebrow.textContent = 'VIDEO';
+        stage.appendChild(eyebrow);
+
+        var durationBadge = document.createElement('span');
+        durationBadge.className = 'jf-rich-video__duration';
+        durationBadge.setAttribute('aria-hidden', 'true');
+        durationBadge.hidden = true;
+        stage.appendChild(durationBadge);
 
         var playBtn = document.createElement('button');
         playBtn.type = 'button';
         playBtn.className = 'jf-rich-video__play';
         playBtn.setAttribute('aria-label', playLabel);
+
+        var playIcon = document.createElement('span');
+        playIcon.className = 'jf-rich-video__play-icon';
+        playIcon.setAttribute('aria-hidden', 'true');
+
+        var playText = document.createElement('span');
+        playText.className = 'jf-rich-video__play-label';
+        playText.textContent = playLabel;
+
+        playBtn.appendChild(playIcon);
+        playBtn.appendChild(playText);
         stage.appendChild(playBtn);
+
+        function syncMeta() {
+            markOrient(figure, video);
+            var label = formatDuration(video.duration);
+            if (label) {
+                durationBadge.textContent = label;
+                durationBadge.hidden = false;
+            }
+        }
 
         function openFromPreview(event) {
             event.preventDefault();
             event.stopPropagation();
-            openModal(videoSrc(video), playBtn);
+            openModal(videoSrc(video), playBtn, capturePosterDataUrl(video));
         }
 
         playBtn.addEventListener('click', openFromPreview);
@@ -272,21 +377,22 @@
             openFromPreview(event);
         });
 
-        video.addEventListener('loadedmetadata', function () {
-            markOrient(figure, video);
-        });
+        video.addEventListener('loadedmetadata', syncMeta);
         video.addEventListener('loadeddata', function () {
             paintFrame(video);
+            drawAmbientBackdrop(stage, backdrop, video);
         });
         video.addEventListener('seeked', function () {
             try {
                 video.pause();
             } catch (err) {}
+            drawAmbientBackdrop(stage, backdrop, video);
         });
 
-        markOrient(figure, video);
+        syncMeta();
         if (video.readyState >= 2) {
             paintFrame(video);
+            drawAmbientBackdrop(stage, backdrop, video);
         }
     }
 
