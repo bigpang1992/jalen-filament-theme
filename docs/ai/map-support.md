@@ -45,7 +45,7 @@
 - `ShopPolicyCopy.php` (396) | 商城 / 论坛商城基础页面与法务文案（关于我们、配送说明、隐私政策、使用条款，7 语）。
 - `ShopRecent.php` (37)
 - `ShopWallet.php` (91)
-- `SiteAdminMenus.php` (408) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（
+- `SiteAdminMenus.php` (439) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（
 - `SiteKind.php` (105)
 - `SiteRuntime.php` (151) | 切换站点类型 / 皮肤 / 落地页首页，并同步权限点。
 - `SiteSeeder.php` (49)

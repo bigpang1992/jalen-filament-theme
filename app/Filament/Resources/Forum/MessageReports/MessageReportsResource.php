@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Forum\MessageReports;
 
 use App\Enums\Forum\ForumMessageReportStatus;
+use App\Filament\Clusters\Forum\ForumModerationCluster;
 use App\Filament\Resources\Forum\MessageReports\Pages\ManageMessageReports;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -34,7 +35,9 @@ class MessageReportsResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/message-reports';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?string $cluster = ForumModerationCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedEnvelope;
 

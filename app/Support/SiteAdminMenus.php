@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Filament\Clusters\Cluster;
 use Filament\Pages\Page;
 use Filament\Resources\Resource;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,10 @@ final class SiteAdminMenus
             $keptIds[] = $parentId;
 
             foreach ($items as $item) {
-                $keptIds[] = self::ensureItem($item, $parentId, $on);
+                $itemParentId = $item['group_key'] !== null
+                    ? (self::baselineGroupId($item['group_key']) ?? $parentId)
+                    : $parentId;
+                $keptIds[] = self::ensureItem($item, $itemParentId, $on, $module);
             }
         }
 
@@ -50,7 +54,7 @@ final class SiteAdminMenus
     }
 
     /**
-     * @return array<string, list<array{uri: string, title: string, title_i18n: array<string, string>|null, icon: ?string, order: int}>>
+     * @return array<string, list<array{uri: string, title: string, title_i18n: array<string, string>|null, icon: ?string, order: int, group_key: ?string}>>
      */
     private static function catalog(): array
     {
@@ -69,6 +73,10 @@ final class SiteAdminMenus
                 continue;
             }
 
+            if (! is_subclass_of($class, Cluster::class) && filled($class::getCluster())) {
+                continue;
+            }
+
             if (! self::registersNavigation($class)) {
                 continue;
             }
@@ -78,12 +86,16 @@ final class SiteAdminMenus
                 continue;
             }
 
+            $defaults = (new ReflectionClass($class))->getDefaultProperties();
+            $groupKey = $defaults['navigationGroupKey'] ?? null;
+
             $out[$module][] = [
                 'uri' => $uri,
                 'title' => self::labelOf($class, AdminLocale::DEFAULT),
                 'title_i18n' => self::titleI18n($class),
                 'icon' => self::iconOf($class),
                 'order' => self::sortOf($class),
+                'group_key' => is_string($groupKey) && $groupKey !== '' ? $groupKey : null,
             ];
         }
 
@@ -100,7 +112,7 @@ final class SiteAdminMenus
     {
         $classes = [];
 
-        foreach ([app_path('Filament/Resources'), app_path('Filament/Pages')] as $dir) {
+        foreach ([app_path('Filament/Clusters'), app_path('Filament/Resources'), app_path('Filament/Pages')] as $dir) {
             if (! is_dir($dir)) {
                 continue;
             }
@@ -117,7 +129,7 @@ final class SiteAdminMenus
                     continue;
                 }
 
-                if (is_subclass_of($class, Resource::class) || is_subclass_of($class, Page::class)) {
+                if (is_subclass_of($class, Cluster::class) || is_subclass_of($class, Resource::class) || is_subclass_of($class, Page::class)) {
                     $classes[] = $class;
                 }
             }
@@ -149,6 +161,12 @@ final class SiteAdminMenus
     /** @param  class-string  $class */
     private static function registersNavigation(string $class): bool
     {
+        if (is_subclass_of($class, Cluster::class)) {
+            $defaults = (new ReflectionClass($class))->getDefaultProperties();
+
+            return (bool) ($defaults['shouldRegisterNavigation'] ?? true);
+        }
+
         try {
             return (bool) $class::shouldRegisterNavigation();
         } catch (\Throwable) {
@@ -311,10 +329,23 @@ final class SiteAdminMenus
         return (int) AdminMenu::query()->create($payload)->id;
     }
 
+    private static function baselineGroupId(string $groupKey): ?int
+    {
+        $title = self::groupTitle($groupKey, AdminLocale::DEFAULT);
+
+        $id = AdminMenu::query()
+            ->where('parent_id', 0)
+            ->where('extension', '')
+            ->where('title', $title)
+            ->value('id');
+
+        return $id ? (int) $id : null;
+    }
+
     /**
-     * @param  array{uri: string, title: string, title_i18n: array<string, string>|null, icon: ?string, order: int}  $item
+     * @param  array{uri: string, title: string, title_i18n: array<string, string>|null, icon: ?string, order: int, group_key: ?string}  $item
      */
-    private static function ensureItem(array $item, int $parentId, bool $on): int
+    private static function ensureItem(array $item, int $parentId, bool $on, ?string $ownerModule = null): int
     {
         $existing = AdminMenu::query()->where('uri', $item['uri'])->first();
 
@@ -322,7 +353,7 @@ final class SiteAdminMenus
             return (int) $existing->id;
         }
 
-        $module = self::moduleFromParent($parentId);
+        $module = $ownerModule ?? self::moduleFromParent($parentId);
         $payload = [
             'parent_id' => $parentId,
             'order' => $item['order'],

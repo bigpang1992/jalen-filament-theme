@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\PickupStores;
 
+use App\Filament\Clusters\Shop\ShopFulfillmentCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\PickupStores\Pages\CreateShopPickupStore;
 use App\Filament\Resources\Shop\PickupStores\Pages\EditShopPickupStore;
@@ -33,7 +34,9 @@ class ShopPickupStoreResource extends Resource
 
     protected static ?string $slug = 'shop/pickup-stores';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?string $cluster = ShopFulfillmentCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

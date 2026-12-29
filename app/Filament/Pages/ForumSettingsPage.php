@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Clusters\Forum\ForumCommerceCluster;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumSettingsSections\CommerceSettings;
 use App\Filament\Support\ForumSettingsSections\ContentSettings;
@@ -32,7 +33,9 @@ class ForumSettingsPage extends Page
 
     protected static ?string $slug = 'forum-settings';
 
-    protected static ?int $navigationSort = 13;
+    protected static ?string $cluster = ForumCommerceCluster::class;
+
+    protected static ?int $navigationSort = 5;
 
     protected string $view = 'filament.pages.forum-settings';
 
@@ -58,6 +61,10 @@ class ForumSettingsPage extends Page
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
+        if (filled(static::getCluster())) {
+            return null;
+        }
+
         return (string) __('admin.group.forum');
     }
 

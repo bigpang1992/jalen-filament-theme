@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Attributes;
 
+use App\Filament\Clusters\Shop\ShopCatalogCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Attributes\Pages\CreateShopAttribute;
 use App\Filament\Resources\Shop\Attributes\Pages\EditShopAttribute;
@@ -32,6 +33,8 @@ class ShopAttributeResource extends Resource
     protected static ?string $model = ShopAttribute::class;
 
     protected static ?string $slug = 'shop/attributes';
+
+    protected static ?string $cluster = ShopCatalogCluster::class;
 
     protected static ?int $navigationSort = 4;
 

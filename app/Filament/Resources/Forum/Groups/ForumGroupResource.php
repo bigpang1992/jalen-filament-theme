@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Groups;
 
+use App\Filament\Clusters\Forum\ForumMembersCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Groups\Pages\ManageForumGroups;
 use App\Filament\Support\ForumAdmin;
@@ -31,7 +32,9 @@ class ForumGroupResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?string $cluster = ForumMembersCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
 

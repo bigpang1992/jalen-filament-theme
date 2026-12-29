@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\MembershipPlans;
 
+use App\Filament\Clusters\Forum\ForumCommerceCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\MembershipPlans\Pages\ManageForumMembershipPlans;
 use App\Filament\Support\ForumAdmin;
@@ -33,7 +34,9 @@ class ForumMembershipPlanResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 11;
+    protected static ?string $cluster = ForumCommerceCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSparkles;
 

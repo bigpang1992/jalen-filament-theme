@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Coupons;
 
+use App\Filament\Clusters\Shop\ShopMarketingCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Coupons\Pages\CreateShopCoupon;
 use App\Filament\Resources\Shop\Coupons\Pages\EditShopCoupon;
@@ -35,7 +36,9 @@ class ShopCouponResource extends Resource
 
     protected static ?string $slug = 'shop/coupons';
 
-    protected static ?int $navigationSort = 5;
+    protected static ?string $cluster = ShopMarketingCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

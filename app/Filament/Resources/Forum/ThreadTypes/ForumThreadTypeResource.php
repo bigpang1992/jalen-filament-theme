@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\ThreadTypes;
 
+use App\Filament\Clusters\Forum\ForumStructureCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\ThreadTypes\Pages\ManageForumThreadTypes;
 use App\Filament\Support\ForumAdmin;
@@ -30,6 +31,8 @@ class ForumThreadTypeResource extends Resource
     protected static ?string $slug = 'forum/thread-types';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static ?string $cluster = ForumStructureCluster::class;
 
     protected static ?int $navigationSort = 2;
 

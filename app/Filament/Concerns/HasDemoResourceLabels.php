@@ -42,6 +42,10 @@ trait HasDemoResourceLabels
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
+        if (filled(static::getCluster())) {
+            return null;
+        }
+
         return (string) __('admin.group.'.(self::classString('demoGroupKey') ?? ''));
     }
 

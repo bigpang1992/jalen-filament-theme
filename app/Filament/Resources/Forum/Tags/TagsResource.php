@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Tags;
 
+use App\Filament\Clusters\Forum\ForumStructureCluster;
 use App\Filament\Resources\Forum\Tags\Pages\ManageTags;
 use App\Filament\Support\ForumExtensionResource;
 use App\Models\Forum\ForumTag;
@@ -30,7 +31,9 @@ class TagsResource extends ForumExtensionResource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 20;
+    protected static ?string $cluster = ForumStructureCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTag;
 

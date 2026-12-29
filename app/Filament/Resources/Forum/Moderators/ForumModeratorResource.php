@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Moderators;
 
+use App\Filament\Clusters\Forum\ForumMembersCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Moderators\Pages\ManageForumModerators;
 use App\Filament\Support\ForumAdmin;
@@ -29,7 +30,9 @@ class ForumModeratorResource extends Resource
 
     protected static ?string $slug = 'forum/moderators';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?string $cluster = ForumMembersCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
 

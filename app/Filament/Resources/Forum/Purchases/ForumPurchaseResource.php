@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Purchases;
 
+use App\Filament\Clusters\Forum\ForumCommerceCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Purchases\Pages\ManageForumPurchases;
 use App\Filament\Support\ForumAdmin;
@@ -28,7 +29,9 @@ class ForumPurchaseResource extends Resource
 
     protected static ?string $slug = 'forum/purchases';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?string $cluster = ForumCommerceCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLockOpen;
 

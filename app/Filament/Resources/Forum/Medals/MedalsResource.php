@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Forum\Medals;
 use App\Enums\Forum\ForumMedalColor;
 use App\Enums\Forum\ForumMedalCondition;
 use App\Enums\Forum\ForumMedalIcon;
+use App\Filament\Clusters\Forum\ForumPlayCluster;
 use App\Filament\Resources\Forum\Medals\Pages\ManageMedals;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -29,7 +30,9 @@ class MedalsResource extends ForumExtensionResource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 40;
+    protected static ?string $cluster = ForumPlayCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTrophy;
 

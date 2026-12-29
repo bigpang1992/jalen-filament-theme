@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Reports;
 
+use App\Filament\Clusters\Forum\ForumModerationCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Reports\Pages\ManageForumReports;
 use App\Filament\Support\ForumAdmin;
@@ -35,7 +36,9 @@ class ForumReportResource extends Resource
 
     protected static ?string $slug = 'forum/reports';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?string $cluster = ForumModerationCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedFlag;
 

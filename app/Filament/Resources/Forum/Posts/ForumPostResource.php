@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Posts;
 
+use App\Filament\Clusters\Forum\ForumContentCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Posts\Pages\ManageForumPosts;
 use App\Filament\Support\ForumAdmin;
@@ -33,7 +34,9 @@ class ForumPostResource extends Resource
 
     protected static ?string $slug = 'forum/posts';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $cluster = ForumContentCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleOvalLeft;
 

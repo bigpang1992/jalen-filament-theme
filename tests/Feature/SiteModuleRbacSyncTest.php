@@ -49,10 +49,10 @@ class SiteModuleRbacSyncTest extends TestCase
             AdminPermissionResource::getEloquentQuery()->where('id', $customPermission->id)->exists()
         );
 
-        $this->assertTrue(AdminMenu::query()->where('uri', 'shop/brands')->exists());
+        $this->assertTrue(AdminMenu::query()->where('uri', 'shop/cluster-catalog')->exists());
         $this->assertTrue(AdminMenu::query()->where('uri', 'cms/pages')->where('show', 1)->exists());
         $this->assertFalse(
-            AdminMenuResource::getEloquentQuery()->where('uri', 'shop/brands')->exists()
+            AdminMenuResource::getEloquentQuery()->where('uri', 'shop/cluster-catalog')->exists()
         );
         $this->assertTrue(
             AdminMenuResource::getEloquentQuery()->where('uri', 'cms/pages')->exists()
@@ -81,10 +81,10 @@ class SiteModuleRbacSyncTest extends TestCase
         $this->assertTrue(AdminPermission::query()->where('slug', 'cms.view')->exists());
 
         $this->assertTrue(
-            AdminMenuResource::getEloquentQuery()->where('uri', 'shop/brands')->exists()
+            AdminMenuResource::getEloquentQuery()->where('uri', 'shop/cluster-catalog')->exists()
         );
         $this->assertTrue(
-            AdminMenu::query()->where('uri', 'shop/brands')->where('show', 1)->exists()
+            AdminMenu::query()->where('uri', 'shop/cluster-catalog')->where('show', 1)->exists()
         );
         $this->assertFalse(
             AdminMenuResource::getEloquentQuery()->where('uri', 'cms/pages')->exists()
@@ -111,7 +111,7 @@ class SiteModuleRbacSyncTest extends TestCase
             AdminMenuResource::getEloquentQuery()->where('uri', 'cms/pages')->exists()
         );
         $this->assertFalse(
-            AdminMenuResource::getEloquentQuery()->where('uri', 'shop/brands')->exists()
+            AdminMenuResource::getEloquentQuery()->where('uri', 'shop/cluster-catalog')->exists()
         );
         $this->assertTrue(AdminMenu::query()->where('uri', 'users')->exists());
         $this->assertTrue(

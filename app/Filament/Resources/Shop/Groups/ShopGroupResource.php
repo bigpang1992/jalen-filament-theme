@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Groups;
 
+use App\Filament\Clusters\Shop\ShopMarketingCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Groups\Pages\EditShopGroup;
 use App\Filament\Resources\Shop\Groups\Pages\ListShopGroups;
@@ -31,7 +32,9 @@ class ShopGroupResource extends Resource
 
     protected static ?string $slug = 'shop/groups';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?string $cluster = ShopMarketingCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

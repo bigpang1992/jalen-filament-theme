@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Articles;
 
+use App\Filament\Clusters\Shop\ShopFulfillmentCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Articles\Pages\CreateShopArticle;
 use App\Filament\Resources\Shop\Articles\Pages\EditShopArticle;
@@ -36,7 +37,9 @@ class ShopArticleResource extends Resource
 
     protected static ?string $slug = 'shop/articles';
 
-    protected static ?int $navigationSort = 12;
+    protected static ?string $cluster = ShopFulfillmentCluster::class;
+
+    protected static ?int $navigationSort = 4;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\RmaReasons;
 
+use App\Filament\Clusters\Shop\ShopOrdersCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\RmaReasons\Pages\CreateShopRmaReason;
 use App\Filament\Resources\Shop\RmaReasons\Pages\EditShopRmaReason;
@@ -33,7 +34,9 @@ class ShopRmaReasonResource extends Resource
 
     protected static ?string $slug = 'shop/rma-reasons';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?string $cluster = ShopOrdersCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

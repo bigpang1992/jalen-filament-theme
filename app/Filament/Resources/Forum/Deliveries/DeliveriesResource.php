@@ -6,6 +6,7 @@ namespace App\Filament\Resources\Forum\Deliveries;
 
 use App\Enums\ProductKind;
 use App\Enums\Shop\DeliveryStatus;
+use App\Filament\Clusters\Forum\ForumCommerceCluster;
 use App\Filament\Resources\Forum\Deliveries\Pages\ManageDeliveries;
 use App\Filament\Support\ForumCommerceAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -26,7 +27,9 @@ class DeliveriesResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/deliveries';
 
-    protected static ?int $navigationSort = 14;
+    protected static ?string $cluster = ForumCommerceCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedTruck;
 

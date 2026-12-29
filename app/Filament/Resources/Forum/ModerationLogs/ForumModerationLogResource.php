@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\ModerationLogs;
 
+use App\Filament\Clusters\Forum\ForumModerationCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\ModerationLogs\Pages\ManageForumModerationLogs;
 use App\Filament\Support\ForumAdmin;
@@ -29,7 +30,9 @@ class ForumModerationLogResource extends Resource
 
     protected static ?string $slug = 'forum/moderation-logs';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?string $cluster = ForumModerationCluster::class;
+
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 

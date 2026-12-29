@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Banners;
 
+use App\Filament\Clusters\Shop\ShopFulfillmentCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Banners\Pages\CreateShopBanner;
 use App\Filament\Resources\Shop\Banners\Pages\EditShopBanner;
@@ -40,7 +41,9 @@ class ShopBannerResource extends Resource
 
     protected static ?string $slug = 'shop/banners';
 
-    protected static ?int $navigationSort = 10;
+    protected static ?string $cluster = ShopFulfillmentCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

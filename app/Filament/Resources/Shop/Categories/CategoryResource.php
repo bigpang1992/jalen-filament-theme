@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Categories;
 
+use App\Filament\Clusters\Shop\ShopCatalogCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 
 use App\Filament\DemoIconAlias;
@@ -37,7 +38,9 @@ class CategoryResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?string $cluster = ShopCatalogCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     protected static ?string $slug = 'shop/categories';
 

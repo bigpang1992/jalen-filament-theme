@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\AfterSales;
 
+use App\Filament\Clusters\Shop\ShopOrdersCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\AfterSales\Pages\EditShopAfterSale;
 use App\Filament\Resources\Shop\AfterSales\Pages\ListShopAfterSales;
@@ -35,7 +36,9 @@ class ShopAfterSaleResource extends Resource
 
     protected static ?string $slug = 'shop/after-sales';
 
-    protected static ?int $navigationSort = 6;
+    protected static ?string $cluster = ShopOrdersCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

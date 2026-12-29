@@ -2,18 +2,33 @@
 
 # Filament 后台（资源 / 页面 / 组件）
 
-共 298 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
+共 310 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
 
 ## (root) (1)
 
 - `DemoIconAlias.php` (337)
 
+## Clusters (12)
+
+- `Clusters/AppCluster.php` (59) | 业务模块聚合入口（Cluster）： - 侧栏只展示聚合入口，下属 Resource /
+- `Clusters/Forum/ForumCommerceCluster.php` (23)
+- `Clusters/Forum/ForumContentCluster.php` (23)
+- `Clusters/Forum/ForumMembersCluster.php` (25)
+- `Clusters/Forum/ForumModerationCluster.php` (23)
+- `Clusters/Forum/ForumPlayCluster.php` (23)
+- `Clusters/Forum/ForumStructureCluster.php` (23)
+- `Clusters/Shop/ShopCatalogCluster.php` (23)
+- `Clusters/Shop/ShopCustomersCluster.php` (25)
+- `Clusters/Shop/ShopFulfillmentCluster.php` (23)
+- `Clusters/Shop/ShopMarketingCluster.php` (23)
+- `Clusters/Shop/ShopOrdersCluster.php` (23)
+
 ## Concerns (6)
 
 - `Concerns/GatesAiCs.php` (25)
-- `Concerns/GatesAppModule.php` (52) | 业务模块 Resource：按 AppModules 决定是否被 Panel 发现，RB
-- `Concerns/GatesDemoDashboard.php` (32) | 演示模块仪表盘：归入对应侧栏分组（避免与首页「仪表盘」并列），按 {$demoGroup
-- `Concerns/HasDemoResourceLabels.php` (55) | 演示 Resource 公共能力： - 导航 / 模型标签走 lang/admin.ph
+- `Concerns/GatesAppModule.php` (56) | 业务模块 Resource：按 AppModules 决定是否被 Panel 发现，RB
+- `Concerns/GatesDemoDashboard.php` (36) | 演示模块仪表盘：归入对应侧栏分组（避免与首页「仪表盘」并列），按 {$demoGroup
+- `Concerns/HasDemoResourceLabels.php` (59) | 演示 Resource 公共能力： - 导航 / 模型标签走 lang/admin.ph
 - `Concerns/HasTranslatedRelationTitle.php` (34) | RelationManager 标签页标题与 Create/空状态等用的 modelLa
 - `Concerns/SyncsFrontI18n.php` (46)
 
@@ -34,11 +49,11 @@
 - `Pages/Auth/Login.php` (32)
 - `Pages/CmsProfileSettings.php` (129)
 - `Pages/Dashboard.php` (57) | 默认首页：对齐 filamentphp/demo 5.x Dashboard（Accou
-- `Pages/ForumSettingsPage.php` (142)
+- `Pages/ForumSettingsPage.php` (149)
 - `Pages/FrontLocaleSettings.php` (159)
 - `Pages/HrDashboard.php` (54)
 - `Pages/ShopDashboard.php` (96)
-- `Pages/ShopFinance.php` (93)
+- `Pages/ShopFinance.php` (96)
 - `Pages/SiteKindSettings.php` (179)
 - `Pages/Welcome.php` (22) | 兼容旧收藏夹 /welcome：直接 302 到首页「仪表盘」，不再维护第二份欢迎页。
 
@@ -91,29 +106,29 @@
 - `Resources/Cms/Pages/CmsPageResource.php` (161) → CreateCmsPage, EditCmsPage, ListCmsPages
 - `Resources/Cms/ProductCategories/ProductCategoryResource.php` (101) → ManageProductCategories
 - `Resources/Cms/Products/CmsProductResource.php` (178) → CreateCmsProduct, EditCmsProduct, ListCmsProducts
-- `Resources/Forum/Attachments/AttachmentsResource.php` (132) → ManageAttachments
-- `Resources/Forum/Boards/ForumBoardResource.php` (107) → ManageForumBoards
-- `Resources/Forum/Deliveries/DeliveriesResource.php` (93) → ManageDeliveries
-- `Resources/Forum/Groups/ForumGroupResource.php` (98) → ManageForumGroups
-- `Resources/Forum/LatePayments/LatePaymentsResource.php` (123) → ManageLatePayments
-- `Resources/Forum/Medals/MedalsResource.php` (90) → ManageMedals
-- `Resources/Forum/MembershipPlans/ForumMembershipPlanResource.php` (109) → ManageForumMembershipPlans
-- `Resources/Forum/MessageReports/MessageReportsResource.php` (188) → ManageMessageReports
-- `Resources/Forum/ModerationLogs/ForumModerationLogResource.php` (80) → ManageForumModerationLogs
-- `Resources/Forum/Moderators/ForumModeratorResource.php` (70) → ManageForumModerators
-- `Resources/Forum/Posts/ForumPostResource.php` (97) → ManageForumPosts
-- `Resources/Forum/Profiles/ForumProfileResource.php` (121) → ManageForumProfiles
-- `Resources/Forum/PropLogs/PropLogsResource.php` (77) → ManagePropLogs
-- `Resources/Forum/Props/PropsResource.php` (97) → ManageProps
-- `Resources/Forum/Purchases/ForumPurchaseResource.php` (77) → ManageForumPurchases
-- `Resources/Forum/Ratings/RatingsResource.php` (73) → ManageRatings
-- `Resources/Forum/Reports/ForumReportResource.php` (123) → ManageForumReports
-- `Resources/Forum/Revisions/RevisionsResource.php` (84) → ManageRevisions
-- `Resources/Forum/SensitiveWords/ForumSensitiveWordResource.php` (65) → ManageForumSensitiveWords
-- `Resources/Forum/Tags/TagsResource.php` (97) → ManageTags
-- `Resources/Forum/ThreadTypes/ForumThreadTypeResource.php` (77) → ManageForumThreadTypes
-- `Resources/Forum/Threads/ForumThreadResource.php` (120) → ManageForumThreads
-- `Resources/Forum/UserMedals/UserMedalsResource.php` (75) → ManageUserMedals
+- `Resources/Forum/Attachments/AttachmentsResource.php` (135) → ManageAttachments
+- `Resources/Forum/Boards/ForumBoardResource.php` (110) → ManageForumBoards
+- `Resources/Forum/Deliveries/DeliveriesResource.php` (96) → ManageDeliveries
+- `Resources/Forum/Groups/ForumGroupResource.php` (101) → ManageForumGroups
+- `Resources/Forum/LatePayments/LatePaymentsResource.php` (126) → ManageLatePayments
+- `Resources/Forum/Medals/MedalsResource.php` (93) → ManageMedals
+- `Resources/Forum/MembershipPlans/ForumMembershipPlanResource.php` (112) → ManageForumMembershipPlans
+- `Resources/Forum/MessageReports/MessageReportsResource.php` (191) → ManageMessageReports
+- `Resources/Forum/ModerationLogs/ForumModerationLogResource.php` (83) → ManageForumModerationLogs
+- `Resources/Forum/Moderators/ForumModeratorResource.php` (73) → ManageForumModerators
+- `Resources/Forum/Posts/ForumPostResource.php` (100) → ManageForumPosts
+- `Resources/Forum/Profiles/ForumProfileResource.php` (124) → ManageForumProfiles
+- `Resources/Forum/PropLogs/PropLogsResource.php` (80) → ManagePropLogs
+- `Resources/Forum/Props/PropsResource.php` (100) → ManageProps
+- `Resources/Forum/Purchases/ForumPurchaseResource.php` (80) → ManageForumPurchases
+- `Resources/Forum/Ratings/RatingsResource.php` (76) → ManageRatings
+- `Resources/Forum/Reports/ForumReportResource.php` (126) → ManageForumReports
+- `Resources/Forum/Revisions/RevisionsResource.php` (87) → ManageRevisions
+- `Resources/Forum/SensitiveWords/ForumSensitiveWordResource.php` (68) → ManageForumSensitiveWords
+- `Resources/Forum/Tags/TagsResource.php` (100) → ManageTags
+- `Resources/Forum/ThreadTypes/ForumThreadTypeResource.php` (80) → ManageForumThreadTypes
+- `Resources/Forum/Threads/ForumThreadResource.php` (123) → ManageForumThreads
+- `Resources/Forum/UserMedals/UserMedalsResource.php` (78) → ManageUserMedals
 - `Resources/HR/Departments/DepartmentResource.php` (71) → ManageDepartments, EmployeesRelationManager, DepartmentForm, DepartmentsTable
 - `Resources/HR/Employees/EmployeeResource.php` (117) → CreateEmployee, EditEmployee, ListEmployees, LeaveRequestsRelationManager, TimesheetsRelationManager, EmployeeForm, EmployeesTable, EmployeeStats
 - `Resources/HR/Expenses/ExpenseResource.php` (93) → CreateExpense, EditExpense, ListExpenses, ViewExpense, ExpenseForm, ExpenseInfolist, ExpensesTable, ExpenseStats
@@ -123,19 +138,19 @@
 - `Resources/HR/Timesheets/TimesheetResource.php` (75) → CreateTimesheet, EditTimesheet, ListTimesheets, TimesheetForm, TimesheetsTable, TimesheetStats
 - `Resources/Landing/Leads/LeadResource.php` (112) → ListLeads, ViewLead
 - `Resources/Landing/Pages/LandingPageResource.php` (250) → CreateLandingPage, EditLandingPage, ListLandingPages
-- `Resources/Shop/AfterSales/ShopAfterSaleResource.php` (103) → EditShopAfterSale, ListShopAfterSales
-- `Resources/Shop/Articles/ShopArticleResource.php` (86) → CreateShopArticle, EditShopArticle, ListShopArticles
-- `Resources/Shop/Attributes/ShopAttributeResource.php` (75) → CreateShopAttribute, EditShopAttribute, ListShopAttributes
-- `Resources/Shop/Banners/ShopBannerResource.php` (102) → CreateShopBanner, EditShopBanner, ListShopBanners
-- `Resources/Shop/Brands/BrandResource.php` (77) → CreateBrand, EditBrand, ListBrands, AddressesRelationManager, ProductsRelationManager, BrandForm, BrandsTable
-- `Resources/Shop/Categories/CategoryResource.php` (75) → CreateCategory, EditCategory, ListCategories, ProductsRelationManager, CategoryForm, CategoriesTable
-- `Resources/Shop/Coupons/ShopCouponResource.php` (89) → CreateShopCoupon, EditShopCoupon, ListShopCoupons
-- `Resources/Shop/CustomerGroups/ShopCustomerGroupResource.php` (83) → CreateShopCustomerGroup, EditShopCustomerGroup, ListShopCustomerGroups
-- `Resources/Shop/Customers/CustomerResource.php` (93) → CreateCustomer, EditCustomer, ListCustomers, AddressesRelationManager, PaymentsRelationManager, CustomerForm, CustomersTable
-- `Resources/Shop/Freight/ShopFreightResource.php` (76) → CreateShopFreight, EditShopFreight, ListShopFreight
-- `Resources/Shop/Groups/ShopGroupResource.php` (82) → EditShopGroup, ListShopGroups
-- `Resources/Shop/Orders/OrderResource.php` (126) → CreateOrder, EditOrder, ListOrders, DeliveriesRelationManager, PaymentsRelationManager, OrderEditGuard, OrderForm, OrdersTable, OrderStats
-- `Resources/Shop/PickupStores/ShopPickupStoreResource.php` (80) → CreateShopPickupStore, EditShopPickupStore, ListShopPickupStores
-- `Resources/Shop/Products/ProductResource.php` (123) → CreateProduct, EditProduct, ListProducts, CommentsRelationManager, SkusRelationManager, VirtualCodesRelationManager, ProductForm, ProductKindSection, ProductsTable, ProductStats
-- `Resources/Shop/RmaReasons/ShopRmaReasonResource.php` (73) → CreateShopRmaReason, EditShopRmaReason, ListShopRmaReasons
-- `Resources/Shop/Seckills/ShopSeckillResource.php` (81) → CreateShopSeckill, EditShopSeckill, ListShopSeckills
+- `Resources/Shop/AfterSales/ShopAfterSaleResource.php` (106) → EditShopAfterSale, ListShopAfterSales
+- `Resources/Shop/Articles/ShopArticleResource.php` (89) → CreateShopArticle, EditShopArticle, ListShopArticles
+- `Resources/Shop/Attributes/ShopAttributeResource.php` (78) → CreateShopAttribute, EditShopAttribute, ListShopAttributes
+- `Resources/Shop/Banners/ShopBannerResource.php` (105) → CreateShopBanner, EditShopBanner, ListShopBanners
+- `Resources/Shop/Brands/BrandResource.php` (80) → CreateBrand, EditBrand, ListBrands, AddressesRelationManager, ProductsRelationManager, BrandForm, BrandsTable
+- `Resources/Shop/Categories/CategoryResource.php` (78) → CreateCategory, EditCategory, ListCategories, ProductsRelationManager, CategoryForm, CategoriesTable
+- `Resources/Shop/Coupons/ShopCouponResource.php` (92) → CreateShopCoupon, EditShopCoupon, ListShopCoupons
+- `Resources/Shop/CustomerGroups/ShopCustomerGroupResource.php` (86) → CreateShopCustomerGroup, EditShopCustomerGroup, ListShopCustomerGroups
+- `Resources/Shop/Customers/CustomerResource.php` (96) → CreateCustomer, EditCustomer, ListCustomers, AddressesRelationManager, PaymentsRelationManager, CustomerForm, CustomersTable
+- `Resources/Shop/Freight/ShopFreightResource.php` (79) → CreateShopFreight, EditShopFreight, ListShopFreight
+- `Resources/Shop/Groups/ShopGroupResource.php` (85) → EditShopGroup, ListShopGroups
+- `Resources/Shop/Orders/OrderResource.php` (129) → CreateOrder, EditOrder, ListOrders, DeliveriesRelationManager, PaymentsRelationManager, OrderEditGuard, OrderForm, OrdersTable, OrderStats
+- `Resources/Shop/PickupStores/ShopPickupStoreResource.php` (83) → CreateShopPickupStore, EditShopPickupStore, ListShopPickupStores
+- `Resources/Shop/Products/ProductResource.php` (126) → CreateProduct, EditProduct, ListProducts, CommentsRelationManager, SkusRelationManager, VirtualCodesRelationManager, ProductForm, ProductKindSection, ProductsTable, ProductStats
+- `Resources/Shop/RmaReasons/ShopRmaReasonResource.php` (76) → CreateShopRmaReason, EditShopRmaReason, ListShopRmaReasons
+- `Resources/Shop/Seckills/ShopSeckillResource.php` (84) → CreateShopSeckill, EditShopSeckill, ListShopSeckills

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Threads;
 
+use App\Filament\Clusters\Forum\ForumContentCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Threads\Pages\ManageForumThreads;
 use App\Filament\Support\ForumAdmin;
@@ -37,7 +38,9 @@ class ForumThreadResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'title';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?string $cluster = ForumContentCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedChatBubbleLeftRight;
 

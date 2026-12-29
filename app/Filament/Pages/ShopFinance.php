@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Enums\OrderStatus;
+use App\Filament\Clusters\Shop\ShopFulfillmentCluster;
 use App\Filament\Concerns\GatesDemoDashboard;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
@@ -26,7 +27,9 @@ class ShopFinance extends Page
 
     protected static ?string $slug = 'shop/finance';
 
-    protected static ?int $navigationSort = 11;
+    protected static ?string $cluster = ShopFulfillmentCluster::class;
+
+    protected static ?int $navigationSort = 5;
 
     protected string $view = 'filament.pages.shop-finance';
 

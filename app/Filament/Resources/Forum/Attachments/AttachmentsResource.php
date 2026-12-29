@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Attachments;
 
+use App\Filament\Clusters\Forum\ForumContentCluster;
 use App\Filament\Resources\Forum\Attachments\Pages\ManageAttachments;
 use App\Filament\Support\ForumExtensionResource;
 use App\Models\Forum\ForumAttachment;
@@ -35,7 +36,9 @@ class AttachmentsResource extends ForumExtensionResource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 21;
+    protected static ?string $cluster = ForumContentCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPaperClip;
 

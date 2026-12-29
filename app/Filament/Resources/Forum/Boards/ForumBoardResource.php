@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Boards;
 
+use App\Filament\Clusters\Forum\ForumStructureCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Boards\Pages\ManageForumBoards;
 use App\Filament\Support\ForumAdmin;
@@ -31,6 +32,8 @@ class ForumBoardResource extends Resource
     protected static ?string $slug = 'forum/boards';
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static ?string $cluster = ForumStructureCluster::class;
 
     protected static ?int $navigationSort = 1;
 

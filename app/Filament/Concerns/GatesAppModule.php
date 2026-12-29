@@ -20,6 +20,10 @@ trait GatesAppModule
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
+        if (filled(static::getCluster())) {
+            return null;
+        }
+
         $group = self::classString('appGroupKey') ?? self::classString('appModule') ?? '';
 
         return (string) __('admin.group.'.$group);

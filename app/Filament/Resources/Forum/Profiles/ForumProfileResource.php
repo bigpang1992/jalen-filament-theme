@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Profiles;
 
+use App\Filament\Clusters\Forum\ForumMembersCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\Profiles\Pages\ManageForumProfiles;
 use App\Filament\Support\ForumAdmin;
@@ -38,7 +39,9 @@ class ForumProfileResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'username';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?string $cluster = ForumMembersCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedIdentification;
 

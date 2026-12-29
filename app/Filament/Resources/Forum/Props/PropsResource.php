@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Forum\Props;
 
 use App\Enums\Forum\ForumPropEffect;
+use App\Filament\Clusters\Forum\ForumPlayCluster;
 use App\Filament\Resources\Forum\Props\Pages\ManageProps;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -29,7 +30,9 @@ class PropsResource extends ForumExtensionResource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 42;
+    protected static ?string $cluster = ForumPlayCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedGift;
 

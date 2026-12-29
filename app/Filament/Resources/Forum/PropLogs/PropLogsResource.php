@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Forum\PropLogs;
 
 use App\Enums\Forum\ForumPropAction;
 use App\Enums\Forum\ForumPropEffect;
+use App\Filament\Clusters\Forum\ForumPlayCluster;
 use App\Filament\Resources\Forum\PropLogs\Pages\ManagePropLogs;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -24,7 +25,9 @@ class PropLogsResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/prop-logs';
 
-    protected static ?int $navigationSort = 43;
+    protected static ?string $cluster = ForumPlayCluster::class;
+
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedReceiptPercent;
 

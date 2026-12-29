@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Freight;
 
+use App\Filament\Clusters\Shop\ShopFulfillmentCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 use App\Filament\Resources\Shop\Freight\Pages\CreateShopFreight;
 use App\Filament\Resources\Shop\Freight\Pages\EditShopFreight;
@@ -33,7 +34,9 @@ class ShopFreightResource extends Resource
 
     protected static ?string $slug = 'shop/freight';
 
-    protected static ?int $navigationSort = 7;
+    protected static ?string $cluster = ShopFulfillmentCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     public static function getNavigationIcon(): string | BackedEnum | Htmlable | null
     {

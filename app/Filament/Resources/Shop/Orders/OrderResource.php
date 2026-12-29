@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Orders;
 
+use App\Filament\Clusters\Shop\ShopOrdersCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 
 use App\Filament\DemoIconAlias;
@@ -43,6 +44,8 @@ class OrderResource extends Resource
     protected static ?string $slug = 'shop/orders';
 
     protected static ?string $recordTitleAttribute = 'number';
+
+    protected static ?string $cluster = ShopOrdersCluster::class;
 
     protected static ?int $navigationSort = 1;
 

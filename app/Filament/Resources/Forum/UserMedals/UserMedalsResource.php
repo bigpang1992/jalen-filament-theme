@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\UserMedals;
 
+use App\Filament\Clusters\Forum\ForumPlayCluster;
 use App\Filament\Resources\Forum\UserMedals\Pages\ManageUserMedals;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -23,7 +24,9 @@ class UserMedalsResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/user-medals';
 
-    protected static ?int $navigationSort = 41;
+    protected static ?string $cluster = ForumPlayCluster::class;
+
+    protected static ?int $navigationSort = 2;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedStar;
 

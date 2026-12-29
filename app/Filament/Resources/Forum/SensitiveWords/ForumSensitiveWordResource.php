@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\SensitiveWords;
 
+use App\Filament\Clusters\Forum\ForumModerationCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Forum\SensitiveWords\Pages\ManageForumSensitiveWords;
 use App\Filament\Support\ForumAdmin;
@@ -29,7 +30,9 @@ class ForumSensitiveWordResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'word';
 
-    protected static ?int $navigationSort = 9;
+    protected static ?string $cluster = ForumModerationCluster::class;
+
+    protected static ?int $navigationSort = 3;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedNoSymbol;
 

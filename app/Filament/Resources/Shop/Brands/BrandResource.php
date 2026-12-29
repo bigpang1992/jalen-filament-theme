@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Shop\Brands;
 
+use App\Filament\Clusters\Shop\ShopCatalogCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 
 use App\Filament\DemoIconAlias;
@@ -37,6 +38,8 @@ class BrandResource extends Resource
     protected static ?string $model = Brand::class;
 
     protected static ?string $recordTitleAttribute = 'name';
+
+    protected static ?string $cluster = ShopCatalogCluster::class;
 
     protected static ?int $navigationSort = 3;
 

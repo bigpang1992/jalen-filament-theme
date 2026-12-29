@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Revisions;
 
+use App\Filament\Clusters\Forum\ForumContentCluster;
 use App\Filament\Resources\Forum\Revisions\Pages\ManageRevisions;
 use App\Filament\Support\ForumExtensionResource;
 use App\Models\Forum\ForumPostRevision;
@@ -24,7 +25,9 @@ class RevisionsResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/revisions';
 
-    protected static ?int $navigationSort = 22;
+    protected static ?string $cluster = ForumContentCluster::class;
+
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 

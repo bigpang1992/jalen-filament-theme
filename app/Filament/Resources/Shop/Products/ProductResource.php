@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shop\Products;
 
 use App\Enums\ProductKind;
+use App\Filament\Clusters\Shop\ShopCatalogCluster;
 use App\Filament\Concerns\HasDemoResourceLabels;
 
 use App\Filament\DemoIconAlias;
@@ -43,7 +44,9 @@ class ProductResource extends Resource
 
     protected static ?string $recordTitleAttribute = 'name';
 
-    protected static ?int $navigationSort = 0;
+    protected static ?string $cluster = ShopCatalogCluster::class;
+
+    protected static ?int $navigationSort = 1;
 
     protected static ?string $slug = 'shop/products';
 

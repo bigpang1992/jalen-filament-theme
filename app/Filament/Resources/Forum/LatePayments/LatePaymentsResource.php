@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Resources\Forum\LatePayments;
 
 use App\Enums\Shop\PaymentIntentStatus;
+use App\Filament\Clusters\Forum\ForumCommerceCluster;
 use App\Filament\Resources\Forum\LatePayments\Pages\ManageLatePayments;
 use App\Filament\Support\ForumCommerceAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -30,7 +31,9 @@ class LatePaymentsResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/late-payments';
 
-    protected static ?int $navigationSort = 15;
+    protected static ?string $cluster = ForumCommerceCluster::class;
+
+    protected static ?int $navigationSort = 4;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedBanknotes;
 

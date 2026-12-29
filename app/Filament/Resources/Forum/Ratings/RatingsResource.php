@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Forum\Ratings;
 
+use App\Filament\Clusters\Forum\ForumPlayCluster;
 use App\Filament\Resources\Forum\Ratings\Pages\ManageRatings;
 use App\Filament\Support\ForumAdmin;
 use App\Filament\Support\ForumExtensionResource;
@@ -21,7 +22,9 @@ class RatingsResource extends ForumExtensionResource
 
     protected static ?string $slug = 'forum/ratings';
 
-    protected static ?int $navigationSort = 44;
+    protected static ?string $cluster = ForumPlayCluster::class;
+
+    protected static ?int $navigationSort = 5;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedHandThumbUp;
 

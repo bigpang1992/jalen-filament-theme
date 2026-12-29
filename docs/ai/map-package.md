@@ -132,7 +132,7 @@
 - `Foundation/Rules/StrongPassword.php` (47)
 - `Foundation/Support/AdminCredentials.php` (28) | Foundation 开箱初始管理员凭据的唯一真源。 迁移新建 admin 账号、文档说
 - `Foundation/Support/AdminLocale.php` (131)
-- `Foundation/Support/AdminMenuNavigation.php` (366)
+- `Foundation/Support/AdminMenuNavigation.php` (610) | [BIG] 
 - `Foundation/Support/AdminMenus.php` (178) | Foundation 侧栏菜单基线（会员 / RBAC / 系统）。 首页「仪表盘」由 
 - `Foundation/Support/AdminPermissions.php` (443) | Foundation 权限点：包内基线（RBAC + 系统页）+ 接入方业务模块。 业务
 - `Foundation/Support/FilamentDocsCatalog.php` (307) | Filament 5.x 离线文档目录真源：docs/filament/5.x。 索引来
