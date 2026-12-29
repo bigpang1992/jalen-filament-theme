@@ -55,24 +55,6 @@ parameters:
 			path: app/Support/FrontNav.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/FrontNotify.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/FrontNotify.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/FrontNotify.php
-
-		-
 			message: '#^Method App\\Support\\FrontSearch\:\:query\(\) should return array\{pages\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsPage\>, articles\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsArticle\>, products\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsProduct\>, cases\: Illuminate\\Support\\Collection\<int, App\\Models\\Cms\\CmsCase\>\} but returns array\{pages\: Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>, articles\: Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>, products\: Illuminate\\Support\\Collection\<\(int\|string\), mixed\>, cases\: Illuminate\\Support\\Collection\<int, Illuminate\\Database\\Eloquent\\Model\>\}\.$#'
 			identifier: return.type
 			count: 1
@@ -199,37 +181,7 @@ parameters:
 			path: app/Support/TemplateApplier.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Cms\\CmsProfile\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/TemplateApplier.php
-
-		-
 			message: '#^Access to an undefined property App\\Models\\Landing\\LandingPage\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/TemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$contact_note\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/TemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/TemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/TemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_name\.$#'
 			identifier: property.notFound
 			count: 1
 			path: app/Support/TemplateApplier.php
@@ -481,24 +433,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$favicon\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_logo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
-
-		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
 			identifier: new.static
 			count: 3
@@ -611,84 +545,6 @@ parameters:
 			identifier: isset.property
 			count: 2
 			path: packages/jalen-filament-theme/src/Foundation/Pages/SecurityOverview.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$announcement\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$contact_note\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$currency_code\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$favicon\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$front_maintenance\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$maintenance_message\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_email\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$notify_enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$phone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_logo\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$site_name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$visual_edit_enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
 
 		-
 			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Pages\\SiteSettings\:\:\$form\.$#'
@@ -1176,8 +1032,3 @@ parameters:
 			count: 1
 			path: packages/jalen-filament-theme/src/VisualEdit/Http/SavesVisualEditPatches.php
 
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\SiteSetting\:\:\$visual_edit_enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/VisualEdit/VisualEdit.php

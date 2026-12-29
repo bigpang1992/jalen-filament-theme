@@ -129,7 +129,7 @@ php artisan serve --host=127.0.0.1 --port=8002
 - 新口令只写进服务器 `.env`，不要提交到 git，不要写进 README。
 - 执行生产依赖安装、迁移、静态资源发布、`storage:link`。
 - 只把 `storage`、`bootstrap/cache`、`public/uploads` 交给 Web 用户写权限。
-- 上线前运行 `php artisan jalen:doctor`。production 下演示 `APP_KEY`、初始管理员口令、默认 `ADMIN_PATH`（`admin` / `j7p3w8`）、`MAIL_MAILER=log`、`MAIL_FROM_ADDRESS` 仍是 `example.com`、`APP_URL` 仍是本机地址、仍在用的演示会员口令都会 FAIL。队列若不是 `sync`，必须常驻 worker；积压过久也会 FAIL。有 FAIL 就处理完再交付。
+- 上线前运行 `php artisan jalen:doctor`。production 下演示 `APP_KEY`、初始管理员口令、默认 `ADMIN_PATH`（`admin` / `j7p3w8`）、`MAIL_MAILER=log`、`MAIL_FROM_ADDRESS` 仍是 `example.com`、`APP_URL` 仍是本机地址、仍在用的演示会员口令、`QUEUE_CONNECTION=sync` 都会 FAIL。生产队列须用 `database`/`redis` 并常驻 worker；积压过久也会 FAIL。站点在反代之后必须配置与实际链路一致的 `TRUSTED_PROXIES`。`jalen:doctor` 在命令行读不到反代请求头；production 且 `APP_URL` 为 HTTPS、未配置 `TRUSTED_PROXIES` 时至少 WARN。运维页的 Web 请求仍按真实 `X-Forwarded-*` 判断。有 FAIL 就处理完再交付。
 - 税率按「折后商品金额 + 运费」计百分比。成品站不能 POST `/templates/{slug}/apply`。
 - 日常更新走仓库根 `update.sh`，先改脚本顶部的目录、PHP、站点地址。
 
@@ -203,7 +203,7 @@ php artisan jalen:site-skin forum-community
 - 私信默认关闭（`ForumSettings` 的 `pm_enabled`）。关闭时前台入口不显示，`/forum/my/messages*` 返回 404，后台「私信举报」不可访问。已有站点若库里仍存着开启，需要在「论坛设置」里关掉。测试基类会打开私信以覆盖原有用例。
 - 扩展模块：社交（`Social`：私信、关注好友、黑名单、@提醒、通知设置、在线会员、排行）、内容（`Content`：附件、草稿、标签、`[hide]` 回复可见、阅读权限 `read_exp`、编辑记录）、玩法（`Play`：勋章、道具、评分、悬赏、回收站、批量管理、导读、搜索筛选）和交易（`Commerce`：收益、付费帖管理、交付查看）。每个模块有独立的路由 `routes/front/forum/{area}.php`、文案 `lang/*/forum_{area}.php`、样式 `public/css/front-forum-{area}.css`、后台设置 `app/Filament/Support/ForumSettingsSections/` 和演示数据 `Forum{Area}Seeder`。公共流程通过 `Forum{Area}Hooks` 和视图里的 `@includeIf` 插槽接入，入口导航登记在 `ForumNav`。已上传附件的下载积分和经验门槛可由作者、版主或后台修改（`ForumAttachmentSettings`），已下载过的会员不受新条件影响；下载时价格若已上调，会提示确认而不扣积分。
 - 扩展点：支付通道实现 `PaymentChannel` 并登记到 `config/shop-payments.php`；商品履约实现 `FulfillmentStrategy` 并登记到 `FulfillmentRegistry`；道具效果实现 `PropEffect` 并登记到 `PropEffects`；勋章条件实现 `MedalCondition` 并登记到 `MedalConditions`；通知类型在 `ForumNoticeType`。
-- 支付：`forum_shop` 的支付统一经 `PaymentSettlement` 幂等入账（`shop_payment_intents`）。内置演示支付和钱包。演示支付默认只在 local 和 testing 环境开启，其它环境需显式设置 `SHOP_PAYMENT_DEMO_ENABLED=true`，且此时演示支付订单不产生作者分成、退款不进钱包。回调地址 `/payments/callback/{channel}`。`hmac` 通道是默认关闭的通用签名示例，需要 `SHOP_PAYMENT_HMAC_ENABLED=true` 和至少 32 位的 `SHOP_PAYMENT_HMAC_SECRET`，未对接任何真实支付平台。订单取消或已被其它方式支付后才到账的回调由 `LatePayments` 处理：默认（`SHOP_PAYMENT_LATE_POLICY=wallet`）转入会员钱包；游客、币种不一致、未开放余额充值时的演示支付，或设为 `refund` 时标记待退款。两种情况都会通知买家和有 `forum.view` 权限的管理员，后台「异常到账」可查看并把待退款记录标记为已退款。
+- 支付：`forum_shop` 的支付统一经 `PaymentSettlement` 幂等入账（`shop_payment_intents`）。内置演示支付和钱包。演示支付默认只在 local 和 testing 环境开启，其它环境需显式设置 `SHOP_PAYMENT_DEMO_ENABLED=true`，且此时演示支付订单不产生作者分成、退款不进钱包。回调地址 `/payments/callback/{channel}`。`hmac` 通道是默认关闭的通用签名示例，需要 `SHOP_PAYMENT_HMAC_ENABLED=true` 和至少 32 位的 `SHOP_PAYMENT_HMAC_SECRET`，未对接任何真实支付平台。回调必须带 `nonce`（16–80 字符），签名字段为 `reference`、`transaction_id`、`amount`、`currency`、`status`、`timestamp`、`nonce`，请求头 `X-Payment-Signature`；缺 nonce 或重放同一 nonce 会失败。订单取消或已被其它方式支付后才到账的回调由 `LatePayments` 处理：默认（`SHOP_PAYMENT_LATE_POLICY=refund`）标记待退款；显式设为 `wallet` 时才转入会员钱包。已入钱包的迟付款也可标记退款，会扣回余额，余额不足的部分记入 `wallet_debt`；会员后续钱包入账会优先抵扣待偿，后台客户详情和异常到账列表可查看待偿金额。游客、币种不一致、未开放余额充值时的演示支付一律待退款。两种情况都会通知买家和有 `forum.view` 权限的管理员。
 - 定时任务：`routes/console.php` 注册了 `forum:cancel-expired-orders`（每分钟）、`forum:retry-deliveries`（每 5 分钟）、`forum:remind-memberships`（每天）和 `forum:prune-images`（每天，清理未被引用的论坛图片），生产环境需要运行 Laravel 调度器。
 - 测试：新论坛测试继承 `Tests\ForumTestCase` 或 `Tests\ForumAdminTestCase`，每个进程使用独立的临时磁盘。测试环境下 `ShopSiteSeeder` 不复制商品演示图。
 

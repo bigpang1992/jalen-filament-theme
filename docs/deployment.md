@@ -104,12 +104,13 @@ JALEN_FOUNDATION_ADMIN_USERNAME=admin
 JALEN_FOUNDATION_ADMIN_PASSWORD=强口令
 CAPTCHA_DISABLE=false
 SECURITY_HSTS_ENABLED=true
-# 本地演示可用 QUEUE_CONNECTION=sync。生产若用 database/redis，必须常驻：
+# 生产必须 QUEUE_CONNECTION=database 或 redis，并常驻 queue worker。演示 .env 可保持 sync。
 # php artisan queue:work --sleep=1 --tries=3
 QUEUE_CONNECTION=database
 MAIL_MAILER=smtp
 MAIL_FROM_ADDRESS=noreply@你的域名
-# TRUSTED_PROXIES=*         # 仅当真有反代且需要时
+# 站点在 Nginx / 负载均衡之后时，填真实反代 IP（逗号分隔）。不要在生产使用 *。
+# TRUSTED_PROXIES=127.0.0.1
 ```
 
 ### 3.4 迁移与资源
@@ -121,7 +122,7 @@ $PHP artisan vendor:publish --tag=jalen-assets --force
 # 仓库已自带 config/jalen-foundation.php 等；勿加 --force，否则会用包内默认覆盖本项目配置
 $PHP artisan vendor:publish --tag=jalen-foundation-config
 $PHP artisan storage:link
-$PHP artisan jalen:doctor   # production 下演示 APP_KEY、初始口令、默认 ADMIN_PATH、MAIL_MAILER=log、MAIL_FROM example.com、APP_URL 本机地址、演示会员口令会 FAIL；非 sync 队列须有 worker
+$PHP artisan jalen:doctor   # production 下演示 APP_KEY、初始口令、默认 ADMIN_PATH、MAIL_MAILER=log、MAIL_FROM example.com、APP_URL 本机地址、演示会员口令、QUEUE_CONNECTION=sync 会 FAIL；database/redis 队列须有 worker；production 且 APP_URL 为 HTTPS、未配 TRUSTED_PROXIES 至少 WARN（命令行看不到反代头；运维页按真实请求头判断）
 $PHP artisan optimize:clear
 $PHP artisan config:cache
 $PHP artisan route:cache
@@ -158,7 +159,8 @@ chmod 755 update.sh
 | `CAPTCHA_DISABLE` | `false` |
 | `SECURITY_HEADERS_ENABLED` | `true` |
 | `SECURITY_HSTS_ENABLED` | 全站 HTTPS 后可 `true` |
-| `TRUSTED_PROXIES` | 真实反代 IP 或按需 `*`；本地留空 |
+| `TRUSTED_PROXIES` | 真实反代 IP；本地留空。生产不要用 `*` |
+| `QUEUE_CONNECTION` | 生产用 `database` 或 `redis`，并常驻 `queue:work`；`sync` 仅演示 |
 | `ADMIN_ALLOWED_IPS` | 能固定出口时填 CIDR；留空不限制 |
 | `SECURITY_LIMIT_*` | 见 `.env.example` |
 

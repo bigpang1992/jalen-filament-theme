@@ -6,8 +6,9 @@ parameters:
     paths:
         - app/Support
         - app/Http/Controllers/Front
+        - app/Filament
         - packages/jalen-filament-theme/src
 
     level: 5
 
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
