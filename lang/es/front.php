@@ -360,6 +360,7 @@ return [
         'notes' => 'Notas',
         'place_order' => 'Enviar pedido',
         'order_ok' => 'Pedido enviado.',
+        'order_busy' => 'El pedido se está enviando. Espera un momento.',
         'orders_lead' => 'Consulta con el número de pedido y el teléfono.',
         'order_no' => 'Número de pedido',
         'lookup' => 'Consultar',

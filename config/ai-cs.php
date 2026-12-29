@@ -14,6 +14,8 @@ return [
     'session_per_minute_ip' => 30,
     'embed_batch' => 16,
     'vector_scan_limit' => 800,
+    'keyword_scan_limit' => 200,
     'keyword_token_limit' => 32,
+    'max_extract_bytes' => 20971520,
     'live_index_ttl' => 60,
 ];

@@ -78,6 +78,16 @@ class FrontLocaleTest extends TestCase
         $this->withHeader('Accept-Language', 'en')->get('/about')->assertOk();
     }
 
+    public function test_unprefixed_request_keeps_stored_locale_preference(): void
+    {
+        $this->get('/en')->assertOk()->assertSee('Home');
+        $this->assertSame('en', FrontLocale::storedPreference());
+
+        $this->get('/')->assertOk()->assertSee('首页');
+        $this->assertSame('en', FrontLocale::storedPreference());
+        $this->get('/en/about')->assertOk();
+    }
+
     public function test_official_pages_switch_language_without_error(): void
     {
         SiteRuntime::setKind(SiteKind::OFFICIAL);

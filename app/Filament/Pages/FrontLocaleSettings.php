@@ -18,6 +18,9 @@ use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\JalenForm;
 use UnitEnum;
 
+/**
+ * @property Schema $form
+ */
 class FrontLocaleSettings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedLanguage;

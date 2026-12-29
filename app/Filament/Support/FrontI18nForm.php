@@ -143,7 +143,7 @@ final class FrontI18nForm
         $default = FrontLocale::defaultCode();
         $locales = [];
         foreach (FrontLocale::publicCodes() as $code) {
-            if (! is_string($code) || $code === '' || $code === $default || ! FrontLocale::isSupported($code)) {
+            if ($code === '' || $code === $default || ! FrontLocale::isSupported($code)) {
                 continue;
             }
             if (! in_array($code, $locales, true)) {
@@ -205,7 +205,7 @@ final class FrontI18nForm
                     $fields['stats_text'] = self::statsToText($row['stats'] ?? null);
                     continue;
                 }
-                if ($name === 'stats' || ($field['type'] ?? '') === 'stats') {
+                if ($name === 'stats' || $field['type'] === 'stats') {
                     $fields[$name] = self::normalizeStats($row['stats'] ?? null);
                     continue;
                 }
@@ -234,7 +234,7 @@ final class FrontI18nForm
         $i18n = [];
 
         foreach ($existingI18n as $locale => $row) {
-            if (! is_string($locale) || ! is_array($row) || $locale === $default) {
+            if (! is_array($row) || $locale === $default) {
                 continue;
             }
             $i18n[$locale] = $row;
@@ -253,7 +253,7 @@ final class FrontI18nForm
                     $zh['stats'] = self::textToStats((string) ($data['stats_text'] ?? ''));
                     continue;
                 }
-                if ($name === 'stats' || ($field['type'] ?? '') === 'stats') {
+                if ($name === 'stats' || $field['type'] === 'stats') {
                     $zh['stats'] = self::normalizeStats($data[$name] ?? null);
                     continue;
                 }
@@ -544,7 +544,7 @@ final class FrontI18nForm
                 }
                 continue;
             }
-            if ($name === 'stats' || ($field['type'] ?? '') === 'stats') {
+            if ($name === 'stats' || $field['type'] === 'stats') {
                 if (! array_key_exists($name, $input)) {
                     continue;
                 }
@@ -612,9 +612,6 @@ final class FrontI18nForm
                 continue;
             }
             foreach ($items as $i => $item) {
-                if (! is_array($item)) {
-                    continue;
-                }
                 if (! filled($item['image'] ?? null) && filled($prevItems[$i]['image'] ?? null)) {
                     $item['image'] = $prevItems[$i]['image'];
                 }
@@ -711,10 +708,10 @@ final class FrontI18nForm
     {
         $out = [];
         foreach ($row as $key => $value) {
-            if (! is_string($key) || self::blank($value)) {
+            if (self::blank($value)) {
                 continue;
             }
-            $out[$key] = $value;
+            $out[(string) $key] = $value;
         }
 
         return $out;

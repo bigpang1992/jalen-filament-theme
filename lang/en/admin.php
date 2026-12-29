@@ -264,6 +264,7 @@ return [
         'is_filterable' => 'Use in listing filters',
         'view_rank' => 'View ranking (views / sales)',
         'balance' => 'Balance',
+        'wallet_debt' => 'Wallet debt',
         'excerpt' => 'Excerpt',
         'reason' => 'Reason',
         'free_over' => 'Free over',

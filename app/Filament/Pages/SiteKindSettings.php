@@ -20,6 +20,9 @@ use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\JalenForm;
 use UnitEnum;
 
+/**
+ * @property Schema $form
+ */
 class SiteKindSettings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedSquares2x2;

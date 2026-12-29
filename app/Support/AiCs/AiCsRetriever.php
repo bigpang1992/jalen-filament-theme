@@ -61,23 +61,30 @@ final class AiCsRetriever
             return [];
         }
 
+        $batch = max(1, (int) config('ai-cs.vector_scan_limit', 800));
+        $keep = max($limit * 4, 16);
+        $query = array_map(static fn (mixed $n): float => (float) $n, $queryVec[0]);
         $scored = [];
         self::baseQuery()
             ->whereNotNull('embedding')
             ->orderBy('id')
-            ->chunkById(80, function ($rows) use (&$scored, $queryVec): void {
-                foreach ($rows as $chunk) {
+            ->select(['id', 'heading', 'body', 'source_type', 'embedding'])
+            ->chunkById($batch, function ($chunks) use ($query, &$scored, $keep): void {
+                foreach ($chunks as $chunk) {
                     $embedding = $chunk->embedding;
                     if (! is_array($embedding) || $embedding === []) {
                         continue;
                     }
-                    $score = AiCsEmbedder::cosine($queryVec[0], array_map(static fn (mixed $n): float => (float) $n, $embedding));
                     $scored[] = [
                         'heading' => (string) $chunk->heading,
                         'body' => (string) $chunk->body,
                         'source' => (string) $chunk->source_type,
-                        'score' => $score,
+                        'score' => AiCsEmbedder::cosine($query, array_map(static fn (mixed $n): float => (float) $n, $embedding)),
                     ];
+                }
+                if (count($scored) > $keep * 3) {
+                    usort($scored, static fn (array $a, array $b): int => $b['score'] <=> $a['score']);
+                    $scored = array_slice($scored, 0, $keep);
                 }
             });
 
@@ -106,7 +113,21 @@ final class AiCsRetriever
             }
         });
 
-        $rows = $query->orderByDesc('id')->limit(40)->get(['heading', 'body', 'source_type']);
+        $scoreSql = [];
+        $bindings = [];
+        foreach ($tokens as $token) {
+            $like = '%'.AiCsPlainText::escapeLike($token).'%';
+            $scoreSql[] = '(CASE WHEN heading LIKE ? ESCAPE ? THEN 1 ELSE 0 END + CASE WHEN body LIKE ? ESCAPE ? THEN 1 ELSE 0 END)';
+            array_push($bindings, $like, '\\', $like, '\\');
+        }
+        $scan = max($limit, (int) config('ai-cs.keyword_scan_limit', 200));
+        $rows = $query
+            ->select(['heading', 'body', 'source_type'])
+            ->selectRaw(implode(' + ', $scoreSql).' as keyword_score', $bindings)
+            ->orderByDesc('keyword_score')
+            ->orderByDesc('id')
+            ->limit($scan)
+            ->get();
         $scored = [];
         foreach ($rows as $chunk) {
             $hay = mb_strtolower((string) $chunk->heading.' '.$chunk->body);

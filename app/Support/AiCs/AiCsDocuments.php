@@ -195,6 +195,7 @@ final class AiCsDocuments
         return match ($e->getMessage()) {
             'unsupported', 'mime' => '文件类型无法识别',
             'empty' => '未能抽出正文',
+            'too_large' => '文件解压后体积过大，已拒绝解析',
             'docx', 'unreadable' => '文件无法读取',
             default => '解析失败，可重试',
         };

@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => 'Remboursez le paiement sur la plateforme de paiement avant de le marquer ici.',
     'late_payment_marked' => 'Marqué comme remboursé',
     'late_payment_handled' => 'Ce paiement a déjà été traité',
+    'late_payment_debt' => 'Dette portefeuille',
 ];

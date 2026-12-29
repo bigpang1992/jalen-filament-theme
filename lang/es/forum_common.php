@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => 'Reembolsa el pago en la plataforma de pago antes de marcarlo aquí.',
     'late_payment_marked' => 'Marcado como reembolsado',
     'late_payment_handled' => 'Este pago ya se ha gestionado',
+    'late_payment_debt' => 'Deuda de monedero',
 ];

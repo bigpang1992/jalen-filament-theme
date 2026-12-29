@@ -6,6 +6,10 @@ use App\Models\Concerns\HasFrontI18n;
 use App\Support\OfficialCatalog;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property array<string, mixed>|null $i18n
+ * @property array<int, mixed>|null $stats
+ */
 class CmsProfile extends Model
 {
     use HasFrontI18n;

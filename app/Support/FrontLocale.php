@@ -256,6 +256,30 @@ final class FrontLocale
         return self::SHORT[$locale] ?? strtoupper(explode('_', $locale)[0] ?? $locale);
     }
 
+    /** 仅 cookie / session 中的显式偏好；不含 Accept-Language，避免无前缀页被浏览器语言改写。 */
+    public static function storedPreference(?Request $request = null): ?string
+    {
+        if (! self::i18nEnabled()) {
+            return null;
+        }
+
+        $request ??= request();
+
+        $cookie = $request->cookie(self::COOKIE_KEY);
+        if (self::isActive($cookie)) {
+            return (string) $cookie;
+        }
+
+        if ($request->hasSession()) {
+            $sessionLocale = $request->session()->get(self::SESSION_KEY);
+            if (self::isActive($sessionLocale)) {
+                return (string) $sessionLocale;
+            }
+        }
+
+        return null;
+    }
+
     /**
      * 持久化偏好：关闭多语言时只用默认语言；否则 cookie > session > Accept-Language > 默认。
      */

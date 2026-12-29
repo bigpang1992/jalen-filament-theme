@@ -360,6 +360,7 @@ return [
         'notes' => 'Hinweis',
         'place_order' => 'Bestellung senden',
         'order_ok' => 'Bestellung aufgegeben.',
+        'order_busy' => 'Die Bestellung wird übermittelt. Bitte kurz warten.',
         'orders_lead' => 'Bestellung mit Nummer und Telefon suchen.',
         'order_no' => 'Bestellnummer',
         'lookup' => 'Suchen',

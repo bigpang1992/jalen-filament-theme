@@ -23,8 +23,13 @@ class SetFrontLocale
         $routeLocale = $route?->parameter('locale');
 
         if (! is_string($routeLocale) || $routeLocale === '') {
+            // 无前缀 URL 始终服务默认语言，保住 SEO / 路由约定；不覆盖已记住的语言偏好。
             $active = FrontLocale::defaultCode();
-            FrontLocale::persist($active, $request);
+            if (FrontLocale::storedPreference($request) === null) {
+                FrontLocale::persist($active, $request);
+            } else {
+                FrontLocale::apply($active);
+            }
             $this->injectLocale($route, $active);
 
             return $next($request);

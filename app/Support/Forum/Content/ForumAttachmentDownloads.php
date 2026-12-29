@@ -62,8 +62,11 @@ final class ForumAttachmentDownloads
 
         $privileged = self::isPrivileged($attachment, $profile);
         DB::transaction(function () use ($attachment, $profile, $privileged, $expectedCost): void {
-            $locked = ForumAttachment::query()->lockForUpdate()->find($attachment->id)
+            $locked = ForumAttachment::query()->with(['thread', 'post'])->lockForUpdate()->find($attachment->id)
                 ?? ForumAccess::fail('forum_content.error_attachment_missing');
+            if (! self::isVisible($locked, $profile)) {
+                ForumAccess::deny('not_found');
+            }
             $customerId = (int) $profile->customer_id;
             if (ForumAttachmentDownload::query()->where('attachment_id', $locked->id)->where('customer_id', $customerId)->exists()) {
                 return;

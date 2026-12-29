@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => 'Refund the payment on the payment platform before marking it here.',
     'late_payment_marked' => 'Marked as refunded',
     'late_payment_handled' => 'This payment has already been handled',
+    'late_payment_debt' => 'Wallet debt',
 ];

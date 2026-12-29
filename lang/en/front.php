@@ -368,6 +368,7 @@ return [
         'notes' => 'Notes',
         'place_order' => 'Place order',
         'order_ok' => 'Order placed.',
+        'order_busy' => 'Your order is being submitted. Please wait a moment.',
         'orders_lead' => 'Look up an order with the order number and phone.',
         'order_no' => 'Order number',
         'lookup' => 'Look up',
@@ -817,5 +818,10 @@ return [
         'error_digital_login' => 'Please sign in to buy digital items',
         'error_digital_cod' => 'Digital items cannot be paid on delivery. Please choose another payment method.',
         'error_digital_group' => 'Group buying is not available for digital items',
+    ],
+
+    'rich_video' => [
+        'play' => 'Play video',
+        'close' => 'Close video',
     ],
 ];

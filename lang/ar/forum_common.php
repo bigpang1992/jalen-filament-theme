@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => 'يرجى رد الدفعة على منصة الدفع أولاً ثم تحديدها هنا.',
     'late_payment_marked' => 'تم التحديد كمسترد',
     'late_payment_handled' => 'تمت معالجة هذه الدفعة مسبقاً',
+    'late_payment_debt' => 'دين المحفظة',
 ];

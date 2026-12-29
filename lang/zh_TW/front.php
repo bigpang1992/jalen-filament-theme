@@ -391,6 +391,7 @@ return array (
     'notes' => '備註',
     'place_order' => '提交訂單',
     'order_ok' => '訂單已提交。',
+    'order_busy' => '訂單正在提交，請稍候再試。',
     'orders_lead' => '用訂單號和下單手機號查詢。',
     'order_no' => '訂單號',
     'lookup' => '查詢',

@@ -11,6 +11,7 @@ use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use App\Support\AiCs\AiCsDocuments;
+use App\Support\AiCs\AiCsRetriever;
 use App\Support\AiCs\AiCsSettings;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
@@ -450,6 +451,97 @@ class AiCustomerServiceTest extends TestCase
         ])->assertOk()->json('answer');
 
         $this->assertStringContainsString('新段暗号青龙偃月', $answer);
+    }
+
+    public function test_older_more_relevant_chunk_is_still_retrieved(): void
+    {
+        $this->become(SiteKind::OFFICIAL);
+        $row = AiSetting::query()->first() ?? new AiSetting;
+        $row->enabled = true;
+        $row->provider = 'openai';
+        $row->base_url = 'https://api.openai.com/v1';
+        $row->model = 'gpt-4o-mini';
+        $row->timeout = 10;
+        $row->setApiKeyPlain('sk-demo-not-real');
+        $row->save();
+        AiSetting::forgetCurrent();
+        config(['ai-cs.vector_scan_limit' => 2]);
+        Http::fake(function ($request) {
+            if (str_contains($request->url(), '/embeddings')) {
+                return Http::response([
+                    'data' => [
+                        ['index' => 0, 'embedding' => [1.0, 0.0]],
+                    ],
+                ]);
+            }
+            $messages = $request->data()['messages'] ?? [];
+            $last = is_array($messages) ? end($messages) : [];
+            $content = is_array($last) ? (string) ($last['content'] ?? 'ok') : 'ok';
+
+            return Http::response([
+                'choices' => [
+                    ['message' => ['content' => $content]],
+                ],
+            ]);
+        });
+
+        foreach (['旧段暗号青龙偃月', '新段甲', '新段乙', '新段丙'] as $i => $body) {
+            AiCsChunk::query()->create([
+                'document_id' => null,
+                'source_type' => 'faq',
+                'source_id' => $i + 1,
+                'source_key' => 'faq:oldscan:'.$i,
+                'heading' => $body,
+                'body' => $body,
+                'locale' => 'zh_CN',
+                'is_searchable' => true,
+                'embedding' => $i === 0 ? [1.0, 0.0] : [0.0, 1.0],
+            ]);
+        }
+
+        $sid = $this->openSession();
+        $answer = (string) $this->postJson('/cs/ask', [
+            'sid' => $sid,
+            'question' => '完全不相关的提问词xyz',
+        ])->assertOk()->json('answer');
+
+        $this->assertStringContainsString('旧段暗号青龙偃月', $answer);
+    }
+
+    public function test_keyword_sql_rank_prefers_stronger_match_and_binds_input(): void
+    {
+        $this->become(SiteKind::OFFICIAL);
+        $this->readyAi();
+        $this->fakeChatEcho();
+        config(['ai-cs.keyword_scan_limit' => 1, 'ai-cs.retrieve_limit' => 1]);
+
+        AiCsChunk::query()->create([
+            'document_id' => null,
+            'source_type' => 'faq',
+            'source_id' => 1,
+            'source_key' => 'faq:rank:old',
+            'heading' => '园区参观预约证件',
+            'body' => '园区参观须提前预约并携带身份证件暗号朱雀灯',
+            'locale' => 'zh_CN',
+            'is_searchable' => true,
+        ]);
+        AiCsChunk::query()->create([
+            'document_id' => null,
+            'source_type' => 'faq',
+            'source_id' => 2,
+            'source_key' => 'faq:rank:new',
+            'heading' => '参观须知',
+            'body' => '园区可以参观',
+            'locale' => 'zh_CN',
+            'is_searchable' => true,
+        ]);
+
+        $hits = AiCsRetriever::search('园区参观预约证件');
+        $this->assertNotEmpty($hits);
+        $this->assertStringContainsString('暗号朱雀灯', $hits[0]['body']);
+
+        $injected = AiCsRetriever::search("园区' OR 1=1 --");
+        $this->assertIsArray($injected);
     }
 
     private function become(string $kind): void

@@ -360,6 +360,7 @@ return [
         'notes' => 'Notes',
         'place_order' => 'Valider la commande',
         'order_ok' => 'Commande envoyée.',
+        'order_busy' => 'La commande est en cours d’envoi. Veuillez patienter.',
         'orders_lead' => 'Retrouvez une commande avec le numéro et le téléphone.',
         'order_no' => 'Numéro de commande',
         'lookup' => 'Rechercher',

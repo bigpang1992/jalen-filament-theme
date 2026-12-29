@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => 'Erstatte die Zahlung zuerst auf der Zahlungsplattform und markiere sie dann hier.',
     'late_payment_marked' => 'Als erstattet markiert',
     'late_payment_handled' => 'Diese Zahlung wurde bereits bearbeitet',
+    'late_payment_debt' => 'Wallet-Schuld',
 ];

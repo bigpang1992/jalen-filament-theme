@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => '请先在支付平台完成退款，再在这里标记。',
     'late_payment_marked' => '已标记为已退款',
     'late_payment_handled' => '这笔付款已经处理过了',
+    'late_payment_debt' => '钱包待偿',
 ];

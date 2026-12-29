@@ -264,6 +264,7 @@ return [
         'is_filterable' => '用于列表筛选',
         'view_rank' => '浏览排行（浏览 / 销量）',
         'balance' => '余额',
+        'wallet_debt' => '钱包待偿',
         'excerpt' => '摘要',
         'reason' => '原因',
         'free_over' => '满额包邮',

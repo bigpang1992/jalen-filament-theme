@@ -36,4 +36,5 @@ return [
     'late_payment_mark_hint' => '決済プラットフォームで返金を完了してから、ここで記録してください。',
     'late_payment_marked' => '返金済みにしました',
     'late_payment_handled' => 'この支払いはすでに処理されています',
+    'late_payment_debt' => 'ウォレット未精算',
 ];

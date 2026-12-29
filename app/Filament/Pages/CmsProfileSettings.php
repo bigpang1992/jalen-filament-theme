@@ -18,6 +18,9 @@ use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use UnitEnum;
 
+/**
+ * @property Schema $form
+ */
 class CmsProfileSettings extends Page
 {
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedPhone;

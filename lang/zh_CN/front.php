@@ -368,6 +368,7 @@ return [
         'notes' => '备注',
         'place_order' => '提交订单',
         'order_ok' => '订单已提交。',
+        'order_busy' => '订单正在提交，请稍候再试。',
         'orders_lead' => '用订单号和下单手机号查询。',
         'order_no' => '订单号',
         'lookup' => '查询',
@@ -817,5 +818,10 @@ return [
         'error_digital_login' => '请先登录再购买数字商品',
         'error_digital_cod' => '数字商品不支持货到付款，请换一种支付方式。',
         'error_digital_group' => '数字商品不支持拼团',
+    ],
+
+    'rich_video' => [
+        'play' => '播放视频',
+        'close' => '关闭视频',
     ],
 ];

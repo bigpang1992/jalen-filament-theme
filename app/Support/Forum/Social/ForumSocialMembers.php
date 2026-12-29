@@ -24,8 +24,12 @@ final class ForumSocialMembers
 
     public static function find(int $customerId): ?ForumProfile
     {
-        $customer = Customer::query()->find($customerId, ['id', 'name', 'password']);
-        if (! $customer || ! $customer->isMember()) {
+        $customer = Customer::query()
+            ->whereKey($customerId)
+            ->whereNotNull('password')
+            ->where('password', '!=', '')
+            ->first(['id', 'name']);
+        if (! $customer) {
             return null;
         }
 

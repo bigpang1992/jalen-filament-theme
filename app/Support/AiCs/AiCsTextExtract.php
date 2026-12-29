@@ -77,10 +77,19 @@ final class AiCsTextExtract
         if ($zip->open($path) !== true) {
             throw new RuntimeException('docx');
         }
+        $stat = $zip->statName('word/document.xml');
+        $limit = self::extractLimit();
+        if (is_array($stat) && (int) $stat['size'] > $limit) {
+            $zip->close();
+            throw new RuntimeException('too_large');
+        }
         $xml = $zip->getFromName('word/document.xml');
         $zip->close();
         if (! is_string($xml) || $xml === '') {
             throw new RuntimeException('docx');
+        }
+        if (strlen($xml) > $limit) {
+            throw new RuntimeException('too_large');
         }
         $xml = str_replace(['</w:p>', '</w:tr>', '<w:tab/>'], ["\n", "\n", "\t"], $xml);
 
@@ -105,22 +114,42 @@ final class AiCsTextExtract
 
     private static function inflate(string $stream): string
     {
-        $try = gzuncompress($stream);
+        $limit = self::extractLimit();
+        $try = gzuncompress($stream, $limit);
         if (is_string($try) && $try !== '') {
             return $try;
         }
-        $try = gzinflate($stream);
+        $try = gzinflate($stream, $limit);
         if (is_string($try) && $try !== '') {
             return $try;
         }
         if (strlen($stream) > 2) {
-            $try = gzinflate(substr($stream, 2));
+            $try = gzinflate(substr($stream, 2), $limit);
             if (is_string($try) && $try !== '') {
                 return $try;
             }
         }
+        if (self::inflateWouldExceed($stream, $limit)) {
+            throw new RuntimeException('too_large');
+        }
 
         return '';
+    }
+
+    private static function extractLimit(): int
+    {
+        return max(65536, (int) config('ai-cs.max_extract_bytes', 20971520));
+    }
+
+    private static function inflateWouldExceed(string $stream, int $limit): bool
+    {
+        $probe = gzuncompress($stream, $limit + 1);
+        if (is_string($probe) && strlen($probe) > $limit) {
+            return true;
+        }
+        $probe = gzinflate($stream, $limit + 1);
+
+        return is_string($probe) && strlen($probe) > $limit;
     }
 
     private static function pdfStrings(string $content): string

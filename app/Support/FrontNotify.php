@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Mail\FrontLeadNotice;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
@@ -89,6 +90,15 @@ final class FrontNotify
                 })
                 ->get();
             if ($users->isEmpty()) {
+                $users = AdminUser::query()
+                    ->whereHas('roles', fn ($query) => $query->where('slug', 'administrator'))
+                    ->get();
+            }
+            if ($users->isEmpty()) {
+                Log::warning('front.notify.no_admin_recipient', [
+                    'permission' => $permission,
+                ]);
+
                 return;
             }
 
