@@ -69,6 +69,7 @@ class SecurityOverview extends Page
      */
     public function switchRows(): array
     {
+        $sensitive = $this->canSeeSensitiveNetwork();
         $ips = array_values(array_filter(array_map(
             static fn (mixed $ip): string => trim((string) $ip),
             (array) config('security.admin.allowed_ips', []),
@@ -101,7 +102,7 @@ class SecurityOverview extends Page
                     ? __('jalen-filament-theme::foundation.security.whitelist_off')
                     : '',
                 'tone' => $ips === [] ? 'muted' : 'ok',
-                'lines' => $ips,
+                'lines' => $sensitive ? $ips : [],
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_captcha'),
@@ -145,7 +146,11 @@ class SecurityOverview extends Page
             ],
             [
                 'label' => __('jalen-filament-theme::foundation.security.label_proxies'),
-                'value' => $this->proxyLabel($proxies),
+                'value' => $sensitive
+                    ? $this->proxyLabel($proxies)
+                    : ((is_string($proxies) && trim($proxies) !== '')
+                        ? __('jalen-filament-theme::foundation.security.proxies_configured')
+                        : __('jalen-filament-theme::foundation.security.proxies_empty')),
                 'note' => '',
                 'tone' => is_string($proxies) && trim($proxies) === '*' ? 'warn' : 'muted',
                 'lines' => [],
@@ -160,8 +165,13 @@ class SecurityOverview extends Page
     {
         $entries = [];
 
+        $sensitive = $this->canSeeSensitiveNetwork();
         foreach (SecurityAuditTail::lines() as $line) {
-            $entries[] = $this->parseAuditLine($line);
+            $entry = $this->parseAuditLine($line);
+            if (! $sensitive) {
+                $entry['detail'] = $this->redactNetwork($entry['detail']);
+            }
+            $entries[] = $entry;
         }
 
         return $entries;
@@ -195,6 +205,10 @@ class SecurityOverview extends Page
                     $value = 'null';
                 }
 
+                if (! $this->canSeeSensitiveNetwork() && self::isNetworkAuditKey((string) $key)) {
+                    $value = '[hidden]';
+                }
+
                 $parts[] = $key.' '.$value;
             }
 
@@ -206,6 +220,26 @@ class SecurityOverview extends Page
             'event' => $match[3],
             'detail' => $detail !== '' ? $detail : strtoupper($match[2]),
         ];
+    }
+
+    private function canSeeSensitiveNetwork(): bool
+    {
+        $user = FoundationConfig::authUser();
+
+        return $user instanceof AdminUser && $user->isSuperAdmin();
+    }
+
+    private function redactNetwork(string $detail): string
+    {
+        $detail = preg_replace('/\b(?:\d{1,3}\.){3}\d{1,3}\b/', '[ip]', $detail) ?? $detail;
+        $detail = preg_replace('/\b(?:[0-9a-f]{1,4}:){2,7}[0-9a-f]{0,4}\b/i', '[ip]', $detail) ?? $detail;
+
+        return preg_replace('/\b(ip|allowed_ips|remote_addr|client_ip|trusted_proxies)\s+\S+/i', '$1 [hidden]', $detail) ?? $detail;
+    }
+
+    private static function isNetworkAuditKey(string $key): bool
+    {
+        return in_array(strtolower($key), ['ip', 'allowed_ips', 'remote_addr', 'client_ip', 'trusted_proxies', 'ips'], true);
     }
 
     private function proxyLabel(mixed $proxies): string

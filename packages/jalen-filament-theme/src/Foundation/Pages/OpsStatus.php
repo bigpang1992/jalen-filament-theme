@@ -54,7 +54,7 @@ class OpsStatus extends Page
                 return [[
                     'label' => 'jalen:doctor',
                     'status' => 'FAIL',
-                    'detail' => class_basename($e).': '.$e->getMessage(),
+                    'detail' => class_basename($e),
                 ]];
             }
         });
@@ -86,7 +86,7 @@ class OpsStatus extends Page
         $usesDatabase = config('queue.connections.'.config('queue.default').'.driver') === 'database';
 
         return [
-            'pending' => $usesDatabase ? $this->countTable($jobsTable) : null,
+            'pending' => $usesDatabase ? $this->countReadyJobs($jobsTable) : null,
             'failed' => $this->countTable($this->failedTable()),
         ];
     }
@@ -125,7 +125,7 @@ class OpsStatus extends Page
 
             return trim(Artisan::output());
         } catch (Throwable $e) {
-            return class_basename($e).': '.$e->getMessage();
+            return class_basename($e);
         }
     }
 
@@ -138,6 +138,22 @@ class OpsStatus extends Page
     {
         try {
             return Schema::hasTable($table) ? DB::table($table)->count() : null;
+        } catch (Throwable) {
+            return null;
+        }
+    }
+
+    private function countReadyJobs(string $table): ?int
+    {
+        try {
+            if (! Schema::hasTable($table)) {
+                return null;
+            }
+
+            return DB::table($table)
+                ->whereNull('reserved_at')
+                ->where('available_at', '<=', now()->getTimestamp())
+                ->count();
         } catch (Throwable) {
             return null;
         }

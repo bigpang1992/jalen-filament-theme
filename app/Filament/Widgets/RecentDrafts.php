@@ -91,8 +91,8 @@ class RecentDrafts extends Widget
             $items[] = [
                 'title' => (string) ($row->title ?? ''),
                 'kind' => $kind,
-                'url' => $url,
-                'updated' => optional($row->updated_at)->format('Y-m-d H:i') ?? '',
+                'url' => (string) $url,
+                'updated' => (string) (optional($row->updated_at)->format('Y-m-d H:i') ?? ''),
             ];
         }
     }

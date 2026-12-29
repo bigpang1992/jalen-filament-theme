@@ -8,13 +8,17 @@ use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Jalen\FilamentTheme\Ai\Support\AiEndpointGuard;
+use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
+use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
 use Jalen\FilamentTheme\Foundation\Support\AdminCredentials;
 use Jalen\FilamentTheme\Foundation\Support\ProductionGuard;
 use Jalen\FilamentTheme\Security\LoginCaptchaGate;
 use Jalen\FilamentTheme\Support\HtmlSanitizer;
 use Livewire\Livewire;
+use Livewire\Mechanisms\HandleRequests\EndpointResolver;
 use Tests\TestCase;
 
 class SecurityHardeningTest extends TestCase
@@ -51,6 +55,72 @@ class SecurityHardeningTest extends TestCase
 
         config(['security.admin.allowed_ips' => ['127.0.0.1']]);
         $this->get('/'.$this->adminPath.'/login')->assertOk();
+    }
+
+    public function test_front_livewire_is_not_blocked_by_admin_ip_whitelist(): void
+    {
+        config(['security.admin.allowed_ips' => ['10.9.8.7']]);
+        $script = EndpointResolver::scriptPath();
+
+        $this->get('/'.$this->adminPath.'/login')->assertNotFound();
+        $this->withHeader('Referer', url('/about'))
+            ->get($script)
+            ->assertOk();
+        $this->withHeader('Referer', url('/'.$this->adminPath.'/login'))
+            ->get($script)
+            ->assertNotFound();
+        $this->withHeader('Referer', '')
+            ->get($script)
+            ->assertOk();
+        $this->withHeader('Referer', '')
+            ->post($script)
+            ->assertNotFound();
+        config(['security.admin.allowed_ips' => []]);
+    }
+
+    public function test_doctor_warns_when_production_https_lacks_trusted_proxies(): void
+    {
+        $this->app['env'] = 'production';
+        config([
+            'app.url' => 'https://shop.example.test',
+            'app.debug' => false,
+            'security.trusted_proxies' => '',
+            'security.headers.hsts' => true,
+        ]);
+
+        $rows = collect((new DoctorCommand)->snapshot(true));
+        $proxy = $rows->firstWhere('label', 'TRUSTED_PROXIES');
+        $this->assertIsArray($proxy);
+        $this->assertSame('WARN', $proxy['status']);
+        $this->assertStringContainsString('TRUSTED_PROXIES', $proxy['detail']);
+        $this->assertStringContainsString('命令行无法读取', $proxy['detail']);
+    }
+
+    public function test_non_super_admin_cannot_see_whitelist_ips_in_audit_log(): void
+    {
+        config(['security.admin.allowed_ips' => []]);
+        $log = storage_path('logs/security-audit-test.log');
+        file_put_contents($log, '[2026-12-29 10:00:00] testing.WARNING: admin_denied {"ip":"198.51.100.7","path":"/j7p3w8"}'."\n");
+
+        try {
+            AdminPermissions::sync();
+            $user = AdminUser::query()->create([
+                'username' => 'sec_viewer',
+                'password' => 'Tester#Pass2026',
+                'name' => 'Viewer',
+            ]);
+            $role = AdminRole::query()->create(['name' => 'Sec', 'slug' => 'sec-viewer']);
+            $role->permissions()->sync(AdminPermission::query()->where('slug', 'settings.manage')->pluck('id'));
+            $user->roles()->attach($role);
+
+            $this->actingAs($user, 'admin')
+                ->get('/'.$this->adminPath.'/security-overview')
+                ->assertOk()
+                ->assertDontSee('203.0.113.9', false)
+                ->assertDontSee('198.51.100.7', false);
+        } finally {
+            @unlink($log);
+        }
     }
 
     public function test_csp_omits_unsafe_eval_on_front_and_allows_it_on_admin(): void
@@ -213,6 +283,7 @@ class SecurityHardeningTest extends TestCase
 
         $user->refresh();
         $this->assertTrue(Hash::check('New#Pass2026', $user->password));
+
         $this->assertNull($user->app_authentication_secret);
 
         $this->artisan('jalen:admin:reset-password', ['username' => 'nobody'])->assertExitCode(1);

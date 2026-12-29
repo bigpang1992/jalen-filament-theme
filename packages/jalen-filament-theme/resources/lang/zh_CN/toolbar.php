@@ -11,4 +11,5 @@ return [
     'confirm_batch_delete' => '确认批量删除？',
     'delete_irreversible' => '删除后不可恢复，请确认。',
     'missing_query' => '无法导出：缺少表格查询',
+    'missing_columns' => '无法导出：必须指定导出列',
 ];

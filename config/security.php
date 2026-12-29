@@ -65,16 +65,27 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    'rich_video' => [
+        'enabled' => (bool) env('RICH_VIDEO_ENABLED', true),
+        'disk' => env('RICH_VIDEO_DISK', 'public'),
+        'directory' => env('RICH_VIDEO_DIRECTORY', 'editor-video'),
+        'max_kilobytes' => (int) env('RICH_VIDEO_MAX_KB', 51200),
+        'allowed_prefixes' => ['storage/', 'uploads/'],
+    ],
+
     'html' => [
         'allowed_tags' => [
             'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'ul', 'ol', 'li',
             'h2', 'h3', 'h4', 'h5', 'h6', 'blockquote', 'a', 'img', 'hr',
             'table', 'thead', 'tbody', 'tr', 'th', 'td', 'figure', 'figcaption',
-            'span', 'div',
+            'span', 'div', 'video',
         ],
         'allowed_attributes' => [
             'a' => ['href', 'title', 'target', 'rel'],
             'img' => ['src', 'alt', 'title', 'width', 'height', 'loading'],
+            'video' => ['src', 'controls', 'playsinline', 'preload', 'poster', 'width', 'height', 'class'],
+            'figure' => ['class'],
+            'figcaption' => ['class'],
             'td' => ['colspan', 'rowspan', 'style', 'class', 'width', 'height', 'align', 'bgcolor', 'valign'],
             'th' => ['colspan', 'rowspan', 'style', 'class', 'width', 'height', 'align', 'bgcolor', 'valign'],
             'tr' => ['style', 'class', 'align', 'bgcolor', 'valign'],
@@ -121,6 +132,7 @@ return [
         'csp' => env('SECURITY_CSP', implode('; ', [
             "default-src 'self'",
             "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
             "style-src 'self' 'unsafe-inline'",
             "script-src 'self' 'unsafe-inline'",
             "worker-src 'self' blob:",
@@ -135,6 +147,7 @@ return [
         'csp_admin' => env('SECURITY_CSP_ADMIN', implode('; ', [
             "default-src 'self'",
             "img-src 'self' data: blob:",
+            "media-src 'self' blob:",
             "style-src 'self' 'unsafe-inline'",
             "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
             "worker-src 'self' blob:",

@@ -123,7 +123,7 @@ class EditProfile extends BaseEditProfile
             ->live(debounce: 500);
     }
 
-    protected function getPasswordFormComponent(): Component
+    protected function getPasswordFormComponent(): TextInput
     {
         return TextInput::make('password')
             ->label('新密码')

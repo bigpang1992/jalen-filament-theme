@@ -18,19 +18,21 @@ trait HasDemoResourceLabels
 
     public static function isDiscovered(): bool
     {
-        $module = static::$permissionPrefix ?? static::$demoGroupKey ?? '';
+        $module = self::classString('permissionPrefix') ?? self::classString('demoGroupKey') ?? '';
 
-        return AppModules::enabled((string) $module) && parent::isDiscovered();
+        return AppModules::enabled($module) && parent::isDiscovered();
     }
 
     public static function getNavigationLabel(): string
     {
-        return (string) __('admin.nav.'.static::$demoNavKey);
+        return (string) __('admin.nav.'.(self::classString('demoNavKey') ?? ''));
     }
 
     public static function getModelLabel(): string
     {
-        return (string) __('admin.nav.'.(static::$demoModelKey ?? static::$demoNavKey));
+        $key = self::classString('demoModelKey') ?? self::classString('demoNavKey') ?? '';
+
+        return (string) __('admin.nav.'.$key);
     }
 
     public static function getPluralModelLabel(): string
@@ -40,6 +42,13 @@ trait HasDemoResourceLabels
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
-        return (string) __('admin.group.'.static::$demoGroupKey);
+        return (string) __('admin.group.'.(self::classString('demoGroupKey') ?? ''));
+    }
+
+    private static function classString(string $property): ?string
+    {
+        $value = get_class_vars(static::class)[$property] ?? null;
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }

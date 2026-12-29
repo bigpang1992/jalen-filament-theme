@@ -15,26 +15,37 @@ trait GatesAppModule
 
     public static function isDiscovered(): bool
     {
-        return AppModules::enabled(static::$appModule) && parent::isDiscovered();
+        return AppModules::enabled(self::classString('appModule') ?? '') && parent::isDiscovered();
     }
 
     public static function getNavigationGroup(): string|UnitEnum|null
     {
-        return (string) __('admin.group.'.(static::$appGroupKey ?? static::$appModule));
+        $group = self::classString('appGroupKey') ?? self::classString('appModule') ?? '';
+
+        return (string) __('admin.group.'.$group);
     }
 
     public static function getNavigationLabel(): string
     {
-        return (string) __('admin.nav.'.static::$appNavKey);
+        return (string) __('admin.nav.'.(self::classString('appNavKey') ?? ''));
     }
 
     public static function getModelLabel(): string
     {
-        return (string) __('admin.nav.'.(static::$appModelKey ?? static::$appNavKey));
+        $key = self::classString('appModelKey') ?? self::classString('appNavKey') ?? '';
+
+        return (string) __('admin.nav.'.$key);
     }
 
     public static function getPluralModelLabel(): string
     {
         return static::getModelLabel();
+    }
+
+    private static function classString(string $property): ?string
+    {
+        $value = get_class_vars(static::class)[$property] ?? null;
+
+        return is_string($value) && $value !== '' ? $value : null;
     }
 }

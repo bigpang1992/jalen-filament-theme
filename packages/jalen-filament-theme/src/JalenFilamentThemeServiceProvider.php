@@ -2,6 +2,7 @@
 
 namespace Jalen\FilamentTheme;
 
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
 use Filament\Tables\Table;
 use Illuminate\Auth\Events\Failed;
@@ -11,6 +12,7 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
+use Jalen\FilamentTheme\Forms\Components\JalenRichEditor;
 use Jalen\FilamentTheme\Forms\Components\JalenSelect;
 use Jalen\FilamentTheme\Foundation\Commands\CheckPublicAssetsCommand;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
@@ -44,9 +46,10 @@ class JalenFilamentThemeServiceProvider extends ServiceProvider
         $this->app->singleton(FileLogic::class);
         $this->app->singleton(AuditLogger::class);
 
-        // Table::make / Select::make 通过容器解析；子类仍会跑父类 configureUsing。
+        // Table::make / Select::make / RichEditor::make 通过容器解析；子类仍会跑父类 configureUsing。
         $this->app->bind(Table::class, JalenTable::class);
         $this->app->bind(Select::class, JalenSelect::class);
+        $this->app->bind(RichEditor::class, JalenRichEditor::class);
     }
 
     public function boot(): void

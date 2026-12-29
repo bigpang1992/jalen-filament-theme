@@ -49,13 +49,41 @@ class GuardAdminAccess
             return true;
         }
 
-        $requestPath = $request->path();
-        if (str_starts_with($requestPath, 'livewire-') || $request->is('livewire/*')) {
-            // Livewire 面板更新/资源请求统一按后台请求校验 IP，
-            // 不依赖 Referer 与会话状态（本中间件在 StartSession 之前执行）。
-            return true;
+        if ($this->isLivewireRequest($request)) {
+            return $this->livewireLooksLikeAdmin($request, $prefix);
         }
 
         return false;
+    }
+
+    private function isLivewireRequest(Request $request): bool
+    {
+        // Livewire 3 实际路径是 /livewire-{hash}/...，/livewire/* 仅兼容旧前缀。
+        return $request->is('livewire/*') || str_starts_with($request->path(), 'livewire-');
+    }
+
+    private function livewireLooksLikeAdmin(Request $request, string $prefix): bool
+    {
+        if ($prefix === '') {
+            return true;
+        }
+
+        $source = (string) $request->headers->get('referer', '');
+        if ($source === '') {
+            $source = (string) $request->headers->get('origin', '');
+        }
+        if ($source === '') {
+            // GET 脚本无头时放行，避免前台加载 Livewire 资源被误伤；无头写请求仍按后台防绕过。
+            return ! $request->isMethodSafe();
+        }
+
+        $path = (string) (parse_url($source, PHP_URL_PATH) ?: '');
+        if ($path === '' || $path === '/') {
+            return ! $request->isMethodSafe();
+        }
+
+        $admin = '/'.$prefix;
+
+        return $path === $admin || str_starts_with($path, $admin.'/');
     }
 }

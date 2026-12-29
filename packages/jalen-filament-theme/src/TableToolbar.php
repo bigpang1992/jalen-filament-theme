@@ -14,6 +14,8 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
+use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
@@ -77,7 +79,7 @@ final class TableToolbar
     /**
      * CSV 导出当前筛选结果（最多 5000 行，本地运营够用）。
      *
-     * @param  list<string>  $columns  属性名；空则导出 fillable/可见属性
+     * @param  list<string>  $columns  必须显式给出列名，空列拒绝导出
      * @param  Closure(mixed): Builder|null  $queryUsing
      */
     public static function exportCsvAction(
@@ -94,7 +96,9 @@ final class TableToolbar
                     'class' => 'jalen-toolbar-btn jalen-toolbar-btn--export',
                     'title' => __('jalen-filament-theme::toolbar.export_csv'),
                 ], merge: true)
+                ->authorize(fn (mixed $livewire): bool => self::canExport($livewire))
                 ->action(function (mixed $livewire) use ($filename, $columns, $queryUsing): StreamedResponse {
+                abort_unless(self::canExport($livewire), 403);
                 $query = null;
 
                 if ($queryUsing instanceof Closure) {
@@ -113,10 +117,12 @@ final class TableToolbar
                 if ($relations !== []) {
                     $query = (clone $query)->with($relations);
                 }
-                $first = (clone $query)->limit(1)->first();
-                $headers = $columns !== []
-                    ? $columns
-                    : ($first ? array_keys($first->getAttributes()) : ['id']);
+                $headers = self::exportHeaders($columns);
+                if ($headers === []) {
+                    Notification::make()->title(__('jalen-filament-theme::toolbar.missing_columns'))->danger()->send();
+
+                    return response()->streamDownload(static function (): void {}, $filename);
+                }
                 $query->orderBy($query->getModel()->getQualifiedKeyName());
 
                 return response()->streamDownload(static function () use ($query, $headers): void {
@@ -179,7 +185,9 @@ final class TableToolbar
                     'class' => 'jalen-toolbar-btn jalen-toolbar-btn--export-excel',
                     'title' => __('jalen-filament-theme::toolbar.export_excel'),
                 ], merge: true)
+                ->authorize(fn (mixed $livewire): bool => self::canExport($livewire))
                 ->action(function (mixed $livewire) use ($filename, $columns, $queryUsing): StreamedResponse {
+                abort_unless(self::canExport($livewire), 403);
                 $query = null;
 
                 if ($queryUsing instanceof Closure) {
@@ -198,10 +206,12 @@ final class TableToolbar
                 if ($relations !== []) {
                     $query = (clone $query)->with($relations);
                 }
-                $first = (clone $query)->limit(1)->first();
-                $headers = $columns !== []
-                    ? $columns
-                    : ($first ? array_keys($first->getAttributes()) : ['id']);
+                $headers = self::exportHeaders($columns);
+                if ($headers === []) {
+                    Notification::make()->title(__('jalen-filament-theme::toolbar.missing_columns'))->danger()->send();
+
+                    return response()->streamDownload(static function (): void {}, $filename);
+                }
                 $query->orderBy($query->getModel()->getQualifiedKeyName());
 
                 return response()->streamDownload(static function () use ($query, $headers): void {
@@ -246,6 +256,35 @@ final class TableToolbar
                 ]);
                 })
         );
+    }
+
+    private static function canExport(mixed $livewire = null): bool
+    {
+        $user = FoundationConfig::authUser();
+        if (! $user instanceof AdminUser) {
+            return false;
+        }
+
+        if (is_object($livewire) && method_exists($livewire, 'getResource')) {
+            $resource = $livewire::getResource();
+            if (is_string($resource) && method_exists($resource, 'canViewAny') && ! $resource::canViewAny()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @param  list<string>  $columns
+     * @return list<string>
+     */
+    private static function exportHeaders(array $columns): array
+    {
+        return array_values(array_filter(
+            array_map(static fn (mixed $column): string => trim((string) $column), $columns),
+            static fn (string $column): bool => $column !== '',
+        ));
     }
 
     private static function xmlEscape(string $value): string

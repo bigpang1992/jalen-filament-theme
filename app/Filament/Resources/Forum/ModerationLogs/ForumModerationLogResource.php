@@ -59,7 +59,7 @@ class ForumModerationLogResource extends Resource
             ->columns([
                 ForumAdmin::column('operator')->state(fn (ForumModerationLog $record): string => $record->admin_id
                     ? ForumAdmin::label('admin_operator').' #'.$record->admin_id
-                    : (string) ($record->customer?->forumProfile?->username ?? '-')),
+                    : (string) ($record->customer?->forumProfile->username ?? '-')),
                 ForumAdmin::column('action')->badge()->formatStateUsing(fn (string $state): string => ForumAdmin::label('mod_'.$state)),
                 ForumAdmin::column('board.name', 'board_id'),
                 ForumAdmin::column('thread.title', 'thread')->limit(30),

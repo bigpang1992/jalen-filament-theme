@@ -336,6 +336,7 @@ return [
         'label_proxies' => 'Trusted proxies',
         'proxies_empty' => 'Not set',
         'proxies_all' => '* (trust every proxy; not recommended in production)',
+        'proxies_configured' => 'Configured',
         'audit_heading' => 'Recent audit',
         'audit_desc' => 'Tail of the security log. Read-only.',
         'audit_empty' => 'No security audit log yet.',

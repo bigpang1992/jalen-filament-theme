@@ -20,27 +20,6 @@ final class ResourceAuditTrail
   /** @var list<class-string> */
   private const IGNORED_MODELS = [AiUsageLog::class];
 
-  /** 批量导入等场景临时关闭逐模型审计 */
-  private static int $suspended = 0;
-
-  /**
-   * 在回调期间暂停逐模型审计（用于批量导入，避免 5000 行产生 5000 条审计日志）。
-   *
-   * @template T
-   * @param  callable(): T  $callback
-   * @return T
-   */
-  public static function withoutModelAudit(callable $callback): mixed
-  {
-    self::$suspended++;
-
-    try {
-      return $callback();
-    } finally {
-      self::$suspended--;
-    }
-  }
-
   public static function register(): void
   {
     if (! (bool) config('security.audit_model_changes', true)) {
@@ -60,7 +39,7 @@ final class ResourceAuditTrail
 
   public static function record(string $action, Model $model): void
   {
-    if (self::$suspended > 0 || app()->runningInConsole() || in_array($model::class, self::IGNORED_MODELS, true)) {
+    if (app()->runningInConsole() || in_array($model::class, self::IGNORED_MODELS, true)) {
       return;
     }
 

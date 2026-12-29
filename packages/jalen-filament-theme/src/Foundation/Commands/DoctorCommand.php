@@ -9,6 +9,7 @@ use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Support\ProductionGuard;
 use Jalen\FilamentTheme\Security\InitialPasswordGate;
 use Jalen\FilamentTheme\Support\EnsuresPublicAssets;
+use Jalen\FilamentTheme\Support\Security;
 use Throwable;
 
 /**
@@ -106,6 +107,7 @@ class DoctorCommand extends Command
         );
 
         $this->checkQueue($security);
+        $this->checkTrustedProxies($security);
         $this->checkRuntimeExposure($security);
 
         $this->checkInitialPassword($security);
@@ -170,19 +172,32 @@ class DoctorCommand extends Command
         $driver = (string) config('queue.connections.'.$connection.'.driver', $connection);
 
         if ($driver === 'sync' || $connection === 'sync') {
-            $this->rows[] = ['QUEUE', 'OK', 'sync（请求内处理）'];
+            $prodLike = app()->environment('production') || $level === 'FAIL';
+            $this->rows[] = $prodLike
+                ? ['QUEUE', $level === 'FAIL' ? 'FAIL' : 'WARN', 'QUEUE_CONNECTION=sync，生产须改用 database/redis 并常驻 php artisan queue:work']
+                : ['QUEUE', 'OK', 'sync（请求内处理）'];
 
             return;
         }
 
         $pending = null;
         $stale = 0;
+        $reserved = 0;
+        $delayed = 0;
         if ($driver === 'database') {
             $table = (string) config('queue.connections.'.$connection.'.table', 'jobs');
             try {
                 if (Schema::hasTable($table)) {
-                    $pending = (int) DB::table($table)->count();
+                    $now = now()->getTimestamp();
+                    $pending = (int) DB::table($table)
+                        ->whereNull('reserved_at')
+                        ->where('available_at', '<=', $now)
+                        ->count();
+                    $reserved = (int) DB::table($table)->whereNotNull('reserved_at')->count();
+                    $delayed = (int) DB::table($table)->where('available_at', '>', $now)->count();
                     $stale = (int) DB::table($table)
+                        ->whereNull('reserved_at')
+                        ->where('available_at', '<=', $now)
                         ->where('created_at', '<=', now()->subMinutes(2)->getTimestamp())
                         ->count();
                 }
@@ -191,9 +206,17 @@ class DoctorCommand extends Command
             }
         }
 
-        if ($pending !== null && $pending > 0) {
+        if ($pending !== null && ($pending > 0 || $reserved > 0 || $delayed > 0)) {
             $failLevel = ($level === 'FAIL' && $stale > 0) ? 'FAIL' : 'WARN';
-            $this->rows[] = ['QUEUE', $failLevel, $connection.' 积压 '.$pending.' 条'.($stale > 0 ? '（超过 2 分钟未处理，请确认 queue worker）' : '，请确认 queue worker 在跑')];
+            $detail = $connection.' 待处理 '.$pending.' 条';
+            if ($reserved > 0) {
+                $detail .= '，执行中 '.$reserved.' 条';
+            }
+            if ($delayed > 0) {
+                $detail .= '，延迟 '.$delayed.' 条';
+            }
+            $detail .= $stale > 0 ? '（超过 2 分钟未处理，请确认 queue worker）' : '，请确认 queue worker 在跑';
+            $this->rows[] = ['QUEUE', $failLevel, $detail];
 
             return;
         }
@@ -205,6 +228,70 @@ class DoctorCommand extends Command
         }
 
         $this->rows[] = ['QUEUE', 'OK', $connection.($pending === null ? '' : ' 无积压')];
+    }
+
+    private function checkTrustedProxies(string $level): void
+    {
+        $configured = trim((string) config('security.trusted_proxies', ''));
+        $behind = $this->requestLooksProxied();
+        $https = str_starts_with(strtolower((string) config('app.url')), 'https://');
+        $prodLike = app()->environment('production') || $level === 'FAIL';
+
+        if ($configured === '*') {
+            $this->rows[] = ['TRUSTED_PROXIES', $prodLike ? 'WARN' : 'OK', '*（信任全部代理，生产应改为真实反代 IP）'];
+
+            return;
+        }
+
+        if ($behind && $configured === '') {
+            $this->rows[] = ['TRUSTED_PROXIES', $level, '请求经代理但未配置 TRUSTED_PROXIES，客户端 IP 与限流会失真'];
+
+            return;
+        }
+
+        if ($prodLike && $https && $configured === '') {
+            $hint = $this->proxyConfigHint()
+                ? '已启用 HSTS 或安全 Cookie，更像反代终止 TLS。'
+                : '';
+            $cli = app()->runningInConsole()
+                ? '命令行无法读取 X-Forwarded-* 请求头。'
+                : '';
+            $this->rows[] = ['TRUSTED_PROXIES', 'WARN', $cli.'当前为生产 HTTPS 且未配置 TRUSTED_PROXIES。'.$hint.'若站点在 Nginx/负载均衡之后，请填写真实反代 IP，否则客户端 IP 与限流会失真'];
+
+            return;
+        }
+
+        $this->rows[] = ['TRUSTED_PROXIES', 'OK', $configured !== '' ? $configured : '未配置（直连可留空）'];
+    }
+
+    private function requestLooksProxied(): bool
+    {
+        if (app()->runningInConsole()) {
+            return false;
+        }
+
+        try {
+            $request = request();
+        } catch (Throwable) {
+            return false;
+        }
+
+        $forwarded = $request->headers->has('X-Forwarded-For')
+            || $request->headers->has('X-Forwarded-Proto')
+            || $request->headers->has('X-Forwarded-Host');
+        if (! $forwarded) {
+            return false;
+        }
+
+        $peer = (string) $request->server('REMOTE_ADDR', '');
+
+        return $peer !== '' && Security::isPrivateIp($peer);
+    }
+
+    private function proxyConfigHint(): bool
+    {
+        return (bool) config('security.headers.hsts')
+            || filter_var(config('session.secure'), FILTER_VALIDATE_BOOLEAN);
     }
 
     private function checkRuntimeExposure(string $level): void

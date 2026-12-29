@@ -142,7 +142,8 @@ class AdminUserResource extends Resource
             ->toolbarActions(\Jalen\FilamentTheme\TableToolbar::actions([
                 \Filament\Actions\DeleteBulkAction::make()
                     ->label('批量删除')
-                    ->authorize(fn (): bool => static::canDeleteAny()),
+                    ->authorize(fn (): bool => static::canDeleteAny())
+                    ->authorizeIndividualRecords(fn ($record): bool => static::canDelete($record)),
             ], \Jalen\FilamentTheme\TableToolbar::createAction('新建管理员')));
     }
 

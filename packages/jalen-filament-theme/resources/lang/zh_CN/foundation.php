@@ -336,6 +336,7 @@ return [
         'label_proxies' => '可信代理',
         'proxies_empty' => '未配置',
         'proxies_all' => '*（信任全部代理，生产不推荐）',
+        'proxies_configured' => '已配置',
         'audit_heading' => '最近审计',
         'audit_desc' => 'security 日志尾部，只读。',
         'audit_empty' => '暂无安全审计日志。',
