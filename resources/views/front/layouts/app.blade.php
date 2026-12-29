@@ -70,6 +70,9 @@
     @if (\App\Support\Mobile\FrontView::isFallback())
         <link rel="stylesheet" href="{{ asset('css/front-mobile-fallback.css') }}">
     @endif
+    @if (\App\Support\AiCs\AiCsGate::widgetVisible())
+        <link rel="stylesheet" href="{{ asset('css/front-ai-cs.css') }}">
+    @endif
     @stack('head')
 </head>
 <body class="jf-body{{ $corpUi ? ' jf-skin-corp' : '' }}{{ $mallUi ? ' jf-skin-mall' : '' }}{{ $forumUi ? ' jf-skin-forum' : '' }}">
@@ -239,6 +242,7 @@
     @endif
 </main>
 
+@include('front.partials.ai-cs')
 @if ($forumUi)
 @include('front.forum.layout.footer')
 @else

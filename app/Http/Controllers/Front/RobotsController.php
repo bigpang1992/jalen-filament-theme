@@ -34,6 +34,7 @@ class RobotsController extends Controller
             '/reset',
             '/account',
             '/search',
+            '/cs',
         ];
 
         if (AppModules::hasForum()) {

@@ -9,6 +9,7 @@ use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
+use App\Support\AiCs\AiCsSessions;
 use App\Support\AppModules;
 use App\Support\Feedback\FrontFeedback;
 use App\Support\Forum\ForumProfiles;
@@ -104,6 +105,7 @@ class ShopAccountController extends Controller
         if (AppModules::hasForum()) {
             ShopForumAccount::forgetSession();
         }
+        AiCsSessions::forgetVisitor($request);
         $request->session()->regenerateToken();
 
         return redirect()->route('front.home');

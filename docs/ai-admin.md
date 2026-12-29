@@ -66,3 +66,5 @@ AiTextActions::attach(
 - Key 仅服务端 `Crypt` 解密；日志不打密钥
 - 按管理员限流（默认每分钟 20 次，见 `jalen-ai.rate_limit_per_minute`）
 - 调用走服务端 HTTP，不改 CSP、不引前端 LLM SDK
+
+前台智能客服复用同一套 AI 设置与 `AiChatClient`，说明见 [`docs/ai-cs.md`](ai-cs.md)。

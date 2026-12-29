@@ -1,0 +1,109 @@
+.jf-cs {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 40;
+  font-family: inherit;
+}
+.jf-cs__toggle,
+.jf-cs__send,
+.jf-cs__close {
+  border: 0;
+  cursor: pointer;
+}
+.jf-cs__toggle {
+  min-width: 56px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1f4b3a;
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(20, 30, 24, 0.18);
+}
+.jf-cs__panel {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  width: min(360px, calc(100vw - 32px));
+  background: #fff;
+  color: #1d2420;
+  border: 1px solid #d9e0db;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(20, 30, 24, 0.16);
+  display: flex;
+  flex-direction: column;
+  max-height: min(70vh, 520px);
+}
+.jf-cs__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid #e6ece8;
+}
+.jf-cs__close {
+  background: transparent;
+  color: #4a5850;
+}
+.jf-cs__log {
+  padding: 12px 14px;
+  overflow: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.jf-cs__msg {
+  max-width: 92%;
+  padding: 8px 10px;
+  border-radius: 10px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.jf-cs__msg--user {
+  align-self: flex-end;
+  background: #e7f2ec;
+}
+.jf-cs__msg--assistant,
+.jf-cs__msg--staff,
+.jf-cs__msg--system {
+  align-self: flex-start;
+  background: #f4f6f5;
+}
+.jf-cs__handoff {
+  margin: 0;
+  padding: 0 14px 8px;
+  font-size: 13px;
+}
+.jf-cs__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px 14px 14px;
+  border-top: 1px solid #e6ece8;
+}
+.jf-cs__input {
+  width: 100%;
+  border: 1px solid #cfd8d3;
+  border-radius: 2px;
+  padding: 8px;
+  resize: vertical;
+  min-height: 44px;
+  font: inherit;
+}
+.jf-cs__send {
+  align-self: end;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #1f4b3a;
+  color: #fff;
+}
+.jf-cs__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

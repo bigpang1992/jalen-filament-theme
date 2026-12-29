@@ -18,6 +18,7 @@ alwaysApply: true
 | 管理员 CRUD 头像 | `packages/.../Resources/AdminUsers/AdminUserResource.php` |
 | 站点名 / 左上角 Logo | `SiteSettings` 表单 + `SiteSetting::brandLogoUrl()`；Panel `brandName`/`brandLogo` 闭包 |
 | 后台 AI 文案 / BYOK | `packages/.../src/Ai/`、`Foundation/Pages/AiSettings.php`；字段挂 `AiTextActions::attach`；说明 `docs/ai-admin.md` |
+| 前台智能客服 | `app/Support/AiCs/`、`AiCsController`、`front/partials/ai-cs`、`app/Filament/Resources/AiCs/`、`AiCsSettingsPage`；说明 `docs/ai-cs.md`。复用 AI 设置，勿另存密钥 |
 | 图片上传 UI（JL-FIELD-UPLOAD） | `ImageUpload::style()` + `views/components/image-lightbox.blade.php`（主题已挂 BODY_END） |
 | 图片压缩 / 上传上限 | `Support/AdminUpload.php`、`Support/Image/*`；外层必须 `applyImageLimits` |
 | RBAC / 菜单 / 权限 | `packages/.../Foundation/` |

@@ -27,6 +27,7 @@ alwaysApply: true
 - 前台路由挂 `routes/web.php`：默认语言无前缀，其它语言 `/{locale}/...`，默认语言前缀 301 到无前缀页。关闭的模块必须 404，不能只藏导航。
 - 切类型走 `SiteRuntime::setKind()`，会清掉不匹配皮肤、按需播种、同步权限。不要手改一堆开关却不播种。
 - 演示数据品牌、地址、电话、邮箱必须虚构。支付不接真实密钥。
+- 智能客服只在 `official` / `landing` / `shop` / `forum_shop` 开放。判断用 `AppModules::hasCustomerService()`。`starter` 入口不出现，`/cs/*` 必须 404。
 - 预留类型未实现前，不要把空模块写进 `implemented()`，也不要在 README 里写成已经能用。
 
 ## 新增一种站点类型时（按顺序）

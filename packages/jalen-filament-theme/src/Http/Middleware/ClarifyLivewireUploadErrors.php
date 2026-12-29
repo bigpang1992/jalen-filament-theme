@@ -46,6 +46,14 @@ class ClarifyLivewireUploadErrors
             return null;
         }
 
+        // JSON / 纯文本 POST 不会进 $_POST；空对象 {} 不能当成 multipart 超限。
+        $contentType = strtolower((string) $request->header('CONTENT_TYPE', ''));
+        $isFormBody = str_contains($contentType, 'multipart/form-data')
+            || str_contains($contentType, 'application/x-www-form-urlencoded');
+        if (! $isFormBody) {
+            return null;
+        }
+
         if (count($request->all()) > 0 || count($request->allFiles()) > 0) {
             return null;
         }

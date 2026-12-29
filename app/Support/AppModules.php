@@ -79,6 +79,11 @@ final class AppModules
         return self::enabled('forum');
     }
 
+    public static function hasCustomerService(): bool
+    {
+        return SiteKind::isDeliverable();
+    }
+
     public static function isDemo(string $module): bool
     {
         if ($module === 'shop' && SiteKind::hasStorefront()) {
@@ -130,6 +135,10 @@ final class AppModules
                 continue;
             }
             $add($module);
+        }
+
+        if (self::hasCustomerService()) {
+            $add('ai_cs');
         }
 
         return $out;

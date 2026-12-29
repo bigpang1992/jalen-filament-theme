@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Front\AiCsController;
 use App\Http\Controllers\Front\AiWorkflowController;
 use App\Http\Controllers\Front\CatalogController;
 use App\Http\Controllers\Front\CmsController;
@@ -29,6 +30,16 @@ $front = static function () use ($adminPath): void {
     Route::post('/view-mode', ViewModeController::class)
         ->middleware('throttle:20,1,front-view-mode')
         ->name('front.view-mode');
+
+    Route::post('/cs/session', [AiCsController::class, 'session'])
+        ->middleware('throttle:30,1,front-ai-cs-session')
+        ->name('front.ai-cs.session');
+    Route::get('/cs/history', [AiCsController::class, 'history'])
+        ->middleware('throttle:60,1,front-ai-cs-history')
+        ->name('front.ai-cs.history');
+    Route::post('/cs/ask', [AiCsController::class, 'ask'])
+        ->middleware('throttle:20,1,front-ai-cs-ask')
+        ->name('front.ai-cs.ask');
 
     Route::middleware(EnsureStarterGuide::class)->group(function () use ($adminPath): void {
         Route::get('/docs', static fn () => FrontView::page('front.docs', [

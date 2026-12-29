@@ -42,6 +42,9 @@
         <link rel="stylesheet" href="{{ asset($style) }}">
     @endforeach
     @include('front.partials.feedback-assets', ['part' => 'head'])
+    @if (\App\Support\AiCs\AiCsGate::widgetVisible())
+        <link rel="stylesheet" href="{{ asset('css/front-mobile-ai-cs.css') }}">
+    @endif
     @stack('head')
 </head>
 <body class="jf-m-body jf-m-skin-{{ $skin }}{{ $focus ? ' jf-m-focus' : '' }}{{ $actions !== '' ? ' jf-m-has-actions' : '' }}" data-jf-view="mobile" data-jf-page="{{ $mobilePage }}">
@@ -68,6 +71,7 @@
         @endif
     </main>
 
+    @include('front.mobile.partials.ai-cs')
     @unless ($focus)
         @include('front.mobile.layouts.partials.footer')
     @endunless

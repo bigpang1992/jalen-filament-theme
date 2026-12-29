@@ -12,3 +12,4 @@ Schedule::command('forum:cancel-expired-orders')->everyMinute()->withoutOverlapp
 Schedule::command('forum:retry-deliveries')->everyFiveMinutes()->withoutOverlapping();
 Schedule::command('forum:remind-memberships')->dailyAt('09:00')->withoutOverlapping();
 Schedule::command('forum:prune-images')->dailyAt('03:30')->withoutOverlapping();
+Schedule::command('ai-cs:reindex')->everyMinute()->withoutOverlapping();

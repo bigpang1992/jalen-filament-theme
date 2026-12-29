@@ -1,0 +1,96 @@
+.jf-m-cs__toggle {
+  position: fixed;
+  inset-inline-end: 12px;
+  bottom: calc(var(--jf-m-bottom, 58px) + var(--jf-m-safe-bottom, 0px) + 12px);
+  z-index: 45;
+  min-width: 48px;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--jf-m-accent, #9a6438);
+  color: var(--jf-m-accent-ink, #fff);
+  box-shadow: var(--jf-m-shadow, 0 6px 18px rgba(30, 20, 10, 0.12));
+}
+.jf-m-focus .jf-m-cs__toggle,
+.jf-m-has-actions .jf-m-cs__toggle {
+  bottom: calc(16px + var(--jf-m-safe-bottom, 0px));
+}
+.jf-m-cs__panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: var(--jf-m-bg, #f6f1ea);
+  display: flex;
+  flex-direction: column;
+  padding-top: var(--jf-m-safe-top, 0px);
+  padding-bottom: var(--jf-m-safe-bottom, 0px);
+}
+.jf-m-cs__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 52px;
+  padding: 0 16px;
+  background: var(--jf-m-surface, #fff);
+  border-bottom: 1px solid var(--jf-m-line, #e6ddd1);
+}
+.jf-m-cs__close,
+.jf-m-cs__send {
+  min-height: 44px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.jf-m-cs__log {
+  flex: 1;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.jf-m-cs .jf-cs__msg {
+  max-width: 92%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  line-height: 1.5;
+  background: var(--jf-m-surface, #fff);
+}
+.jf-m-cs .jf-cs__msg--user {
+  align-self: flex-end;
+  background: var(--jf-m-accent-soft, #f3e7dc);
+}
+.jf-m-cs__handoff {
+  margin: 0;
+  padding: 0 16px 8px;
+}
+.jf-m-cs__form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  padding: 10px 16px 16px;
+  background: var(--jf-m-surface, #fff);
+}
+.jf-m-cs__input {
+  width: 100%;
+  min-height: 44px;
+  font-size: 16px;
+  border: 1px solid var(--jf-m-line, #e6ddd1);
+  border-radius: var(--jf-m-input-radius, 2px);
+  padding: 8px;
+}
+.jf-m-cs__send {
+  padding: 0 14px;
+  border-radius: 10px;
+  background: var(--jf-m-accent, #9a6438);
+  color: var(--jf-m-accent-ink, #fff);
+}
+.jf-cs__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}

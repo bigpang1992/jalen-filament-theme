@@ -65,6 +65,8 @@ return [
         'color' => '颜色',
         'muted' => '通知设置',
         'pm_policy' => '私信接收设置',
+        'question' => '问题',
+        'sid' => '会话',
     ],
     'contexts' => [
         'shipping' => [

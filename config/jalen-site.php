@@ -67,6 +67,10 @@ return [
             'when' => 'cms',
             'permission' => ['label' => 'admin.group.cms_inquiries', 'order' => 185],
         ],
+        'ai_cs' => [
+            'label' => '智能客服',
+            'permission' => ['label' => 'admin.group.ai_cs', 'order' => 170],
+        ],
         'landing' => [
             'label' => '落地页',
             'permission' => ['label' => 'admin.group.landing', 'order' => 190],

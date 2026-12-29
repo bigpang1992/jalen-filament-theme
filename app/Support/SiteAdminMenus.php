@@ -30,6 +30,9 @@ final class SiteAdminMenus
 
         $catalog = self::catalog();
         $enabled = AppModules::enabledList();
+        if (AppModules::hasCustomerService()) {
+            $enabled[] = 'ai_cs';
+        }
         $keptIds = [];
 
         foreach ($catalog as $module => $items) {

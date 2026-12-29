@@ -65,6 +65,8 @@ return [
         'color' => 'color',
         'muted' => 'ajustes de notificaciones',
         'pm_policy' => 'ajustes de mensajes',
+        'question' => 'pregunta',
+        'sid' => 'sesión de chat',
     ],
     'contexts' => [
         'shipping' => [

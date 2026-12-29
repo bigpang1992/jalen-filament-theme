@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use Database\Seeders\AiCsSeeder;
 use Database\Seeders\ForumShopSiteSeeder;
 use Database\Seeders\FrontI18nSeeder;
 use Database\Seeders\LandingSiteSeeder;
@@ -38,6 +39,10 @@ final class SiteSeeder
 
         if (in_array($kind, [SiteKind::OFFICIAL, SiteKind::LANDING], true) && class_exists(FrontI18nSeeder::class)) {
             (new FrontI18nSeeder)->run();
+        }
+
+        if (class_exists(AiCsSeeder::class)) {
+            (new AiCsSeeder)->run();
         }
     }
 }
