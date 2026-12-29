@@ -34,6 +34,8 @@ class HtmlSanitizer
             return '';
         }
 
+        $html = RichEditorVideos::expandCustomBlocks($html);
+
         $allowedTags = (array) config('security.html.allowed_tags', []);
         $allowedAttributes = (array) config('security.html.allowed_attributes', []);
         $allowedSchemes = (array) config('security.html.allowed_schemes', ['http', 'https']);
@@ -189,6 +191,29 @@ class HtmlSanitizer
                 return;
             }
             $element->setAttribute('loading', 'lazy');
+        }
+
+        // 视频：仅允许站内安全视频路径（或同源 URL），并强制播放安全属性
+        if ($tag === 'video') {
+            $src = trim((string) $element->getAttribute('src'));
+            $normalized = RichEditorVideos::normalizePublicSrc($src);
+            if ($src === '' || $normalized === null) {
+                $element->parentNode?->removeChild($element);
+
+                return;
+            }
+
+            $element->setAttribute('src', $normalized);
+            $element->setAttribute('controls', 'controls');
+            $element->setAttribute('playsinline', 'playsinline');
+            $element->setAttribute('preload', 'metadata');
+
+            if ($element->hasAttribute('poster')) {
+                $poster = trim((string) $element->getAttribute('poster'));
+                if ($poster === '' || ! RichEditorVideos::isSafePosterUrl($poster)) {
+                    $element->removeAttribute('poster');
+                }
+            }
         }
     }
 

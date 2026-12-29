@@ -26,6 +26,8 @@ use Jalen\FilamentTheme\Forms\Components\JalenSelect;
 use Jalen\FilamentTheme\Http\Middleware\NormalizeFilamentAssetPaths;
 use Jalen\FilamentTheme\Http\Middleware\RequireInitialPasswordChange;
 use Jalen\FilamentTheme\Http\Middleware\SetAdminLocale;
+use Jalen\FilamentTheme\RichContent\VideoBlock;
+use Jalen\FilamentTheme\Support\RichEditorVideos;
 
 /**
  * Jalen Style：可复用 Filament 主题插件。
@@ -345,6 +347,14 @@ class JalenStyleTheme implements Plugin
             }
 
             $editor->resizableImages();
+
+            if (RichEditorVideos::enabled()) {
+                $editor
+                    ->customBlocks([
+                        VideoBlock::class,
+                    ])
+                    ->minimalCustomBlockControls();
+            }
         });
 
         FileUpload::configureUsing(function (FileUpload $upload) use ($panel): void {

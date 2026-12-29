@@ -2273,3 +2273,178 @@ html[dir="rtl"] .jf-prose__steps li::before {
 .jf-footer__bottom > .jf-view-mode {
   margin-inline-start: 0;
 }
+
+/* 富文本视频：无 JS 保留内联居中播放；JS 增强后正文只留预览帧，点击弹窗横竖屏播放 */
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video) {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  margin: 1.25em 0;
+}
+
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) video {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: 85vh;
+  margin: 1.25em auto;
+  object-fit: contain;
+  background: #0b0d0c;
+  border-radius: 6px;
+}
+
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video) video {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video) figcaption {
+  align-self: stretch;
+  margin-top: 0.55em;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--jf-muted, #5c6560);
+  text-align: center;
+}
+
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video).is-preview {
+  align-items: center;
+  width: 100%;
+  max-width: 100%;
+  cursor: pointer;
+}
+
+.jf-rich-video__stage {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  line-height: 0;
+}
+
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video).is-preview video,
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) video.jf-rich-video-preview {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(42vh, 20rem);
+  pointer-events: none;
+}
+
+:is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video).is-preview.is-portrait video {
+  max-height: min(38vh, 16.5rem);
+}
+
+.jf-rich-video__play {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(11, 13, 12, 0.72);
+  color: #fff;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.jf-rich-video__play::before {
+  content: "";
+  display: block;
+  width: 0;
+  height: 0;
+  margin-left: 3px;
+  border-style: solid;
+  border-width: 9px 0 9px 15px;
+  border-color: transparent transparent transparent #fff;
+}
+
+@media (hover: hover) {
+  .jf-rich-video__play:hover {
+    background: rgba(11, 13, 12, 0.88);
+  }
+}
+
+.jf-rich-video__play:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.jf-video-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 270;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(56px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
+  background: rgba(8, 11, 10, 0.88);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.jf-video-modal[hidden] {
+  display: none;
+}
+
+.jf-video-modal__close {
+  position: absolute;
+  z-index: 2;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  cursor: pointer;
+  font-size: 28px;
+  line-height: 1;
+}
+
+.jf-video-modal video {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: min(96vw, 1120px);
+  max-height: min(86vh, 100%);
+  margin: 0;
+  background: #0b0d0c;
+  border-radius: 6px;
+  object-fit: contain;
+}
+
+@media (max-width: 639px) {
+  :is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video).is-preview video {
+    max-height: min(36vh, 16rem);
+  }
+
+  :is(.jf-site-body, .jf-mall-body, .jf-prose, .jv-article-body--rich, .ft-rich) :is(.jalen-rich-video, .ft-rich-video).is-preview.is-portrait video {
+    max-height: min(34vh, 14.5rem);
+  }
+
+  .jf-rich-video__play {
+    width: 48px;
+    height: 48px;
+  }
+
+  .jf-video-modal video {
+    max-width: 100%;
+    max-height: min(78vh, 100%);
+  }
+}

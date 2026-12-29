@@ -61,6 +61,96 @@ class FileLogic
         return $relativePath;
     }
 
+    /**
+     * 后台视频原样落盘（返回指定 disk 内相对路径，无前导 /）。
+     *
+     * 安全校验：拒绝空路径与路径穿越；基于真实文件内容检测 MIME（finfo）并强制按服务端裁定扩展名重写。
+     */
+    public function storeAdminVideoAt(UploadedFile $file, string $relativePath, string $disk = 'public'): string
+    {
+        $relativePath = ltrim(str_replace('\\', '/', $relativePath), '/');
+        $decoded = rawurldecode($relativePath);
+        if ($relativePath === ''
+            || str_contains($relativePath, '..')
+            || str_contains($decoded, '..')
+            || preg_match('/[\x00-\x1f]/', $relativePath) === 1
+        ) {
+            throw new RuntimeException('Invalid video upload path.');
+        }
+
+        $source = (string) $file->getRealPath();
+        if ($source === '' || ! is_file($source) || ! is_readable($source)) {
+            throw new RuntimeException('Unable to read uploaded video.');
+        }
+
+        $size = (int) $file->getSize();
+        if ($size <= 0) {
+            $size = (int) filesize($source);
+        }
+        if ($size <= 0) {
+            throw new RuntimeException('Uploaded video file is empty.');
+        }
+
+        $mime = $this->detectVideoMime($source, (string) ($file->getMimeType() ?: ''));
+        $extension = $this->videoExtensionForMime($mime, (string) $file->getClientOriginalExtension());
+        if ($extension === null) {
+            throw new RuntimeException('Unsupported video type.');
+        }
+
+        $relativePath = $this->withExtension($relativePath, $extension);
+        $this->copyToDisk($source, $disk, $relativePath);
+
+        return $relativePath;
+    }
+
+    private function detectVideoMime(string $source, string $fallbackMime): string
+    {
+        if (function_exists('finfo_open')) {
+            $finfo = finfo_open(FILEINFO_MIME_TYPE);
+            if ($finfo !== false) {
+                $detected = finfo_file($finfo, $source);
+                finfo_close($finfo);
+                if (is_string($detected) && $detected !== '') {
+                    return strtolower(trim($detected));
+                }
+            }
+        }
+
+        return strtolower(trim($fallbackMime));
+    }
+
+    private function videoExtensionForMime(string $mime, string $clientExtension): ?string
+    {
+        $fromMime = match (true) {
+            $mime === 'video/webm' => 'webm',
+            $mime === 'video/quicktime' => 'mov',
+            $mime === 'video/mp4', $mime === 'application/mp4' => 'mp4',
+            default => null,
+        };
+
+        if ($fromMime !== null) {
+            return $fromMime;
+        }
+
+        $clientExtension = strtolower(ltrim($clientExtension, '.'));
+
+        return in_array($clientExtension, ['mp4', 'webm', 'mov'], true) && str_starts_with($mime, 'video/')
+            ? $clientExtension
+            : null;
+    }
+
+    private function copyToDisk(string $source, string $disk, string $relativePath): void
+    {
+        $absolutePath = $this->absolutePath($disk, $relativePath);
+        $this->ensureDirectory(dirname($absolutePath));
+
+        if (! copy($source, $absolutePath) || ! is_file($absolutePath) || (int) filesize($absolutePath) <= 0) {
+            @unlink($absolutePath);
+
+            throw new RuntimeException('Unable to write uploaded video file.');
+        }
+    }
+
     private function encodeToDisk(
         UploadedFile $file,
         string $disk,

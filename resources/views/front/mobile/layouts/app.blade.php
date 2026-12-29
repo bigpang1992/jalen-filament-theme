@@ -83,6 +83,7 @@
 @foreach (MobileAssets::scripts($mobilePage) as $script)
     <script src="{{ asset($script) }}" defer></script>
 @endforeach
+<script src="{{ asset('js/front-rich-video.js') }}" defer data-label-play="{{ __('front.rich_video.play') }}" data-label-close="{{ __('front.rich_video.close') }}"></script>
 @include('front.partials.feedback-assets', ['part' => 'script'])
 @stack('scripts')
 </body>

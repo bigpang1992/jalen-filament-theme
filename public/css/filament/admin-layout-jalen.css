@@ -1038,3 +1038,42 @@
     }
 }
 
+/* 富文本视频自定义块：编辑区与预览态均居中限高，兼容横竖屏 */
+.fi-fo-rich-editor .jalen-rich-video,
+.fi-fo-rich-editor .ft-rich-video,
+.fi-fo-rich-editor-custom-block-preview .jalen-rich-video,
+.fi-fo-rich-editor-custom-block-preview .ft-rich-video {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    margin: 0.75rem 0;
+}
+
+.fi-fo-rich-editor .jalen-rich-video video,
+.fi-fo-rich-editor .ft-rich-video video,
+.fi-fo-rich-editor-custom-block-preview video,
+.fi-fo-rich-editor-custom-block-preview .jalen-rich-video video,
+.fi-fo-rich-editor-custom-block-preview .ft-rich-video video {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 22rem;
+    margin-inline: auto;
+    object-fit: contain;
+    background: #0b0d0c;
+    border-radius: 6px;
+}
+
+.fi-fo-rich-editor .jalen-rich-video figcaption,
+.fi-fo-rich-editor .ft-rich-video figcaption,
+.fi-fo-rich-editor-custom-block-preview .jalen-rich-video figcaption,
+.fi-fo-rich-editor-custom-block-preview .ft-rich-video figcaption {
+    margin-top: 0.4rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--gray-500, #6b7280);
+    text-align: center;
+}

@@ -5,6 +5,8 @@ namespace Jalen\FilamentTheme\Support;
 use Closure;
 use Filament\Forms\Components\BaseFileUpload;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\RichEditor;
+use Jalen\FilamentTheme\RichContent\VideoBlock;
 use Jalen\FilamentTheme\Support\Image\FileLogic;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
@@ -30,6 +32,23 @@ final class AdminUpload
         $bytes = self::iniToBytes((string) ini_get('upload_max_filesize'));
 
         return $bytes > 0 ? (int) floor($bytes / 1024) : 0;
+    }
+
+    public static function videoMaxKilobytes(?int $desiredKb = null): int
+    {
+        return RichEditorVideos::videoMaxKilobytes($desiredKb);
+    }
+
+    /**
+     * 为指定富文本编辑器启用「插入视频」自定义块。
+     */
+    public static function applyRichEditorVideo(RichEditor $editor): RichEditor
+    {
+        return $editor
+            ->customBlocks([
+                VideoBlock::class,
+            ])
+            ->minimalCustomBlockControls();
     }
 
     public static function skipCompressKilobytes(): int
