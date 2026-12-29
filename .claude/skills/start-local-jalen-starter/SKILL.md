@@ -4,8 +4,8 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 ---
 
 <!--
-  本文件由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
-  真源：.cursor/rules 与 .cursor/skills；改完后执行：php scripts/sync-ai-tooling.php
+  由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
+  真源：.cursor/rules 与 .cursor/skills；修改后执行：composer sync-ai
 -->
 # 启动 Jalen Filament Starter
 

@@ -1,0 +1,29 @@
+<!-- 由 scripts/gen-codemap.php 生成，勿手改；更新：composer codemap -->
+
+# 控制器、中间件与模型
+
+## 控制器 `app/Http/Controllers/` (45)
+
+- ****Controller, PaymentCallbackController
+- **Front: **AiCsController, AiWorkflowController, CatalogController, CmsController, HasShopCatalogQueries, ForumDeliveryController, ForumPaidThreadController, ForumAttachmentController, ForumDraftController, ForumRevisionController, ForumTagController, ForumAccountController, ForumComposeController, ForumController, ForumEngageController, ForumHomeController, ForumImageController, ForumModerationController, ForumSearchController, ForumThreadController, ForumBountyController, ForumGuideController, ForumMedalController, ForumPropController, ForumRatingController, ForumTrashController, ForumMemberDirectoryController, ForumMessageController, ForumRelationController, ForumSocialSettingsController, HomeController, LandingController, RobotsController, SaveLandingHeroCopy, SaveOfficialHomeCopy, ShopAccountController, ShopCartController, ShopCatalogController, ShopContentController, ShopOrderController, SitemapController, TemplateController, ViewModeController
+
+## 中间件 `app/Http/Middleware/` (10)
+
+- ****DetectFrontDevice, EnsureForumFront, EnsureForumMessages, EnsureFrontModule, EnsureShopFront, EnsureShopMember, EnsureStarterGuide, FrontMaintenance, SetFrontLocale, TrackFrontFormFeedback
+
+## Eloquent 模型 `app/Models/` (104)
+
+- ****Address, Comment, SiteRuntime, User
+- **AiCs: **AiCsChunk, AiCsDocument, AiCsFaq, AiCsMessage, AiCsSession, AiCsSetting
+- **Blog: **Author, Post, PostCategory
+- **Cms: **CmsArticle, CmsCase, CmsChannel, CmsInquiry, CmsLink, CmsPage, CmsProduct, CmsProductCategory, CmsProfile
+- **Concerns: **HasFrontI18n
+- **Forum: **ForumAttachment, ForumAttachmentDownload, ForumBlock, ForumBoard, ForumConversation, ForumConversationMember, ForumCreditLog, ForumDraft, ForumExpLog, ForumFavorite, ForumFollow, ForumGroup, ForumImage, ForumImageUsage, ForumLike, ForumMedal, ForumMembership, ForumMembershipPlan, ForumMessage, ForumMessageReport, ForumModerationLog, ForumModerator, ForumNotification, ForumPollOption, ForumPollVote, ForumPost, ForumPostRevision, ForumProfile, ForumProp, ForumPropLog, ForumRating, ForumReport, ForumSensitiveWord, ForumSetting, ForumTag, ForumThread, ForumThreadPurchase, ForumThreadType, ForumUserMedal, ForumUserProp
+- **HR: **Department, Employee, Expense, ExpenseLine, LeaveRequest, Project, Task, Timesheet
+- **Landing: **LandingLead, LandingPage
+- **Shop: **Brand, Customer, Order, OrderAddress, OrderItem, Payment, Product, ProductCategory, ProductSku, ShopAddress, ShopAfterSale, ShopArticle, ShopAttribute, ShopBanner, ShopCoupon, ShopCouponUsage, ShopCustomerGroup, ShopDigitalDelivery, ShopFavorite, ShopFreightTemplate, ShopGroup, ShopGroupMember, ShopOrderTrace, ShopPaymentIntent, ShopPickupStore, ShopPointLog, ShopProductAttribute, ShopRmaReason, ShopSeckill, ShopVirtualCode, ShopWalletLog
+
+## Artisan 命令 `app/Console/` (9)
+
+- **Commands: **AiCsReindexCommand, DemoStripCommand, ForumCancelExpiredOrders, ForumProtectImages, ForumPruneImages, ForumRemindMemberships, ForumRetryDeliveries, SiteKindCommand, SiteSkinCommand
+

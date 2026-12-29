@@ -1,6 +1,6 @@
 ---
 description: Monorepo 结构 — Laravel starter + jalen/filament-theme 包
-alwaysApply: true
+alwaysApply: false
 ---
 
 # 项目结构

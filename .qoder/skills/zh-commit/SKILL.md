@@ -4,8 +4,8 @@ description: 用简体中文 Conventional Commits 创建 git commit。用户要�
 ---
 
 <!--
-  本文件由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
-  真源：.cursor/rules 与 .cursor/skills；改完后执行：php scripts/sync-ai-tooling.php
+  由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
+  真源：.cursor/rules 与 .cursor/skills；修改后执行：composer sync-ai
 -->
 # 中文 Conventional Commits
 

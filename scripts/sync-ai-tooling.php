@@ -3,77 +3,42 @@
 declare(strict_types=1);
 
 /**
- * 将 `.cursor/rules` + `.cursor/skills` 同步到主流 AI 编程工具的项目级目录。
+ * 将 `.cursor/rules` + `.cursor/skills` 精简同步到主流 AI 编程工具的项目级目录。
  *
- * 真源只改 `.cursor/`；改完后跑本脚本再提交镜像产物。
+ * 省 token 策略：
+ * - 真源只在 `.cursor/`；各工具镜像目录**只生成** `00-core.md`（常驻核心）+ `01-index.md`（按需规则索引，指向真源）+ 技能。
+ * - 不再把 10+ 份详细规则复制到 6 个目录（避免 grep 命中 7 份副本、各工具全量常驻烧 token）。
  *
  * 用法：
  *   php scripts/sync-ai-tooling.php
  *   php scripts/sync-ai-tooling.php --check
- *   composer sync-ai
  */
-
 $root = dirname(__DIR__);
 $checkOnly = in_array('--check', $argv, true);
 
 $tools = [
-    'trae' => [
-        'label' => 'Trae（中文版 Trae CN / 国际版共用项目目录）',
-        'rulesDir' => '.trae/rules',
-        'skillsDir' => '.trae/skills',
-        'rulesFormat' => 'md',
-        'userHomes' => ['中文版' => '~/.trae-cn', '国际版' => '~/.trae'],
-    ],
-    'codebuddy' => [
-        'label' => 'CodeBuddy（中文版 / 国际版共用 .codebuddy）',
-        'rulesDir' => '.codebuddy/rules',
-        'skillsDir' => '.codebuddy/skills',
-        'rulesFormat' => 'codebuddy',
-        'userHomes' => ['中文版/国际版' => '~/.codebuddy'],
-    ],
-    'qoder' => [
-        'label' => 'Qoder（中文版 / 国际版共用 .qoder）',
-        'rulesDir' => '.qoder/rules',
-        'skillsDir' => '.qoder/skills',
-        'rulesFormat' => 'md',
-        'userHomes' => ['中文版/国际版' => '~/.qoder'],
-    ],
-    'dsh' => [
-        'label' => 'DeepSeek Harness',
-        'rulesDir' => null,
-        'skillsDir' => '.dsh/skills',
-        'rulesFormat' => null,
-        'userHomes' => ['默认' => '~/.dsh'],
-    ],
-    'agents' => [
-        'label' => 'Agent Skills 规范（.agents，Antigravity/Trae/DSH 等可识别）',
-        'rulesDir' => '.agents/rules',
-        'skillsDir' => '.agents/skills',
-        'rulesFormat' => 'md',
-        'userHomes' => ['默认' => '~/.agents'],
-    ],
-    'claude' => [
-        'label' => 'Claude Code（技能镜像；指令见根 CLAUDE.md）',
-        'rulesDir' => null,
-        'skillsDir' => '.claude/skills',
-        'rulesFormat' => null,
-        'userHomes' => ['默认' => '~/.claude'],
-    ],
+    'trae' => ['rulesDir' => '.trae/rules', 'skillsDir' => '.trae/skills', 'rulesFormat' => 'md'],
+    'codebuddy' => ['rulesDir' => '.codebuddy/rules', 'skillsDir' => '.codebuddy/skills', 'rulesFormat' => 'codebuddy'],
+    'qoder' => ['rulesDir' => '.qoder/rules', 'skillsDir' => '.qoder/skills', 'rulesFormat' => 'md'],
+    'dsh' => ['rulesDir' => null, 'skillsDir' => '.dsh/skills', 'rulesFormat' => null],
+    'agents' => ['rulesDir' => '.agents/rules', 'skillsDir' => '.agents/skills', 'rulesFormat' => 'md'],
+    'claude' => ['rulesDir' => null, 'skillsDir' => '.claude/skills', 'rulesFormat' => null],
 ];
 
 $banner = <<<'MD'
 <!--
-  本文件由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
-  真源：.cursor/rules 与 .cursor/skills；改完后执行：php scripts/sync-ai-tooling.php
+  由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
+  真源：.cursor/rules 与 .cursor/skills；修改后执行：composer sync-ai
 -->
 
 MD;
 
 $sourceRules = $root.DIRECTORY_SEPARATOR.'.cursor'.DIRECTORY_SEPARATOR.'rules';
 $sourceSkills = $root.DIRECTORY_SEPARATOR.'.cursor'.DIRECTORY_SEPARATOR.'skills';
+$coreFile = $sourceRules.DIRECTORY_SEPARATOR.'00-core.mdc';
 
-if (! is_dir($sourceRules) || ! is_dir($sourceSkills)) {
-    fwrite(STDERR, "缺少真源目录 .cursor/rules 或 .cursor/skills\n");
+if (! is_file($coreFile) || ! is_dir($sourceSkills)) {
+    fwrite(STDERR, "缺少真源 .cursor/rules/00-core.mdc 或 .cursor/skills\n");
     exit(1);
 }
 
@@ -82,28 +47,27 @@ $skillDirs = array_values(array_filter(glob($sourceSkills.DIRECTORY_SEPARATOR.'*
 sort($ruleFiles);
 sort($skillDirs);
 
-$planned = [];
-$mismatches = [];
+$coreRaw = (string) file_get_contents($coreFile);
+$indexBody = buildRulesIndex($ruleFiles, $banner);
 
-foreach ($tools as $toolKey => $tool) {
+$planned = [];
+foreach ($tools as $tool) {
     $rulesRel = $tool['rulesDir'];
     $skillsRel = $tool['skillsDir'];
-    $rulesPathPrefix = $rulesRel ? $rulesRel.'/' : '.cursor/rules/';
-    $skillsPathPrefix = $skillsRel ? $skillsRel.'/' : '.cursor/skills/';
+    $skillsPrefix = $skillsRel !== null ? $skillsRel.'/' : '.cursor/skills/';
 
-    if ($rulesRel !== null && $tool['rulesFormat'] !== null) {
-        foreach ($ruleFiles as $ruleFile) {
-            $base = basename($ruleFile, '.mdc');
-            $body = rewritePaths((string) file_get_contents($ruleFile), $rulesPathPrefix, $skillsPathPrefix);
-            $body = ensureGeneratedBanner($body, $banner);
+    if ($rulesRel !== null) {
+        // 规则正文引用保持指向真源 `.cursor/rules/`，只有 skill 路径改为本工具目录
+        $core = str_replace('.cursor/skills/', $skillsPrefix, $coreRaw);
+        $core = str_replace('Cursor Shell', 'IDE/Agent 后台 Shell', $core);
+        $core = ensureBanner($core, $banner);
 
-            if ($tool['rulesFormat'] === 'md') {
-                $rel = $rulesRel.'/'.$base.'.md';
-                $planned[$rel] = $body;
-            } elseif ($tool['rulesFormat'] === 'codebuddy') {
-                $planned[$rulesRel.'/'.$base.'.md'] = $body;
-                $planned[$rulesRel.'/'.$base.'/RULE.mdc'] = $body;
-            }
+        if ($tool['rulesFormat'] === 'md') {
+            $planned[$rulesRel.'/00-core.md'] = $core;
+            $planned[$rulesRel.'/01-index.md'] = $indexBody;
+        } elseif ($tool['rulesFormat'] === 'codebuddy') {
+            $planned[$rulesRel.'/00-core/RULE.mdc'] = $core;
+            $planned[$rulesRel.'/01-index/RULE.mdc'] = $indexBody;
         }
     }
 
@@ -114,35 +78,31 @@ foreach ($tools as $toolKey => $tool) {
             if (! is_file($skillFile)) {
                 continue;
             }
-            $body = rewritePaths((string) file_get_contents($skillFile), $rulesPathPrefix, $skillsPathPrefix);
-            $body = ensureGeneratedBanner($body, $banner);
-            $planned[$skillsRel.'/'.$name.'/SKILL.md'] = $body;
+            $body = str_replace('.cursor/skills/', $skillsPrefix, (string) file_get_contents($skillFile));
+            $body = str_replace('Cursor Shell', 'IDE/Agent 后台 Shell', $body);
+            $planned[$skillsRel.'/'.$name.'/SKILL.md'] = ensureBanner($body, $banner);
 
             foreach (rglobFiles($skillDir) as $extra) {
-                $relExtra = substr($extra, strlen($skillDir) + 1);
-                if ($relExtra === 'SKILL.md' || str_ends_with($relExtra, DIRECTORY_SEPARATOR.'SKILL.md')) {
+                $relExtra = str_replace(DIRECTORY_SEPARATOR, '/', substr($extra, strlen($skillDir) + 1));
+                if ($relExtra === 'SKILL.md' || str_ends_with($relExtra, '/SKILL.md')) {
                     continue;
                 }
-                $rel = $skillsRel.'/'.$name.'/'.str_replace(DIRECTORY_SEPARATOR, '/', $relExtra);
-                $planned[$rel] = (string) file_get_contents($extra);
+                $planned[$skillsRel.'/'.$name.'/'.$relExtra] = (string) file_get_contents($extra);
             }
         }
     }
 }
 
 $managedPrefixes = [
-    '.trae/rules/',
-    '.trae/skills/',
-    '.codebuddy/rules/',
-    '.codebuddy/skills/',
-    '.qoder/rules/',
-    '.qoder/skills/',
+    '.trae/rules/', '.trae/skills/',
+    '.codebuddy/rules/', '.codebuddy/skills/',
+    '.qoder/rules/', '.qoder/skills/',
     '.dsh/skills/',
-    '.agents/skills/',
+    '.agents/rules/', '.agents/skills/',
     '.claude/skills/',
 ];
 
-$existingManaged = [];
+$existing = [];
 foreach ($managedPrefixes as $prefix) {
     $abs = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, rtrim($prefix, '/'));
     if (! is_dir($abs)) {
@@ -150,51 +110,50 @@ foreach ($managedPrefixes as $prefix) {
     }
     foreach (rglobFiles($abs) as $file) {
         $rel = str_replace(DIRECTORY_SEPARATOR, '/', substr($file, strlen($root) + 1));
-        $existingManaged[$rel] = true;
+        $existing[$rel] = true;
     }
 }
 
-$toDelete = array_diff_key($existingManaged, $planned);
+$toDelete = array_diff_key($existing, $planned);
 
 if ($checkOnly) {
+    $mismatches = [];
     foreach ($planned as $rel => $content) {
         $abs = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
         if (! is_file($abs)) {
             $mismatches[] = "missing: {$rel}";
-            continue;
-        }
-        if ((string) file_get_contents($abs) !== $content) {
+        } elseif ((string) file_get_contents($abs) !== $content) {
             $mismatches[] = "stale: {$rel}";
         }
     }
     foreach (array_keys($toDelete) as $rel) {
         $mismatches[] = "orphan: {$rel}";
     }
-
     if ($mismatches === []) {
-        echo "OK sync-ai-tooling — ".count($planned)." files in sync\n";
+        echo 'OK sync-ai-tooling — '.count($planned)." files in sync\n";
         exit(0);
     }
-
-    fwrite(STDERR, "OUT OF SYNC (".count($mismatches)."):\n");
-    foreach (array_slice($mismatches, 0, 40) as $line) {
+    fwrite(STDERR, 'OUT OF SYNC ('.count($mismatches)."):\n");
+    foreach (array_slice($mismatches, 0, 30) as $line) {
         fwrite(STDERR, "  {$line}\n");
     }
-    if (count($mismatches) > 40) {
-        fwrite(STDERR, '  ... +'.(count($mismatches) - 40)." more\n");
+    if (count($mismatches) > 30) {
+        fwrite(STDERR, '  ... +'.(count($mismatches) - 30)." more\n");
     }
-    fwrite(STDERR, "Run: php scripts/sync-ai-tooling.php\n");
+    fwrite(STDERR, "Run: composer sync-ai\n");
     exit(1);
 }
 
+$deleted = 0;
 foreach (array_keys($toDelete) as $rel) {
     $abs = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
     if (is_file($abs)) {
         unlink($abs);
-        echo "del  {$rel}\n";
+        $deleted++;
     }
 }
 
+$written = 0;
 foreach ($planned as $rel => $content) {
     $abs = $root.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $rel);
     $dir = dirname($abs);
@@ -202,43 +161,55 @@ foreach ($planned as $rel => $content) {
         fwrite(STDERR, "无法创建目录: {$dir}\n");
         exit(1);
     }
-
-    $prev = is_file($abs) ? (string) file_get_contents($abs) : null;
-    if ($prev === $content) {
+    if (is_file($abs) && (string) file_get_contents($abs) === $content) {
         continue;
     }
     file_put_contents($abs, $content);
-    echo ($prev === null ? 'add  ' : 'upd  ').$rel."\n";
+    $written++;
 }
 
 writePointerFiles($root);
 pruneEmptyDirs($root, $managedPrefixes);
 
-echo "\nSynced ".count($planned)." files for tools: ".implode(', ', array_keys($tools))."\n";
-echo "Canonical source: .cursor/rules + .cursor/skills\n";
-echo "Docs: docs/ai-tooling.md\n";
+echo 'Synced '.count($planned)." files (updated {$written}, removed {$deleted})\n";
 
-function rewritePaths(string $content, string $rulesPrefix, string $skillsPrefix): string
+/** @param list<string> $ruleFiles */
+function buildRulesIndex(array $ruleFiles, string $banner): string
 {
-    $content = str_replace('.cursor/rules/', $rulesPrefix, $content);
-    $content = str_replace('.cursor/skills/', $skillsPrefix, $content);
-    $content = str_replace('Cursor Shell', 'IDE/Agent 后台 Shell', $content);
+    $lines = [
+        '---',
+        'description: 按需规则索引 — 真源位于 .cursor/rules/，触及对应场景再读',
+        'alwaysApply: false',
+        '---',
+        '',
+        trim($banner),
+        '',
+        '# 按需规则索引（不要全部预读）',
+        '',
+        '代码地图：`docs/ai/INDEX.md`；照抄范例：`docs/ai/RECIPES.md`；验收：`composer verify`。',
+        '',
+        '| 规则文件 | 何时读 |',
+        '|---|---|',
+    ];
 
-    // 镜像目标多为 *.md；CodeBuddy IDE 另有 RULE.mdc，正文引用统一写成 .md
-    if ($rulesPrefix !== '.cursor/rules/') {
-        $escaped = preg_quote(rtrim($rulesPrefix, '/'), '/');
-        $content = preg_replace('/('.$escaped.'\/[A-Za-z0-9._-]+)\.mdc\b/', '$1.md', $content) ?? $content;
+    foreach ($ruleFiles as $file) {
+        $name = basename($file);
+        if ($name === '00-core.mdc') {
+            continue;
+        }
+        $head = (string) file_get_contents($file, false, null, 0, 600);
+        $desc = preg_match('/^description:\s*(.+)$/m', $head, $m) === 1 ? trim($m[1]) : $name;
+        $lines[] = "| `.cursor/rules/{$name}` | {$desc} |";
     }
 
-    return $content;
+    return implode("\n", $lines)."\n";
 }
 
-function ensureGeneratedBanner(string $content, string $banner): string
+function ensureBanner(string $content, string $banner): string
 {
     if (str_contains($content, 'scripts/sync-ai-tooling.php')) {
         return $content;
     }
-
     if (str_starts_with(ltrim($content), '---')) {
         $parts = preg_split('/^---\s*$/m', $content, 3);
         if (is_array($parts) && count($parts) >= 3) {
@@ -295,32 +266,19 @@ function pruneEmptyDirs(string $root, array $prefixes): void
 function writePointerFiles(string $root): void
 {
     $claude = <<<'MD'
-# CLAUDE.md — Jalen Filament Starter
+# CLAUDE.md
 
-本文件给 **Claude Code** 等读取 `CLAUDE.md` 的工具用。
-
-项目协作约定、启动方式、易踩坑以根目录 **[AGENTS.md](AGENTS.md)** 为准（请先读完）。
-
-细则与技能：
-
-- 真源：`.cursor/rules/`、`.cursor/skills/`
-- 本工具技能镜像：`.claude/skills/`（由 `php scripts/sync-ai-tooling.php` 生成）
-- 多工具矩阵与中英文版目录差异：见 [docs/ai-tooling.md](docs/ai-tooling.md)
-
-改规则/技能只改 `.cursor/`，然后跑同步脚本。
+请先遵循根目录 **[AGENTS.md](AGENTS.md)** 与 `.cursor/rules/00-core.mdc`。
+代码地图：`docs/ai/INDEX.md`；范例：`docs/ai/RECIPES.md`；验收：`composer verify`。
+按需规则只在 `.cursor/rules/`（不复制副本），技能镜像在 `.claude/skills/`。
 MD;
 
     $codebuddy = <<<'MD'
-# CODEBUDDY.md — Jalen Filament Starter
+# CODEBUDDY.md
 
-本文件给 **CodeBuddy**（中文版 / 国际版）作项目记忆入口。
-
-完整约定见根目录 **[AGENTS.md](AGENTS.md)**。
-
-- 项目规则：`.codebuddy/rules/`（CLI 用 `*.md`，IDE 另有 `*/RULE.mdc`）
-- 项目技能：`.codebuddy/skills/`
-- 真源仍是 `.cursor/`；改完执行 `php scripts/sync-ai-tooling.php`
-- 说明： [docs/ai-tooling.md](docs/ai-tooling.md)
+请先遵循根目录 **[AGENTS.md](AGENTS.md)** 与 `.codebuddy/rules/00-core/RULE.mdc`。
+代码地图：`docs/ai/INDEX.md`；范例：`docs/ai/RECIPES.md`；验收：`composer verify`。
+按需规则真源在 `.cursor/rules/`，技能镜像在 `.codebuddy/skills/`。
 MD;
 
     $copilotDir = $root.DIRECTORY_SEPARATOR.'.github';
@@ -331,16 +289,9 @@ MD;
     $copilot = <<<'MD'
 # GitHub Copilot — Jalen Filament Starter
 
-Follow repository root **AGENTS.md** for language, commit style, security, PHP 8.3+, admin path, CSP, and package vs app boundaries.
-
-Key pointers:
-
-- Change map and gates live under `.cursor/rules/` (synced to other AI IDEs via `scripts/sync-ai-tooling.php`).
-- Do not introduce Tailwind CDN / Google Fonts on the front; use `public/css/front.css` (`jf-` classes).
-- Admin path is `ADMIN_PATH` from `.env` (default `j7p3w8`), never hardcode `/admin`.
-- Demo `.env` is intentionally tracked; never remove it from git tracking; rotate secrets for production.
-
-See `docs/ai-tooling.md` for Cursor / Trae / CodeBuddy / Qoder / DeepSeek Harness layouts.
+Follow `AGENTS.md` and `.cursor/rules/00-core.mdc`.
+Code map: `docs/ai/INDEX.md`. Recipes: `docs/ai/RECIPES.md`. Verify: `composer verify`.
+Rules live once under `.cursor/rules/` (never copy them elsewhere). No CDN on front (`public/css/front.css`). Admin path comes from `ADMIN_PATH` env. Demo `.env` is intentionally tracked.
 MD;
 
     file_put_contents($root.DIRECTORY_SEPARATOR.'CLAUDE.md', $claude."\n");

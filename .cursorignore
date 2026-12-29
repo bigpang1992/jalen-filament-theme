@@ -1,0 +1,31 @@
+# 依赖与构建产物
+vendor/
+node_modules/
+storage/
+bootstrap/cache/
+public/build/
+public/storage/
+
+# 发布出来的第三方/静态大文件（改包内源请看 packages/jalen-filament-theme/resources/）
+public/js/filament/
+public/css/filament/filament/
+public/css/filament/forms/
+public/css/filament/tables/
+public/css/filament/schemas/
+public/css/filament/support/
+public/css/filament/notifications/
+public/css/filament/actions/
+public/fonts/
+public/images/
+
+# 历史评审与生成镜像（规则真源只在 .cursor/）
+docs/archive/
+docs/filament/5.x/
+.trae/
+.codebuddy/
+.qoder/
+.dsh/
+.agents/rules/
+.claude/skills/
+*.log
+*.lock

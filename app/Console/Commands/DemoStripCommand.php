@@ -76,6 +76,7 @@ class DemoStripCommand extends Command
         $this->line('  1. 删除 lang/*/admin.php 中 hr / projects / blog 相关文案（可选）');
         $this->line('  2. 已建的演示表仍在库里：新库可 php artisan migrate:fresh，旧库按需手工 drop');
         $this->line('  3. composer dump-autoload && php artisan optimize:clear');
+        $this->line('  4. composer codemap（刷新 docs/ai/ 代码地图，移除已删演示路径）');
 
         return self::SUCCESS;
     }

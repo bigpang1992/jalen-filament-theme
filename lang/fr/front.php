@@ -811,4 +811,9 @@ return [
         'error_digital_cod' => 'Les produits numériques ne peuvent pas être payés à la livraison. Choisissez un autre moyen.',
         'error_digital_group' => 'L’achat groupé n’est pas disponible pour les produits numériques',
     ],
+
+    'rich_video' => [
+        'play' => 'Lire la vidéo',
+        'close' => 'Fermer la vidéo',
+    ],
 ];

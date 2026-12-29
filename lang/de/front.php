@@ -811,4 +811,9 @@ return [
         'error_digital_cod' => 'Digitale Artikel können nicht per Nachnahme bezahlt werden. Bitte wähle eine andere Zahlungsart.',
         'error_digital_group' => 'Gruppenkauf ist für digitale Artikel nicht verfügbar',
     ],
+
+    'rich_video' => [
+        'play' => 'Video abspielen',
+        'close' => 'Video schließen',
+    ],
 ];

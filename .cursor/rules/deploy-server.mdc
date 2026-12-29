@@ -1,6 +1,6 @@
 ---
 description: 部署到服务器的硬性红线 — 不动其它项目、不覆盖运营数据、不确定先问
-alwaysApply: true
+alwaysApply: false
 ---
 
 # 服务器部署红线

@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(vendor/**)",
+      "Read(node_modules/**)",
+      "Read(storage/framework/**)",
+      "Read(public/js/filament/**)",
+      "Read(public/images/**)",
+      "Read(docs/archive/**)"
+    ]
+  }
+}

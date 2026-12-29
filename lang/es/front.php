@@ -811,4 +811,9 @@ return [
         'error_digital_cod' => 'Los productos digitales no admiten pago contra reembolso. Elige otro método.',
         'error_digital_group' => 'La compra en grupo no está disponible para productos digitales',
     ],
+
+    'rich_video' => [
+        'play' => 'Reproducir video',
+        'close' => 'Cerrar video',
+    ],
 ];

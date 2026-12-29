@@ -4,8 +4,8 @@ description: 发布/同步 Jalen 主题静态资源到 public（登录样式、�
 ---
 
 <!--
-  本文件由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
-  真源：.cursor/rules 与 .cursor/skills；改完后执行：php scripts/sync-ai-tooling.php
+  由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
+  真源：.cursor/rules 与 .cursor/skills；修改后执行：composer sync-ai
 -->
 # 发布 Jalen 静态资源
 

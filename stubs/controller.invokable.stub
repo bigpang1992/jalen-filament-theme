@@ -1,0 +1,16 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use {{ rootNamespace }}Http\Controllers\Controller;
+use Illuminate\Http\Request;
+
+final class {{ class }} extends Controller
+{
+    public function __invoke(Request $request)
+    {
+        // 只做校验、鉴权、调用服务并返回响应；事务与业务规则下沉到 app/Support/。
+    }
+}

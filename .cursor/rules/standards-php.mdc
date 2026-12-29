@@ -1,0 +1,43 @@
+---
+description: PHP / Laravel / Filament 代码细则与 AI 反模式清单 — 写或改 PHP 业务代码前读（硬指标已在 00-core）
+alwaysApply: false
+globs: "app/**/*.php,packages/jalen-filament-theme/src/**/*.php,routes/**/*.php,database/**/*.php,tests/**/*.php"
+---
+
+# PHP 代码细则（补充 00-core 的硬指标）
+
+## 拆分与分层
+
+- 按独立业务概念拆（校验、查询、状态变更、通知、视图组装）；禁止把连贯流程机械切成 `handleStep1()`/`handleStep2()`。
+- 存量超限文件：不强行重构；修改时把本次新增逻辑抽到新类，别继续膨胀。纯数据/文案/演示/迁移豁免。
+- Filament `form()`/`table()` 超 80 行：拆私有构建方法或独立 Schema 类。Blade 超 250 行：拆子组件或局部视图。
+- 布尔方法用 `is/has/can`；查询用 `find/get/list` 区分单条与集合；副作用方法动词明确（`publish`/`sync`/`revoke`）。
+- 避免用宽泛关联数组在多层间传递复杂状态，优先 DTO/值对象/Enum。
+
+## 数据库与性能
+
+- 高频 `WHERE`/`ORDER BY`/外键/唯一约束字段建索引；事务里不做耗时网络请求。
+- 新增列优先 `nullable()` 或带默认值；已执行过的迁移文件禁止修改。
+- 导出、列表、表格渲染关联字段前显式 `with()`；按需取列，不无条件 `->all()`/`->get()` 大表。
+
+## 安全与异常
+
+- 禁止信任客户端传入的 `user_id`/`role`/`price`/`status`；归属条件在服务端过滤。
+- 上传校验后缀、MIME、大小；外部 HTTP 必设超时并处理非 2xx。
+- 业务异常给清晰中文提示；系统异常记录上下文日志（不记密码/Token/密钥）且不向用户暴露堆栈。禁止 `@` 抑制符。
+
+## Filament 与前端
+
+- Resource/Page/Widget 保持声明式；复用表单逻辑沉淀为组件或 builder 类。
+- CSS 复用现有变量与前缀（前台 `jf-`、主题 `jalen-`），避免硬编码色值与堆 `!important`。
+- 列表/交互视图同时考虑正常态、空态、错误态与小屏可读性。
+
+## AI 高频反模式（禁止）
+
+- 复制粘贴同一逻辑到多处；为「未来可能」加未使用参数、空接口、死代码。
+- 顺手重构/格式化无关文件；只写理想路径而忽略空值、重复提交、越权、异常。
+- 用临时硬编码绕过根因。
+
+## 交付前
+
+触及 PHP 跑 `composer verify`（含 `php -l`、Pint、架构规则）；核心业务改动补测试（正常路径 + 关键边界/失败路径）；注意 `bootstrap/cache/config.php` 存在时禁止跑测试。

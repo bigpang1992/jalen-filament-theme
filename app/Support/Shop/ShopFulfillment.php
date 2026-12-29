@@ -217,9 +217,9 @@ final class ShopFulfillment
         $missingTarget = ! FulfillmentRegistry::find($kind) || ! $product instanceof Product;
 
         try {
-            $content = DB::transaction(function () use ($customer, $item, $product, $kind, $allocation, $missingTarget): string {
+            $content = DB::transaction(function () use ($customer, $item, $product, $kind, $allocation): string {
                 $strategy = FulfillmentRegistry::find($kind);
-                if ($missingTarget || ! $strategy || ! $product) {
+                if (! $strategy || ! $product instanceof Product) {
                     ForumAccess::fail('forum_commerce.error_delivery_unavailable');
                 }
 

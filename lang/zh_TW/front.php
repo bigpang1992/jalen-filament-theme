@@ -1,8 +1,7 @@
 <?php
 
-return array (
-  'meta' => 
-  array (
+return [
+  'meta' => [
     'home_description' => 'Laravel 12 + Filament 5 動態站 Starter：可改前台、可管內容；內建 AGENTS.md / rules / skills，主題與 Foundation 以 Composer 包交付。',
     'about_description' => '本倉定位：可演進的動態站底座與 AI Agent 協作面——不是完整電商或內容站成品。',
     'docs_description' => '本地啟動、內容管理入口，以及和 AI Agent 協作時應讀的約定與驗收方式。',
@@ -13,9 +12,8 @@ return array (
     'templates_description_landing' => '瀏覽到達頁形態範本：試用、活動、課程報名與表單轉化。',
     'templates_description_shop' => '瀏覽電商形態範本：分類、商品、購物車與訂單。',
     'default_description' => 'Laravel 12 + Filament 5 動態站 Starter：可改前台、可管內容，內建給 AI Agent 用的規則與技能。',
-  ),
-  'nav' => 
-  array (
+  ],
+  'nav' => [
     'skip' => '跳到主內容',
     'main' => '主導航',
     'home' => '首頁',
@@ -25,19 +23,16 @@ return array (
     'docs' => '文件',
     'admin' => '內容管理',
     'locale' => '語言',
-  ),
-  'footer' => 
-  array (
+  ],
+  'footer' => [
     'docs' => '搭建說明',
     'license' => 'MIT License.',
-  ),
-  'copy' => 
-  array (
+  ],
+  'copy' => [
     'ok' => '已複製',
     'fail' => '複製失敗',
-  ),
-  'home' => 
-  array (
+  ],
+  'home' => [
     'title' => '首頁',
     'kicker' => 'Laravel 12 · Filament 5 · Agent-ready',
     'lead' => '從可執行的後台與公共前台出發：頁面可改、內容可管，規則與技能已寫進倉庫。描述目標站點，AI 按改動地圖推進——而不是對著空專案猜結構。',
@@ -45,8 +40,7 @@ return array (
     'cta_ai' => 'AI 三步改站',
     'stage_label' => '前台 · 內容 · RBAC',
     'keywords_label' => '關鍵詞',
-    'keywords' => 
-    array (
+    'keywords' => [
       0 => 'Blade 前台',
       1 => 'Filament 後台',
       2 => 'RBAC',
@@ -55,7 +49,7 @@ return array (
       5 => 'ADMIN_PATH',
       6 => 'AGENTS.md',
       7 => '範本提示詞',
-    ),
+    ],
     'cap_title' => '開箱即用的運營底座',
     'cap_lead' => '前台、權限、媒體與安全基線先站住；業務 Resource 與品牌頁再按應用殼擴展。',
     'cap_1_title' => '公共前台可演進',
@@ -97,26 +91,23 @@ return array (
     'cta_title' => '從本地跑通開始',
     'cta_text' => '先看搭建說明，再打開 AGENTS.md；把目標站點說清楚，剩下按邊界推進。',
     'cta_browse' => '瀏覽範本',
-  ),
-  'about' => 
-  array (
+  ],
+  'about' => [
     'title' => '關於',
     'h1' => '關於本 Starter',
     'p1' => ':name 想解決的是：從一個空專案，盡快落到「前台能改、內容能管」的動態站。技術上是 Laravel 12 應用殼 + Composer 包 jalen/filament-theme；協作上內建 AGENTS.md、規則與技能，方便人和 AI 按同一套地圖改。',
     'p2' => '公共前台是起點，不是成品皮膚庫。業務頁面、Resource 與品牌表達請按自己的產品擴展；不要期待開箱就是完整電商或內容站。',
     'stack_title' => '技術棧',
-    'stack' => 
-    array (
+    'stack' => [
       0 => 'PHP 8.3+、Laravel 12、Filament 5',
       1 => 'Blade SSR 公共頁（無強制前端構建鏈）',
       2 => 'Agent 規則 / Skills，約束改哪裡、怎麼驗收',
       3 => '演示環境可切換 MySQL（見 .env）',
-    ),
+    ],
     'cta_ai' => 'AI 快速開發',
     'cta_docs' => '搭建說明',
-  ),
-  'docs' => 
-  array (
+  ],
+  'docs' => [
     'title' => '文件',
     'h1' => '搭建說明',
     'intro' => '先把本地跑通，再按業務往前台與內容側擴展。完整約定見倉庫根 README.md 與 AGENTS.md。',
@@ -139,9 +130,8 @@ return array (
     's4_p' => '可操作路徑優先看 :ai（選範本 → 複製提示詞 → 驗收 / 內容管理）。倉庫根 AGENTS.md 是總覽；細則真源在 .cursor/rules/，並鏡像到 Trae / CodeBuddy / Qoder / DSH 等（見 docs/ai-tooling.md）。改前台時遵循 front-blade：視圖放 resources/views/front/，樣式放 public/css/front.css，禁止未授權 CDN。',
     'cta_ai' => 'AI 快速開發',
     'cta_admin' => '打開內容管理',
-  ),
-  'ai' => 
-  array (
+  ],
+  'ai' => [
     'title' => 'AI 開發',
     'kicker' => '動態站 · AI 快速開發',
     'h1' => '三步把站點改成你的',
@@ -172,60 +162,48 @@ return array (
     'cta_text' => '先挑一款預覽，再複製提示詞；品牌細節留給內容管理。',
     'cta_browse' => '瀏覽範本',
     'cta_admin' => '內容管理',
-    'accelerators' => 
-    array (
-      'agents' => 
-      array (
+    'accelerators' => [
+      'agents' => [
         'title' => 'AGENTS.md',
         'blurb' => '協作總覽：啟動、密鑰紅線、易踩坑——Agent 少猜結構。',
-      ),
-      'change-map' => 
-      array (
+      ],
+      'change-map' => [
         'title' => '改動地圖',
         'blurb' => '「改品牌 / 加頁 / 上傳」對號到具體文件，少改錯目錄。',
-      ),
-      'skills' => 
-      array (
+      ],
+      'skills' => [
         'title' => '多工具 Skills',
         'blurb' => 'Cursor / Trae / CodeBuddy / Qoder / DSH 等同名技能：啟停、同步資源、中文 commit。',
-      ),
-      'prompts' => 
-      array (
+      ],
+      'prompts' => [
         'title' => '範本提示詞',
         'blurb' => '/templates 配套 md，已含路徑、CSP、包邊界與驗收。',
-      ),
-      'gate' => 
-      array (
+      ],
+      'gate' => [
         'title' => '驗收約定',
         'blurb' => 'curl / 無 CDN / 有佈局 / php -l，減少半成品交付。',
-      ),
-      'boundary' => 
-      array (
+      ],
+      'boundary' => [
         'title' => '包 vs 應用殼',
         'blurb' => '通用進 packages/，品牌與本站頁留 app/——不易改散。',
-      ),
-    ),
-    'examples' => 
-    array (
-      'add-page' => 
-      array (
+      ],
+    ],
+    'examples' => [
+      'add-page' => [
         'title' => '從零加一頁',
         'summary' => '新建公共前台頁並掛路由與導航。',
-      ),
-      'add-resource' => 
-      array (
+      ],
+      'add-resource' => [
         'title' => '加一個 Resource',
         'summary' => '在應用殼掛業務 CRUD（含圖片欄位約定）。',
-      ),
-      'rebrand' => 
-      array (
+      ],
+      'rebrand' => [
         'title' => '改品牌文案',
         'summary' => '對齊首頁/關於語氣，站點名走內容管理。',
-      ),
-    ),
-  ),
-  'templates' => 
-  array (
+      ],
+    ],
+  ],
+  'templates' => [
     'title' => '範本',
     'hero_title' => '先看成品預覽，再複製提示詞改站',
     'hero_lead' => '共 :count 套，覆蓋多行業；同一行業可有 1～3 種風格。每張卡片都有迷你到達頁構圖，點進去是可滾動的完整預覽——提示詞是配套能力，不是主菜。',
@@ -277,9 +255,8 @@ return array (
     'preview_built' => '基於 :name 動態站範本，用配套提示詞交給 AI 改成你的品牌站。',
     'preview_sample_note' => '預覽樣例 · 非真實業務站',
     'prompt_body' => '先遵循本倉三步工作流：選範本、複製提示詞、本地驗收或到內容管理改品牌（見 /ai）。請基於預覽 /templates/:slug，把公共前台改成「:industry」場景下「:style」風格的站點。參考標題：:title。定位：:summary',
-  ),
-  'cms' => 
-  array (
+  ],
+  'cms' => [
     'news' => '新聞中心',
     'products' => '產品中心',
     'cases' => '案例',
@@ -337,9 +314,8 @@ return array (
     'careers_apply' => '投遞意向',
     'careers_role' => '意向崗位',
     'careers_ok' => '投遞已提交，我們會按崗位回覆。',
-  ),
-  'landing' => 
-  array (
+  ],
+  'landing' => [
     'form_title' => '留下聯繫方式',
     'submit' => '提交',
     'lead_ok' => '已收到，我們會盡快聯繫你。',
@@ -349,9 +325,8 @@ return array (
     'process' => '合作流程',
     'cases' => '客戶評價',
     'faq' => '常見問題',
-  ),
-  'shop' => 
-  array (
+  ],
+  'shop' => [
     'welcome' => '歡迎來到演示商城',
     'demo_announcement' => 'Jalen優選演示商城：滿 99 元包郵，可領券、用積分，結算可選貨到付款或演示支付。',
     'home_lead' => '分類清楚，價格公開，可加入購物車後結算。',
@@ -589,9 +564,8 @@ return array (
     'sort_sales_asc' => '銷量從低到高',
     'filter_all' => '全部',
     'pick_reason' => '請選擇原因',
-  ),
-  'forum' => 
-  array (
+  ],
+  'forum' => [
     'nav_messages' => '私訊',
     'nav_relations' => '關注與好友',
     'nav_drafts' => '草稿箱',
@@ -842,5 +816,9 @@ return array (
     'error_digital_login' => '請先登入再購買數字商品',
     'error_digital_cod' => '數位商品不支援貨到付款，請換一種付款方式。',
     'error_digital_group' => '數字商品不支援拼團',
-  ),
-);
+  ],
+  'rich_video' => [
+    'play' => '播放影片',
+    'close' => '關閉影片',
+  ],
+];

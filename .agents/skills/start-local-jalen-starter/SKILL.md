@@ -4,8 +4,8 @@ description: 启动/停止 Jalen Filament Starter 本地环境（Laravel 12 + Fi
 ---
 
 <!--
-  本文件由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
-  真源：.cursor/rules 与 .cursor/skills；改完后执行：php scripts/sync-ai-tooling.php
+  由 scripts/sync-ai-tooling.php 从 .cursor/ 生成，请勿手改。
+  真源：.cursor/rules 与 .cursor/skills；修改后执行：composer sync-ai
 -->
 # 启动 Jalen Filament Starter
 
@@ -71,4 +71,4 @@ curl.exe -s http://127.0.0.1:8002/ | findstr /i "tailwindcss fonts.googleapis"
 php artisan route:list --path=j7p3w8
 ```
 
-前台「没样式」→ 先查 CSP + `front.css`（`.agents/rules/front-blade.md`）。后台样式 404 → `publish-jalen-assets`。
+前台「没样式」→ 先查 CSP + `front.css`（`.cursor/rules/front-blade.mdc`）。后台样式 404 → `publish-jalen-assets`。

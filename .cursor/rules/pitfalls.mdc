@@ -1,0 +1,18 @@
+---
+description: 易踩坑清单 — Filament / 上传 / 前台 / 缓存 / 部署等历史踩坑，排障或动相关代码前读
+alwaysApply: false
+---
+
+# 易踩坑
+
+1. 后台不是 `/admin`，是 `/{ADMIN_PATH}`（默认 `j7p3w8`）。
+2. `Filament\Panel` 没有 `defaultLocale()`；改语言走 `AdminLocale` / `app()->setLocale()`。资料页须 `profile(..., isSimple: false)`。
+3. 图片字段：`ImageUpload::style(...)` + 外层 `AdminUpload::applyImageLimits(...)`；预览依赖 `image-lightbox`（主题经 `BODY_END` 注入，不是 `jalen-assets` 静态资源，不要去 publish）。勿叠 `->avatar()`。
+4. 改包内 CSS/JS/图后要同步到 `public/`（`EnsuresPublicAssets` 或技能 `publish-jalen-assets`），否则浏览器仍用旧文件。
+5. 演示 `.env` 入库是刻意政策，历史上曾短暂取消跟踪后已恢复；`.gitignore` 的 `.env` 行保持注释，勿再 `git rm --cached .env`。
+6. CSP 默认禁止外链 CSS/JS/字体。只 curl 200 不够，前台改动必须做样式视觉断言（见 `front-blade.mdc`）。
+7. Filament Page/Widget 顶层不要写 `<link>`；UTF-8 BOM + 顶层 `<link>` 会让 Livewire morph 掏空页面（组件库 metrics 黑屏）。写入后若文件以 `EF BB BF` 开头必须剥掉。
+8. 存在 `bootstrap/cache/config.php` 时 Laravel 忽略 `phpunit.xml` 的 `sqlite :memory:`，测试会误删 MySQL（`tests/TestCase.php` 已加熔断，仍不要依赖）。
+9. 部署只动当前项目，不覆盖运营改过的配置和后台数据（详见 `deploy-server.mdc`）。
+10. 禁止拷贝 TimeVip 等业务仓专属模块与生产运维脚本；可复用能力放 `packages/jalen-filament-theme/`。
+11. 认证：Filament 用 `admin` guard + `admin_users`（Foundation `AdminUser`）；`web` guard 是骨架 `User`；`shop` guard 是商城会员 `Customer`（论坛资料在一对一 `forum_profiles`）。

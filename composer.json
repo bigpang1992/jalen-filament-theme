@@ -84,7 +84,11 @@
             "@php artisan db:seed --force --ansi"
         ],
         "lint": "@php vendor/bin/pint --test",
+        "fix": "@php vendor/bin/pint --dirty",
         "analyse": "@php vendor/bin/phpstan analyse --memory-limit=1G",
+        "check-arch": "@php scripts/check-arch.php",
+        "codemap": "@php scripts/gen-codemap.php",
+        "verify": "@php scripts/verify.php",
         "check-assets": "@php scripts/check-jalen-assets.php",
         "sync-ai": "@php scripts/sync-ai-tooling.php",
         "check-ai": "@php scripts/sync-ai-tooling.php --check",

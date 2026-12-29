@@ -1,6 +1,6 @@
 ---
 description: 本地验证分级 — PHP lint、artisan、轻量 HTTP
-alwaysApply: true
+alwaysApply: false
 ---
 
 # 运行时与验证

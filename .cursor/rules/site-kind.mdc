@@ -1,6 +1,7 @@
 ---
 description: 站点类型地基 — 模块开关、皮肤、种子、前后台边界
-alwaysApply: true
+alwaysApply: false
+globs: "config/jalen-site.php,app/Support/Site*.php,app/Support/AppModules.php,app/Support/FrontSkin.php,app/Support/FrontTemplates.php,app/Support/Templates/**,app/Filament/Pages/SiteKind*.php"
 ---
 
 # 站点类型（地基）
