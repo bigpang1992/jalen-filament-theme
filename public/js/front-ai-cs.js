@@ -26,9 +26,9 @@
     };
   }
 
-  function addMsg(role, body) {
+  function addMsg(role, body, extraClass) {
     var el = document.createElement('div');
-    el.className = 'jf-cs__msg jf-cs__msg--' + role;
+    el.className = 'jf-cs__msg jf-cs__msg--' + role + (extraClass ? (' ' + extraClass) : '');
     el.textContent = body;
     log.appendChild(el);
     log.scrollTop = log.scrollHeight;
@@ -38,19 +38,24 @@
     if (!links || !links.length) {
       return;
     }
+    var wrap = document.createElement('div');
+    wrap.className = 'jf-cs__links';
+    var count = 0;
     links.forEach(function (link) {
       if (!link || !link.url || !link.label) {
         return;
       }
-      var wrap = document.createElement('p');
-      wrap.className = 'jf-cs__msg jf-cs__msg--system';
       var a = document.createElement('a');
+      a.className = 'jf-cs__link';
       a.href = link.url;
       a.textContent = link.label;
       wrap.appendChild(a);
-      log.appendChild(wrap);
+      count += 1;
     });
-    log.scrollTop = log.scrollHeight;
+    if (count > 0) {
+      log.appendChild(wrap);
+      log.scrollTop = log.scrollHeight;
+    }
   }
 
   function renderHistory(rows) {
@@ -139,6 +144,19 @@
     setOpen(false);
   });
 
+  if (input && form) {
+    input.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+        event.preventDefault();
+        if (typeof form.requestSubmit === 'function') {
+          form.requestSubmit();
+        } else {
+          form.dispatchEvent(new Event('submit', { cancelable: true }));
+        }
+      }
+    });
+  }
+
   form.addEventListener('submit', function (event) {
     event.preventDefault();
     if (busy) {
@@ -150,7 +168,7 @@
     }
     setBusy(true);
     addMsg('user', question);
-    addMsg('system', root.getAttribute('data-sending') || '');
+    addMsg('system', root.getAttribute('data-sending') || '', 'jf-cs__msg--pending');
     input.value = '';
     request(root.getAttribute('data-ask'), {
       method: 'POST',

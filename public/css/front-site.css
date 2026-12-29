@@ -39,6 +39,87 @@
   padding: 2.25rem 0;
 }
 
+.jf-site-body {
+  line-height: 1.8;
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.jf-site-body > :first-child {
+  margin-top: 0;
+}
+
+.jf-site-body h2 {
+  margin: 1.8rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(154, 100, 56, 0.16);
+  font-size: 1.28rem;
+  line-height: 1.35;
+}
+
+.jf-site-body h3 {
+  margin: 1.4rem 0 0.55rem;
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+
+.jf-site-body p {
+  margin: 0.85rem 0;
+}
+
+.jf-site-body ul,
+.jf-site-body ol {
+  margin: 0.85rem 0;
+  padding-left: 1.45rem;
+}
+
+.jf-site-body li {
+  margin: 0.35rem 0;
+}
+
+.jf-site-body blockquote {
+  margin: 1.2rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 3px solid var(--jf-brand-500, #9a6438);
+  border-radius: 0 8px 8px 0;
+  background: var(--jf-brand-50, #f7f5f3);
+}
+
+.jf-site-body blockquote p {
+  margin: 0.3rem 0;
+}
+
+.jf-site-body table {
+  width: 100%;
+  margin: 1.1rem 0;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.jf-site-body th,
+.jf-site-body td {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid rgba(154, 100, 56, 0.18);
+  text-align: left;
+}
+
+.jf-site-body thead th {
+  background: rgba(154, 100, 56, 0.06);
+  font-weight: 600;
+}
+
+.jf-site-body hr {
+  margin: 1.6rem 0;
+  border: 0;
+  border-top: 1px solid rgba(154, 100, 56, 0.18);
+}
+
+.jf-site-body a {
+  color: var(--jf-brand-700, #6e4324);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .jf-site-section__head {
   display: flex;
   justify-content: space-between;

@@ -2,13 +2,14 @@
 
 # 主题与 Foundation 包（通用能力）
 
-共 162 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 163 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
-## (root) (31)
+## (root) (32)
 
 - `ButtonRole.php` (50) | Jalen 按钮角色（JL-BTN-*）。 与 ComponentCatalog 一一对
 - `Buttons.php` (105) | Jalen 按钮契约（主题级真源）。 可打包复用：所有 Action 外观经此入口统一 
-- `ComponentCatalog.php` (565) | [DATA] Soft+Compact 组件目录：唯一编号真源。 后续开发可直接说「用 JL-FIEL
+- `ComponentCatalog.php` (566) | [DATA] Soft+Compact 组件目录：唯一编号真源。 后续开发可直接说「用 JL-FIEL
+- `ComponentCatalogExtras.php` (53) | 组件库扩展条目（徽章 / 通知反馈 / 弹层抽屉 / 导航布局），避免 Componen
 - `DcatColors.php` (375) | Dcat Admin 2.x 色板全量移植（对照 src/Color.php + the
 - `FormActions.php` (48) | Jalen 表单底栏动作编排（依赖 Buttons 契约）。 三颗都有底色，只靠色相区分
 - `FormLayout.php` (26) | Jalen 主题表单布局（column / row / tab / block）。 - 

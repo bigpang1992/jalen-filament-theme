@@ -38,7 +38,7 @@
 - `Pages/FrontLocaleSettings.php` (159)
 - `Pages/HrDashboard.php` (54)
 - `Pages/ShopDashboard.php` (96)
-- `Pages/ShopFinance.php` (75)
+- `Pages/ShopFinance.php` (93)
 - `Pages/SiteKindSettings.php` (179)
 - `Pages/Welcome.php` (22) | 兼容旧收藏夹 /welcome：直接 302 到首页「仪表盘」，不再维护第二份欢迎页。
 

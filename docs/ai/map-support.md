@@ -2,9 +2,9 @@
 
 # Support 业务服务（按子目录）
 
-共 228 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 231 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
-## (root) (43)
+## (root) (46)
 
 - `AiWorkflow.php` (70)
 - `AppModules.php` (199) | 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约
@@ -24,11 +24,13 @@
 - `FrontVisualEdit.php` (26) | 前台可视化编辑埋点。未开启时不输出属性。
 - `LandingDemo.php` (991) | [DATA] 落地页演示区块与配图。后台仍可改文案和路径。
 - `LandingMedia.php` (31)
-- `OfficialCatalog.php` (550) | 官网默认演示目录：制造型化工企业结构。品牌、地址与联系方式均为虚构演示信息。
-- `OfficialCatalogI18n.php` (685) | [DATA] 官网默认演示内容的多语言稿。zh_CN 以 OfficialCatalog 主字段为准。
+- `OfficialCatalog.php` (551) | 官网默认演示目录：制造型化工企业结构。品牌、地址与联系方式均为虚构演示信息。
+- `OfficialCatalogI18n.php` (686) | [DATA] 官网默认演示内容的多语言稿。zh_CN 以 OfficialCatalog 主字段为准。
+- `OfficialPageCopy.php` (312) | 官网 / 落地页基础页面文案真源（7 语）。 仅使用标准富文本语义 HTML（h2/h3
 - `OfficialPlaceholder.php` (152)
+- `ShopArticleCopy.php` (484) | 商城 / 论坛商城基础文章与帮助中心文案真源（7 语）。 仅使用标准富文本语义 HTML
 - `ShopCart.php` (280)
-- `ShopCatalog.php` (657) | [BIG] 电商演示目录。品牌与商品均为虚构，不复用官网 CMS 产品。
+- `ShopCatalog.php` (584) | 电商演示目录。品牌与商品均为虚构，不复用官网 CMS 产品。
 - `ShopCheckout.php` (552)
 - `ShopCheckoutIdempotency.php` (145) | 结算幂等：会话内复用已签发键，缓存原子占位，订单表唯一哈希兜底。
 - `ShopCouponBook.php` (156)
@@ -40,6 +42,7 @@
 - `ShopPasswordReset.php` (99) | 正式路径：一次性邮件重置链接。 演示路径：local（或 SHOP_PASSWORD_R
 - `ShopPlaceholder.php` (193)
 - `ShopPoints.php` (69)
+- `ShopPolicyCopy.php` (396) | 商城 / 论坛商城基础页面与法务文案（关于我们、配送说明、隐私政策、使用条款，7 语）。
 - `ShopRecent.php` (37)
 - `ShopWallet.php` (91)
 - `SiteAdminMenus.php` (408) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（

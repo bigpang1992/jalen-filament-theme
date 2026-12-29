@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Pages;
 
 use App\Enums\OrderStatus;
@@ -11,6 +13,7 @@ use BackedEnum;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
 class ShopFinance extends Page
@@ -51,24 +54,39 @@ class ShopFinance extends Page
             })
             ->sum('total_price');
         $refund = (float) ShopAfterSale::query()->where('status', 'approved')->sum('amount');
+        $orders = Order::query()->count();
+        $activeOrders = Order::query()->where('status', '!=', OrderStatus::Cancelled)->count();
+        $totalFlow = $paid + $cod + $refund;
+        $net = $paid - $refund;
+        $avgOrder = $activeOrders > 0 ? ($paid + $cod) / $activeOrders : 0.0;
+        $refundRate = $paid > 0 ? min(100.0, ($refund / $paid) * 100) : 0.0;
 
         return [
             'paid' => $paid,
             'cod' => $cod,
             'refund' => $refund,
-            'orders' => Order::query()->count(),
+            'orders' => $orders,
+            'net' => $net,
+            'avg_order' => $avgOrder,
+            'refund_rate' => $refundRate,
+            'paid_pct' => $totalFlow > 0 ? ($paid / $totalFlow) * 100 : 0.0,
+            'cod_pct' => $totalFlow > 0 ? ($cod / $totalFlow) * 100 : 0.0,
+            'refund_pct' => $totalFlow > 0 ? ($refund / $totalFlow) * 100 : 0.0,
         ];
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Product>
+     * @return Collection<int, Product>
      */
-    public function topViewed()
+    public function topViewed(): Collection
     {
         if (! Schema::hasColumn('products', 'view_count')) {
             return collect();
         }
 
-        return Product::query()->orderByDesc('view_count')->limit(8)->get(['id', 'name', 'view_count', 'sales_count']);
+        return Product::query()
+            ->orderByDesc('view_count')
+            ->limit(8)
+            ->get(['id', 'name', 'view_count', 'sales_count']);
     }
 }

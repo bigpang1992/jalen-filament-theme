@@ -4,10 +4,10 @@
 
 | 地图 | 大小 | 涵盖 |
 |---|---|---|
-| [`map-support.md`](map-support.md) | 15.6 KB | `app/Support/` 全部服务、子域（AiCs / Forum / Shop / FrontPage / Mobile / Templates） |
+| [`map-support.md`](map-support.md) | 16.0 KB | `app/Support/` 全部服务、子域（AiCs / Forum / Shop / FrontPage / Mobile / Templates） |
 | [`map-filament.md`](map-filament.md) | 9.8 KB | `app/Filament/` 后台 Resource / Page / Widget / Support |
 | [`map-http-models.md`](map-http-models.md) | 3.1 KB | 控制器、中间件、Eloquent 模型、Artisan 命令 |
-| [`map-package.md`](map-package.md) | 15.8 KB | `packages/jalen-filament-theme/src/` 通用主题与 Foundation 包 |
+| [`map-package.md`](map-package.md) | 15.9 KB | `packages/jalen-filament-theme/src/` 通用主题与 Foundation 包 |
 | [`map-routes.md`](map-routes.md) | 1.1 KB | `routes/*.php` 路由文件与数量 |
 | [`map-front-views.md`](map-front-views.md) | 2.8 KB | `resources/views/front/` 电脑版与移动端对应清单 |
 | [`map-config-lang.md`](map-config-lang.md) | 3.6 KB | `config/` 配置键、`lang/` 多语言文件、`tests/` 测试入口 |
@@ -25,8 +25,8 @@
 
 - `app/Support/LandingDemo.php` (991 行)
 - `app/Support/Templates/OfficialTemplates.php` (895 行)
-- `app/Support/OfficialCatalogI18n.php` (685 行)
-- `packages/jalen-filament-theme/src/ComponentCatalog.php` (565 行)
+- `app/Support/OfficialCatalogI18n.php` (686 行)
+- `packages/jalen-filament-theme/src/ComponentCatalog.php` (566 行)
 - `app/Support/Templates/OfficialTemplateLocales.php` (511 行)
 - `app/Support/Templates/OfficialTemplateProducts.php` (397 行)
 - `app/Support/Templates/LandingTemplates.php` (331 行)

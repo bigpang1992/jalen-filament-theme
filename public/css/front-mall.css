@@ -1607,7 +1607,86 @@ form.jf-mall-choice {
 }
 
 .jf-mall-body {
-  line-height: 1.7;
+  line-height: 1.8;
+  color: var(--jf-mall-ink);
+  font-size: 1rem;
+  word-break: break-word;
+}
+
+.jf-mall-body > :first-child {
+  margin-top: 0;
+}
+
+.jf-mall-body h2 {
+  margin: 1.8rem 0 0.75rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--jf-mall-line);
+  font-size: 1.25rem;
+  line-height: 1.35;
+}
+
+.jf-mall-body h3 {
+  margin: 1.4rem 0 0.55rem;
+  font-size: 1.08rem;
+  line-height: 1.4;
+}
+
+.jf-mall-body p {
+  margin: 0.85rem 0;
+}
+
+.jf-mall-body ul,
+.jf-mall-body ol {
+  margin: 0.85rem 0;
+  padding-left: 1.45rem;
+}
+
+.jf-mall-body li {
+  margin: 0.35rem 0;
+}
+
+.jf-mall-body blockquote {
+  margin: 1.2rem 0;
+  padding: 0.85rem 1.1rem;
+  border-left: 3px solid var(--jf-mall-accent);
+  border-radius: 0 8px 8px 0;
+  background: var(--jf-mall-accent-soft);
+  color: var(--jf-mall-ink);
+}
+
+.jf-mall-body blockquote p {
+  margin: 0.3rem 0;
+}
+
+.jf-mall-body table {
+  width: 100%;
+  margin: 1.1rem 0;
+  border-collapse: collapse;
+  font-size: 0.94rem;
+}
+
+.jf-mall-body th,
+.jf-mall-body td {
+  padding: 0.65rem 0.85rem;
+  border: 1px solid var(--jf-mall-line);
+  text-align: left;
+}
+
+.jf-mall-body thead th {
+  background: var(--jf-mall-stage);
+  font-weight: 600;
+}
+
+.jf-mall-body hr {
+  margin: 1.6rem 0;
+  border: 0;
+  border-top: 1px solid var(--jf-mall-line);
+}
+
+.jf-mall-body a {
+  color: var(--jf-mall-accent-deep);
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .jf-mall-traces {

@@ -187,6 +187,7 @@ final class ComponentCatalog
             self::authItems(),
             self::dashboardItems(),
             self::colorItems(),
+            ComponentCatalogExtras::all(),
         );
     }
 

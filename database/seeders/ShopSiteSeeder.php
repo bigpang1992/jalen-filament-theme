@@ -17,6 +17,7 @@ use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopProductAttribute;
 use App\Models\Shop\ShopRmaReason;
 use App\Models\Shop\ShopSeckill;
+use App\Support\ShopArticleCopy;
 use App\Support\ShopCatalog;
 use App\Support\ShopDemoAccount;
 use App\Support\ShopPlaceholder;
@@ -487,16 +488,7 @@ class ShopSiteSeeder extends Seeder
             return;
         }
 
-        $rows = [
-            ['news', 'open-notice', 'Jalen优选开业说明', '演示商城已开放分类、购物车与会员结算。', '<p>这是虚构演示资讯。可在后台「商城资讯」继续维护。</p>'],
-            ['news', 'free-ship', '满 99 元包邮', '默认运费模板满额包邮，可在后台调整。', '<p>运费与包邮门槛以后台运费模板为准。</p>'],
-            ['help', 'how-to-buy', '如何下单', '选规格、加入购物车、填写地址后提交。', '<p>商品详情可选规格。登录后可用地址簿、优惠券、积分和余额。</p>'],
-            ['help', 'after-sale', '售后怎么申请', '发货后可申请仅退款或退货退款。', '<p>退货需填写寄回运单，商家确认收货后完成退款并回滚库存。</p>'],
-            ['page', 'about', '关于我们', 'Jalen优选是虚构演示商城。', '<p>Jalen优选 / Jalen Select 为虚构演示店。地址、电话 400-000-2608 与邮箱 shop@example.com 均为演示信息。</p>'],
-            ['page', 'shipping', '配送说明', '支持快递发货与到店自提。', '<p>默认运费以后台运费模板为准。结算时可选择快递或到店自提。</p>'],
-            ['page', 'privacy', '隐私政策', '演示站仅保存下单所需资料。', '<p>演示环境不向第三方出售会员资料。正式上线前请替换为本店隐私政策。</p>'],
-            ['page', 'terms', '使用条款', '下单即表示同意本演示条款。', '<p>本站为功能演示，支付不接真实渠道。商品与价格可在后台修改。</p>'],
-        ];
+        $rows = ShopArticleCopy::seedRows();
         foreach ($rows as $i => [$kind, $slug, $title, $excerpt, $body]) {
             ShopArticle::query()->updateOrCreate(
                 ['slug' => $slug],

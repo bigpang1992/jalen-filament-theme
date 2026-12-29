@@ -233,6 +233,7 @@ final class OfficialCatalogI18n
                     'seo_description' => 'サンプル、監査、連絡方法。',
                 ],
             ],
+            ...OfficialPageCopy::extraI18n(),
         ];
     }
 

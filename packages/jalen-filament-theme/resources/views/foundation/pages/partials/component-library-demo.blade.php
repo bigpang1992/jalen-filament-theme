@@ -123,6 +123,17 @@
     @case('color-rmb-20')
     @case('color-rmb-50')
     @case('color-rmb-100')
+    @case('badge-chip')
+    @case('badge-counter')
+    @case('badge-dot')
+    @case('notice-banner')
+    @case('notice-empty')
+    @case('notice-skeleton')
+    @case('overlay-confirm')
+    @case('overlay-dropdown')
+    @case('nav-breadcrumb')
+    @case('nav-stepper')
+    @case('nav-segmented')
         @include('jalen-filament-theme::foundation.pages.partials.catalog-demos.'.$demo)
         @break
 

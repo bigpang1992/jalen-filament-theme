@@ -222,6 +222,7 @@ final class OfficialCatalog
                 'seo_description' => '演示园区招聘岗位与投递方式。',
                 'sort' => 5,
             ],
+            ...OfficialPageCopy::extraSeedPages(),
         ];
     }
 

@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Auth\EditProfile;
 use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard as AppDashboard;
+use App\Filament\Pages\ShopFinance;
 use App\Support\FrontBrand;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -83,6 +84,20 @@ class AdminPanelProvider extends PanelProvider
                     return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="features-overview">';
                 },
                 scopes: AppDashboard::class,
+            )
+            ->renderHook(
+                PanelsRenderHook::HEAD_END,
+                function (): string {
+                    $absolute = public_path('css/filament/shop-finance.css');
+                    if (! is_file($absolute)) {
+                        return '';
+                    }
+
+                    $href = asset('css/filament/shop-finance.css').'?v='.filemtime($absolute);
+
+                    return '<link rel="stylesheet" href="'.e($href).'" data-jalen-style="shop-finance">';
+                },
+                scopes: ShopFinance::class,
             )
             ->plugin(
                 // Soft+Compact 自有主题（观感仿制）；回退官方默认改为 ->nativeAppearance()
