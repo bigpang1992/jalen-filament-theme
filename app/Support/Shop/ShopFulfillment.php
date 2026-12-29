@@ -214,11 +214,12 @@ final class ShopFulfillment
         ]);
         $delivery->attempts = (int) $delivery->attempts + 1;
         $delivery->is_code = $isCode;
+        $missingTarget = ! FulfillmentRegistry::find($kind) || ! $product instanceof Product;
 
         try {
-            $content = DB::transaction(function () use ($customer, $item, $product, $kind, $allocation): string {
+            $content = DB::transaction(function () use ($customer, $item, $product, $kind, $allocation, $missingTarget): string {
                 $strategy = FulfillmentRegistry::find($kind);
-                if (! $strategy || ! $product) {
+                if ($missingTarget || ! $strategy || ! $product) {
                     ForumAccess::fail('forum_commerce.error_delivery_unavailable');
                 }
 
@@ -228,10 +229,13 @@ final class ShopFulfillment
             if (DB::transactionLevel() === 0 || $e instanceof DeadlockException || (new ConcurrencyErrorDetector)->causedByConcurrencyError($e)) {
                 throw $e;
             }
+            $permanent = $missingTarget || $e instanceof ValidationException;
+            $maxAttempts = max(1, (int) config('shop-payments.delivery.max_attempts', 5));
             $delivery->forceFill([
                 'status' => DeliveryStatus::Failed,
                 'content' => null,
                 'error' => self::describe($e, $item),
+                'attempts' => $permanent ? max((int) $delivery->attempts, $maxAttempts) : (int) $delivery->attempts,
             ])->save();
 
             return false;

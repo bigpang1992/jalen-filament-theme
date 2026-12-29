@@ -25,8 +25,8 @@ return [
         ],
     ],
 
-    // 订单取消或已支付后才到账的款项：wallet 自动转入会员钱包，refund 一律标记待退款。
-    'late_payment' => env('SHOP_PAYMENT_LATE_POLICY', 'wallet'),
+    // 订单取消或已支付后才到账的款项：refund 标记待退款；wallet 才自动转入会员钱包。
+    'late_payment' => env('SHOP_PAYMENT_LATE_POLICY', 'refund'),
 
     'delivery' => [
         'max_attempts' => (int) env('SHOP_DELIVERY_MAX_ATTEMPTS', 5),

@@ -5,6 +5,7 @@ namespace App\Support;
 use App\Models\Shop\Customer;
 use App\Models\Shop\ShopWalletLog;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 final class ShopWallet
@@ -26,6 +27,14 @@ final class ShopWallet
             $locked = Customer::query()->lockForUpdate()->find($customer->id);
             if (! $locked) {
                 return;
+            }
+
+            if ($delta > 0) {
+                $delta = self::offsetDebt($locked, $delta);
+                $customer->forceFill(['wallet_debt' => $locked->wallet_debt]);
+                if ($delta === 0.0) {
+                    return;
+                }
             }
 
             $next = round((float) $locked->balance + $delta, 2);
@@ -59,5 +68,23 @@ final class ShopWallet
         }
 
         DB::transaction($run);
+    }
+
+    /** 入账优先抵扣迟付退款记下的待偿，返回仍可进入余额的金额。 */
+    private static function offsetDebt(Customer $locked, float $credit): float
+    {
+        if (! Schema::hasColumn('customers', 'wallet_debt')) {
+            return $credit;
+        }
+
+        $debt = round(max(0, (float) $locked->wallet_debt), 2);
+        if ($debt <= 0) {
+            return $credit;
+        }
+
+        $applied = min($credit, $debt);
+        $locked->forceFill(['wallet_debt' => round($debt - $applied, 2)])->save();
+
+        return round($credit - $applied, 2);
     }
 }

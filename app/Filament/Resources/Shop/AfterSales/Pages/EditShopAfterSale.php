@@ -19,9 +19,8 @@ class EditShopAfterSale extends EditRecord
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        /** @var ShopAfterSale $record */
-        $record = $this->record;
-        if (! AppModules::hasForum() || ! array_key_exists('order_item_id', $data)) {
+        $record = $this->getRecord();
+        if (! $record instanceof ShopAfterSale || ! AppModules::hasForum() || ! array_key_exists('order_item_id', $data)) {
             return $data;
         }
         $itemId = filled($data['order_item_id']) ? (int) $data['order_item_id'] : null;
@@ -29,25 +28,38 @@ class EditShopAfterSale extends EditRecord
             return $data;
         }
 
+        $order = $record->order;
+        if (! $order) {
+            return $data;
+        }
+
         try {
-            $item = ShopAfterSales::findItem($record->order, $itemId);
+            $item = ShopAfterSales::findItem($order, $itemId);
         } catch (ValidationException $e) {
             Notification::make()->title($e->getMessage())->danger()->send();
             $this->halt();
+
+            return $data;
         }
         if ($item->kind()->isDigital() && $record->type !== AfterSaleType::Refund->value) {
             Notification::make()->title(__('forum_commerce.error_digital_return'))->danger()->send();
             $this->halt();
+
+            return $data;
         }
-        $data['amount'] = ShopOrderAllocation::for($record->order)->refundableOf($item);
+        $data['amount'] = ShopOrderAllocation::for($order)->refundableOf($item);
 
         return $data;
     }
 
     protected function afterSave(): void
     {
-        $record = $this->record->fresh(['order']);
-        if (! $record->order) {
+        $record = $this->getRecord();
+        if (! $record instanceof ShopAfterSale) {
+            return;
+        }
+        $record = $record->fresh(['order']);
+        if (! $record instanceof ShopAfterSale || ! $record->order) {
             return;
         }
         $settle = ($record->status === 'approved' && $record->type === 'refund') || $record->status === 'completed';

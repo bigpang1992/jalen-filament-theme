@@ -41,9 +41,12 @@ class ListOrders extends ListRecords
             fputcsv($out, ['number', 'status', 'total_price', 'payment_method', 'paid_at', 'receiver_name', 'receiver_phone', 'created_at']);
             (clone $query)->reorder()->orderBy('id')->chunkById(200, function ($orders) use ($out): void {
                 foreach ($orders as $order) {
+                    if (! $order instanceof Order) {
+                        continue;
+                    }
                     fputcsv($out, ShopCsv::row([
                         $order->number,
-                        $order->status?->value ?? $order->status,
+                        $order->status->value,
                         $order->total_price,
                         $order->payment_method,
                         $order->paid_at ? Carbon::parse($order->paid_at)->toDateTimeString() : null,

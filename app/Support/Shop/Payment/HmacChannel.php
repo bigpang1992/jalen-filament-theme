@@ -8,17 +8,20 @@ use App\Enums\PaymentMethod;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPaymentIntent;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
-/** 通用 HMAC-SHA256 签名通道示例，默认关闭，不对应任何真实支付机构。 */
+/** 通用 HMAC-SHA256 签名通道示例，默认关闭，不对应任何真实支付机构。回调必须带 nonce。 */
 final class HmacChannel extends AbstractChannel
 {
     public const NAME = 'hmac';
 
     public const SIGNATURE_HEADER = 'X-Payment-Signature';
 
-    private const FIELDS = ['reference', 'transaction_id', 'amount', 'currency', 'status', 'timestamp'];
+    private const FIELDS = ['reference', 'transaction_id', 'amount', 'currency', 'status', 'timestamp', 'nonce'];
 
     private const MIN_SECRET = 32;
+
+    private const MIN_NONCE = 16;
 
     public function name(): string
     {
@@ -79,6 +82,12 @@ final class HmacChannel extends AbstractChannel
         if (! ctype_digit($payload['timestamp']) || abs(now()->getTimestamp() - (int) $payload['timestamp']) > $tolerance) {
             throw new PaymentException('expired_signature', 401);
         }
+        if (strlen($payload['nonce']) < self::MIN_NONCE || strlen($payload['nonce']) > 80) {
+            throw new PaymentException('invalid_payload');
+        }
+        if (! Cache::add(self::nonceKey($payload['nonce']), 1, $tolerance + 5)) {
+            throw new PaymentException('replayed_signature', 401);
+        }
         if ($payload['status'] !== 'paid') {
             throw new PaymentException('unsupported_status');
         }
@@ -98,6 +107,11 @@ final class HmacChannel extends AbstractChannel
         }
 
         return hash_hmac('sha256', implode('&', $parts), $secret);
+    }
+
+    private static function nonceKey(string $nonce): string
+    {
+        return 'shop:pay:hmac:nonce:'.hash('sha256', $nonce);
     }
 
     private function secret(): string

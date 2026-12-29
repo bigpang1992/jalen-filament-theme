@@ -56,6 +56,13 @@ class CustomerForm
                             ->numeric()
                             ->default(0),
 
+                        TextInput::make('wallet_debt')
+                            ->label(__('admin.fields.wallet_debt'))
+                            ->numeric()
+                            ->disabled()
+                            ->dehydrated(false)
+                            ->visible(fn (?Customer $record): bool => $record !== null),
+
                         TextInput::make('invite_code')
                             ->label(__('admin.fields.invite_code'))
                             ->maxLength(16),

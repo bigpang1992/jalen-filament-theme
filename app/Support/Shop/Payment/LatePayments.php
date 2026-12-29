@@ -19,6 +19,7 @@ use App\Support\ShopNotifier;
 use App\Support\ShopWallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /** 订单取消或已由其它通道支付后才到账的款项处理。 */
@@ -26,7 +27,11 @@ final class LatePayments
 {
     public const POLICY_WALLET = 'wallet';
 
+    public const POLICY_REFUND = 'refund';
+
     public const WALLET_REASON = 'late_payment';
+
+    public const REFUND_REASON = 'late_payment_refund';
 
     private const WALLET_CEILING = 99999999.99;
 
@@ -66,23 +71,56 @@ final class LatePayments
         return DB::transaction(function () use ($intent): bool {
             $order = Order::withTrashed()->lockForUpdate()->findOrFail($intent->order_id);
             $locked = ShopPaymentIntent::query()->lockForUpdate()->findOrFail($intent->id);
-            if ($locked->status !== PaymentIntentStatus::Unapplied) {
+            if (! in_array($locked->status, [PaymentIntentStatus::Unapplied, PaymentIntentStatus::Credited], true)) {
                 return false;
             }
+
+            $customer = $order->customer_id ? Customer::query()->lockForUpdate()->find($order->customer_id) : null;
+            if ($locked->status === PaymentIntentStatus::Credited && $customer) {
+                self::clawback($customer, (float) $locked->amount, (int) $order->id);
+            }
+
             $locked->forceFill(['status' => PaymentIntentStatus::Refunded])->save();
             ShopCheckout::addTrace($order, 'late_payment', '无法入账的付款已退回');
-            $customer = $order->customer_id ? Customer::query()->find($order->customer_id) : null;
             self::notifyBuyer($order, $customer, $locked, PaymentIntentStatus::Refunded);
 
             return true;
         });
     }
 
+    private static function clawback(Customer $customer, float $amount, int $orderId): void
+    {
+        $amount = round($amount, 2);
+        if ($amount <= 0) {
+            return;
+        }
+
+        $locked = Customer::query()->lockForUpdate()->find($customer->id);
+        if (! $locked) {
+            return;
+        }
+
+        $shortfall = round(max(0, $amount - max(0, (float) $locked->balance)), 2);
+        if ($shortfall > 0 && Schema::hasColumn('customers', 'wallet_debt')) {
+            $locked->forceFill([
+                'wallet_debt' => round((float) $locked->wallet_debt + $shortfall, 2),
+            ])->save();
+        }
+        ShopWallet::add($locked, -$amount, self::REFUND_REASON, $orderId, false);
+        if ($shortfall > 0) {
+            Log::warning('shop.payment.late_refund_shortfall', [
+                'customer_id' => $locked->id,
+                'order_id' => $orderId,
+                'shortfall' => $shortfall,
+            ]);
+        }
+    }
+
     private static function canCredit(Customer $customer, ShopPaymentIntent $intent, PaymentChannel $channel): bool
     {
         $amount = (float) $intent->amount;
 
-        return config('shop-payments.late_payment', self::POLICY_WALLET) === self::POLICY_WALLET
+        return config('shop-payments.late_payment', self::POLICY_REFUND) === self::POLICY_WALLET
             && $customer->isMember()
             && $amount > 0
             && (float) $customer->balance + $amount <= self::WALLET_CEILING

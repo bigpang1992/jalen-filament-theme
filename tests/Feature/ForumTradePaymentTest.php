@@ -89,6 +89,17 @@ class ForumTradePaymentTest extends ForumTestCase
 
         $this->notify($intent)->assertOk()->assertJson(['ok' => true, 'status' => 'paid']);
         $this->notify($intent)->assertOk();
+        $replay = [
+            'reference' => $intent->reference,
+            'transaction_id' => 'TX-1',
+            'amount' => number_format((float) $intent->amount, 2, '.', ''),
+            'currency' => $intent->currency,
+            'status' => 'paid',
+            'timestamp' => (string) now()->getTimestamp(),
+            'nonce' => 'replay-nonce-0123456789',
+        ];
+        $this->postJson('/payments/callback/hmac', $replay, [HmacChannel::SIGNATURE_HEADER => HmacChannel::sign($replay, self::SECRET)])->assertOk();
+        $this->postJson('/payments/callback/hmac', $replay, [HmacChannel::SIGNATURE_HEADER => HmacChannel::sign($replay, self::SECRET)])->assertUnauthorized();
         $this->notify($intent, ['transaction_id' => 'TX-2'])->assertStatus(409);
         $this->assertSame(OrderStatus::Delivered, $order->fresh()->status);
         $this->assertSame(1, ShopDigitalDelivery::query()->count());
@@ -99,6 +110,7 @@ class ForumTradePaymentTest extends ForumTestCase
         $this->notify($other)->assertStatus(409);
 
         ShopCheckout::cancel($other->order);
+        config(['shop-payments.late_payment' => 'wallet']);
         $this->notify($other, ['transaction_id' => 'TX-3'])->assertOk()->assertJson(['status' => 'credited']);
         $this->assertNull($other->order->fresh()->paid_at);
     }
@@ -107,6 +119,7 @@ class ForumTradePaymentTest extends ForumTestCase
     {
         Mail::fake();
         $this->enableHmac();
+        config(['shop-payments.late_payment' => 'wallet']);
         $buyer = $this->member('latebuyer');
         $this->login($buyer);
         $this->add('forum-ebook');
@@ -120,6 +133,8 @@ class ForumTradePaymentTest extends ForumTestCase
         $this->assertEquals((float) $intent->amount, (float) $buyer->fresh()->balance);
         $this->assertSame(1, ForumNotification::query()->where('customer_id', $buyer->id)->where('type', ForumNoticeType::PaymentCredited->value)->count());
         Mail::assertQueued(ShopOrderNotice::class, fn (ShopOrderNotice $mail): bool => $mail->event === 'payment');
+        $this->assertTrue(LatePayments::markRefunded($intent->fresh()));
+        $this->assertEquals(0, (float) $buyer->fresh()->balance);
         $this->assertFalse(LatePayments::markRefunded($intent->fresh()));
 
         $this->get('/orders/'.$intent->order->number)->assertOk()->assertSee(LatePayments::notesFor($intent->order)[0]);
@@ -142,6 +157,20 @@ class ForumTradePaymentTest extends ForumTestCase
         $this->notify($intent)->assertOk()->assertJson(['status' => 'refunded']);
     }
 
+    public function test_fulfillment_failure_does_not_roll_back_payment(): void
+    {
+        $this->enableHmac();
+        $this->login($this->member('keeppaid'));
+        $this->add('forum-ebook');
+        $this->post('/checkout', ['payment_method' => 'hmac'])->assertSessionHas('shop_ok');
+        $intent = ShopPaymentIntent::query()->firstOrFail();
+        Product::query()->where('slug', 'forum-ebook')->delete();
+
+        $this->notify($intent)->assertOk()->assertJson(['status' => 'paid']);
+        $this->assertNotNull($intent->order->fresh()->paid_at);
+        $this->assertSame(PaymentIntentStatus::Paid, $intent->fresh()->status);
+    }
+
     public function test_late_payment_refund_policy(): void
     {
         $this->enableHmac();
@@ -156,6 +185,69 @@ class ForumTradePaymentTest extends ForumTestCase
         $this->notify($intent)->assertOk()->assertJson(['status' => 'unapplied']);
         $this->assertEquals(0, (float) $buyer->fresh()->balance);
         $this->assertDatabaseHas('forum_notifications', ['customer_id' => $buyer->id, 'type' => ForumNoticeType::PaymentRefundPending->value]);
+    }
+
+    public function test_late_refund_shortfall_records_debt_and_later_credit_offsets_it(): void
+    {
+        $this->enableHmac();
+        config(['shop-payments.late_payment' => 'wallet']);
+        $buyer = $this->member('debtoff');
+        $this->login($buyer);
+        $this->add('forum-ebook');
+        $this->post('/checkout', ['payment_method' => 'hmac'])->assertSessionHas('shop_ok');
+        $intent = ShopPaymentIntent::query()->firstOrFail();
+        ShopCheckout::cancel($intent->order);
+        $this->notify($intent)->assertOk()->assertJson(['status' => 'credited']);
+
+        ShopWallet::add($buyer, -1 * (float) $intent->amount, 'pay');
+        $this->assertEquals(0, (float) $buyer->fresh()->balance);
+        $this->assertTrue(LatePayments::markRefunded($intent->fresh()));
+        $this->assertEquals(0, (float) $buyer->fresh()->balance);
+        $this->assertEquals((float) $intent->amount, (float) $buyer->fresh()->wallet_debt);
+
+        ShopWallet::add($buyer->fresh(), (float) $intent->amount, 'recharge');
+        $this->assertEquals(0, (float) $buyer->fresh()->wallet_debt);
+        $this->assertEquals(0, (float) $buyer->fresh()->balance);
+
+        ShopWallet::add($buyer->fresh(), 12.5, 'recharge');
+        $this->assertEquals(0, (float) $buyer->fresh()->wallet_debt);
+        $this->assertEquals(12.5, (float) $buyer->fresh()->balance);
+    }
+
+    public function test_hmac_callback_without_nonce_is_rejected(): void
+    {
+        $this->enableHmac();
+        $this->login($this->member('nonceless'));
+        $this->add('forum-ebook');
+        $this->post('/checkout', ['payment_method' => 'hmac'])->assertSessionHas('shop_ok');
+        $intent = ShopPaymentIntent::query()->firstOrFail();
+        $payload = [
+            'reference' => $intent->reference,
+            'transaction_id' => 'TX-NONCELESS',
+            'amount' => number_format((float) $intent->amount, 2, '.', ''),
+            'currency' => $intent->currency,
+            'status' => 'paid',
+            'timestamp' => (string) now()->getTimestamp(),
+        ];
+
+        $this->postJson('/payments/callback/hmac', $payload, [HmacChannel::SIGNATURE_HEADER => HmacChannel::sign($payload, self::SECRET)])
+            ->assertStatus(400);
+    }
+
+    public function test_missing_product_marks_fulfillment_permanently_failed(): void
+    {
+        $this->enableHmac();
+        $this->login($this->member('missprod'));
+        $this->add('forum-ebook');
+        $this->post('/checkout', ['payment_method' => 'hmac'])->assertSessionHas('shop_ok');
+        $intent = ShopPaymentIntent::query()->firstOrFail();
+        $intent->order->orderItems()->update(['product_id' => null]);
+
+        $this->notify($intent)->assertOk()->assertJson(['status' => 'paid']);
+        $delivery = ShopDigitalDelivery::query()->first();
+        $this->assertNotNull($delivery);
+        $this->assertTrue($delivery->isFailed());
+        $this->assertGreaterThanOrEqual((int) config('shop-payments.delivery.max_attempts', 5), (int) $delivery->attempts);
     }
 
     public function test_demo_seeder_is_idempotent(): void
@@ -207,6 +299,7 @@ class ForumTradePaymentTest extends ForumTestCase
             'currency' => $intent->currency,
             'status' => 'paid',
             'timestamp' => (string) now()->getTimestamp(),
+            'nonce' => 'n'.bin2hex(random_bytes(12)),
             ...$override,
         ];
 

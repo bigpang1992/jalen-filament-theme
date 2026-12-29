@@ -12,6 +12,8 @@ use App\Support\Shop\ShopFulfillment;
 use App\Support\ShopCheckout;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 /** 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约束兜底。 */
 final class PaymentSettlement
@@ -27,10 +29,14 @@ final class PaymentSettlement
         }
 
         try {
-            return DB::transaction(fn (): ShopPaymentIntent => self::apply($channel, $receipt, (int) $orderId));
+            $intent = DB::transaction(fn (): ShopPaymentIntent => self::apply($channel, $receipt, (int) $orderId));
         } catch (UniqueConstraintViolationException) {
             throw new PaymentException('duplicate_transaction', 409);
         }
+
+        self::fulfillPaid($intent);
+
+        return $intent;
     }
 
     private static function apply(PaymentChannel $channel, PaymentReceipt $receipt, int $orderId): ShopPaymentIntent
@@ -76,9 +82,31 @@ final class PaymentSettlement
             'reference' => $intent->reference,
         ]);
         ShopCheckout::addTrace($order, 'paid', '支付已完成');
-        ShopFulfillment::fulfill($order);
 
         return $intent;
+    }
+
+    private static function fulfillPaid(ShopPaymentIntent $intent): void
+    {
+        if ($intent->status !== PaymentIntentStatus::Paid) {
+            return;
+        }
+
+        $order = Order::query()->find($intent->order_id);
+        if (! $order || ! $order->paid_at || $order->fulfilled_at) {
+            return;
+        }
+
+        try {
+            ShopFulfillment::fulfill($order);
+        } catch (Throwable $e) {
+            Log::error('shop.payment.fulfill_failed', [
+                'order_id' => $order->id,
+                'intent_id' => $intent->id,
+                'error' => $e::class,
+            ]);
+            report($e);
+        }
     }
 
     public static function cancelPending(int $orderId): void

@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Shop\Banners\Pages;
 
 use App\Filament\Resources\Shop\Banners\ShopBannerResource;
+use App\Models\Shop\ShopBanner;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\Pages\EditRecord;
 
@@ -36,8 +37,9 @@ class EditShopBanner extends EditRecord
      */
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        if (blank($data['image'] ?? null) && filled($this->record->image)) {
-            $data['image'] = $this->record->image;
+        $record = $this->getRecord();
+        if (blank($data['image'] ?? null) && $record instanceof ShopBanner && filled($record->image)) {
+            $data['image'] = $record->image;
         }
 
         return $data;

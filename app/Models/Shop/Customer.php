@@ -41,6 +41,7 @@ class Customer extends Model implements AuthenticatableContract
         'points' => 'integer',
         'balance' => 'float',
         'forum_income_debt' => 'float',
+        'wallet_debt' => 'float',
     ];
 
     /** @return HasOne<ForumProfile, $this> */

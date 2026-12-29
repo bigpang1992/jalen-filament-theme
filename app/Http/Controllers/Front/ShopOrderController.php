@@ -24,6 +24,7 @@ use App\Support\Shop\ShopOrderTransitions;
 use App\Support\Shop\ShopReviews;
 use App\Support\ShopCart;
 use App\Support\ShopCheckout;
+use App\Support\ShopCheckoutIdempotency;
 use App\Support\ShopMember;
 use App\Support\TableExists;
 use Illuminate\Http\RedirectResponse;
@@ -66,7 +67,7 @@ class ShopOrderController extends Controller
             'stores' => $stores,
             'delivery' => $delivery,
             'rejectedCoupon' => $rejectedCoupon,
-            'idempotencyKey' => ShopCheckout::issueIdempotencyKey(),
+            'idempotencyKey' => ShopCheckoutIdempotency::issueForCheckout(),
             'digital' => $digital,
             'hasDigital' => $hasDigital,
             'channels' => AppModules::hasForum() ? PaymentRegistry::availableTo($member !== null) : null,
@@ -79,11 +80,16 @@ class ShopOrderController extends Controller
     public function placeOrder(Request $request): RedirectResponse
     {
         $member = ShopMember::user();
-        $replay = ShopForumOrderActions::replayCheckout($request->input('idempotency_key'));
+        $issued = ShopCheckoutIdempotency::issueForCheckout();
+        $posted = trim((string) $request->input('idempotency_key', ''));
+        $key = ($posted !== '' && hash_equals($issued, $posted)) ? $posted : $issued;
+        $request->merge(['idempotency_key' => $key]);
+        $replay = ShopForumOrderActions::replayCheckout($key);
         if ($replay) {
             return $replay;
         }
         $data = ShopCheckoutInput::validate($request, $member);
+        $data['idempotency_key'] = $key;
 
         try {
             $order = ShopCheckout::place($data);

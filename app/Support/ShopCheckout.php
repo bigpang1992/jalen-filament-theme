@@ -30,7 +30,7 @@ use App\Support\Shop\ShopOrderRewards;
 use App\Support\Shop\ShopOrderStock;
 use App\Support\Shop\ShopRefunds;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Cache;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -91,21 +91,12 @@ final class ShopCheckout
 
     public static function issueIdempotencyKey(): string
     {
-        return Str::random(32);
+        return ShopCheckoutIdempotency::issueForCheckout();
     }
 
     public static function findPlaced(string $idempotencyKey): ?Order
     {
-        $idempotencyKey = trim($idempotencyKey);
-        $existingNumber = $idempotencyKey === '' ? null : Cache::get('shop:checkout:idem:'.hash('sha256', $idempotencyKey));
-        if (! is_string($existingNumber) || $existingNumber === '') {
-            return null;
-        }
-
-        return Order::query()
-            ->with(['orderItems.product', 'customer', 'address', 'traces'])
-            ->where('number', $existingNumber)
-            ->first();
+        return ShopCheckoutIdempotency::findPlaced($idempotencyKey);
     }
 
     /**
@@ -114,27 +105,57 @@ final class ShopCheckout
     public static function place(array $data): Order
     {
         $idempotencyKey = trim((string) ($data['idempotency_key'] ?? ''));
+        if ($idempotencyKey === '') {
+            $idempotencyKey = ShopCheckoutIdempotency::fallbackKey();
+        }
+        $hash = ShopCheckoutIdempotency::hash($idempotencyKey);
         $existing = self::findPlaced($idempotencyKey);
         if ($existing) {
             return $existing;
         }
 
-        [$lines, $member, $method] = self::validateCartAndResolveMethod($data);
-        ShopForumCheckout::assertCheckout($lines, $member, $method);
-
-        $order = DB::transaction(function () use ($data, $lines, $member, $method) {
-            ShopForumCheckout::lockPaidThreads($lines);
-            if ($member) {
-                $member = Customer::query()->lockForUpdate()->find($member->id);
+        if ($hash !== '' && ! ShopCheckoutIdempotency::claim($hash)) {
+            $waited = ShopCheckoutIdempotency::waitForPlaced($idempotencyKey);
+            if ($waited) {
+                return $waited;
             }
+            ShopCheckoutIdempotency::busy();
+        }
 
-            [$data, $deliveryType, $store, $quote, $customer] = self::resolveDeliveryAndCustomer($data, $member);
+        try {
+            [$lines, $member, $method] = self::validateCartAndResolveMethod($data);
+            ShopForumCheckout::assertCheckout($lines, $member, $method);
 
-            return self::persistOrderLinesAndEffects($data, $lines, $member, $customer, $method, $deliveryType, $store, $quote);
-        });
+            $order = DB::transaction(function () use ($data, $lines, $member, $method, $hash) {
+                ShopForumCheckout::lockPaidThreads($lines);
+                if ($member) {
+                    $member = Customer::query()->lockForUpdate()->find($member->id);
+                }
 
-        if ($idempotencyKey !== '') {
-            Cache::put('shop:checkout:idem:'.hash('sha256', $idempotencyKey), $order->number, now()->addMinutes(10));
+                [$data, $deliveryType, $store, $quote, $customer] = self::resolveDeliveryAndCustomer($data, $member);
+
+                return self::persistOrderLinesAndEffects($data, $lines, $member, $customer, $method, $deliveryType, $store, $quote, $hash);
+            });
+        } catch (UniqueConstraintViolationException $e) {
+            $replay = $hash === '' ? null : self::findPlaced($idempotencyKey);
+            if ($replay) {
+                ShopCheckoutIdempotency::remember($hash, (string) $replay->number);
+
+                return $replay;
+            }
+            if ($hash !== '') {
+                ShopCheckoutIdempotency::release($hash);
+            }
+            throw $e;
+        } catch (\Throwable $e) {
+            if ($hash !== '') {
+                ShopCheckoutIdempotency::release($hash);
+            }
+            throw $e;
+        }
+
+        if ($hash !== '') {
+            ShopCheckoutIdempotency::remember($hash, (string) $order->number);
         }
 
         return $order;
@@ -229,6 +250,7 @@ final class ShopCheckout
         string $deliveryType,
         ?ShopPickupStore $store,
         array $quote,
+        string $idempotencyHash = '',
     ): Order {
         $groupId = $lines->first()['group_id'] ?? null;
         $seckillId = $lines->first()['seckill']?->id;
@@ -237,6 +259,7 @@ final class ShopCheckout
         $order = Order::query()->create([
             'customer_id' => $customer->id,
             'number' => self::nextNumber(),
+            'idempotency_key' => $idempotencyHash !== '' ? $idempotencyHash : null,
             'total_price' => $quote['payable'],
             'tax_amount' => $quote['tax'],
             'currency' => ShopMoney::code(),

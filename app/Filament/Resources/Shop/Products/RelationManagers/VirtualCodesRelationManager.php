@@ -51,6 +51,7 @@ class VirtualCodesRelationManager extends RelationManager
                     ->action(function (array $data, Action $action): void {
                         $product = $this->getOwnerRecord();
                         abort_unless($product instanceof Product && ProductResource::canEdit($product), 403);
+                        $count = 0;
                         try {
                             $count = ShopDigital::importCodes($product, preg_split('/\R/', (string) $data['codes']) ?: []);
                         } catch (ValidationException $e) {
@@ -64,7 +65,12 @@ class VirtualCodesRelationManager extends RelationManager
                 DeleteAction::make()
                     ->visible(fn (ShopVirtualCode $record): bool => $record->isAvailable() && ProductResource::canEdit($this->getOwnerRecord()))
                     ->using(fn (ShopVirtualCode $record): bool => ShopVirtualCode::query()->available()->whereKey($record->id)->delete() > 0)
-                    ->after(fn () => ShopDigital::syncCodeStock($this->getOwnerRecord())),
+                    ->after(function (): void {
+                        $product = $this->getOwnerRecord();
+                        if ($product instanceof Product) {
+                            ShopDigital::syncCodeStock($product);
+                        }
+                    }),
             ]);
     }
 }
