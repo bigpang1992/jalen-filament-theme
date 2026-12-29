@@ -1,0 +1,933 @@
+/* Meridian Folio — Jalen default live skin (full-bleed, zero external CDN) */
+
+body.jf-skin-meridian {
+  --mf-paper: #F5EFE4;
+  --mf-paper-soft: #FBF8F1;
+  --mf-paper-deep: #E8DECE;
+  --mf-pine: #0F2420;
+  --mf-pine-deep: #091714;
+  --mf-moss: #1B5E4E;
+  --mf-moss-soft: #2A7360;
+  --mf-ochre: #A45B2A;
+  --mf-ochre-deep: #7D4019;
+  --mf-ochre-glow: rgba(164, 91, 42, 0.24);
+  --mf-brass: #C49A4A;
+  --mf-brass-soft: #DFC282;
+  --mf-ink: #1D2824;
+  --mf-ink-muted: #505B55;
+  --mf-line: rgba(15, 36, 32, 0.12);
+  --mf-line-strong: rgba(15, 36, 32, 0.22);
+  --mf-on-dark: #F4EFE4;
+  --mf-on-dark-muted: rgba(244, 239, 228, 0.72);
+  --mf-on-dark-line: rgba(223, 194, 130, 0.18);
+
+  --jf-off-white: var(--mf-paper);
+  --jf-ink-strong: var(--mf-pine);
+  --jf-ink: var(--mf-ink);
+  --jf-muted: var(--mf-ink-muted);
+  --jf-accent: var(--mf-ochre);
+  --jf-accent-deep: var(--mf-ochre-deep);
+  --jf-max: 1200px;
+
+  background: var(--mf-paper);
+  background-image:
+    radial-gradient(ellipse 68% 42% at 86% 6%, rgba(196, 154, 74, 0.14), transparent 58%),
+    radial-gradient(ellipse 56% 36% at 6% 38%, rgba(27, 94, 78, 0.06), transparent 60%);
+  color: var(--mf-ink);
+  font-variant-numeric: tabular-nums;
+  caret-color: var(--mf-ochre);
+  scrollbar-color: rgba(15, 36, 32, 0.28) var(--mf-paper-deep);
+  scrollbar-width: thin;
+}
+
+body.jf-skin-meridian ::selection {
+  background: var(--mf-pine);
+  color: var(--mf-paper-soft);
+}
+
+body.jf-skin-meridian ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+body.jf-skin-meridian ::-webkit-scrollbar-track {
+  background: var(--mf-paper-deep);
+}
+
+body.jf-skin-meridian ::-webkit-scrollbar-thumb {
+  background: rgba(15, 36, 32, 0.26);
+  border: 2px solid var(--mf-paper-deep);
+  border-radius: 999px;
+}
+
+body.jf-skin-meridian ::-webkit-scrollbar-thumb:hover {
+  background: var(--mf-ochre);
+}
+
+body.jf-skin-meridian :focus-visible {
+  outline: 2px solid var(--mf-ochre);
+  outline-offset: 3px;
+}
+
+/* —— 全幅顶栏 —— */
+body.jf-skin-meridian .jf-header {
+  background: rgba(245, 239, 228, 0.84);
+  -webkit-backdrop-filter: blur(18px) saturate(1.15);
+  backdrop-filter: blur(18px) saturate(1.15);
+  border-bottom: 1px solid rgba(15, 36, 32, 0.09);
+  box-shadow: 0 1px 0 rgba(196, 154, 74, 0.18);
+}
+
+body.jf-skin-meridian .jf-header__inner {
+  width: min(100% - 2.5rem, 1320px);
+  min-height: 4.5rem;
+  padding-inline: 0;
+}
+
+body.jf-skin-meridian .jf-brand {
+  color: var(--mf-pine);
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+body.jf-skin-meridian .jf-brand__mark {
+  border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(15, 36, 32, 0.18), 0 0 0 1px rgba(196, 154, 74, 0.35);
+}
+
+body.jf-skin-meridian .jf-nav {
+  gap: 0.2rem;
+}
+
+body.jf-skin-meridian .jf-nav__link {
+  color: var(--mf-ink-muted);
+  border-radius: 999px;
+  padding: 0.45rem 0.85rem;
+  font-weight: 500;
+}
+
+body.jf-skin-meridian .jf-nav__link:hover {
+  color: var(--mf-pine);
+  background: rgba(15, 36, 32, 0.05);
+}
+
+body.jf-skin-meridian .jf-nav__link.is-active {
+  color: var(--mf-pine);
+  background: rgba(15, 36, 32, 0.08);
+  font-weight: 650;
+  box-shadow: inset 0 -1.5px 0 var(--mf-ochre);
+  border-radius: 10px;
+}
+
+body.jf-skin-meridian .jf-nav__cta {
+  margin-inline-start: 0.55rem;
+  padding: 0.52rem 1.2rem;
+  border-radius: 999px;
+  background: var(--mf-pine);
+  color: var(--mf-paper-soft);
+  box-shadow: 0 8px 20px rgba(15, 36, 32, 0.18);
+  border: 1px solid rgba(223, 194, 130, 0.25);
+}
+
+body.jf-skin-meridian .jf-nav__cta:hover {
+  background: var(--mf-ochre);
+  border-color: var(--mf-ochre);
+  color: #fff;
+  box-shadow: 0 12px 26px var(--mf-ochre-glow);
+}
+
+body.jf-skin-meridian .jf-locale__trigger {
+  border-radius: 999px;
+  border-color: rgba(15, 36, 32, 0.14);
+  background: rgba(251, 248, 241, 0.9);
+  color: var(--mf-pine);
+  padding: 0.35rem 0.72rem;
+}
+
+body.jf-skin-meridian .jf-locale__trigger:hover,
+body.jf-skin-meridian .jf-locale[open] .jf-locale__trigger {
+  border-color: var(--mf-ochre);
+  color: var(--mf-pine);
+}
+
+/* —— 打破外层抠搜框：全出血主画布 —— */
+body.jf-skin-meridian .jf-main {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  border-inline: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* —— 实时皮肤容器 —— */
+.jf-skin-live--full {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* —— Meridian Folio 主视觉 —— */
+.jf-pv.jf-pv--meridian {
+  position: relative;
+  color: var(--mf-ink);
+  background: transparent;
+  overflow-x: clip;
+}
+
+/* 1. 非对称建筑级 Hero */
+.jf-pv--meridian .jf-pv-hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(300px, 0.92fr);
+  gap: clamp(2.5rem, 6vw, 5rem);
+  align-items: center;
+  width: min(100% - 3rem, 1280px);
+  margin-inline: auto;
+  padding: clamp(3.25rem, 7vw, 5.5rem) 0 clamp(3rem, 6vw, 4.75rem);
+}
+
+.jf-pv--meridian .jf-pv-hero__copy {
+  position: relative;
+  z-index: 2;
+  max-width: 39rem;
+}
+
+/* 经纬坐标精细刻度（纯视觉结构线，非眉标） */
+.jf-mf-rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.35rem, 3vw, 2.1rem);
+}
+
+.jf-mf-rule::before {
+  content: "";
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--mf-ochre);
+  box-shadow: 0 0 0 4px rgba(164, 91, 42, 0.14);
+  flex: none;
+}
+
+.jf-mf-rule::after {
+  content: "";
+  height: 1px;
+  width: min(12rem, 48%);
+  background: linear-gradient(90deg, var(--mf-brass) 0%, rgba(196, 154, 74, 0) 100%);
+}
+
+.jf-pv--meridian .jf-pv__title {
+  margin: 0 0 1.4rem;
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Outfit Variable", sans-serif;
+  font-size: clamp(2.5rem, 5.4vw, 4.45rem);
+  font-weight: 800;
+  line-height: 1.09;
+  letter-spacing: -0.04em;
+  color: var(--mf-pine);
+  text-wrap: balance;
+  animation: jf-mf-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.jf-pv--meridian .jf-pv__lead {
+  margin: 0 0 2.35rem;
+  max-width: 31rem;
+  color: var(--mf-ink-muted);
+  font-size: clamp(1.04rem, 1.45vw, 1.18rem);
+  line-height: 1.82;
+  opacity: 1;
+  animation: jf-mf-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+.jf-pv--meridian .jf-pv__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.9rem 1.15rem;
+  animation: jf-mf-enter 0.48s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+}
+
+/* 按钮语言：松烟深印 × 宣纸细线 */
+.jf-pv--meridian .jf-btn--primary {
+  background: var(--mf-pine);
+  color: var(--mf-paper-soft);
+  border: 1px solid var(--mf-pine);
+  border-radius: 999px;
+  padding: 0.85rem 1.65rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  box-shadow: 0 14px 32px -12px rgba(15, 36, 32, 0.42);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+}
+
+.jf-pv--meridian .jf-btn--primary::after {
+  background-color: rgba(244, 239, 228, 0.16);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23F4EFE4' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: 0.85rem;
+  background-repeat: no-repeat;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+.jf-pv--meridian .jf-btn--primary:hover::after {
+  transform: translateX(2px);
+}
+
+.jf-pv--meridian .jf-btn--primary:hover {
+  background: var(--mf-ochre);
+  border-color: var(--mf-ochre);
+  color: #fff;
+  transform: translateY(-2px);
+  box-shadow: 0 18px 36px -12px rgba(164, 91, 42, 0.48);
+}
+
+.jf-pv--meridian .jf-btn--ghost {
+  background: rgba(251, 248, 241, 0.82);
+  color: var(--mf-pine);
+  border: 1px solid rgba(15, 36, 32, 0.24);
+  border-radius: 999px;
+  padding: 0.85rem 1.55rem;
+  font-weight: 600;
+  box-shadow: none;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, background-color 220ms ease, color 220ms ease;
+}
+
+.jf-pv--meridian .jf-btn--ghost::after {
+  background-color: rgba(15, 36, 32, 0.08);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F2420' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  background-position: center;
+  background-size: 0.85rem;
+  background-repeat: no-repeat;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), background-color 220ms ease;
+}
+
+.jf-pv--meridian .jf-btn--ghost:hover::after {
+  transform: translateX(2px);
+}
+
+.jf-pv--meridian .jf-btn--ghost:hover {
+  background: var(--mf-paper-soft);
+  border-color: var(--mf-pine);
+  color: var(--mf-pine);
+  transform: translateY(-2px);
+}
+
+/* 右侧原创版画舞台 */
+.jf-pv--meridian .jf-pv-hero__visual {
+  position: relative;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: jf-mf-plate 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+.jf-mf-art {
+  position: relative;
+  margin-inline-start: auto;
+  max-width: 500px;
+}
+
+.jf-mf-art::before {
+  content: "";
+  position: absolute;
+  inset: 1.1rem -1rem -1rem 1.1rem;
+  border: 1px solid rgba(196, 154, 74, 0.42);
+  border-radius: 18px 4px 18px 4px;
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jf-mf-art__frame {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: 4px 24px 4px 24px;
+  background: #EFE7D8;
+  box-shadow:
+    0 34px 72px -28px rgba(15, 36, 32, 0.38),
+    0 8px 24px -10px rgba(15, 36, 32, 0.14),
+    0 0 0 1px rgba(15, 36, 32, 0.1);
+}
+
+.jf-mf-art__img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 800 / 880;
+  object-fit: cover;
+  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jf-mf-art:hover::before {
+  transform: translate(4px, 4px);
+}
+
+.jf-mf-art:hover .jf-mf-art__img {
+  transform: scale(1.022);
+}
+
+/* 2. 古铜刻度尺统计带（抛弃 3 个圆角白框） */
+.jf-pv--meridian .jf-pv-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: min(100% - 3rem, 1280px);
+  margin: 0 auto clamp(3.5rem, 7vw, 5.25rem);
+  padding: 0;
+  border-block: 1px solid var(--mf-line-strong);
+  position: relative;
+}
+
+.jf-pv--meridian .jf-pv-stats::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: 0;
+  width: 6.5rem;
+  height: 2px;
+  background: var(--mf-ochre);
+}
+
+.jf-pv--meridian .jf-pv-stats > div {
+  position: relative;
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 0.45rem;
+  padding: 1.85rem clamp(1.25rem, 3vw, 2.5rem);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  transition: background-color 240ms ease;
+}
+
+.jf-pv--meridian .jf-pv-stats > div + div {
+  border-inline-start: 1px solid var(--mf-line);
+}
+
+.jf-pv--meridian .jf-pv-stats > div:hover {
+  background: rgba(251, 248, 241, 0.6);
+}
+
+.jf-pv--meridian .jf-pv-stats strong {
+  font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  color: var(--mf-pine);
+}
+
+.jf-pv--meridian .jf-pv-stats span {
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--mf-ochre-deep);
+  opacity: 1;
+}
+
+/* 3. 深松烟墨沉浸式展廊带（我们在做的事） */
+.jf-pv--meridian .jf-pv-section {
+  position: relative;
+  width: 100%;
+  margin: 0;
+  padding: clamp(4rem, 8vw, 6.25rem) 0;
+  background:
+    radial-gradient(ellipse 52% 68% at 92% 10%, rgba(164, 91, 42, 0.16), transparent 60%),
+    radial-gradient(ellipse 46% 62% at 6% 92%, rgba(27, 94, 78, 0.28), transparent 60%),
+    linear-gradient(165deg, #102722 0%, #0D1F1B 58%, #091714 100%);
+  color: var(--mf-on-dark);
+  border-block: 1px solid rgba(223, 194, 130, 0.18);
+  overflow: hidden;
+}
+
+.jf-pv--meridian .jf-pv-section::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -14rem;
+  inset-inline-start: -12rem;
+  width: 34rem;
+  height: 34rem;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 194, 130, 0.14);
+  box-shadow:
+    0 0 0 46px rgba(223, 194, 130, 0.03),
+    0 0 0 92px rgba(223, 194, 130, 0.02);
+  pointer-events: none;
+}
+
+.jf-pv--meridian .jf-pv-section__head,
+.jf-pv--meridian .jf-pv__blocks,
+.jf-pv--meridian .jf-pv__flow {
+  position: relative;
+  z-index: 1;
+  width: min(100% - 3rem, 1280px);
+  margin-inline: auto;
+}
+
+.jf-pv--meridian .jf-pv-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(2.25rem, 4.5vw, 3.25rem);
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--mf-on-dark-line);
+}
+
+.jf-pv--meridian .jf-pv-section__head h3 {
+  margin: 0;
+  font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+  font-weight: 750;
+  letter-spacing: -0.035em;
+  line-height: 1.15;
+  color: var(--mf-on-dark);
+}
+
+.jf-pv--meridian .jf-pv-section__head p {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--mf-on-dark-muted);
+  font-size: 1rem;
+  line-height: 1.7;
+  opacity: 1;
+}
+
+/* 非对称三列：首项跨 5 栏高光陈列，后两项各占 3.5 栏（7 栏对分） */
+.jf-pv--meridian .jf-pv__blocks {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: clamp(1rem, 2.2vw, 1.5rem);
+}
+
+.jf-pv--meridian .jf-pv__blocks article {
+  position: relative;
+  grid-column: span 4;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2.25rem;
+  min-height: 16.5rem;
+  padding: clamp(1.6rem, 3vw, 2.25rem);
+  border-radius: 6px 20px 6px 20px;
+  background: rgba(244, 239, 228, 0.035);
+  border: 1px solid rgba(223, 194, 130, 0.16);
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease, border-color 280ms ease;
+}
+
+.jf-pv--meridian .jf-pv__blocks article:first-child {
+  grid-column: span 5;
+  background:
+    radial-gradient(circle at 88% 14%, rgba(164, 91, 42, 0.22), transparent 52%),
+    rgba(27, 94, 78, 0.24);
+  border-color: rgba(223, 194, 130, 0.3);
+}
+
+.jf-pv--meridian .jf-pv__blocks article:nth-child(2) {
+  grid-column: span 4;
+}
+
+.jf-pv--meridian .jf-pv__blocks article:nth-child(3) {
+  grid-column: span 3;
+}
+
+@media (min-width: 901px) {
+  .jf-pv--meridian .jf-pv__blocks {
+    grid-template-columns: 1.28fr 1fr 1fr;
+  }
+
+  .jf-pv--meridian .jf-pv__blocks article,
+  .jf-pv--meridian .jf-pv__blocks article:first-child,
+  .jf-pv--meridian .jf-pv__blocks article:nth-child(2),
+  .jf-pv--meridian .jf-pv__blocks article:nth-child(3) {
+    grid-column: auto;
+  }
+}
+
+.jf-pv--meridian .jf-pv__blocks article::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline-start: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--mf-ochre), var(--mf-brass-soft));
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.jf-pv--meridian .jf-pv__blocks article:hover {
+  transform: translateY(-4px);
+  background: rgba(244, 239, 228, 0.065);
+  border-color: rgba(223, 194, 130, 0.42);
+}
+
+.jf-pv--meridian .jf-pv__blocks article:first-child:hover {
+  background:
+    radial-gradient(circle at 88% 14%, rgba(164, 91, 42, 0.3), transparent 55%),
+    rgba(27, 94, 78, 0.34);
+}
+
+.jf-pv--meridian .jf-pv__blocks article:hover::after {
+  width: 100%;
+}
+
+.jf-mf-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.1rem;
+  height: 3.1rem;
+  border-radius: 12px;
+  background: rgba(223, 194, 130, 0.1);
+  border: 1px solid rgba(223, 194, 130, 0.28);
+  color: var(--mf-brass-soft);
+  flex: none;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), background-color 280ms ease, color 280ms ease;
+}
+
+.jf-pv--meridian .jf-pv__blocks article:hover .jf-mf-icon {
+  background: var(--mf-ochre);
+  border-color: var(--mf-ochre);
+  color: #fff;
+  transform: rotate(-4deg) scale(1.04);
+}
+
+.jf-mf-icon svg {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.jf-pv--meridian .jf-pv__blocks h4 {
+  margin: 0 0 0.65rem;
+  font-size: clamp(1.22rem, 1.8vw, 1.48rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--mf-on-dark);
+}
+
+.jf-pv--meridian .jf-pv__blocks p {
+  margin: 0;
+  color: var(--mf-on-dark-muted);
+  font-size: 0.98rem;
+  line-height: 1.72;
+  opacity: 1;
+}
+
+/* 其它备用内容区块（保持同一深色/暖宣纸语言） */
+.jf-pv--meridian .jf-pv-section--about,
+.jf-pv--meridian .jf-pv-section--contact,
+.jf-pv--meridian .jf-pv-section--news {
+  background: var(--mf-paper);
+  color: var(--mf-ink);
+  border-block-color: var(--mf-line);
+}
+
+.jf-pv--meridian .jf-pv-section--about .jf-pv-section__head h3,
+.jf-pv--meridian .jf-pv-section--contact .jf-pv-section__head h3,
+.jf-pv--meridian .jf-pv-section--news .jf-pv-section__head h3 {
+  color: var(--mf-pine);
+}
+
+.jf-pv--meridian .jf-pv-section--about .jf-pv-section__head p,
+.jf-pv--meridian .jf-pv-section--contact .jf-pv-section__head p,
+.jf-pv--meridian .jf-pv-section--news .jf-pv-section__head p {
+  color: var(--mf-ink-muted);
+}
+
+/* 4. 火漆落印收尾区（CTA Band） */
+.jf-pv--meridian .jf-pv-cta {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  width: min(100% - 3rem, 1280px);
+  margin: clamp(3.5rem, 7vw, 5.5rem) auto;
+  padding: clamp(2.5rem, 5vw, 3.75rem) clamp(2rem, 5vw, 3.75rem);
+  border-radius: 8px 28px 8px 28px;
+  background:
+    radial-gradient(circle at 96% 18%, rgba(196, 154, 74, 0.24), transparent 46%),
+    radial-gradient(circle at 12% 88%, rgba(164, 91, 42, 0.22), transparent 48%),
+    linear-gradient(125deg, #17342D 0%, #0F2420 55%, #1E2019 100%);
+  color: var(--mf-on-dark);
+  border: 1px solid rgba(196, 154, 74, 0.3);
+  box-shadow: 0 32px 68px -28px rgba(15, 36, 32, 0.48);
+  overflow: hidden;
+}
+
+.jf-pv--meridian .jf-pv-cta::before {
+  content: "";
+  position: absolute;
+  inset-inline-end: -5rem;
+  inset-block-end: -6rem;
+  width: 19rem;
+  height: 19rem;
+  border-radius: 50%;
+  border: 1px solid rgba(223, 194, 130, 0.22);
+  box-shadow:
+    0 0 0 28px rgba(223, 194, 130, 0.04),
+    0 0 0 56px rgba(223, 194, 130, 0.025);
+  pointer-events: none;
+}
+
+.jf-pv--meridian .jf-pv-cta > div {
+  position: relative;
+  z-index: 1;
+  max-width: 40rem;
+}
+
+.jf-pv--meridian .jf-pv-cta h3 {
+  margin: 0 0 0.7rem;
+  font-size: clamp(1.55rem, 2.9vw, 2.25rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
+  color: var(--mf-on-dark);
+}
+
+.jf-pv--meridian .jf-pv-cta p {
+  margin: 0;
+  color: var(--mf-on-dark-muted);
+  font-size: 0.96rem;
+  letter-spacing: 0.04em;
+  opacity: 1;
+}
+
+.jf-pv--meridian .jf-pv-cta .jf-btn--primary {
+  position: relative;
+  z-index: 1;
+  background: var(--mf-ochre);
+  border-color: rgba(244, 239, 228, 0.22);
+  color: #fff;
+  box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.42);
+}
+
+.jf-pv--meridian .jf-pv-cta .jf-btn--primary:hover {
+  background: var(--mf-paper-soft);
+  border-color: var(--mf-paper-soft);
+  color: var(--mf-pine);
+}
+
+.jf-pv--meridian .jf-pv-cta .jf-btn--primary:hover::after {
+  background-color: rgba(15, 36, 32, 0.1);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230F2420' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3Cpath d='M13 6l6 6-6 6'/%3E%3C/svg%3E");
+}
+
+/* —— 建筑级深松烟页脚 —— */
+body.jf-skin-meridian .jf-footer {
+  width: 100%;
+  max-width: none;
+  margin-inline: 0;
+  border-inline: 0;
+  border-top: 1px solid rgba(196, 154, 74, 0.28);
+  background:
+    radial-gradient(ellipse 50% 60% at 15% 0%, rgba(27, 94, 78, 0.2), transparent 58%),
+    linear-gradient(180deg, #0E221E 0%, #091613 100%);
+  color: rgba(244, 239, 228, 0.78);
+  padding: 4rem 0 2rem;
+}
+
+body.jf-skin-meridian .jf-footer .jf-container {
+  width: min(100% - 3rem, 1280px);
+}
+
+body.jf-skin-meridian .jf-footer__top {
+  border-bottom-color: rgba(223, 194, 130, 0.16);
+}
+
+body.jf-skin-meridian .jf-footer__mark {
+  box-shadow: 0 0 0 1px rgba(223, 194, 130, 0.35);
+}
+
+body.jf-skin-meridian .jf-footer__name {
+  color: #F4EFE4;
+}
+
+body.jf-skin-meridian .jf-footer__tag,
+body.jf-skin-meridian .jf-footer__copy {
+  color: rgba(244, 239, 228, 0.62);
+}
+
+body.jf-skin-meridian .jf-footer__heading {
+  color: var(--mf-brass-soft);
+}
+
+body.jf-skin-meridian .jf-footer__col a {
+  color: rgba(244, 239, 228, 0.82);
+}
+
+body.jf-skin-meridian .jf-footer__col a:hover {
+  color: #fff;
+  text-decoration-color: var(--mf-ochre);
+}
+
+body.jf-skin-meridian .jf-footer__bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+body.jf-skin-meridian .jf-view-mode button {
+  color: rgba(244, 239, 228, 0.68);
+  border-color: rgba(223, 194, 130, 0.24);
+  background: transparent;
+}
+
+body.jf-skin-meridian .jf-view-mode button:hover {
+  color: #fff;
+  border-color: var(--mf-brass-soft);
+}
+
+/* —— 非 live 或其它 skin 实时页去除套娃后留出舒适间距 —— */
+.jf-pv--live:not(.jf-pv--meridian) {
+  width: min(100% - 2.5rem, 1180px);
+  margin: 1.75rem auto 2.5rem;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px -28px rgba(23, 17, 13, 0.2);
+}
+
+/* —— 动效关键帧 —— */
+@keyframes jf-mf-enter {
+  from {
+    opacity: 0.94;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes jf-mf-plate {
+  from {
+    opacity: 0.96;
+    transform: translateY(12px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* —— 响应式适配 —— */
+@media (max-width: 900px) {
+  body.jf-skin-meridian .jf-header {
+    position: relative;
+    background: #F5EFE4;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  body.jf-skin-meridian .jf-header__inner {
+    width: min(100% - 2rem, 1320px);
+    padding-block: 0.75rem;
+    gap: 0.65rem;
+  }
+
+  body.jf-skin-meridian .jf-header__tools {
+    gap: 0.4rem;
+  }
+
+  body.jf-skin-meridian .jf-nav {
+    gap: 0.15rem 0.25rem;
+  }
+
+  body.jf-skin-meridian .jf-nav__link {
+    padding: 0.35rem 0.6rem;
+    font-size: 0.88rem;
+  }
+
+  body.jf-skin-meridian .jf-nav__cta {
+    margin-inline-start: 0.15rem;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.84rem;
+  }
+
+  .jf-pv--meridian .jf-pv-hero {
+    grid-template-columns: 1fr;
+    width: min(100% - 2rem, 1280px);
+    padding: 2.5rem 0 2.75rem;
+    gap: 2.5rem;
+  }
+
+  .jf-mf-art {
+    margin-inline: auto;
+    max-width: 420px;
+  }
+
+  .jf-pv--meridian .jf-pv-stats {
+    grid-template-columns: 1fr;
+    width: min(100% - 2rem, 1280px);
+    margin-bottom: 3rem;
+  }
+
+  .jf-pv--meridian .jf-pv-stats > div + div {
+    border-inline-start: 0;
+    border-top: 1px solid var(--mf-line);
+  }
+
+  .jf-pv--meridian .jf-pv-section__head,
+  .jf-pv--meridian .jf-pv__blocks,
+  .jf-pv--meridian .jf-pv__flow {
+    width: min(100% - 2rem, 1280px);
+  }
+
+  .jf-pv--meridian .jf-pv__blocks {
+    grid-template-columns: 1fr;
+  }
+
+  .jf-pv--meridian .jf-pv__blocks article,
+  .jf-pv--meridian .jf-pv__blocks article:first-child,
+  .jf-pv--meridian .jf-pv__blocks article:nth-child(2),
+  .jf-pv--meridian .jf-pv__blocks article:nth-child(3) {
+    grid-column: auto;
+    min-height: 0;
+  }
+
+  .jf-pv--meridian .jf-pv-cta {
+    width: min(100% - 2rem, 1280px);
+    padding: 2rem 1.5rem;
+  }
+
+  body.jf-skin-meridian .jf-footer .jf-container {
+    width: min(100% - 2rem, 1280px);
+  }
+}
+
+/* —— RTL 兼容 —— */
+html[dir="rtl"] .jf-mf-rule::after {
+  background: linear-gradient(270deg, var(--mf-brass) 0%, rgba(196, 154, 74, 0) 100%);
+}
+
+html[dir="rtl"] .jf-mf-art::before {
+  inset: 1.1rem 1.1rem -1rem -1rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jf-pv--meridian .jf-pv__title,
+  .jf-pv--meridian .jf-pv__lead,
+  .jf-pv--meridian .jf-pv__actions,
+  .jf-pv--meridian .jf-pv-hero__visual {
+    animation: none;
+  }
+
+  .jf-mf-art::before,
+  .jf-mf-art__img,
+  .jf-pv--meridian .jf-pv__blocks article,
+  .jf-pv--meridian .jf-pv__blocks article::after,
+  .jf-mf-icon,
+  .jf-pv--meridian .jf-btn--primary,
+  .jf-pv--meridian .jf-btn--ghost {
+    transition: none;
+  }
+}

@@ -8,6 +8,7 @@
     $forumUi = \App\Support\FrontSkin::usesForumUi();
     $forumMall = $forumUi && \App\Support\Forum\ForumLayout::isMallPage();
     $skinSlug = \App\Support\FrontSkin::currentSlug();
+    $meridianUi = $skinSlug === 'nonprofit-hope' && request()->routeIs('front.home');
     $needSiteCss = \App\Support\AppModules::enabled('cms')
         || \App\Support\AppModules::enabled('landing')
         || filled($skinSlug)
@@ -66,6 +67,10 @@
             <link rel="stylesheet" href="{{ asset('css/front-forum-'.$forumCss.'.css') }}">
         @endforeach
     @endif
+    @if ($meridianUi)
+        <link rel="preload" href="{{ asset('images/meridian-hope-hero.svg') }}" as="image">
+        <link rel="stylesheet" href="{{ asset('css/front-meridian.css') }}">
+    @endif
     @include('front.partials.feedback-assets', ['part' => 'head'])
     @if (\App\Support\Mobile\FrontView::isFallback())
         <link rel="stylesheet" href="{{ asset('css/front-mobile-fallback.css') }}">
@@ -75,7 +80,7 @@
     @endif
     @stack('head')
 </head>
-<body class="jf-body{{ $corpUi ? ' jf-skin-corp' : '' }}{{ $mallUi ? ' jf-skin-mall' : '' }}{{ $forumUi ? ' jf-skin-forum' : '' }}">
+<body class="jf-body{{ $corpUi ? ' jf-skin-corp' : '' }}{{ $mallUi ? ' jf-skin-mall' : '' }}{{ $forumUi ? ' jf-skin-forum' : '' }}{{ $meridianUi ? ' jf-skin-meridian' : '' }}">
 <a class="jf-skip" href="#jf-main">{{ __('front.nav.skip') }}</a>
 @if (filled($announcement ?? null))
     <div class="jf-announce" role="status">
