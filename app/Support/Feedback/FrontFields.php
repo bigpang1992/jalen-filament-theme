@@ -11,7 +11,7 @@ final class FrontFields
 {
     public const INTERNAL = [
         'idempotency_key', 'token', 'key', 'seckill_id', 'group_id', 'start_group', 'buy_now',
-        'quote_id', 'draft_id', 'listed', 'after_sale_id', 'source', ForumRegistration::HONEYPOT,
+        'quote_id', 'draft_id', 'listed', 'after_sale_id', 'source', 'choice', ForumRegistration::HONEYPOT,
     ];
 
     public const SENSITIVE = ['password', 'password_confirmation', 'current_password', 'token', '_token', 'idempotency_key'];

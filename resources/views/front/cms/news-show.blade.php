@@ -15,7 +15,7 @@
         <p class="jf-site-meta">{{ $article->published_at->format($corpUi ? 'Y / m / d' : 'Y-m-d') }}</p>
     @endif
     <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::articleCover($article->cover, $article->slug) }}" alt="" fetchpriority="high" decoding="async">
-    <div class="jf-site-body">{!! $article->t('body') !!}</div>
+    <div class="jf-site-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) $article->t('body')) !!}</div>
     <nav class="jf-site-adjacent" aria-label="{{ __('front.cms.news') }}">
         @if ($prev ?? null)
             <a href="{{ route('front.cms.news.show', ['slug' => $prev->slug]) }}">{{ __('front.cms.prev_article') }}: {{ $prev->t('title') }}</a>

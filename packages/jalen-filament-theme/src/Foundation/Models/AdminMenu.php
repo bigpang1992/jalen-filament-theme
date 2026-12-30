@@ -8,6 +8,17 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Jalen\FilamentTheme\Foundation\Support\AdminLocale;
 
+/**
+ * @property int $id
+ * @property int $parent_id
+ * @property int $order
+ * @property string $title
+ * @property array<string, string>|null $title_i18n
+ * @property string|null $icon
+ * @property string|null $uri
+ * @property string|null $extension
+ * @property bool $show
+ */
 class AdminMenu extends Model
 {
   protected $table = 'admin_menu';

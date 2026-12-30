@@ -127,9 +127,12 @@ final class SocialAuthService
             throw new RuntimeException('Missing OAuth provider user id.');
         }
 
-        $meta = self::findProvider($provider) ?? ['trust_verified_email' => (bool) config('social-auth.providers.'.$provider.'.trust_verified_email', false)];
+        $meta = self::findProvider($provider);
+        $trustVerifiedEmail = $meta !== null
+            ? $meta['trust_verified_email']
+            : (bool) config('social-auth.providers.'.$provider.'.trust_verified_email', false);
         $email = self::normalizeEmail($socialUser->getEmail());
-        $emailVerified = self::isEmailVerified($socialUser, (bool) ($meta['trust_verified_email'] ?? false));
+        $emailVerified = self::isEmailVerified($socialUser, $trustVerifiedEmail);
         $name = self::resolveName($socialUser, $email, $provider);
         $avatar = self::resolveAvatar($socialUser->getAvatar());
 
@@ -144,7 +147,7 @@ final class SocialAuthService
                 if ($existing !== null && (int) $existing->customer_id !== (int) $actingMember->id) {
                     throw new RuntimeException('social_already_linked');
                 }
-                self::upsertLink($actingMember, $provider, $providerId, $email, $name, $avatar, $existing?->meta ?? []);
+                self::upsertLink($actingMember, $provider, $providerId, $email, $name, $avatar, $existing !== null && is_array($existing->meta) ? $existing->meta : []);
 
                 return ['customer' => $actingMember, 'created' => false, 'linked' => true, 'gifted' => 0];
             }

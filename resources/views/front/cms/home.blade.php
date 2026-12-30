@@ -199,7 +199,7 @@
             <a href="{{ route('front.cms.page', ['slug' => 'sustainability']) }}">{{ __('front.cms.more') }}</a>
         </div>
         <p class="jf-site-lead"{!! \App\Support\FrontVisualEdit::attrs('sustainability.excerpt', '可持续摘要') !!}>{{ $sustainability->t('excerpt') }}</p>
-        <div class="jf-site-body">{!! $sustainability->t('body') !!}</div>
+        <div class="jf-site-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) $sustainability->t('body')) !!}</div>
     </section>
 @endif
 

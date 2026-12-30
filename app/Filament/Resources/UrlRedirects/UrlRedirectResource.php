@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Filament\Resources\UrlRedirects;
 
 use App\Filament\Resources\UrlRedirects\Pages\ManageUrlRedirects;
 use App\Models\UrlRedirect;
 use BackedEnum;
+use Closure;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\DeleteBulkAction;
@@ -16,6 +19,7 @@ use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use UnitEnum;
@@ -40,6 +44,31 @@ class UrlRedirectResource extends Resource
         $user = FoundationConfig::authUser();
 
         return $user instanceof AdminUser && $user->hasPermission('settings.manage');
+    }
+
+    public static function canViewAny(): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canAccess();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::canAccess();
     }
 
     public static function getNavigationIcon(): string|BackedEnum|Htmlable|null
@@ -68,18 +97,49 @@ class UrlRedirectResource extends Resource
             TextInput::make('from_path')
                 ->label('旧路径 (from_path)')
                 ->placeholder('/old-path')
-                ->helperText('自动转为小写并去掉尾斜杠，无需包含域名或语言前缀。')
+                ->helperText('规范相对路径（如 /old-path），无需包含域名或语言前缀。')
                 ->required()
                 ->maxLength(255)
-                ->unique(ignoreRecord: true)
-                ->different('to_path')
+                ->rule(static fn (?Model $record, $get): Closure => static function (string $attribute, mixed $value, Closure $fail) use ($record, $get): void {
+                    $raw = trim((string) $value);
+                    if (preg_match('#^https?://#i', $raw) === 1 || str_contains($raw, '?') || str_contains($raw, '#') || str_contains($raw, '\\')) {
+                        $fail('只能填写站内相对路径，不能包含协议、域名、查询参数或锚点。');
+
+                        return;
+                    }
+                    $from = UrlRedirect::normalize($raw);
+                    $to = UrlRedirect::normalize((string) $get('to_path'));
+                    if ($from === '/') {
+                        $fail('旧路径不能为根路径 /。');
+
+                        return;
+                    }
+                    $exists = UrlRedirect::query()
+                        ->when($record instanceof Model, static fn ($q) => $q->whereKeyNot($record->getKey()))
+                        ->where('from_path', $from)
+                        ->exists();
+                    if ($exists) {
+                        $fail('该旧路径已存在重定向规则。');
+
+                        return;
+                    }
+                    if ($to !== '' && $to !== '/' && ($from === $to || UrlRedirect::hasCycle($from, $to, $record instanceof Model ? (int) $record->getKey() : null))) {
+                        $fail('重定向目标会导致自环或循环跳转。');
+                    }
+                })
                 ->dehydrateStateUsing(static fn (?string $state): string => UrlRedirect::normalize((string) $state)),
             TextInput::make('to_path')
                 ->label('目标路径 (to_path)')
                 ->placeholder('/new-path')
-                ->helperText('规范目标路径，自动转为小写并去掉尾斜杠。')
+                ->helperText('规范站内目标路径，自动转为小写并去掉尾斜杠。')
                 ->required()
                 ->maxLength(255)
+                ->rule(static fn (): Closure => static function (string $attribute, mixed $value, Closure $fail): void {
+                    $raw = trim((string) $value);
+                    if (preg_match('#^https?://#i', $raw) === 1 || str_starts_with($raw, '//') || str_contains($raw, '?') || str_contains($raw, '#') || str_contains($raw, '\\')) {
+                        $fail('目标路径只能是站内相对路径（如 /new-path）。');
+                    }
+                })
                 ->dehydrateStateUsing(static fn (?string $state): string => UrlRedirect::normalize((string) $state)),
         ]);
     }

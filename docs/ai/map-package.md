@@ -44,13 +44,13 @@
 - `Ai/AiChatClient.php` (60) | 按厂商驱动分发：OpenAI 兼容 / Anthropic Messages。
 - `Ai/AiContentService.php` (132)
 - `Ai/Contracts/AiChatDriver.php` (14)
-- `Ai/Drivers/AnthropicMessagesDriver.php` (99) | Anthropic 原生 Messages API（与 OpenAI /chat/com
-- `Ai/Drivers/OpenAiCompatibleDriver.php` (49)
+- `Ai/Drivers/AnthropicMessagesDriver.php` (100) | Anthropic 原生 Messages API（与 OpenAI /chat/com
+- `Ai/Drivers/OpenAiCompatibleDriver.php` (50)
 - `Ai/Models/AiSetting.php` (123) | AI 文案 BYOK 单例（foundation_ai_settings）。
 - `Ai/OpenAiCompatibleClient.php` (38)
 - `Ai/Prompts/ContentPrompts.php` (144)
 - `Ai/Providers/AiProviderCatalog.php` (181) | 多厂商预设：后台选厂商后自动填 Base URL / 默认模型 / 协议驱动。
-- `Ai/Support/AiEndpointGuard.php` (86) | Base URL 由后台管理员填写，服务端会带着 API Key 去请求： 生产默认只允
+- `Ai/Support/AiEndpointGuard.php` (99) | Base URL 由后台管理员填写，服务端会带着 API Key 去请求： 生产默认只允
 - `Ai/Support/AiTextActions.php` (370)
 
 ## Auth (1)
@@ -96,7 +96,7 @@
 - `Foundation/Livewire/CatalogActionsDemo.php` (141) | 组件库：真实 Filament Action / Notification / Moda
 - `Foundation/Livewire/CatalogSchemaDemo.php` (203) | 组件库：用真实 Filament Schema 展示 Soft+Compact 下的表单
 - `Foundation/Livewire/UploadFieldDemo.php` (86) | 组件库 JL-FIELD-UPLOAD / GALLERY 的可交互演示。 字段构造与正
-- `Foundation/Models/AdminMenu.php` (101)
+- `Foundation/Models/AdminMenu.php` (112)
 - `Foundation/Models/AdminPermission.php` (31)
 - `Foundation/Models/AdminRole.php` (40)
 - `Foundation/Models/AdminUser.php` (185) | 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
@@ -104,7 +104,7 @@
 - `Foundation/Models/SiteSetting.php` (120) | 通用站点设置单例（foundation_site_settings 表）。 表名由 Fo
 - `Foundation/Pages/AiSettings.php` (288)
 - `Foundation/Pages/ComponentLibrary.php` (140)
-- `Foundation/Pages/Dashboard.php` (181) | Foundation 系统概览：环境、存储、队列与健康检查。首页「仪表盘」由 App\F
+- `Foundation/Pages/Dashboard.php` (189) | Foundation 系统概览：环境、存储、队列与健康检查。首页「仪表盘」由 App\F
 - `Foundation/Pages/FilamentDocs.php` (171)
 - `Foundation/Pages/OpsStatus.php` (186) | 只读运维状态：运行环境、队列积压 / 失败任务、计划任务清单。权限 ops.view。
 - `Foundation/Pages/SecurityOverview.php` (258) | 只读安全概览：限流、白名单、验证码与审计日志尾部。权限沿用 settings.manag
@@ -149,7 +149,7 @@
 - `Http/JalenMiddleware.php` (37) | bootstrap/app.php 一行接入包内全局中间件： ->withMiddlew
 - `Http/Middleware/BlockSuspiciousRequests.php` (120) | 拦截明显的扫描器请求（返回 404）。 路径按「整段」匹配而非子串，避免 /files/
 - `Http/Middleware/ClarifyLivewireUploadErrors.php` (111) | Livewire 临时上传：把 PHP UPLOAD_ERR_* / post_max_
-- `Http/Middleware/GuardAdminAccess.php` (90)
+- `Http/Middleware/GuardAdminAccess.php` (95)
 - `Http/Middleware/NormalizeFilamentAssetPaths.php` (71) | Filament Font 在 Windows 上用 DIRECTORY_SEPARAT
 - `Http/Middleware/RequireInitialPasswordChange.php` (89) | 强制改掉开箱初始口令。仅当 security.force_initial_passwor
 - `Http/Middleware/SecurityHeaders.php` (80)
@@ -197,7 +197,7 @@
 - `Support/Image/JpegExifOrientation.php` (162) | 从 JPEG 二进制读取 EXIF Orientation，不依赖 php-exif 扩
 - `Support/Image/MetadataStripper.php` (162) | 小图原样落盘前无损剥离元数据（EXIF / XMP / IPTC / 文本块），防 GP
 - `Support/RichEditorVideos.php` (537) | 富文本视频：入库展开为本站 <video>，回填编辑器时还原为 Filament 自定义
-- `Support/Security.php` (135) | 安全相关工具：客户端 IP 解析、标识脱敏、日志上下文组装。
+- `Support/Security.php` (130) | 安全相关工具：客户端 IP 解析、标识脱敏、日志上下文组装。
 
 ## Tables (1)
 

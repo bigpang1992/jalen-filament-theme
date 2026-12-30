@@ -11,26 +11,10 @@ class Security
 {
     public static function clientIp(Request $request): string
     {
-        $peer = (string) $request->server('REMOTE_ADDR', '');
+        // 仅信任 TrustProxies 中间件依据 TRUSTED_PROXIES 配置解析后的客户端 IP，避免无条件信任 X-Forwarded-For 伪造。
+        $ip = (string) ($request->ip() ?? '');
 
-        if ($peer === '') {
-            return '0.0.0.0';
-        }
-
-        if (! self::isPrivateIp($peer)) {
-            return $peer;
-        }
-
-        $forwarded = (string) $request->headers->get('X-Forwarded-For', '');
-
-        if ($forwarded === '') {
-            return $peer;
-        }
-
-        $candidates = array_map('trim', explode(',', $forwarded));
-        $client = $candidates[0] ?? '';
-
-        return filter_var($client, FILTER_VALIDATE_IP) !== false ? $client : $peer;
+        return filter_var($ip, FILTER_VALIDATE_IP) !== false ? $ip : '0.0.0.0';
     }
 
     public static function isPrivateIp(string $ip): bool
@@ -39,11 +23,22 @@ class Security
             return false;
         }
 
+        // 解包 IPv4-mapped IPv6（如 ::ffff:127.0.0.1 / ::ffff:169.254.169.254），防止绕过私有网段过滤。
+        if (str_contains($ip, ':')) {
+            $packed = @inet_pton($ip);
+            if (is_string($packed) && strlen($packed) === 16 && substr($packed, 0, 12) === str_repeat("\0", 10)."\xff\xff") {
+                $v4 = @inet_ntop(substr($packed, 12, 4));
+                if (is_string($v4)) {
+                    $ip = $v4;
+                }
+            }
+        }
+
         if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
             return true;
         }
 
-        return str_starts_with($ip, '127.');
+        return str_starts_with($ip, '127.') || $ip === '0.0.0.0' || $ip === '::1' || $ip === '::';
     }
 
     /**

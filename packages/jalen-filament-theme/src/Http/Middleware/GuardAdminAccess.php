@@ -49,6 +49,11 @@ class GuardAdminAccess
             return true;
         }
 
+        $pulsePath = trim((string) config('pulse.path', 'pulse'), '/');
+        if ($pulsePath !== '' && ($request->is($pulsePath) || $request->is($pulsePath.'/*'))) {
+            return true;
+        }
+
         if ($this->isLivewireRequest($request)) {
             return $this->livewireLooksLikeAdmin($request, $prefix);
         }

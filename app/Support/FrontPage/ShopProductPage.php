@@ -46,7 +46,7 @@ final class ShopProductPage
         $mainImage = ($gallery[0] ?? null) ?: ShopPlaceholder::product($product);
 
         $brandName = $product->relationLoaded('brand') && $product->brand !== null
-            ? (string) $product->brand->name
+            ? ShopCatalog::brandName((string) $product->brand->slug, (string) $product->brand->name)
             : null;
 
         return [

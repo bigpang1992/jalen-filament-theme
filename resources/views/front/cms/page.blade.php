@@ -34,7 +34,7 @@
     @elseif ($isAbout)
         <img class="jf-site-cover" src="{{ \App\Support\OfficialPlaceholder::about() }}" alt="" fetchpriority="high" decoding="async">
     @endif
-    <div class="jf-site-body">{!! $page->t('body') !!}</div>
+    <div class="jf-site-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) $page->t('body')) !!}</div>
 
     @if ($certs !== [])
         <section class="jf-corp-certs" aria-label="{{ __('front.cms.certs') }}">

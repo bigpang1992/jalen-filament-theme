@@ -10,7 +10,7 @@
         </div>
         @forelse ($coupons as $coupon)
             <article class="jf-mall-coupon">
-                <div class="jf-mall-coupon__value">{{ $coupon->type === 'percent' ? $coupon->value.'%' : '¥'.$coupon->value }}</div>
+                <div class="jf-mall-coupon__value">{{ $coupon->type === 'percent' ? $coupon->value.'%' : \App\Support\ShopMoney::symbol().$coupon->value }}</div>
                 <div>
                     <h2>{{ \App\Support\ShopCatalog::display($coupon->name) }}</h2>
                     <p class="jf-mall-muted">{{ $coupon->code }} · {{ __('front.shop.subtotal') }} ≥ @money($coupon->min_amount)</p>

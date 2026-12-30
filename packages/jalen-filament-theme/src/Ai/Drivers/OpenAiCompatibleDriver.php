@@ -18,6 +18,7 @@ final class OpenAiCompatibleDriver implements AiChatDriver
         try {
             $response = Http::withToken((string) $settings->apiKeyPlain())
                 ->acceptJson()
+                ->withoutRedirecting()
                 ->timeout($timeout)
                 ->post($url, [
                     'model' => $settings->model,

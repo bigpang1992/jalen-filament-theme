@@ -51,7 +51,7 @@ final class StripeBillingService
             'cancel_url' => $cancelUrl ?? $accountUrl.'?subscription=cancel',
         ]);
 
-        return (string) $checkout->url;
+        return (string) $checkout->asStripeCheckoutSession()->url;
     }
 
     /**

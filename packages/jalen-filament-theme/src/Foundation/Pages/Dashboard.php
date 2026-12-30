@@ -42,6 +42,14 @@ class Dashboard extends BaseDashboard
     /** @var array<string, mixed> */
     public array $stats = [];
 
+    public static function canAccess(): bool
+    {
+        $user = FoundationConfig::authUser();
+
+        return $user instanceof AdminUser
+            && ($user->isSuperAdmin() || $user->hasPermission('ops.view') || $user->hasPermission('settings.manage'));
+    }
+
     public function mount(): void
     {
         $user = FoundationConfig::authUser();

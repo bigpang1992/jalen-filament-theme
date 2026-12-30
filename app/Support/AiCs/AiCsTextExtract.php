@@ -83,7 +83,7 @@ final class AiCsTextExtract
             $zip->close();
             throw new RuntimeException('too_large');
         }
-        $xml = $zip->getFromName('word/document.xml');
+        $xml = $zip->getFromName('word/document.xml', $limit + 1);
         $zip->close();
         if (! is_string($xml) || $xml === '') {
             throw new RuntimeException('docx');
@@ -100,9 +100,16 @@ final class AiCsTextExtract
     {
         $binary = (string) file_get_contents($path);
         $parts = [];
+        $remaining = self::extractLimit();
         if (preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $binary, $streams) > 0) {
             foreach ($streams[1] as $stream) {
-                $decoded = self::inflate($stream);
+                $decoded = self::inflate($stream, $remaining);
+                if ($decoded !== '') {
+                    $remaining -= strlen($decoded);
+                    if ($remaining < 0) {
+                        throw new RuntimeException('too_large');
+                    }
+                }
                 $parts[] = self::pdfStrings($decoded !== '' ? $decoded : $stream);
             }
         }
@@ -112,44 +119,62 @@ final class AiCsTextExtract
         return AiCsPlainText::fromHtml($text);
     }
 
-    private static function inflate(string $stream): string
+    private static function inflate(string $stream, int $limit): string
     {
-        $limit = self::extractLimit();
-        $try = gzuncompress($stream, $limit);
-        if (is_string($try) && $try !== '') {
-            return $try;
-        }
-        $try = gzinflate($stream, $limit);
-        if (is_string($try) && $try !== '') {
-            return $try;
-        }
+        $encodings = [
+            [$stream, ZLIB_ENCODING_DEFLATE],
+            [$stream, ZLIB_ENCODING_RAW],
+        ];
         if (strlen($stream) > 2) {
-            $try = gzinflate(substr($stream, 2), $limit);
-            if (is_string($try) && $try !== '') {
-                return $try;
-            }
+            $encodings[] = [substr($stream, 2), ZLIB_ENCODING_RAW];
         }
-        if (self::inflateWouldExceed($stream, $limit)) {
-            throw new RuntimeException('too_large');
+
+        foreach ($encodings as [$data, $encoding]) {
+            $result = self::inflateBounded($data, $encoding, $limit);
+            if ($result !== null) {
+                return $result;
+            }
         }
 
         return '';
     }
 
+    private static function inflateBounded(string $data, int $encoding, int $limit): ?string
+    {
+        $ctx = @inflate_init($encoding);
+        if ($ctx === false) {
+            return null;
+        }
+
+        $out = '';
+        $chunkSize = 8192;
+        $len = strlen($data);
+        for ($offset = 0; $offset < $len; $offset += $chunkSize) {
+            $chunk = @inflate_add($ctx, substr($data, $offset, $chunkSize), ZLIB_NO_FLUSH);
+            if ($chunk === false) {
+                return null;
+            }
+            $out .= $chunk;
+            if (strlen($out) > $limit) {
+                throw new RuntimeException('too_large');
+            }
+        }
+
+        $tail = @inflate_add($ctx, '', ZLIB_FINISH);
+        if ($tail === false) {
+            return null;
+        }
+        $out .= $tail;
+        if (strlen($out) > $limit) {
+            throw new RuntimeException('too_large');
+        }
+
+        return $out;
+    }
+
     private static function extractLimit(): int
     {
         return max(65536, (int) config('ai-cs.max_extract_bytes', 20971520));
-    }
-
-    private static function inflateWouldExceed(string $stream, int $limit): bool
-    {
-        $probe = gzuncompress($stream, $limit + 1);
-        if (is_string($probe) && strlen($probe) > $limit) {
-            return true;
-        }
-        $probe = gzinflate($stream, $limit + 1);
-
-        return is_string($probe) && strlen($probe) > $limit;
     }
 
     private static function pdfStrings(string $content): string

@@ -10,7 +10,7 @@
         <img class="jf-mall-article-cover" src="{{ $logo }}" alt="" loading="lazy" decoding="async">
     @endif
     @if (filled($brand->description))
-        <div class="jf-mall-body">{!! \App\Support\ShopCatalog::brandDescription($brand->description) !!}</div>
+        <div class="jf-mall-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) \App\Support\ShopCatalog::brandDescription($brand->description)) !!}</div>
     @endif
     <div class="jf-mall-grid">
         @forelse ($products as $product)

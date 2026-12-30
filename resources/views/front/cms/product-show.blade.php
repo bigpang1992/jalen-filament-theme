@@ -37,7 +37,7 @@
             </ul>
         </section>
     @endif
-    <div class="jf-site-body">{!! $product->t('body') !!}</div>
+    <div class="jf-site-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) $product->t('body')) !!}</div>
     <p class="jf-site-actions">
         <a class="jf-btn jf-btn--primary" href="{{ route('front.cms.contact', ['subject' => $product->t('title')]) }}">{{ __('front.cms.inquire') }}</a>
         <a href="{{ route('front.cms.products') }}">{{ __('front.cms.back_products') }}</a>

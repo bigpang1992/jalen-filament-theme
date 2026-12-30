@@ -155,4 +155,4 @@
 - `Resources/Shop/RmaReasons/ShopRmaReasonResource.php` (76) → CreateShopRmaReason, EditShopRmaReason, ListShopRmaReasons
 - `Resources/Shop/Seckills/ShopSeckillResource.php` (84) → CreateShopSeckill, EditShopSeckill, ListShopSeckills
 - `Resources/UrlRedirects/Pages/` → ManageUrlRedirects
-- `Resources/UrlRedirects/UrlRedirectResource.php/UrlRedirectResource.php` (129)
+- `Resources/UrlRedirects/UrlRedirectResource.php/UrlRedirectResource.php` (189)

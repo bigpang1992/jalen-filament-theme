@@ -114,7 +114,7 @@ final class SiteRoles
     {
         $modules = SiteKind::modulesFor($kind);
         $auditorPerms = ['users.view', 'ops.view', 'ai_cs.view'];
-        $auditorMenus = ['users', 'system', 'ops-status', 'security-overview', ...self::AI_CS_MENUS];
+        $auditorMenus = ['users', 'system', 'ops-status', ...self::AI_CS_MENUS];
 
         foreach ($modules as $module) {
             $auditorPerms[] = $module.'.view';

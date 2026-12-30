@@ -127,7 +127,7 @@
         @if ($catalogBody)
             <p>{{ $excerpt }}</p>
         @else
-            {!! $product->description !!}
+            {!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) $product->description) !!}
         @endif
     </div>
     @if ($attrs->isNotEmpty())

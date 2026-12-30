@@ -4,7 +4,7 @@
 <x-m::page :title="$title">
     @forelse ($coupons as $coupon)
         <x-m::card class="jf-m-card--flush jf-m-shop-coupon">
-            <div class="jf-m-shop-coupon__value"><bdi>{{ $coupon->type === 'percent' ? $coupon->value.'%' : '¥'.$coupon->value }}</bdi></div>
+            <div class="jf-m-shop-coupon__value"><bdi>{{ $coupon->type === 'percent' ? $coupon->value.'%' : \App\Support\ShopMoney::symbol().$coupon->value }}</bdi></div>
             <div class="jf-m-shop-coupon__body">
                 <h2>{{ \App\Support\ShopCatalog::display($coupon->name) }}</h2>
                 <p class="jf-m-muted"><bdi>{{ $coupon->code }}</bdi> · {{ __('front.shop.subtotal') }} ≥ @money($coupon->min_amount)</p>

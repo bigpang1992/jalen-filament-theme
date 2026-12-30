@@ -61,6 +61,7 @@ final class AnthropicMessagesDriver implements AiChatDriver
                 'anthropic-version' => '2023-06-01',
             ])
                 ->acceptJson()
+                ->withoutRedirecting()
                 ->timeout($timeout)
                 ->post($url, $payload);
         } catch (ConnectionException $e) {

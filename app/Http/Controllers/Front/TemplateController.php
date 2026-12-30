@@ -9,6 +9,7 @@ use App\Support\Mobile\FrontView;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 
 class TemplateController extends Controller
 {
@@ -51,6 +52,12 @@ class TemplateController extends Controller
 
             return redirect('/'.$adminPath.'/login');
         }
+
+        $admin = auth('admin')->user();
+        abort_unless(
+            $admin instanceof AdminUser && ($admin->isSuperAdmin() || $admin->hasPermission('settings.manage')),
+            403,
+        );
 
         if (FrontTemplates::find($slug) === null) {
             abort(404);

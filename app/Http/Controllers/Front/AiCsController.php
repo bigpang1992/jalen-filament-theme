@@ -31,7 +31,9 @@ class AiCsController extends Controller
     public function history(Request $request): JsonResponse
     {
         $this->ensureOpen();
-        $session = AiCsSessions::owned($request, $request->query('sid') ? (string) $request->query('sid') : null);
+        $rawSid = $request->query('sid');
+        $sid = is_string($rawSid) && $rawSid !== '' ? $rawSid : null;
+        $session = AiCsSessions::owned($request, $sid);
         if ($session === null) {
             $session = AiCsSessions::open($request);
         }

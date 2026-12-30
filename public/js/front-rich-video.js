@@ -43,7 +43,8 @@
             compact.indexOf('vbscript:') === 0 ||
             compact.indexOf('data:') === 0 ||
             compact.indexOf('file:') === 0 ||
-            compact.indexOf('//') === 0
+            compact.indexOf('//') === 0 ||
+            compact.indexOf('/\\') === 0
         ) {
             return false;
         }

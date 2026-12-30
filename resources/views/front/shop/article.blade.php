@@ -11,6 +11,6 @@
     @if ($article->excerpt)
         <p class="jf-mall-muted">{{ \App\Support\ShopCatalog::articleField($article->slug, 'excerpt', $article->excerpt) }}</p>
     @endif
-    <div class="jf-mall-body">{!! \App\Support\ShopCatalog::articleField($article->slug, 'body', $article->body) !!}</div>
+    <div class="jf-mall-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) \App\Support\ShopCatalog::articleField($article->slug, 'body', $article->body)) !!}</div>
 </article>
 @endsection

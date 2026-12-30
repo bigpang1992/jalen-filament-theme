@@ -80,8 +80,12 @@ class ShopOrderController extends Controller
     public function placeOrder(Request $request): RedirectResponse
     {
         $member = ShopMember::user();
-        $issued = ShopCheckoutIdempotency::issueForCheckout();
         $posted = trim((string) $request->input('idempotency_key', ''));
+        $replay = ShopForumOrderActions::replayCheckout($posted);
+        if ($replay) {
+            return $replay;
+        }
+        $issued = ShopCheckoutIdempotency::issueForCheckout();
         $key = ($posted !== '' && hash_equals($issued, $posted)) ? $posted : $issued;
         $request->merge(['idempotency_key' => $key]);
         $replay = ShopForumOrderActions::replayCheckout($key);

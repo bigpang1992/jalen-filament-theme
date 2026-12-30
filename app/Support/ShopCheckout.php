@@ -40,9 +40,9 @@ final class ShopCheckout
     /**
      * @return array{subtotal: float, shipping: float, coupon: float, points: float, tax: float, tax_rate: float, payable: float, coupon_code: string, points_used: int}
      */
-    public static function quote(?string $couponCode = null, int $points = 0, ?string $deliveryType = null, ?int $forumCredits = null): array
+    public static function quote(?string $couponCode = null, int $points = 0, ?string $deliveryType = null, ?int $forumCredits = null, ?\Illuminate\Support\Collection $lines = null): array
     {
-        $lines = ShopCart::lines(true);
+        $lines ??= ShopCart::lines(true);
         $subtotal = round((float) $lines->sum('line'), 2);
         $deliveryType = $deliveryType ?: (string) session('shop_delivery', 'express');
         $digital = ShopDigital::cartMode($lines) === ShopDigital::DELIVERY;
@@ -126,13 +126,18 @@ final class ShopCheckout
             [$lines, $member, $method] = self::validateCartAndResolveMethod($data);
             ShopForumCheckout::assertCheckout($lines, $member, $method);
 
-            $order = DB::transaction(function () use ($data, $lines, $member, $method, $hash) {
+            $order = DB::transaction(function () use ($data, $member, $method, $hash) {
+                $lines = ShopCart::lines(true);
+                if ($lines->isEmpty()) {
+                    throw ValidationException::withMessages(['cart' => __('front.shop.cart_none_selected')]);
+                }
+                ShopForumCheckout::assertCheckout($lines, $member, $method);
                 ShopForumCheckout::lockPaidThreads($lines);
                 if ($member) {
                     $member = Customer::query()->lockForUpdate()->find($member->id);
                 }
 
-                [$data, $deliveryType, $store, $quote, $customer] = self::resolveDeliveryAndCustomer($data, $member);
+                [$data, $deliveryType, $store, $quote, $customer] = self::resolveDeliveryAndCustomer($data, $member, $lines);
 
                 return self::persistOrderLinesAndEffects($data, $lines, $member, $customer, $method, $deliveryType, $store, $quote, $hash);
             });
@@ -199,11 +204,11 @@ final class ShopCheckout
      * @param  array<string, mixed>  $data
      * @return array{0: array<string, mixed>, 1: string, 2: ?ShopPickupStore, 3: array<string, mixed>, 4: Customer}
      */
-    private static function resolveDeliveryAndCustomer(array $data, ?Customer $member): array
+    private static function resolveDeliveryAndCustomer(array $data, ?Customer $member, \Illuminate\Support\Collection $lines): array
     {
         $forumCredits = isset($data['forum_credits']) ? (int) $data['forum_credits'] : null;
         if ($member && ShopForumCheckout::isDigitalCart($member)) {
-            $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), ShopDigital::DELIVERY, $forumCredits);
+            $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), ShopDigital::DELIVERY, $forumCredits, $lines);
 
             return [ShopForumCheckout::digitalReceiver($data, $member), ShopDigital::DELIVERY, null, $quote, $member];
         }
@@ -218,7 +223,7 @@ final class ShopCheckout
             $data['street'] = $store->name.' '.$store->address;
         }
 
-        $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), $deliveryType, $forumCredits);
+        $quote = self::quote($data['coupon_code'] ?? session('shop_coupon'), (int) ($data['points'] ?? session('shop_points', 0)), $deliveryType, $forumCredits, $lines);
         $customer = $member;
         if (! $customer) {
             $existing = Customer::query()->where('email', $data['email'])->lockForUpdate()->first();

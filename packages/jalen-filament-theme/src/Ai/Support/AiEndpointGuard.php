@@ -1,7 +1,10 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Jalen\FilamentTheme\Ai\Support;
 
+use Jalen\FilamentTheme\Support\Security;
 use RuntimeException;
 
 /**
@@ -11,75 +14,85 @@ use RuntimeException;
  */
 final class AiEndpointGuard
 {
-  public static function violation(string $url): ?string
-  {
-    $parts = parse_url(trim($url));
-    $scheme = strtolower((string) ($parts['scheme'] ?? ''));
-    $host = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
+    public static function violation(string $url): ?string
+    {
+        $parts = parse_url(trim($url));
+        $scheme = strtolower((string) ($parts['scheme'] ?? ''));
+        $host = strtolower(trim((string) ($parts['host'] ?? ''), '[]'));
 
-    if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
-      return __('jalen-filament-theme::foundation.ai.errors.endpoint_invalid');
+        if (! in_array($scheme, ['http', 'https'], true) || $host === '') {
+            return __('jalen-filament-theme::foundation.ai.errors.endpoint_invalid');
+        }
+
+        if ($scheme !== 'https' && self::flag('require_https')) {
+            return __('jalen-filament-theme::foundation.ai.errors.endpoint_https');
+        }
+
+        if (self::flag('allow_private_hosts', invert: true)) {
+            return null;
+        }
+
+        if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.internal')) {
+            return __('jalen-filament-theme::foundation.ai.errors.endpoint_private');
+        }
+
+        // 拦截十进制/十六进制/八进制整数 IP 写法（如 2130706433 / 0x7f000001）。
+        if (preg_match('/^(?:0x[0-9a-f]+|\d+)$/i', $host) === 1 || preg_match('/^0\d+\./', $host) === 1) {
+            return __('jalen-filament-theme::foundation.ai.errors.endpoint_private');
+        }
+
+        $ips = self::resolve($host);
+        if ($ips === []) {
+            return __('jalen-filament-theme::foundation.ai.errors.endpoint_private');
+        }
+
+        foreach ($ips as $ip) {
+            if (Security::isPrivateIp($ip)) {
+                return __('jalen-filament-theme::foundation.ai.errors.endpoint_private');
+            }
+        }
+
+        return null;
     }
 
-    if ($scheme !== 'https' && self::flag('require_https')) {
-      return __('jalen-filament-theme::foundation.ai.errors.endpoint_https');
+    public static function assertAllowed(string $url): void
+    {
+        $violation = self::violation($url);
+
+        if ($violation !== null) {
+            throw new RuntimeException($violation);
+        }
     }
 
-    if (self::flag('allow_private_hosts', invert: true)) {
-      return null;
+    /** null = production 下取严格值 */
+    private static function flag(string $key, bool $invert = false): bool
+    {
+        $configured = config('jalen-ai.'.$key);
+
+        if ($configured === null || $configured === '') {
+            $strict = app()->environment('production');
+
+            return $invert ? ! $strict : $strict;
+        }
+
+        return filter_var($configured, FILTER_VALIDATE_BOOL);
     }
 
-    if ($host === 'localhost' || str_ends_with($host, '.localhost') || str_ends_with($host, '.internal')) {
-      return __('jalen-filament-theme::foundation.ai.errors.endpoint_private');
+    /** @return list<string> */
+    private static function resolve(string $host): array
+    {
+        if (filter_var($host, FILTER_VALIDATE_IP)) {
+            return [$host];
+        }
+
+        $ips = @gethostbynamel($host) ?: [];
+
+        foreach (@dns_get_record($host, DNS_AAAA) ?: [] as $record) {
+            if (isset($record['ipv6'])) {
+                $ips[] = (string) $record['ipv6'];
+            }
+        }
+
+        return $ips;
     }
-
-    foreach (self::resolve($host) as $ip) {
-      if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
-        return __('jalen-filament-theme::foundation.ai.errors.endpoint_private');
-      }
-    }
-
-    return null;
-  }
-
-  public static function assertAllowed(string $url): void
-  {
-    $violation = self::violation($url);
-
-    if ($violation !== null) {
-      throw new RuntimeException($violation);
-    }
-  }
-
-  /** null = production 下取严格值 */
-  private static function flag(string $key, bool $invert = false): bool
-  {
-    $configured = config('jalen-ai.'.$key);
-
-    if ($configured === null || $configured === '') {
-      $strict = app()->environment('production');
-
-      return $invert ? ! $strict : $strict;
-    }
-
-    return filter_var($configured, FILTER_VALIDATE_BOOL);
-  }
-
-  /** @return list<string> */
-  private static function resolve(string $host): array
-  {
-    if (filter_var($host, FILTER_VALIDATE_IP)) {
-      return [$host];
-    }
-
-    $ips = gethostbynamel($host) ?: [];
-
-    foreach (@dns_get_record($host, DNS_AAAA) ?: [] as $record) {
-      if (isset($record['ipv6'])) {
-        $ips[] = (string) $record['ipv6'];
-      }
-    }
-
-    return $ips;
-  }
 }

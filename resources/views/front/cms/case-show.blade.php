@@ -16,7 +16,7 @@
     @if ($cover = \App\Support\CmsMedia::url($case->cover))
         <img class="jf-site-cover" src="{{ $cover }}" alt="" fetchpriority="high" decoding="async">
     @endif
-    <div class="jf-site-body">{!! $case->t('body') !!}</div>
+    <div class="jf-site-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) $case->t('body')) !!}</div>
     <p><a href="{{ route('front.cms.cases') }}">{{ __('front.cms.back_cases') }}</a></p>
 </article>
 @endsection

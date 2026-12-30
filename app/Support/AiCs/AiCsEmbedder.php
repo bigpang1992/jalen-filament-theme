@@ -44,6 +44,7 @@ final class AiCsEmbedder
             AiEndpointGuard::assertAllowed($settings->normalizedBaseUrl());
             $response = Http::withToken((string) $settings->apiKeyPlain())
                 ->acceptJson()
+                ->withoutRedirecting()
                 ->timeout(max(5, (int) $settings->getAttribute('timeout')))
                 ->post($settings->normalizedBaseUrl().'/embeddings', [
                     'model' => self::modelName($settings),

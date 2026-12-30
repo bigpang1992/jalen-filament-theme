@@ -133,12 +133,6 @@ parameters:
 			path: app/Support/ShopPlaceholder.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$extension\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/SiteAdminMenus.php
-
-		-
 			message: '#^Static method Filament\\Pages\\Page\<Filament\\Pages\\PageConfiguration\>\:\:getRoutePath\(\) invoked with 0 parameters, 1 required\.$#'
 			identifier: arguments.count
 			count: 1
@@ -385,18 +379,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Livewire/UploadFieldDemo.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$title_i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Models/AdminMenu.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$uri\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Models/AdminMenu.php
-
-		-
 			message: '#^Parameter \#1 \$callback of method Illuminate\\Database\\Eloquent\\Builder\<Illuminate\\Database\\Eloquent\\Model\>\:\:each\(\) expects callable\(Illuminate\\Database\\Eloquent\\Model, int\)\: mixed, Closure\(Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\)\: void given\.$#'
 			identifier: argument.type
 			count: 1
@@ -559,12 +541,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Pages/SiteSettings.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$parent_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
-
-		-
 			message: '#^Call to an undefined method Filament\\Tables\\Table\:\:tree\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -650,12 +626,6 @@ parameters:
 
 		-
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$title\.$#'
 			identifier: property.notFound
 			count: 1
 			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
@@ -767,36 +737,6 @@ parameters:
 			identifier: property.notFound
 			count: 3
 			path: packages/jalen-filament-theme/src/Foundation/Support/AdminLocale.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$icon\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$order\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$parent_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$title\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminMenu\:\:\$uri\.$#'
-			identifier: property.notFound
-			count: 4
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenuNavigation.php
 
 		-
 			message: '#^Offset ''/'' on array\{''/''\: ''dashboard'', system\: ''system_overview'', users\: ''users'', admin\-users\: ''admins'', admin\-roles\: ''roles'', admin\-permissions\: ''permissions'', admin\-menus\: ''menus'', settings\: ''settings'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'
@@ -1019,12 +959,6 @@ parameters:
 			identifier: function.alreadyNarrowedType
 			count: 1
 			path: packages/jalen-filament-theme/src/Support/Image/FileLogic.php
-
-		-
-			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
-			identifier: nullCoalesce.offset
-			count: 1
-			path: packages/jalen-filament-theme/src/Support/Security.php
 
 		-
 			message: '#^Call to function is_string\(\) with string will always evaluate to true\.$#'

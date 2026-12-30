@@ -34,7 +34,7 @@
 - `ShopArticleCopy.php` (484) | 商城 / 论坛商城基础文章与帮助中心文案真源（7 语）。 仅使用标准富文本语义 HTML
 - `ShopCart.php` (280)
 - `ShopCatalog.php` (584) | 电商演示目录。品牌与商品均为虚构，不复用官网 CMS 产品。
-- `ShopCheckout.php` (552)
+- `ShopCheckout.php` (557)
 - `ShopCheckoutIdempotency.php` (145) | 结算幂等：会话内复用已签发键，缓存原子占位，订单表唯一哈希兜底。
 - `ShopCouponBook.php` (156)
 - `ShopDemoAccount.php` (12) | 商城演示会员。生产环境若仍使用该口令，jalen:doctor 会告警。
@@ -62,7 +62,7 @@
 - `AiCs/AiCsAsk.php` (122)
 - `AiCs/AiCsChunker.php` (72)
 - `AiCs/AiCsDocuments.php` (204)
-- `AiCs/AiCsEmbedder.php` (124)
+- `AiCs/AiCsEmbedder.php` (125)
 - `AiCs/AiCsGate.php` (43)
 - `AiCs/AiCsHandoff.php` (68)
 - `AiCs/AiCsLiveIndex.php` (332)
@@ -72,7 +72,7 @@
 - `AiCs/AiCsRetriever.php` (202)
 - `AiCs/AiCsSessions.php` (132)
 - `AiCs/AiCsSettings.php` (89)
-- `AiCs/AiCsTextExtract.php` (218)
+- `AiCs/AiCsTextExtract.php` (243)
 - `AiCs/AiCsVectorStore.php` (89)
 - `AiCs/AiCsWidget.php` (29)
 
@@ -236,7 +236,7 @@
 - `Shop/ShopRefunds.php` (84)
 - `Shop/ShopRegistration.php` (82) | 商城与论坛商城共用的会员注册和游客认领。
 - `Shop/ShopReviews.php` (81)
-- `Shop/SocialAuthService.php` (325) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
+- `Shop/SocialAuthService.php` (328) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
 - `Shop/StripeBillingService.php` (85) | 基于 Laravel Cashier 的海外周期订阅与账单门户服务。 与一次性订单支付通
 
 ## Templates (24)

@@ -103,6 +103,7 @@ class ShopAccountController extends Controller
     public function logout(Request $request): RedirectResponse
     {
         Auth::guard('shop')->logout();
+        $request->session()->forget('shop_last_order');
         if (AppModules::hasForum()) {
             ShopForumAccount::forgetSession();
         }

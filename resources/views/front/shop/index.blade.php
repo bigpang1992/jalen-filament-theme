@@ -56,7 +56,7 @@
             <h1>{{ $title }}</h1>
         </div>
         @if ($category && filled($category->description) && $category->description !== $category->name)
-            <div class="jf-mall-body">{!! \App\Support\ShopCatalog::display($category->description) !!}</div>
+            <div class="jf-mall-body">{!! \Jalen\FilamentTheme\Support\HtmlSanitizer::clean((string) \App\Support\ShopCatalog::display($category->description)) !!}</div>
         @endif
         <div class="jf-mall-toolbar">
             <nav class="jf-mall-sort" aria-label="{{ __('front.shop.sort') }}">

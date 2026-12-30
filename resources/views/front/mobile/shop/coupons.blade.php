@@ -4,7 +4,7 @@
 @forelse ($coupons as $coupon)
     @php $couponOwned = $ownedIds->contains($coupon->id); @endphp
     <article @class(['jf-m-account-coupon', 'is-owned' => $couponOwned])>
-        <div class="jf-m-account-coupon__value" dir="ltr">{{ $coupon->type === 'percent' ? $coupon->value.'%' : '¥'.$coupon->value }}</div>
+        <div class="jf-m-account-coupon__value" dir="ltr">{{ $coupon->type === 'percent' ? $coupon->value.'%' : \App\Support\ShopMoney::symbol().$coupon->value }}</div>
         <div class="jf-m-account-coupon__body">
             <h2>{{ \App\Support\ShopCatalog::display($coupon->name) }}</h2>
             <p class="jf-m-muted"><bdi>{{ $coupon->code }}</bdi> · {{ __('front.shop.subtotal') }} ≥ @money($coupon->min_amount)</p>

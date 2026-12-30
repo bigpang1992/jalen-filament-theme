@@ -35,6 +35,12 @@ class RobotsController extends Controller
             '/account',
             '/search',
             '/cs',
+            '/auth',
+            '/stripe',
+            '/payments',
+            '/privacy',
+            '/visual-edit',
+            '/livewire',
         ];
 
         if (AppModules::hasForum()) {
