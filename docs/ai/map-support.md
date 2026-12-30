@@ -222,7 +222,7 @@
 ## Shop (52)
 
 - `Shop/Checkout/ShopCheckoutQuote.php` (72)
-- `Shop/Checkout/ShopOrderCanceller.php` (100)
+- `Shop/Checkout/ShopOrderCanceller.php` (104)
 - `Shop/Checkout/ShopOrderCreator.php` (354)
 - `Shop/Checkout/ShopOrderRewarder.php` (67)
 - `Shop/CustomerEmailVerification.php` (71) | 商城/论坛会员邮箱认证服务（签名链接 + 队列发信 + 重发冷却）。
@@ -246,7 +246,7 @@
 - `Shop/Payment/ShopPayments.php` (133)
 - `Shop/Payment/StripeChannel.php` (178) | Stripe Checkout 一次性支付通道（海外市场主力网关）。 复用统一 Paym
 - `Shop/Payment/WalletChannel.php` (48)
-- `Shop/ShopAfterSales.php` (133)
+- `Shop/ShopAfterSales.php` (142)
 - `Shop/ShopCartActions.php` (49)
 - `Shop/ShopCheckoutInput.php` (114) | 结算表单校验与收货信息回填。
 - `Shop/ShopCsv.php` (31)

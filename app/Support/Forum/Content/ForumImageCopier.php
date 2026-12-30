@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support\Forum\Content;
 
+use App\Exceptions\ForumMediaException;
 use App\Models\Forum\ForumImage;
 use App\Support\Forum\ForumImages;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use RuntimeException;
 use Throwable;
 
 /** 把公开图片复制为会员名下的私有论坛图片，同一会员相同内容只存一份。 */
@@ -55,7 +55,7 @@ final class ForumImageCopier
                     $token = Str::lower(Str::random(24));
                     $path = ForumImages::pathFor($token, $source['extension']);
                     if (! $disk->put($path, $source['bytes'])) {
-                        throw new RuntimeException('forum image copy failed');
+                        throw new ForumMediaException('forum_image_copy_failed', 500, 'forum image copy failed');
                     }
                     $written[] = ['token' => $token, 'path' => $path];
                     $rows[$key] = ['customer_id' => $customerId, 'token' => $token, 'path' => $path, 'source_hash' => $source['hash'], 'created_at' => $now, 'updated_at' => $now];

@@ -9,7 +9,7 @@ use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
-use RuntimeException;
+use Jalen\FilamentTheme\Ai\Exceptions\AiProviderException;
 use Throwable;
 
 /**
@@ -44,7 +44,7 @@ final class ExternalHttpClient
                 'service' => $service,
                 'duration_ms' => 0,
             ]);
-            throw new RuntimeException('external_circuit_open:'.$service);
+            throw new AiProviderException('external_circuit_open', 'external_circuit_open:'.$service, 503);
         }
 
         $started = hrtime(true);

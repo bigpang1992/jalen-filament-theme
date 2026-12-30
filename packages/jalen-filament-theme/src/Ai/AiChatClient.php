@@ -5,10 +5,10 @@ namespace Jalen\FilamentTheme\Ai;
 use Jalen\FilamentTheme\Ai\Contracts\AiChatDriver;
 use Jalen\FilamentTheme\Ai\Drivers\AnthropicMessagesDriver;
 use Jalen\FilamentTheme\Ai\Drivers\OpenAiCompatibleDriver;
+use Jalen\FilamentTheme\Ai\Exceptions\AiProviderException;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
 use Jalen\FilamentTheme\Ai\Providers\AiProviderCatalog;
 use Jalen\FilamentTheme\Ai\Support\AiEndpointGuard;
-use RuntimeException;
 
 /**
  * 按厂商驱动分发：OpenAI 兼容 / Anthropic Messages。
@@ -30,7 +30,7 @@ final class AiChatClient
     public function chat(array $messages, ?float $temperature = 0.7): string
     {
         if (! $this->settings->isReady()) {
-            throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.not_ready'));
+            throw new AiProviderException('ai_not_ready', (string) __('jalen-filament-theme::foundation.ai.errors.not_ready'), 503);
         }
 
         AiEndpointGuard::assertAllowed($this->settings->normalizedBaseUrl());

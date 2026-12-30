@@ -62,7 +62,7 @@ final class TechnicalDebtHardeningTest extends TestCase
             $this->assertSame(503, $resp->status());
         }
 
-        $this->expectException(\RuntimeException::class);
+        $this->expectException(\Jalen\FilamentTheme\Ai\Exceptions\AiProviderException::class);
         $this->expectExceptionMessage('external_circuit_open:test.service');
         ExternalHttpClient::postJson('test.service', 'https://example.test/api', ['ping' => 1]);
     }

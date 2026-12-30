@@ -2,7 +2,7 @@
 
 # 主题与 Foundation 包（通用能力）
 
-共 165 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 166 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (32)
 
@@ -39,13 +39,14 @@
 - `TableToolbar.php` (431) | Jalen Style 列表工具栏（JL-TABLE-TOOLBAR）：对齐 Dcat 
 - `TagsField.php` (44) | Jalen Style 标签输入（JL-FIELD-TAGS）：对齐 Dcat `$fo
 
-## Ai (12)
+## Ai (13)
 
 - `Ai/AiChatClient.php` (60) | 按厂商驱动分发：OpenAI 兼容 / Anthropic Messages。
 - `Ai/AiContentService.php` (132)
 - `Ai/Contracts/AiChatDriver.php` (14)
 - `Ai/Drivers/AnthropicMessagesDriver.php` (103) | Anthropic 原生 Messages API（与 OpenAI /chat/com
 - `Ai/Drivers/OpenAiCompatibleDriver.php` (53)
+- `Ai/Exceptions/AiProviderException.php` (24) | 通用包 AI 提供商异常：携带稳定错误码与 HTTP 状态，继承 RuntimeExce
 - `Ai/Models/AiSetting.php` (133) | AI 文案 BYOK 单例（foundation_ai_settings）。
 - `Ai/OpenAiCompatibleClient.php` (38)
 - `Ai/Prompts/ContentPrompts.php` (144)

@@ -9,6 +9,7 @@ use App\Enums\Shop\AfterSaleType;
 use App\Models\Shop\Order;
 use App\Models\Shop\OrderItem;
 use App\Models\Shop\ShopAfterSale;
+use App\Support\Shared\BusinessEventLogger;
 use App\Support\ShopCheckout;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -70,7 +71,7 @@ final class ShopAfterSales
                 ? ShopOrderAllocation::for($locked)->refundableOf($item)
                 : max(0.0, round((float) $locked->total_price - ShopOrderAllocation::refundedTotal($locked), 2));
 
-            return ShopAfterSale::query()->create([
+            $sale = ShopAfterSale::query()->create([
                 'number' => 'AS'.now()->format('ymdHis').Str::upper(Str::random(4)),
                 'order_id' => $locked->id,
                 'order_item_id' => $item?->id,
@@ -81,6 +82,14 @@ final class ShopAfterSales
                 'detail' => $data['detail'] ?? null,
                 'amount' => $amount,
             ]);
+            BusinessEventLogger::record('shop', 'after_sale.applied', [
+                'order_id' => (int) $locked->id,
+                'after_sale_id' => (int) $sale->id,
+                'type' => $type->value,
+                'amount' => round((float) $amount, 2),
+            ]);
+
+            return $sale;
         });
     }
 

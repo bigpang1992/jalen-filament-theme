@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Jalen\FilamentTheme\Ai\Support;
 
+use Jalen\FilamentTheme\Ai\Exceptions\AiProviderException;
 use Jalen\FilamentTheme\Support\Security;
-use RuntimeException;
 
 /**
  * Base URL 由后台管理员填写，服务端会带着 API Key 去请求：
@@ -60,7 +60,7 @@ final class AiEndpointGuard
         $violation = self::violation($url);
 
         if ($violation !== null) {
-            throw new RuntimeException($violation);
+            throw new AiProviderException('ai_endpoint_blocked', $violation, 400);
         }
     }
 

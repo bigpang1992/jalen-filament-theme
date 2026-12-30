@@ -95,5 +95,9 @@ final class ShopOrderCanceller
         if ($sale->status !== 'completed') {
             $sale->forceFill(['status' => 'completed'])->save();
         }
+        BusinessEventLogger::record('shop', 'after_sale.settled', [
+            'order_id' => (int) $sale->order->id,
+            'after_sale_id' => (int) $sale->id,
+        ]);
     }
 }
