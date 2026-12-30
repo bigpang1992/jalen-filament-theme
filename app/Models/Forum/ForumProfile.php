@@ -24,7 +24,26 @@ class ForumProfile extends Model
 
     protected $table = 'forum_profiles';
 
-    protected $guarded = [];
+    protected $fillable = [
+        'customer_id',
+        'username',
+        'signature',
+        'exp',
+        'credit',
+        'group_id',
+        'group_locked',
+        'status',
+        'status_until',
+        'thread_count',
+        'reply_count',
+        'last_checkin_on',
+        'checkin_streak',
+        'last_active_at',
+        'muted_notifications',
+        'pm_policy',
+        'follower_count',
+        'following_count',
+    ];
 
     protected $casts = [
         'exp' => 'integer',

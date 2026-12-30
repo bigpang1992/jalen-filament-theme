@@ -4,7 +4,7 @@
 
 ## config/（自定义重点）
 
-- `config/ai-cs.php` | 22
+- `config/ai-cs.php` | 23
 - `config/app.php` | 127
 - `config/auth.php` | 140
 - `config/broadcasting.php` | 83
@@ -46,6 +46,7 @@
 - `tests/Feature/AdminUserBulkDeleteTest.php`
 - `tests/Feature/AiCustomerServiceTest.php`
 - `tests/Feature/Demo/DemoResourcePermissionsTest.php`
+- `tests/Feature/EloquentFeaturesTest.php`
 - `tests/Feature/ForumAdminTest.php`
 - `tests/Feature/ForumCommerceTest.php`
 - `tests/Feature/ForumContentAdminTest.php`

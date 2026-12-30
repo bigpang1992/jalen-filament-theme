@@ -26,10 +26,54 @@ class Order extends Model
     /**
      * @var list<string>
      */
-    protected $guarded = [];
+    protected $fillable = [
+        'customer_id',
+        'number',
+        'total_price',
+        'status',
+        'shipping_price',
+        'shipping_method',
+        'notes',
+        'discount_amount',
+        'coupon_id',
+        'coupon_code',
+        'points_used',
+        'points_discount',
+        'payment_method',
+        'paid_at',
+        'express_company',
+        'express_no',
+        'invoice_type',
+        'invoice_title',
+        'invoice_tax_no',
+        'receiver_name',
+        'receiver_phone',
+        'group_id',
+        'seckill_id',
+        'delivery_type',
+        'pickup_store_id',
+        'pickup_code',
+        'tax_amount',
+        'currency',
+        'lookup_token',
+        'forum_credits_used',
+        'forum_credit_discount',
+        'fulfilled_at',
+        'idempotency_key',
+    ];
 
     protected $casts = [
         'status' => OrderStatus::class,
+        'total_price' => 'float',
+        'shipping_price' => 'float',
+        'discount_amount' => 'float',
+        'points_used' => 'integer',
+        'points_discount' => 'float',
+        'tax_amount' => 'float',
+        'forum_credits_used' => 'integer',
+        'forum_credit_discount' => 'float',
+        'paid_at' => 'datetime',
+        'fulfilled_at' => 'datetime',
     ];
 
     /** @return MorphOne<OrderAddress, $this> */

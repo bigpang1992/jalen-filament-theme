@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Http\Resources\CustomerResource;
 use App\Support\GlobalSearch;
 use App\Support\SiteKind;
 use Illuminate\Http\JsonResponse;
@@ -39,12 +40,8 @@ Route::prefix('v1')->group(function (): void {
 
     Route::middleware('auth:sanctum')->get('/me', static function (Request $request): JsonResponse {
         $user = $request->user();
+        abort_if($user === null, 401);
 
-        return response()->json([
-            'id' => $user?->getAuthIdentifier(),
-            'name' => $user?->name ?? null,
-            'email' => $user?->email ?? null,
-            'type' => $user !== null ? class_basename($user) : null,
-        ]);
+        return response()->json(CustomerResource::make($user)->resolve($request));
     });
 });

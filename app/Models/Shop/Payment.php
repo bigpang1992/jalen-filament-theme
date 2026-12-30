@@ -16,9 +16,17 @@ class Payment extends Model
 
     protected $table = 'payments';
 
-    protected $guarded = [];
+    protected $fillable = [
+        'order_id',
+        'reference',
+        'provider',
+        'method',
+        'amount',
+        'currency',
+    ];
 
     protected $casts = [
+        'amount' => 'float',
         'currency' => CurrencyCode::class,
         'method' => PaymentMethod::class,
     ];

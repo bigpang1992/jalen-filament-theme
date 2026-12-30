@@ -18,4 +18,5 @@ return [
     'keyword_token_limit' => 32,
     'max_extract_bytes' => 20971520,
     'live_index_ttl' => 60,
+    'session_retention_days' => (int) env('AI_CS_SESSION_RETENTION_DAYS', 90),
 ];

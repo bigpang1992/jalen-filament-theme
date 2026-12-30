@@ -4,9 +4,9 @@
 
 | 文件 | 行数 | 路由数(约) | 命名空间前缀 |
 |---|---|---|---|
-| `routes/api.php` | 51 | 2 |  |
+| `routes/api.php` | 48 | 2 |  |
 | `routes/channels.php` | 15 | 0 |  |
-| `routes/console.php` | 16 | 0 |  |
+| `routes/console.php` | 17 | 0 |  |
 | `routes/front/cms.php` | 20 | 5 | front.cms |
 | `routes/front/forum.php` | 63 | 30 | front.forum, index, board, thread, user, membership |
 | `routes/front/forum/commerce.php` | 17 | 4 | my.earnings, commerce.reveal, commerce.listing, commerce.reprice |

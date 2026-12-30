@@ -11,7 +11,16 @@ final class CustomerSocialAccount extends Model
 {
     protected $table = 'customer_social_accounts';
 
-    protected $guarded = [];
+    protected $fillable = [
+        'customer_id',
+        'provider',
+        'provider_id',
+        'email',
+        'name',
+        'avatar',
+        'meta',
+        'linked_at',
+    ];
 
     protected $casts = [
         'meta' => 'array',

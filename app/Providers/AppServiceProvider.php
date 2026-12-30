@@ -5,6 +5,9 @@ namespace App\Providers;
 use App\Enums\OrderStatus;
 use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
+use App\Models\UrlRedirect;
+use App\Policies\OrderPolicy;
+use App\Policies\UrlRedirectPolicy;
 use App\Support\AppModules;
 use App\Support\Feedback\FrontValidator;
 use App\Support\Forum\ForumCatalog;
@@ -22,6 +25,7 @@ use App\Support\ShopCatalog;
 use App\Support\ShopNotifier;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
@@ -84,6 +88,12 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Cashier::useCustomerModel(Customer::class);
+        Gate::policy(UrlRedirect::class, UrlRedirectPolicy::class);
+        Gate::policy(Order::class, OrderPolicy::class);
+
+        Model::preventSilentlyDiscardingAttributes($this->app->environment('local'));
+        Model::preventLazyLoading($this->app->environment('local'));
+        Model::preventAccessingMissingAttributes($this->app->environment('local'));
 
         Feature::define('shop-storefront', static fn (): bool => AppModules::hasStorefront());
         Feature::define('forum-community', static fn (): bool => AppModules::hasForum());

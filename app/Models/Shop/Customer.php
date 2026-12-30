@@ -32,7 +32,19 @@ class Customer extends Model implements AuthenticatableContract
 
     protected $table = 'customers';
 
-    protected $guarded = [];
+    protected $fillable = [
+        'name',
+        'email',
+        'password',
+        'photo',
+        'phone',
+        'birthday',
+        'points',
+        'invite_code',
+        'parent_id',
+        'balance',
+        'customer_group_id',
+    ];
 
     protected $hidden = [
         'password',
@@ -46,6 +58,7 @@ class Customer extends Model implements AuthenticatableContract
         'balance' => 'float',
         'forum_income_debt' => 'float',
         'wallet_debt' => 'float',
+        'trial_ends_at' => 'datetime',
     ];
 
     /** @return HasOne<ForumProfile, $this> */

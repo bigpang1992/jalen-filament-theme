@@ -5,12 +5,16 @@ declare(strict_types=1);
 namespace App\Models\AiCs;
 
 use App\Models\Shop\Customer;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class AiCsSession extends Model
 {
+    use Prunable;
+
     protected $table = 'ai_cs_sessions';
 
     protected $fillable = [
@@ -30,6 +34,20 @@ class AiCsSession extends Model
             'needs_human' => 'boolean',
             'last_message_at' => 'datetime',
         ];
+    }
+
+    /** @return Builder<static> */
+    public function prunable(): Builder
+    {
+        $days = max(7, (int) config('ai-cs.session_retention_days', 90));
+        $cutoff = now()->subDays($days);
+
+        return static::query()->where(function (Builder $query) use ($cutoff): void {
+            $query->where('last_message_at', '<', $cutoff)
+                ->orWhere(function (Builder $inner) use ($cutoff): void {
+                    $inner->whereNull('last_message_at')->where('updated_at', '<', $cutoff);
+                });
+        });
     }
 
     /** @return HasMany<AiCsMessage, $this> */
