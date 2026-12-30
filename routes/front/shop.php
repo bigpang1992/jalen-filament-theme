@@ -5,6 +5,7 @@ use App\Http\Controllers\Front\ShopCartController;
 use App\Http\Controllers\Front\ShopCatalogController;
 use App\Http\Controllers\Front\ShopContentController;
 use App\Http\Controllers\Front\ShopOrderController;
+use App\Http\Controllers\Front\SocialAuthController;
 use App\Http\Middleware\EnsureShopFront;
 use App\Http\Middleware\EnsureShopMember;
 use Illuminate\Support\Facades\Route;
@@ -105,11 +106,24 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
         ->name('front.shop.register.submit');
     Route::post('/logout', [ShopAccountController::class, 'logout'])->middleware('throttle:30,1,shop-logout')->name('front.shop.logout');
 
+    Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'])
+        ->where('provider', '[a-z0-9\-]+')
+        ->middleware('throttle:20,1,shop-social-redirect')
+        ->name('front.shop.social.redirect');
+    Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
+        ->where('provider', '[a-z0-9\-]+')
+        ->middleware('throttle:20,1,shop-social-callback')
+        ->name('front.shop.social.callback');
+
     Route::middleware(EnsureShopMember::class)->group(function (): void {
         Route::get('/account', [ShopAccountController::class, 'account'])->name('front.shop.account');
         Route::get('/account/profile', [ShopAccountController::class, 'profile'])->name('front.shop.profile');
         Route::post('/account/profile', [ShopAccountController::class, 'saveProfile'])->middleware('throttle:10,1,shop-profile')->name('front.shop.profile.save');
         Route::post('/account/password', [ShopAccountController::class, 'savePassword'])->middleware('throttle:5,1,shop-password')->name('front.shop.password.save');
+        Route::post('/account/social/{provider}/unlink', [SocialAuthController::class, 'unlink'])
+            ->where('provider', '[a-z0-9\-]+')
+            ->middleware('throttle:10,1,shop-social-unlink')
+            ->name('front.shop.social.unlink');
         Route::get('/account/addresses', [ShopAccountController::class, 'addresses'])->name('front.shop.addresses');
         Route::post('/account/addresses', [ShopAccountController::class, 'saveAddress'])->middleware('throttle:10,1,shop-address-save')->name('front.shop.addresses.save');
         Route::post('/account/addresses/{id}', [ShopAccountController::class, 'updateAddress'])

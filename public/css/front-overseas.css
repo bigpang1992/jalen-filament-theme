@@ -1,0 +1,165 @@
+/* Overseas & dual-market helpers: Social OAuth buttons + Cookie Consent banner (CSP self-only) */
+.jf-social-auth {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.jf-social-auth__title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--jf-muted, #6b5e52);
+  text-align: center;
+}
+
+.jf-social-auth__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 8px;
+}
+
+.jf-social-auth__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--jf-ink-strong, #222);
+  font-size: 13.5px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.jf-social-auth__btn:hover {
+  border-color: var(--jf-brand-500, #333);
+  background: rgba(0, 0, 0, 0.02);
+}
+
+.jf-social-profile {
+  margin-top: 24px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.jf-social-profile__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.jf-social-profile__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.jf-social-profile__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+
+.jf-social-profile__status {
+  color: var(--jf-muted, #666);
+  font-size: 12px;
+}
+
+.jf-consent {
+  position: fixed;
+  left: 16px;
+  right: 16px;
+  bottom: 16px;
+  z-index: 45;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  border: 1px solid var(--jf-line, rgba(0, 0, 0, 0.12));
+  border-radius: 10px;
+  background: var(--jf-surface, #fff);
+  color: var(--jf-ink-strong, #222);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.jf-consent__text {
+  flex: 1 1 280px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--jf-ink, #333);
+}
+
+.jf-consent__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.jf-consent__btn {
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  background: #fff;
+  color: var(--jf-ink-strong, #222);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.jf-consent__btn--primary {
+  border-color: var(--jf-brand-600, #222);
+  background: var(--jf-brand-600, #222);
+  color: #fff;
+}
+
+.jf-m-body .jf-consent {
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  left: 12px;
+  right: 12px;
+  padding: 12px 14px;
+}
+
+.jf-m-focus .jf-consent {
+  bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+}
+
+.jf-m-has-actions .jf-consent {
+  bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+}
+
+.jf-m-social-auth {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.jf-m-social-auth__title {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: var(--jf-m-muted, #666);
+  text-align: center;
+}
+
+.jf-m-social-auth__list {
+  display: grid;
+  gap: 8px;
+}

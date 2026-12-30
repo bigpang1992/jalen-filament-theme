@@ -20,6 +20,7 @@
         <p class="jf-m-account-authlinks">
             <a class="jf-m-link" href="{{ route('front.shop.forgot') }}">{{ __('front.shop.forgot') }}</a>
         </p>
+        @include('front.mobile.shop.member.social-login')
     </x-m::card>
     <x-m::card as="section" class="jf-m-account-authmore">
         <p class="jf-m-kicker">{{ __('front.shop.register') }}</p>

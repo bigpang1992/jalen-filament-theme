@@ -18,6 +18,7 @@ return [
     'digital_rule' => 'デジタル商品は返金のみ対応しています。現在のルール：:policy。',
     'digital_rule_days' => '支払いから :days 日以内に申請してください。',
     'channel_hmac' => 'オンライン決済（HMAC）',
+    'channel_stripe' => 'Stripe（クレジットカード）',
     'payment_pending' => '支払いを開始しました。確認が取れ次第、注文が更新されます。',
     'unlist' => '販売停止',
     'relist' => '販売再開',

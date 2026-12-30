@@ -24,13 +24,13 @@ show[M]
 
 app[M], partials/locale, partials/seo, partials/view-mode
 
-## partials (5)
+## partials (6)
 
-ai-cs[M], alert, feedback-assets, feedback-icon, feedback
+ai-cs[M], alert, cookie-consent, feedback-assets, feedback-icon, feedback
 
-## shop (38)
+## shop (39)
 
-account[M], addresses[M], after-sales[M], article[M], brand-show[M], brands[M], cart[M], checkout-success[M], checkout[M], coupon-center[M], coupons[M], favorites[M], forgot[M], group[M], groups[M], help[M], history[M], home[M], index[M], login[M], news[M], order-show[M], orders[M], partials-account-nav[M], partials-card[M], partials-checkout-address, partials-flash, partials-order-actions, partials-order[M], points[M], profile[M], register[M], reset[M], reviews[M], search[M], seckills[M], show[M], wallet[M]
+account[M], addresses[M], after-sales[M], article[M], brand-show[M], brands[M], cart[M], checkout-success[M], checkout[M], coupon-center[M], coupons[M], favorites[M], forgot[M], group[M], groups[M], help[M], history[M], home[M], index[M], login[M], news[M], order-show[M], orders[M], partials-account-nav[M], partials-card[M], partials-checkout-address, partials-flash, partials-order-actions, partials-order[M], partials-social-login, points[M], profile[M], register[M], reset[M], reviews[M], search[M], seckills[M], show[M], wallet[M]
 
 ## skins (1)
 

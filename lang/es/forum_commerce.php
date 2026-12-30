@@ -18,6 +18,7 @@ return [
     'digital_rule' => 'Los productos digitales solo admiten reembolso. Política actual: :policy.',
     'digital_rule_days' => 'Solicítalo en los :days días siguientes al pago.',
     'channel_hmac' => 'Pago en línea (HMAC)',
+    'channel_stripe' => 'Stripe (Tarjeta)',
     'payment_pending' => 'Pago iniciado. El pedido se actualizará cuando se confirme.',
     'unlist' => 'Retirar de la venta',
     'relist' => 'Volver a vender',

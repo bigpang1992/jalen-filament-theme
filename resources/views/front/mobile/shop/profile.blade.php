@@ -30,12 +30,41 @@
     <div class="jf-m-fold__body">
         <form method="post" action="{{ route('front.shop.password.save') }}" class="jf-m-form">
             @csrf
-            <x-m::field :label="__('front.shop.current_password')">
-                <input type="password" name="current_password" required autocomplete="current-password" enterkeyhint="next">
-            </x-m::field>
+            @unless ($socialOnly ?? false)
+                <x-m::field :label="__('front.shop.current_password')">
+                    <input type="password" name="current_password" required autocomplete="current-password" enterkeyhint="next">
+                </x-m::field>
+            @endunless
             @include('front.mobile.shop.member.new-password')
             <x-m::button variant="primary" block>{{ __('front.shop.change_password') }}</x-m::button>
         </form>
     </div>
 </details>
+
+@if (($socialProviders ?? []) !== [])
+    <details class="jf-m-fold" open>
+        <summary>{{ __('front.shop.social_accounts') }}</summary>
+        <div class="jf-m-fold__body">
+            <ul class="jf-social-profile__list">
+                @foreach ($socialProviders as $key => $provider)
+                    @php($linked = ($socialAccounts ?? collect())->get($key))
+                    <li class="jf-social-profile__row">
+                        <div class="jf-social-profile__meta">
+                            <strong>{{ $provider['label'] }}</strong>
+                            <span class="jf-social-profile__status">{{ $linked ? ($linked->email ?: __('front.shop.social_connected')) : __('front.shop.social_not_connected') }}</span>
+                        </div>
+                        @if ($linked)
+                            <form method="post" action="{{ route('front.shop.social.unlink', ['provider' => $key]) }}">
+                                @csrf
+                                <x-m::button variant="soft" type="submit">{{ __('front.shop.social_unlink') }}</x-m::button>
+                            </form>
+                        @else
+                            <x-m::button variant="soft" :href="route('front.shop.social.redirect', ['provider' => $key])">{{ __('front.shop.social_bind') }}</x-m::button>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </div>
+    </details>
+@endif
 @endsection

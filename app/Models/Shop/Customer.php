@@ -17,6 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Laravel\Cashier\Billable;
 use Laravel\Sanctum\HasApiTokens;
 
 class Customer extends Model implements AuthenticatableContract
@@ -24,6 +25,7 @@ class Customer extends Model implements AuthenticatableContract
     /** @use HasFactory<CustomerFactory> */
     use Authenticatable;
 
+    use Billable;
     use HasApiTokens;
     use HasFactory;
     use SoftDeletes;
@@ -56,6 +58,12 @@ class Customer extends Model implements AuthenticatableContract
     public function walletLogs(): HasMany
     {
         return $this->hasMany(ShopWalletLog::class, 'customer_id');
+    }
+
+    /** @return HasMany<CustomerSocialAccount, $this> */
+    public function socialAccounts(): HasMany
+    {
+        return $this->hasMany(CustomerSocialAccount::class, 'customer_id');
     }
 
     protected static function booted(): void

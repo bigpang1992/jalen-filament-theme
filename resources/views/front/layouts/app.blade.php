@@ -78,6 +78,9 @@
     @if (\App\Support\AiCs\AiCsGate::widgetVisible())
         <link rel="stylesheet" href="{{ asset('css/front-ai-cs.css') }}">
     @endif
+    @if (\App\Support\MarketRegion::shouldShowConsentBanner(request()) || (\App\Support\Shop\SocialAuthService::isEnabled() && request()->routeIs('front.shop.login', 'front.shop.register', 'front.shop.profile')))
+        <link rel="stylesheet" href="{{ asset('css/front-overseas.css') }}">
+    @endif
     @stack('head')
 </head>
 <body class="jf-body{{ $corpUi ? ' jf-skin-corp' : '' }}{{ $mallUi ? ' jf-skin-mall' : '' }}{{ $forumUi ? ' jf-skin-forum' : '' }}{{ $meridianUi ? ' jf-skin-meridian' : '' }}">
@@ -248,6 +251,7 @@
 </main>
 
 @include('front.partials.ai-cs')
+@include('front.partials.cookie-consent')
 @if ($forumUi)
 @include('front.forum.layout.footer')
 @else

@@ -22,11 +22,37 @@
         <h2>{{ __('front.shop.change_password') }}</h2>
         <form method="post" action="{{ route('front.shop.password.save') }}" class="jf-mall-form">
             @csrf
-            <label>{{ __('front.shop.current_password') }}<input type="password" name="current_password" required></label>
+            @unless ($socialOnly ?? false)
+                <label>{{ __('front.shop.current_password') }}<input type="password" name="current_password" required></label>
+            @endunless
             <label>{{ __('front.shop.password') }}<input type="password" name="password" required minlength="6"></label>
             <label>{{ __('front.shop.password_confirm') }}<input type="password" name="password_confirmation" required minlength="6"></label>
             <button class="jf-mall-btn" type="submit">{{ __('front.shop.change_password') }}</button>
         </form>
+        @if (($socialProviders ?? []) !== [])
+            <div class="jf-social-profile">
+                <h2>{{ __('front.shop.social_accounts') }}</h2>
+                <ul class="jf-social-profile__list">
+                    @foreach ($socialProviders as $key => $provider)
+                        @php($linked = ($socialAccounts ?? collect())->get($key))
+                        <li class="jf-social-profile__row">
+                            <div class="jf-social-profile__meta">
+                                <strong>{{ $provider['label'] }}</strong>
+                                <span class="jf-social-profile__status">{{ $linked ? ($linked->email ?: __('front.shop.social_connected')) : __('front.shop.social_not_connected') }}</span>
+                            </div>
+                            @if ($linked)
+                                <form method="post" action="{{ route('front.shop.social.unlink', ['provider' => $key]) }}">
+                                    @csrf
+                                    <button class="jf-social-auth__btn" type="submit">{{ __('front.shop.social_unlink') }}</button>
+                                </form>
+                            @else
+                                <a class="jf-social-auth__btn" href="{{ route('front.shop.social.redirect', ['provider' => $key]) }}">{{ __('front.shop.social_bind') }}</a>
+                            @endif
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
     </section>
 </div>
 @endsection

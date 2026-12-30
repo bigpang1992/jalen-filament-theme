@@ -17,6 +17,7 @@ use App\Support\Forum\ForumRegistration;
 use App\Support\Mobile\FrontView;
 use App\Support\Shop\ShopForumAccount;
 use App\Support\Shop\ShopRegistration;
+use App\Support\Shop\SocialAuthService;
 use App\Support\ShopCouponBook;
 use App\Support\ShopMember;
 use App\Support\ShopPasswordReset;
@@ -226,6 +227,7 @@ class ShopAccountController extends Controller
         }
 
         $customer->forceFill(['password' => $data['password']])->save();
+        SocialAuthService::markPasswordSet($customer);
 
         return redirect()->route('front.shop.login')->with('shop_ok', __('front.shop.reset_ok'));
     }
@@ -248,14 +250,24 @@ class ShopAccountController extends Controller
         if (! ShopPasswordReset::consume($data['email'], $token, $data['password'])) {
             return back()->withInput()->with('shop_error', __('front.shop.reset_invalid'));
         }
+        $resetCustomer = Customer::query()->where('email', $data['email'])->first();
+        if ($resetCustomer instanceof Customer) {
+            SocialAuthService::markPasswordSet($resetCustomer);
+        }
 
         return redirect()->route('front.shop.login')->with('shop_ok', __('front.shop.reset_ok'));
     }
 
     public function profile(): View
     {
+        $member = ShopMember::user();
+        $socialAccounts = $member->socialAccounts()->get()->keyBy('provider');
+
         return FrontView::page('front.shop.profile', [
-            'member' => ShopMember::user(),
+            'member' => $member,
+            'socialAccounts' => $socialAccounts,
+            'socialProviders' => SocialAuthService::enabledProviders(),
+            'socialOnly' => SocialAuthService::isSocialOnly($member),
         ]);
     }
 
@@ -283,14 +295,20 @@ class ShopAccountController extends Controller
     public function savePassword(Request $request): RedirectResponse
     {
         $member = ShopMember::user();
-        $data = $request->validate([
-            'current_password' => ['required', 'string'],
+        $socialOnly = SocialAuthService::isSocialOnly($member);
+        $rules = [
             'password' => ['required', 'string', 'min:6', 'max:80', 'confirmed'],
-        ]);
-        if (! Hash::check($data['current_password'], (string) $member->password)) {
+        ];
+        if (! $socialOnly) {
+            $rules['current_password'] = ['required', 'string'];
+        }
+
+        $data = $request->validate($rules);
+        if (! $socialOnly && ! Hash::check((string) ($data['current_password'] ?? ''), (string) $member->password)) {
             return FrontFeedback::onField(back()->with('shop_error', __('front.shop.password_wrong')), 'current_password');
         }
         $member->forceFill(['password' => $data['password']])->save();
+        SocialAuthService::markPasswordSet($member);
 
         return back()->with('shop_ok', __('front.shop.password_saved'));
     }

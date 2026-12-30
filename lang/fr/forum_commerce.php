@@ -18,6 +18,7 @@ return [
     'digital_rule' => 'Les produits numériques ne peuvent être que remboursés. Règle actuelle : :policy.',
     'digital_rule_days' => 'Faites la demande dans les :days jours suivant le paiement.',
     'channel_hmac' => 'Paiement en ligne (HMAC)',
+    'channel_stripe' => 'Stripe (Carte)',
     'payment_pending' => 'Paiement lancé. La commande sera mise à jour dès sa confirmation.',
     'unlist' => 'Retirer de la vente',
     'relist' => 'Remettre en vente',

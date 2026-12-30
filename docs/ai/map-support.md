@@ -2,22 +2,22 @@
 
 # Support 业务服务（按子目录）
 
-共 233 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 238 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
-## (root) (48)
+## (root) (50)
 
 - `AiWorkflow.php` (70)
 - `AppModules.php` (199) | 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约
 - `CmsMedia.php` (42)
 - `DemoModules.php` (19) | 演示模块（商店 / 人力资源 / 项目 / 博客）总开关。 兼容旧入口：JALEN_DE
 - `FrontBrand.php` (18)
-- `FrontDoctorChecks.php` (31) | 宿主侧上线检查：演示会员默认口令。由 AppServiceProvider 挂到 jal
-- `FrontJsonLd.php` (140) | 内容页结构化数据。子页把返回值赋给布局的 $jsonLd 即可覆盖默认站点图。
+- `FrontDoctorChecks.php` (121) | 宿主侧上线检查：演示会员口令与海外/双市场生产基线。由 AppServiceProvid
+- `FrontJsonLd.php` (337) | 内容页与全站结构化数据（JSON-LD）构建器。 子页把返回值赋给布局的 $jsonLd
 - `FrontLocale.php` (513) | 前台独立 locale（与后台 AdminLocale / jalen_admin_lo
 - `FrontNav.php` (155)
 - `FrontNotify.php` (132) | 官网留言 / 落地页线索。 发信读站点设置：notify_enabled、notify_
 - `FrontSearch.php` (68)
-- `FrontSeo.php` (154) | 前台 SEO 辅助：canonical / robots / Open Graph 语言
+- `FrontSeo.php` (215) | 前台 SEO 辅助：canonical / robots / Open Graph 语言
 - `FrontSkin.php` (101) | 把模板中心的预览样例提升为可应用到真实站点的皮肤。
 - `FrontSlug.php` (21)
 - `FrontTemplates.php` (372)
@@ -25,10 +25,12 @@
 - `GlobalSearch.php` (79) | 基于 Laravel Scout（默认 database 驱动）的跨模块统一检索服务。
 - `LandingDemo.php` (991) | [DATA] 落地页演示区块与配图。后台仍可改文案和路径。
 - `LandingMedia.php` (31)
+- `MarketRegion.php` (73) | 市场区域与海外合规辅助（默认值读 config/market.php，可通过 Penna
 - `OfficialCatalog.php` (551) | 官网默认演示目录：制造型化工企业结构。品牌、地址与联系方式均为虚构演示信息。
 - `OfficialCatalogI18n.php` (686) | [DATA] 官网默认演示内容的多语言稿。zh_CN 以 OfficialCatalog 主字段为准。
 - `OfficialPageCopy.php` (312) | 官网 / 落地页基础页面文案真源（7 语）。 仅使用标准富文本语义 HTML（h2/h3
 - `OfficialPlaceholder.php` (152)
+- `SeoImageName.php` (154) | 通用图片 SEO 文件名与 Alt 生成器（无状态）。 规则： 1. 用「标题关键词 +
 - `ShopArticleCopy.php` (484) | 商城 / 论坛商城基础文章与帮助中心文案真源（7 语）。 仅使用标准富文本语义 HTML
 - `ShopCart.php` (280)
 - `ShopCatalog.php` (584) | 电商演示目录。品牌与商品均为虚构，不复用官网 CMS 产品。
@@ -161,7 +163,7 @@
 - `Forum/Social/ForumMentions.php` (134)
 - `Forum/Social/ForumMessagePolicy.php` (120)
 - `Forum/Social/ForumMessageReports.php` (131)
-- `Forum/Social/ForumMessaging.php` (127)
+- `Forum/Social/ForumMessaging.php` (140)
 - `Forum/Social/ForumPresence.php` (79)
 - `Forum/Social/ForumRanking.php` (23)
 - `Forum/Social/ForumReaderBatch.php` (147) | 批量判断哪些会员能阅读主题正文，规则与 ForumAccess::canOpenThre
@@ -177,14 +179,14 @@
 - `FrontPage/AccountNav.php` (70)
 - `FrontPage/AccountOrder.php` (40)
 - `FrontPage/AccountPages.php` (99)
-- `FrontPage/ContentCmsPages.php` (240)
+- `FrontPage/ContentCmsPages.php` (261)
 - `FrontPage/ContentPages.php` (143)
 - `FrontPage/ContentPreviews.php` (88)
 - `FrontPage/ForumPages.php` (162)
 - `FrontPage/FrontPageComposers.php` (43) | 电脑版与移动版共用的页面数据组装。
 - `FrontPage/ShopListing.php` (253) | 商品列表的筛选参数、排序与筛选项。
 - `FrontPage/ShopPages.php` (148)
-- `FrontPage/ShopProductPage.php` (106) | 商品详情的标题、规格、价格与结构化数据。
+- `FrontPage/ShopProductPage.php` (111) | 商品详情的标题、规格、价格与结构化数据。
 
 ## Mobile (4)
 
@@ -193,7 +195,7 @@
 - `Mobile/MobileAssets.php` (95) | 按页面挑选移动端资源。新增页面目录时在 AREAS 登记。
 - `Mobile/MobileNav.php` (225) | 移动端底部导航、抽屉与页脚入口，与电脑版页头页脚保持同一批链接。
 
-## Shop (38)
+## Shop (41)
 
 - `Shop/Fulfillment/FulfillmentRegistry.php` (51)
 - `Shop/Fulfillment/FulfillmentStrategy.php` (27) | 数字商品履约策略。所有方法都在调用方事务内执行。
@@ -207,12 +209,13 @@
 - `Shop/Payment/HmacChannel.php` (122) | 通用 HMAC-SHA256 签名通道示例，默认关闭，不对应任何真实支付机构。回调必须带
 - `Shop/Payment/LatePayments.php` (189) | 订单取消或已由其它通道支付后才到账的款项处理。
 - `Shop/Payment/PaymentChannel.php` (35)
-- `Shop/Payment/PaymentException.php` (16)
+- `Shop/Payment/PaymentException.php` (24)
 - `Shop/Payment/PaymentInitiation.php` (14)
-- `Shop/Payment/PaymentReceipt.php` (28)
+- `Shop/Payment/PaymentReceipt.php` (55)
 - `Shop/Payment/PaymentRegistry.php` (67)
-- `Shop/Payment/PaymentSettlement.php` (132) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
+- `Shop/Payment/PaymentSettlement.php` (142) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
 - `Shop/Payment/ShopPayments.php` (133)
+- `Shop/Payment/StripeChannel.php` (178) | Stripe Checkout 一次性支付通道（海外市场主力网关）。 复用统一 Paym
 - `Shop/Payment/WalletChannel.php` (48)
 - `Shop/ShopAfterSales.php` (133)
 - `Shop/ShopCheckoutInput.php` (114) | 结算表单校验与收货信息回填。
@@ -233,6 +236,8 @@
 - `Shop/ShopRefunds.php` (84)
 - `Shop/ShopRegistration.php` (82) | 商城与论坛商城共用的会员注册和游客认领。
 - `Shop/ShopReviews.php` (81)
+- `Shop/SocialAuthService.php` (325) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
+- `Shop/StripeBillingService.php` (85) | 基于 Laravel Cashier 的海外周期订阅与账单门户服务。 与一次性订单支付通
 
 ## Templates (24)
 

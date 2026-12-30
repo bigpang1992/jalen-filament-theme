@@ -36,6 +36,7 @@
             </x-m::field>
             <x-m::button variant="primary" block>{{ __('front.shop.register') }}</x-m::button>
         </form>
+        @include('front.mobile.shop.member.social-login')
     </x-m::card>
     <x-m::card as="section" class="jf-m-account-authmore">
         <p class="jf-m-kicker">{{ __('front.shop.login') }}</p>

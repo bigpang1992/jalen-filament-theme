@@ -2,7 +2,7 @@
 
 # Filament 后台（资源 / 页面 / 组件）
 
-共 310 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
+共 312 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
 
 ## (root) (1)
 
@@ -90,7 +90,7 @@
 - `Widgets/UtilizationRateChart.php` (68)
 - `Widgets/WorkforceInsightsStats.php` (64)
 
-## Resources (62 个资源模块)
+## Resources (64 个资源模块)
 
 - `Resources/AiCs/Documents/AiCsDocumentResource.php` (138) → CreateAiCsDocument, ListAiCsDocuments, ViewAiCsDocument
 - `Resources/AiCs/Faqs/AiCsFaqResource.php` (111) → CreateAiCsFaq, EditAiCsFaq, ListAiCsFaqs
@@ -154,3 +154,5 @@
 - `Resources/Shop/Products/ProductResource.php` (126) → CreateProduct, EditProduct, ListProducts, CommentsRelationManager, SkusRelationManager, VirtualCodesRelationManager, ProductForm, ProductKindSection, ProductsTable, ProductStats
 - `Resources/Shop/RmaReasons/ShopRmaReasonResource.php` (76) → CreateShopRmaReason, EditShopRmaReason, ListShopRmaReasons
 - `Resources/Shop/Seckills/ShopSeckillResource.php` (84) → CreateShopSeckill, EditShopSeckill, ListShopSeckills
+- `Resources/UrlRedirects/Pages/` → ManageUrlRedirects
+- `Resources/UrlRedirects/UrlRedirectResource.php/UrlRedirectResource.php` (129)

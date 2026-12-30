@@ -5,6 +5,7 @@ use App\Http\Controllers\Front\AiWorkflowController;
 use App\Http\Controllers\Front\CatalogController;
 use App\Http\Controllers\Front\CmsController;
 use App\Http\Controllers\Front\HomeController;
+use App\Http\Controllers\Front\PrivacyConsentController;
 use App\Http\Controllers\Front\RobotsController;
 use App\Http\Controllers\Front\SaveLandingHeroCopy;
 use App\Http\Controllers\Front\SaveOfficialHomeCopy;
@@ -30,6 +31,9 @@ $front = static function () use ($adminPath): void {
     Route::post('/view-mode', ViewModeController::class)
         ->middleware('throttle:20,1,front-view-mode')
         ->name('front.view-mode');
+    Route::post('/privacy/consent', PrivacyConsentController::class)
+        ->middleware('throttle:30,1,front-privacy-consent')
+        ->name('front.privacy.consent');
 
     Route::post('/cs/session', [AiCsController::class, 'session'])
         ->middleware('throttle:30,1,front-ai-cs-session')

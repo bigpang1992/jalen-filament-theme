@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Enums\OrderStatus;
+use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Support\AppModules;
 use App\Support\Feedback\FrontValidator;
@@ -12,7 +13,10 @@ use App\Support\FrontBrand;
 use App\Support\FrontDoctorChecks;
 use App\Support\FrontLocale;
 use App\Support\FrontPage\FrontPageComposers;
+use App\Support\MarketRegion;
 use App\Support\OfficialCatalog;
+use App\Support\Shop\Payment\StripeChannel;
+use App\Support\Shop\SocialAuthService;
 use App\Support\ShopCart;
 use App\Support\ShopCatalog;
 use App\Support\ShopNotifier;
@@ -29,6 +33,7 @@ use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
+use Laravel\Cashier\Cashier;
 use Laravel\Pennant\Feature;
 
 class AppServiceProvider extends ServiceProvider
@@ -78,10 +83,17 @@ class AppServiceProvider extends ServiceProvider
                 && ($admin->isSuperAdmin() || $admin->hasPermission('ops.view'));
         });
 
+        Cashier::useCustomerModel(Customer::class);
+
         Feature::define('shop-storefront', static fn (): bool => AppModules::hasStorefront());
         Feature::define('forum-community', static fn (): bool => AppModules::hasForum());
         Feature::define('ai-customer-service', static fn (): bool => AppModules::hasCustomerService());
         Feature::define('forum-credit-redeem', static fn (): bool => AppModules::hasForum() && ForumSettings::bool('credit_redeem_enabled'));
+        Feature::define('market-overseas', static fn (): bool => MarketRegion::isOverseas());
+        Feature::define('social-login', static fn (): bool => SocialAuthService::isEnabled());
+        Feature::define('stripe-payments', static fn (): bool => (new StripeChannel((array) config('shop-payments.channels.stripe', [])))->isEnabled());
+        Feature::define('realtime-broadcast', static fn (): bool => MarketRegion::isRealtimeEnabled());
+        Feature::define('cookie-consent', static fn (): bool => MarketRegion::cookieConsentEnabled());
 
         FrontValidator::register();
         Paginator::defaultView('front.pagination');

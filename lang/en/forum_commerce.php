@@ -18,6 +18,7 @@ return [
     'digital_rule' => 'Digital items can only be refunded. Current policy: :policy.',
     'digital_rule_days' => 'Request within :days days of payment.',
     'channel_hmac' => 'Online payment (HMAC)',
+    'channel_stripe' => 'Stripe (Card)',
     'payment_pending' => 'Payment started. The order updates once it is confirmed.',
     'unlist' => 'Unlist',
     'relist' => 'Relist',

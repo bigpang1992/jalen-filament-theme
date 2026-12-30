@@ -17,6 +17,11 @@ Route::prefix('v1')->group(function (): void {
             'shop_storefront' => Feature::active('shop-storefront'),
             'forum_community' => Feature::active('forum-community'),
             'ai_customer_service' => Feature::active('ai-customer-service'),
+            'market_overseas' => Feature::active('market-overseas'),
+            'social_login' => Feature::active('social-login'),
+            'stripe_payments' => Feature::active('stripe-payments'),
+            'realtime_broadcast' => Feature::active('realtime-broadcast'),
+            'cookie_consent' => Feature::active('cookie-consent'),
         ],
     ]));
 

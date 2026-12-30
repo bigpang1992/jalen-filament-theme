@@ -2,6 +2,7 @@
 
 use App\Support\Shop\Payment\DemoChannel;
 use App\Support\Shop\Payment\HmacChannel;
+use App\Support\Shop\Payment\StripeChannel;
 use App\Support\Shop\Payment\WalletChannel;
 
 return [
@@ -15,6 +16,17 @@ return [
         WalletChannel::NAME => [
             'driver' => WalletChannel::class,
             'enabled' => (bool) env('SHOP_PAYMENT_WALLET_ENABLED', true),
+        ],
+        StripeChannel::NAME => [
+            'driver' => StripeChannel::class,
+            'enabled' => (bool) env('SHOP_PAYMENT_STRIPE_ENABLED', false),
+            'secret' => (string) env('STRIPE_SECRET', ''),
+            'webhook_secret' => (string) env('STRIPE_WEBHOOK_SECRET', ''),
+            'tolerance' => (int) env('STRIPE_WEBHOOK_TOLERANCE', 300),
+            'payment_method_types' => array_values(array_filter(array_map(
+                static fn (string $type): string => trim($type),
+                explode(',', (string) env('STRIPE_PAYMENT_METHOD_TYPES', 'card')),
+            ))),
         ],
         HmacChannel::NAME => [
             'driver' => HmacChannel::class,

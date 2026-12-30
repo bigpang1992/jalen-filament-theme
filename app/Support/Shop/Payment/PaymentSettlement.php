@@ -6,8 +6,10 @@ namespace App\Support\Shop\Payment;
 
 use App\Enums\OrderStatus;
 use App\Enums\Shop\PaymentIntentStatus;
+use App\Events\OrderPaid;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPaymentIntent;
+use App\Support\MarketRegion;
 use App\Support\Shop\ShopFulfillment;
 use App\Support\ShopCheckout;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -107,6 +109,14 @@ final class PaymentSettlement
             ]);
             report($e);
         }
+
+        if (MarketRegion::isRealtimeEnabled()) {
+            try {
+                event(OrderPaid::fromOrder($order, (string) $intent->channel));
+            } catch (Throwable $e) {
+                report($e);
+            }
+        }
     }
 
     public static function cancelPending(int $orderId): void
@@ -119,11 +129,11 @@ final class PaymentSettlement
 
     private static function assertAmount(ShopPaymentIntent $intent, Order $order, PaymentReceipt $receipt): void
     {
-        $expected = PaymentReceipt::cents($intent->amount);
-        if ($receipt->amountCents !== $expected || $expected !== PaymentReceipt::cents($order->total_price)) {
+        $currency = strtoupper((string) $intent->currency);
+        $expected = PaymentReceipt::minorUnits($intent->amount, $currency);
+        if ($receipt->amountCents !== $expected || $expected !== PaymentReceipt::minorUnits($order->total_price, $currency)) {
             throw new PaymentException('amount_mismatch', 422);
         }
-        $currency = strtoupper((string) $intent->currency);
         if (strtoupper($receipt->currency) !== $currency || strtoupper((string) $order->currency) !== $currency) {
             throw new PaymentException('currency_mismatch', 422);
         }

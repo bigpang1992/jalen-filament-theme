@@ -31,6 +31,7 @@
                     <label>{{ __('front.shop.invite_code') }}<input type="text" name="invite_code" value="{{ old('invite_code', request('invite')) }}" maxlength="16"></label>
                     <button class="jf-mall-btn" type="submit">{{ __('front.shop.register') }}</button>
                 </form>
+                @include('front.shop.partials-social-login')
             </div>
         </div>
     </div>

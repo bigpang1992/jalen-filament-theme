@@ -21,6 +21,9 @@ class PaymentCallbackController extends Controller
         try {
             $intent = PaymentSettlement::settle($gateway, $gateway->verifyCallback($request));
         } catch (PaymentException $e) {
+            if ($e->ignored) {
+                return response()->json(['ok' => true, 'ignored' => true, 'reason' => $e->reason]);
+            }
             Log::warning('shop.payment.callback_rejected', ['channel' => $channel, 'reason' => $e->reason]);
 
             return response()->json(['ok' => false, 'error' => $e->reason], $e->status);

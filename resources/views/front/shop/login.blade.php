@@ -18,6 +18,7 @@
                 <p class="jf-mall-auth__links">
                     <a href="{{ route('front.shop.forgot') }}">{{ __('front.shop.forgot') }}</a>
                 </p>
+                @include('front.shop.partials-social-login')
             </div>
             <div class="jf-mall-auth__col">
                 <p class="jf-mall-auth__kicker">{{ __('front.shop.register') }}</p>

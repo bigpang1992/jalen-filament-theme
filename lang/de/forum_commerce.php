@@ -18,6 +18,7 @@ return [
     'digital_rule' => 'Für digitale Artikel ist nur eine Erstattung möglich. Aktuelle Regelung: :policy.',
     'digital_rule_days' => 'Beantrage sie innerhalb von :days Tagen nach der Zahlung.',
     'channel_hmac' => 'Onlinezahlung (HMAC)',
+    'channel_stripe' => 'Stripe (Karte)',
     'payment_pending' => 'Zahlung gestartet. Die Bestellung wird aktualisiert, sobald sie bestätigt ist.',
     'unlist' => 'Aus dem Verkauf nehmen',
     'relist' => 'Wieder anbieten',

@@ -45,6 +45,9 @@
     @if (\App\Support\AiCs\AiCsGate::widgetVisible())
         <link rel="stylesheet" href="{{ asset('css/front-mobile-ai-cs.css') }}">
     @endif
+    @if (\App\Support\MarketRegion::shouldShowConsentBanner(request()) || (\App\Support\Shop\SocialAuthService::isEnabled() && request()->routeIs('front.shop.login', 'front.shop.register', 'front.shop.profile')))
+        <link rel="stylesheet" href="{{ asset('css/front-overseas.css') }}">
+    @endif
     @stack('head')
 </head>
 <body class="jf-m-body jf-m-skin-{{ $skin }}{{ $focus ? ' jf-m-focus' : '' }}{{ $actions !== '' ? ' jf-m-has-actions' : '' }}" data-jf-view="mobile" data-jf-page="{{ $mobilePage }}">
@@ -72,6 +75,7 @@
     </main>
 
     @include('front.mobile.partials.ai-cs')
+    @include('front.partials.cookie-consent')
     @unless ($focus)
         @include('front.mobile.layouts.partials.footer')
     @endunless

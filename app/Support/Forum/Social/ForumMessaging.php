@@ -4,14 +4,17 @@ declare(strict_types=1);
 
 namespace App\Support\Forum\Social;
 
+use App\Events\ForumMessageSent;
 use App\Models\Forum\ForumConversation;
 use App\Models\Forum\ForumConversationMember;
 use App\Models\Forum\ForumMessage;
 use App\Models\Forum\ForumProfile;
 use App\Support\Forum\ForumAccess;
 use App\Support\Forum\ForumFilter;
+use App\Support\MarketRegion;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
+use Throwable;
 
 final class ForumMessaging
 {
@@ -122,5 +125,15 @@ final class ForumMessaging
             ->where('conversation_id', $conversation->id)
             ->where('customer_id', $recipientId)
             ->increment('unread_count', 1, ['is_hidden' => false, 'last_message_at' => $at]);
+
+        if (MarketRegion::isRealtimeEnabled()) {
+            DB::afterCommit(static function () use ($message, $recipientId): void {
+                try {
+                    event(ForumMessageSent::fromMessage($message, $recipientId));
+                } catch (Throwable $e) {
+                    report($e);
+                }
+            });
+        }
     }
 }

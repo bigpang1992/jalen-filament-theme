@@ -18,6 +18,7 @@ return [
     'digital_rule' => '數字商品僅支援退款，目前規則：:policy。',
     'digital_rule_days' => '需在付款後 :days 天內申請。',
     'channel_hmac' => '在線支付（HMAC）',
+    'channel_stripe' => 'Stripe 國際信用卡',
     'payment_pending' => '支付已發起，到賬後訂單會自動更新。',
     'unlist' => '下架',
     'relist' => '重新上架',

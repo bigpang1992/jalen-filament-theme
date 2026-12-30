@@ -7,8 +7,10 @@
 - `config/ai-cs.php` | 22
 - `config/app.php` | 127
 - `config/auth.php` | 140
+- `config/broadcasting.php` | 83
 - `config/cache.php` | 109
 - `config/captcha.php` | 65
+- `config/cashier.php` | 131
 - `config/database.php` | 175
 - `config/filesystems.php` | 81
 - `config/front-mobile.php` | 16
@@ -17,15 +19,19 @@
 - `config/livewire.php` | 283
 - `config/logging.php` | 141
 - `config/mail.php` | 117
+- `config/market.php` | 27
 - `config/pennant.php` | 45
 - `config/pulse.php` | 237
 - `config/queue.php` | 113
+- `config/reverb.php` | 104
 - `config/sanctum.php` | 88
 - `config/scout.php` | 266
 - `config/security.php` | 189
-- `config/services.php` | 39
+- `config/seo.php` | 63
+- `config/services.php` | 69
 - `config/session.php` | 218
-- `config/shop-payments.php` | 35
+- `config/shop-payments.php` | 47
+- `config/social-auth.php` | 75
 - `config/telescope.php` | 213
 
 ## lang/（7 语结构相同，改键须全语言同步；检查：`php scripts/check-arch.php --lang`）
@@ -77,13 +83,17 @@
 - `tests/Feature/Mobile/FrontDeviceTest.php`
 - `tests/Feature/Mobile/ShopMobileTest.php`
 - `tests/Feature/OfficialCmsTest.php`
+- `tests/Feature/OverseasFeaturesTest.php`
 - `tests/Feature/SecurityHardeningTest.php`
+- `tests/Feature/SeoEnhancementsTest.php`
 - `tests/Feature/ShopCheckoutIdempotencyTest.php`
 - `tests/Feature/ShopStoreTest.php`
 - `tests/Feature/SiteKindTemplatesTest.php`
 - `tests/Feature/SiteModuleRbacSyncTest.php`
 - `tests/Feature/SiteModulesTest.php`
 - `tests/Feature/SiteRolesSyncTest.php`
+- `tests/Feature/SocialAuthTest.php`
+- `tests/Feature/StripePaymentChannelTest.php`
 - `tests/Feature/SuperAdminResourceEditTest.php`
 - `tests/ForumAdminTestCase.php`
 - `tests/ForumTestCase.php`
