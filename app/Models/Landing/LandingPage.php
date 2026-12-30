@@ -9,6 +9,18 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property int $id
+ * @property string $slug
+ * @property string|null $skin
+ * @property string $title
+ * @property string|null $seo_title
+ * @property string|null $seo_description
+ * @property string $status
+ * @property bool $is_home
+ * @property array<string, mixed>|null $blocks
+ * @property array<string, mixed>|null $i18n
+ */
 class LandingPage extends Model
 {
     use HasFrontI18n;

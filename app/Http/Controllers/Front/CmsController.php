@@ -41,7 +41,6 @@ class CmsController extends Controller
         }
 
         return FrontView::page('front.about', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
         ]);
     }
 
@@ -100,7 +99,6 @@ class CmsController extends Controller
             ->values();
 
         return FrontView::page('front.cms.news-index', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'articles' => $query->paginate(10)->withQueryString(),
             'categories' => $categories,
             'category' => $category,
@@ -143,7 +141,6 @@ class CmsController extends Controller
             ->first();
 
         return FrontView::page('front.cms.news-show', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'article' => $article,
             'prev' => $prev,
             'next' => $next,
@@ -167,7 +164,6 @@ class CmsController extends Controller
         }
 
         return FrontView::page('front.cms.products-index', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'products' => $query->paginate(12)->withQueryString(),
             'categories' => CmsProductCategory::query()->visible()->get(),
             'category' => $activeCategory,
@@ -188,7 +184,6 @@ class CmsController extends Controller
             ->get();
 
         return FrontView::page('front.cms.product-show', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'product' => $product,
             'related' => $related,
         ]);
@@ -199,7 +194,6 @@ class CmsController extends Controller
         $term = trim((string) $request->query('q', ''));
 
         return FrontView::page('front.cms.search', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'term' => $term,
             'results' => FrontSearch::query($term),
         ]);
@@ -208,7 +202,6 @@ class CmsController extends Controller
     public function cases(): View
     {
         return FrontView::page('front.cms.cases-index', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'cases' => CmsCase::query()->published()->paginate(12),
         ]);
     }
@@ -218,7 +211,6 @@ class CmsController extends Controller
         $case = CmsCase::query()->published()->where('slug', $slug)->firstOrFail();
 
         return FrontView::page('front.cms.case-show', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'case' => $case,
         ]);
     }
@@ -229,7 +221,6 @@ class CmsController extends Controller
         $subject = trim((string) $request->query('subject', $request->query('product', '')));
 
         return FrontView::page('front.cms.contact', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'site' => $site,
             'profile' => CmsProfile::current(),
             'links' => CmsLink::query()->visible()->get(),
@@ -261,7 +252,6 @@ class CmsController extends Controller
         $isCareers = $page->slug === 'careers';
 
         return FrontView::page('front.cms.page', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'page' => $page,
             'stats' => $showStats ? $profile->statItems() : [],
             'certs' => $isAbout ? OfficialCatalog::certs() : [],

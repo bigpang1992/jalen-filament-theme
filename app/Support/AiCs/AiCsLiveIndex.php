@@ -25,8 +25,8 @@ final class AiCsLiveIndex
         }
 
         if (! self::hasLiveChunks()) {
-            self::rebuild();
-            self::markFresh();
+            // 避免冷启动同步重建阻塞用户问询请求：立即入队重建，当前请求降级走 FAQ/既有知识块。
+            self::queueRebuild();
 
             return;
         }
@@ -56,7 +56,11 @@ final class AiCsLiveIndex
             return;
         }
 
-        AiCsReindexJob::dispatch()->afterResponse();
+        if (config('queue.default') === 'sync') {
+            AiCsReindexJob::dispatch()->afterResponse();
+        } else {
+            AiCsReindexJob::dispatch();
+        }
     }
 
     private static function cacheKey(): string

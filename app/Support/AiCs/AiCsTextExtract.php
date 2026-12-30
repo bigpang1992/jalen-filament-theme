@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\AiCs;
 
-use RuntimeException;
+use App\Exceptions\AiCsDocumentException;
 use ZipArchive;
 
 final class AiCsTextExtract
@@ -16,20 +16,20 @@ final class AiCsTextExtract
     {
         $ext = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
         if (! in_array($ext, self::EXTENSIONS, true)) {
-            throw new RuntimeException('unsupported');
+            throw new AiCsDocumentException('unsupported', 422);
         }
 
         $handle = fopen($path, 'rb');
         if ($handle === false) {
-            throw new RuntimeException('unreadable');
+            throw new AiCsDocumentException('unreadable', 422);
         }
         $head = (string) fread($handle, 8);
         fclose($handle);
 
         return match ($ext) {
-            'pdf' => str_starts_with($head, '%PDF') ? 'pdf' : throw new RuntimeException('mime'),
-            'docx' => str_starts_with($head, 'PK') ? 'docx' : throw new RuntimeException('mime'),
-            default => self::looksBinary($path) ? throw new RuntimeException('mime') : $ext,
+            'pdf' => str_starts_with($head, '%PDF') ? 'pdf' : throw new AiCsDocumentException('mime', 422),
+            'docx' => str_starts_with($head, 'PK') ? 'docx' : throw new AiCsDocumentException('mime', 422),
+            default => self::looksBinary($path) ? throw new AiCsDocumentException('mime', 422) : $ext,
         };
     }
 
@@ -39,12 +39,12 @@ final class AiCsTextExtract
             'txt', 'md' => self::fromPlain($path),
             'docx' => self::fromDocx($path),
             'pdf' => self::fromPdf($path),
-            default => throw new RuntimeException('unsupported'),
+            default => throw new AiCsDocumentException('unsupported', 422),
         };
 
         $text = trim($text);
         if ($text === '') {
-            throw new RuntimeException('empty');
+            throw new AiCsDocumentException('empty', 422);
         }
 
         return $text;
@@ -75,21 +75,21 @@ final class AiCsTextExtract
     {
         $zip = new ZipArchive;
         if ($zip->open($path) !== true) {
-            throw new RuntimeException('docx');
+            throw new AiCsDocumentException('docx', 422);
         }
         $stat = $zip->statName('word/document.xml');
         $limit = self::extractLimit();
         if (is_array($stat) && (int) $stat['size'] > $limit) {
             $zip->close();
-            throw new RuntimeException('too_large');
+            throw new AiCsDocumentException('too_large', 422);
         }
         $xml = $zip->getFromName('word/document.xml', $limit + 1);
         $zip->close();
         if (! is_string($xml) || $xml === '') {
-            throw new RuntimeException('docx');
+            throw new AiCsDocumentException('docx', 422);
         }
         if (strlen($xml) > $limit) {
-            throw new RuntimeException('too_large');
+            throw new AiCsDocumentException('too_large', 422);
         }
         $xml = str_replace(['</w:p>', '</w:tr>', '<w:tab/>'], ["\n", "\n", "\t"], $xml);
 
@@ -107,7 +107,7 @@ final class AiCsTextExtract
                 if ($decoded !== '') {
                     $remaining -= strlen($decoded);
                     if ($remaining < 0) {
-                        throw new RuntimeException('too_large');
+                        throw new AiCsDocumentException('too_large', 422);
                     }
                 }
                 $parts[] = self::pdfStrings($decoded !== '' ? $decoded : $stream);
@@ -156,7 +156,7 @@ final class AiCsTextExtract
             }
             $out .= $chunk;
             if (strlen($out) > $limit) {
-                throw new RuntimeException('too_large');
+                throw new AiCsDocumentException('too_large', 422);
             }
         }
 
@@ -166,7 +166,7 @@ final class AiCsTextExtract
         }
         $out .= $tail;
         if (strlen($out) > $limit) {
-            throw new RuntimeException('too_large');
+            throw new AiCsDocumentException('too_large', 422);
         }
 
         return $out;

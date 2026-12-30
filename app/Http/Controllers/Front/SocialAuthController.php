@@ -36,6 +36,8 @@ final class SocialAuthController extends Controller
         try {
             $socialUser = SocialAuthService::resolveUser($meta['key']);
             $result = SocialAuthService::handleCallback($meta['key'], $socialUser, $actingMember);
+        } catch (\App\Exceptions\SocialAuthException $e) {
+            return redirect()->route($fallbackRoute)->with('shop_error', $e->userMessage());
         } catch (RuntimeException $e) {
             return redirect()->route($fallbackRoute)->with('shop_error', $this->errorMessage($e->getMessage()));
         } catch (Throwable $e) {

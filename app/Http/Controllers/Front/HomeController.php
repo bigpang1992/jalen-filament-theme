@@ -22,8 +22,6 @@ class HomeController extends Controller
 {
     public function __invoke(): View
     {
-        $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
-
         if (SiteKind::is(SiteKind::LANDING) && AppModules::enabled('landing')) {
             $page = $this->landingHome();
             if ($page) {
@@ -58,7 +56,6 @@ class HomeController extends Controller
             }
 
             return FrontView::page('front.cms.home', [
-                'adminPath' => $adminPath,
                 'page' => $home,
                 'about' => $about,
                 'sustainability' => $sustainability,
@@ -73,16 +70,13 @@ class HomeController extends Controller
         $skin = FrontSkin::current();
         if ($skin) {
             return FrontView::page('front.skins.applied', [
-                'adminPath' => $adminPath,
                 'template' => FrontSkin::liveTemplate($skin, [
                     'brand' => null,
                 ]),
             ]);
         }
 
-        return FrontView::page('front.home', [
-            'adminPath' => $adminPath,
-        ]);
+        return FrontView::page('front.home');
     }
 
     private function landingHome(): ?LandingPage

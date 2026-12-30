@@ -11,10 +11,7 @@ class AiWorkflowController extends Controller
 {
     public function __invoke(): View
     {
-        $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
-
         return FrontView::page('front.ai', [
-            'adminPath' => $adminPath,
             'accelerators' => AiWorkflow::accelerators(),
             'examples' => AiWorkflow::examples(),
             'sourceMarkdown' => AiWorkflow::sourceMarkdown(),

@@ -37,7 +37,7 @@ class AdminPanelProvider extends PanelProvider
         return $panel
             ->default()
             ->id('admin')
-            ->path((string) config('jalen-foundation.admin_path', 'j7p3w8'))
+            ->path(FoundationConfig::panelPath())
             ->login(Login::class)
             ->profile(EditProfile::class, isSimple: false)
             ->authGuard('admin')

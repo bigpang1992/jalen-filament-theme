@@ -56,6 +56,7 @@ use App\Support\TemplateApplier;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
+use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +67,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
@@ -120,11 +122,18 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // 非测试环境默认禁止 migrate:fresh / migrate:refresh / migrate:reset / db:wipe，防止误删业务库；
-        // 确需重建数据库时必须显式传 ALLOW_DESTRUCTIVE_DB=true。
+        // 确需重建数据库时必须显式配置 app.allow_destructive_db（ALLOW_DESTRUCTIVE_DB=true）。
         DB::prohibitDestructiveCommands(
             ! $this->app->environment('testing')
-            && env('ALLOW_DESTRUCTIVE_DB') !== 'true'
+            && ! (bool) config('app.allow_destructive_db', false)
         );
+
+        $trustedProxies = config('security.trusted_proxies');
+        if ($trustedProxies === '*') {
+            TrustProxies::at('*');
+        } elseif (is_string($trustedProxies) && trim($trustedProxies) !== '') {
+            TrustProxies::at(array_values(array_filter(array_map('trim', explode(',', $trustedProxies)))));
+        }
 
         AppModules::applyRuntimeConfig();
         URL::formatPathUsing(static fn (string $path): string => FrontLocale::withoutDefaultPrefix($path));
@@ -223,7 +232,7 @@ class AppServiceProvider extends ServiceProvider
                 'siteName' => $siteName,
                 'siteLogo' => $site->brandLogoUrl() ?? FrontBrand::defaultLogoUrl(),
                 'announcement' => $announcement,
-                'adminPath' => $data['adminPath'] ?? trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
+                'adminPath' => $data['adminPath'] ?? FoundationConfig::panelPath(),
                 'cartCount' => AppModules::hasStorefront() ? ShopCart::count() : 0,
             ]);
         });

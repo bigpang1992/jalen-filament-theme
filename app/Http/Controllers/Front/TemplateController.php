@@ -34,10 +34,7 @@ class TemplateController extends Controller
             abort(404);
         }
 
-        $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
-
         return FrontView::page('front.templates.show', [
-            'adminPath' => $adminPath,
             'template' => $template,
             'prompt' => FrontTemplates::prompt($slug),
             'templates' => FrontTemplates::all(),
@@ -48,7 +45,7 @@ class TemplateController extends Controller
     public function apply(Request $request, string $locale, string $slug): RedirectResponse
     {
         if (! auth('admin')->check()) {
-            $adminPath = trim((string) config('jalen-foundation.admin_path', 'j7p3w8'), '/');
+            $adminPath = \Jalen\FilamentTheme\Foundation\FoundationConfig::panelPath();
 
             return redirect('/'.$adminPath.'/login');
         }

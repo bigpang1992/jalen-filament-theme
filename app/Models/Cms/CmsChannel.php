@@ -6,6 +6,16 @@ use App\Models\Concerns\HasFrontI18n;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $slug
+ * @property string $type
+ * @property string|null $target
+ * @property string $title
+ * @property int $sort
+ * @property bool $is_visible
+ * @property array<string, mixed>|null $i18n
+ */
 class CmsChannel extends Model
 {
     use HasFrontI18n;

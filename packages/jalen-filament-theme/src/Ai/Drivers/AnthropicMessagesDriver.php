@@ -3,9 +3,9 @@
 namespace Jalen\FilamentTheme\Ai\Drivers;
 
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Jalen\FilamentTheme\Ai\Contracts\AiChatDriver;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
+use Jalen\FilamentTheme\Ai\Support\ExternalHttpClient;
 use RuntimeException;
 
 /**
@@ -56,14 +56,17 @@ final class AnthropicMessagesDriver implements AiChatDriver
         }
 
         try {
-            $response = Http::withHeaders([
-                'x-api-key' => (string) $settings->apiKeyPlain(),
-                'anthropic-version' => '2023-06-01',
-            ])
-                ->acceptJson()
-                ->withoutRedirecting()
-                ->timeout($timeout)
-                ->post($url, $payload);
+            $response = ExternalHttpClient::postJson(
+                service: 'ai.chat.anthropic',
+                url: $url,
+                payload: $payload,
+                headers: [
+                    'x-api-key' => (string) $settings->apiKeyPlain(),
+                    'anthropic-version' => '2023-06-01',
+                ],
+                timeoutSeconds: $timeout,
+                maxTimeoutSeconds: 30,
+            );
         } catch (ConnectionException $e) {
             throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.connection', [
                 'message' => $e->getMessage(),

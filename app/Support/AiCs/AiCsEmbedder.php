@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace App\Support\AiCs;
 
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
 use Jalen\FilamentTheme\Ai\Providers\AiProviderCatalog;
 use Jalen\FilamentTheme\Ai\Support\AiEndpointGuard;
+use Jalen\FilamentTheme\Ai\Support\ExternalHttpClient;
 
 final class AiCsEmbedder
 {
@@ -42,14 +42,18 @@ final class AiCsEmbedder
 
         try {
             AiEndpointGuard::assertAllowed($settings->normalizedBaseUrl());
-            $response = Http::withToken((string) $settings->apiKeyPlain())
-                ->acceptJson()
-                ->withoutRedirecting()
-                ->timeout(max(5, (int) $settings->getAttribute('timeout')))
-                ->post($settings->normalizedBaseUrl().'/embeddings', [
+            $response = ExternalHttpClient::postJson(
+                service: 'ai.embeddings',
+                url: $settings->normalizedBaseUrl().'/embeddings',
+                payload: [
                     'model' => self::modelName($settings),
                     'input' => $texts,
-                ]);
+                ],
+                bearerToken: (string) $settings->apiKeyPlain(),
+                timeoutSeconds: max(5, (int) $settings->getAttribute('timeout')),
+                maxTimeoutSeconds: 10,
+                retries: 1,
+            );
         } catch (ConnectionException $e) {
             Log::warning('ai-cs embeddings connection failed', ['message' => $e->getMessage()]);
 

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Support\AppModules;
 use App\Support\FrontLocale;
 use Illuminate\Http\Response;
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
 
 /**
  * /robots.txt：放行公开页，屏蔽后台与前台私有路径，并声明 sitemap。
@@ -14,7 +15,7 @@ class RobotsController extends Controller
 {
     public function __invoke(): Response
     {
-        $admin = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
+        $admin = FoundationConfig::panelPath();
         $sitemap = url('/sitemap.xml');
         $lines = [
             'User-agent: *',

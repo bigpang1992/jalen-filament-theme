@@ -6,6 +6,19 @@ use App\Models\Concerns\HasFrontI18n;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $slug
+ * @property string $kind
+ * @property string $title
+ * @property string|null $excerpt
+ * @property string|null $body
+ * @property string|null $seo_title
+ * @property string|null $seo_description
+ * @property string $status
+ * @property int $sort
+ * @property array<string, mixed>|null $i18n
+ */
 class CmsPage extends Model
 {
     use HasFrontI18n;

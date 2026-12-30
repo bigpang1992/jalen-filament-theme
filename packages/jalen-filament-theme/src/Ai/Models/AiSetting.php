@@ -8,6 +8,16 @@ use Illuminate\Support\Facades\Schema;
 
 /**
  * AI 文案 BYOK 单例（foundation_ai_settings）。
+ *
+ * @property int $id
+ * @property bool $enabled
+ * @property string|null $provider
+ * @property string|null $base_url
+ * @property string|null $api_key
+ * @property string|null $model
+ * @property int $timeout
+ * @property string|null $tone
+ * @property string|null $default_locale
  */
 class AiSetting extends Model
 {

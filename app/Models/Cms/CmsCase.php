@@ -6,6 +6,17 @@ use App\Models\Concerns\HasFrontI18n;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @property int $id
+ * @property string $slug
+ * @property string $title
+ * @property string|null $client
+ * @property string|null $excerpt
+ * @property string|null $body
+ * @property string $status
+ * @property int $sort
+ * @property array<string, mixed>|null $i18n
+ */
 class CmsCase extends Model
 {
     use HasFrontI18n;

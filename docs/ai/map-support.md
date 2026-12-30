@@ -47,7 +47,7 @@
 - `ShopPoints.php` (69)
 - `ShopPolicyCopy.php` (396) | 商城 / 论坛商城基础页面与法务文案（关于我们、配送说明、隐私政策、使用条款，7 语）。
 - `ShopRecent.php` (37)
-- `ShopWallet.php` (123)
+- `ShopWallet.php` (136)
 - `SiteAdminMenus.php` (418) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（
 - `SiteKind.php` (105)
 - `SiteRoles.php` (365) | 按当前站点类型幂等补齐默认角色及其默认权限与菜单。 已有角色且已配置过权限/菜单时不会覆
@@ -62,7 +62,7 @@
 - `AiCs/AiCsAsk.php` (122)
 - `AiCs/AiCsChunker.php` (72)
 - `AiCs/AiCsDocuments.php` (204)
-- `AiCs/AiCsEmbedder.php` (125)
+- `AiCs/AiCsEmbedder.php` (129)
 - `AiCs/AiCsGate.php` (43)
 - `AiCs/AiCsHandoff.php` (68)
 - `AiCs/AiCsLiveIndex.php` (184)
@@ -237,7 +237,7 @@
 - `Shop/Payment/HmacChannel.php` (122) | 通用 HMAC-SHA256 签名通道示例，默认关闭，不对应任何真实支付机构。回调必须带
 - `Shop/Payment/LatePayments.php` (180) | 订单取消或已由其它通道支付后才到账的款项处理。
 - `Shop/Payment/PaymentChannel.php` (35)
-- `Shop/Payment/PaymentException.php` (24)
+- `Shop/Payment/PaymentException.php` (29)
 - `Shop/Payment/PaymentInitiation.php` (14)
 - `Shop/Payment/PaymentReceipt.php` (55)
 - `Shop/Payment/PaymentRegistry.php` (67)
@@ -251,9 +251,9 @@
 - `Shop/ShopCsv.php` (31)
 - `Shop/ShopDigital.php` (126) | 商品类型判定。非论坛商城类型一律按实物处理，保持纯电商行为不变。
 - `Shop/ShopDigitalAfterSale.php` (82) | 数字商品售后规则。交付失败的行未产生内容，不受策略限制。
-- `Shop/ShopDigitalCatalogService.php` (102)
+- `Shop/ShopDigitalCatalogService.php` (109)
 - `Shop/ShopForumAccount.php` (39)
-- `Shop/ShopForumCheckout.php` (202) | 论坛商城对结算的扩展。论坛积分在商城积分之后、只抵扣剩余金额，两套账本互不混用。
+- `Shop/ShopForumCheckout.php` (212) | 论坛商城对结算的扩展。论坛积分在商城积分之后、只抵扣剩余金额，两套账本互不混用。
 - `Shop/ShopForumOrderActions.php` (89) | 论坛商城订单操作的响应封装与限流。
 - `Shop/ShopFulfillment.php` (293) | 数字商品履约：以 orders.fulfilled_at 与 order_item_id
 - `Shop/ShopGroupJoin.php` (56)
@@ -261,7 +261,7 @@
 - `Shop/ShopLink.php` (27)
 - `Shop/ShopOrderAllocation.php` (74) | 按订单行原价占比分摊实付金额，运费不参与分摊。
 - `Shop/ShopOrderDirectActions.php` (73) | 纯电商模式下的订单状态变更与售后/评价写入服务（收口控制器直写）。
-- `Shop/ShopOrderRewards.php` (166) | 按行退款时的积分退回与奖励回收。调用方须已锁定订单。
+- `Shop/ShopOrderRewards.php` (176) | 按行退款时的积分退回与奖励回收。调用方须已锁定订单。
 - `Shop/ShopOrderStock.php` (86)
 - `Shop/ShopOrderTimeout.php` (68)
 - `Shop/ShopOrderTransitions.php` (67) | 条件更新保证并发请求只有一个生效。
@@ -269,7 +269,7 @@
 - `Shop/ShopRefunds.php` (84)
 - `Shop/ShopRegistration.php` (82) | 商城与论坛商城共用的会员注册和游客认领。
 - `Shop/ShopReviews.php` (73)
-- `Shop/ShopWalletLedgerService.php` (86)
+- `Shop/ShopWalletLedgerService.php` (92)
 - `Shop/SocialAuthService.php` (334) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
 - `Shop/StripeBillingService.php` (85) | 基于 Laravel Cashier 的海外周期订阅与账单门户服务。 与一次性订单支付通
 

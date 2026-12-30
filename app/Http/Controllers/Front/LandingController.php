@@ -26,7 +26,6 @@ class LandingController extends Controller
         $template = $skinSlug ? FrontTemplates::find($skinSlug) : FrontSkin::current();
 
         return FrontView::page('front.landing.show', [
-            'adminPath' => trim((string) config('jalen-foundation.admin_path', 'admin'), '/'),
             'page' => $page,
             'template' => $template,
         ]);

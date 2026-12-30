@@ -123,4 +123,7 @@ return [
         'store' => env('APP_MAINTENANCE_STORE', 'database'),
     ],
 
+    // 非测试环境允许执行 migrate:fresh / db:wipe 的显式开关（勿在线上开启）
+    'allow_destructive_db' => filter_var(env('ALLOW_DESTRUCTIVE_DB', false), FILTER_VALIDATE_BOOLEAN),
+
 ];

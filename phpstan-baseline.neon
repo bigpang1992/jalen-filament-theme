@@ -151,36 +151,6 @@ parameters:
 			path: app/Support/TableExists.php
 
 		-
-			message: '#^Access to an undefined property App\\Models\\Cms\\CmsArticle\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Cms/CmsTemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Cms\\CmsCase\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Cms/CmsTemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Cms\\CmsChannel\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Cms/CmsTemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Cms\\CmsPage\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Cms/CmsTemplateApplier.php
-
-		-
-			message: '#^Access to an undefined property App\\Models\\Landing\\LandingPage\:\:\$i18n\.$#'
-			identifier: property.notFound
-			count: 1
-			path: app/Support/Landing/LandingTemplateApplier.php
-
-		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$overrides$#'
 			identifier: parameter.notFound
 			count: 1
@@ -205,24 +175,6 @@ parameters:
 			path: app/Support/ZhTw.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$provider\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/AiChatClient.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$provider\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
-
-		-
 			message: '#^Cannot call method getAuthIdentifier\(\) on class\-string\|object\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -233,18 +185,6 @@ parameters:
 			identifier: nullsafe.neverNull
 			count: 1
 			path: packages/jalen-filament-theme/src/Ai/AiContentService.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$timeout\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
 
 		-
 			message: '#^Offset ''content'' on array\{role\: string, content\: string\} on left side of \?\? always exists and is not nullable\.$#'
@@ -259,58 +199,10 @@ parameters:
 			path: packages/jalen-filament-theme/src/Ai/Drivers/AnthropicMessagesDriver.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Drivers/OpenAiCompatibleDriver.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$timeout\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Drivers/OpenAiCompatibleDriver.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$api_key\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$base_url\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$enabled\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
-
-		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
 			identifier: new.static
 			count: 2
 			path: packages/jalen-filament-theme/src/Ai/Models/AiSetting.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$default_locale\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Ai/Prompts/ContentPrompts.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$tone\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Ai/Prompts/ContentPrompts.php
 
 		-
 			message: '#^Offset ''label'' on array\{label\: string, driver\: string, base_url\: string, models\: list\<string\>, default_model\: string, docs_url\?\: string, hint\?\: string\} on left side of \?\? always exists and is not nullable\.$#'
@@ -421,48 +313,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Models/SiteSetting.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$base_url\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$default_locale\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$enabled\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$model\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$provider\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$timeout\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Ai\\Models\\AiSetting\:\:\$tone\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Pages/AiSettings.php
-
-		-
 			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Pages\\AiSettings\:\:\$form\.$#'
 			identifier: property.notFound
 			count: 2
@@ -571,24 +421,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminMenus/AdminMenuResource.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$parent_id\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminPermissions/AdminPermissionResource.php
-
-		-
 			message: '#^Call to an undefined method Filament\\Tables\\Table\:\:tree\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -628,12 +460,6 @@ parameters:
 			message: '#^Access to an undefined property Illuminate\\Database\\Eloquent\\Model\:\:\$title\.$#'
 			identifier: property.notFound
 			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminRole\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 5
 			path: packages/jalen-filament-theme/src/Foundation/Resources/AdminRoles/AdminRoleResource.php
 
 		-
@@ -751,24 +577,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Support/AdminMenus.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$name\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$parent_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminPermission\:\:\$slug\.$#'
-			identifier: property.notFound
-			count: 4
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminPermissions.php
-
-		-
 			message: '#^Parameter \#1 \$array \(list\<string\>\) of array_values is already a list, call has no effect\.$#'
 			identifier: arrayValues.list
 			count: 1
@@ -809,12 +617,6 @@ parameters:
 			identifier: nullCoalesce.offset
 			count: 1
 			path: packages/jalen-filament-theme/src/Foundation/Support/SystemHealth.php
-
-		-
-			message: '#^Called ''env'' outside of the config directory which returns null when the config is cached, use ''config''\.$#'
-			identifier: larastan.noEnvCallsOutsideOfConfig
-			count: 1
-			path: packages/jalen-filament-theme/src/Http/JalenMiddleware.php
 
 		-
 			message: '#^Call to function is_array\(\) with \(array\{\}\|array\<int, Illuminate\\Http\\UploadedFile\>\) will always evaluate to true\.$#'

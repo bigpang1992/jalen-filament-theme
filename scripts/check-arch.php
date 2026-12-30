@@ -113,7 +113,7 @@ foreach ($targets as $rel) {
                 $warnings[] = "{$rel}:{$ln} raw-sql 疑似拼接变量，请改用参数绑定或白名单";
             }
             if (preg_match('/\benv\s*\(\s*["\']/', $line) && ! str_starts_with($rel, 'config/') && ! str_starts_with($rel, 'scripts/')) {
-                $warnings[] = "{$rel}:{$ln} env-outside-config 业务代码勿直接调 env()（走 config()）";
+                $errors[] = "{$rel}:{$ln} env-outside-config 业务代码禁止直接调 env()（走 config()）";
             }
             if (preg_match('#[\'"]/admin(/|\'|")#', $line) && str_contains($rel, 'app/') && ! str_contains($rel, 'config/')) {
                 $warnings[] = "{$rel}:{$ln} hardcode-admin 疑似写死 /admin（用 config('jalen-foundation.admin_path')）";

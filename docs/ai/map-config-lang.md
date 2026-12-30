@@ -5,7 +5,7 @@
 ## config/（自定义重点）
 
 - `config/ai-cs.php` | 23
-- `config/app.php` | 127
+- `config/app.php` | 130
 - `config/auth.php` | 140
 - `config/broadcasting.php` | 83
 - `config/cache.php` | 109
@@ -99,6 +99,7 @@
 - `tests/Feature/SocialAuthTest.php`
 - `tests/Feature/StripePaymentChannelTest.php`
 - `tests/Feature/SuperAdminResourceEditTest.php`
+- `tests/Feature/TechnicalDebtHardeningTest.php`
 - `tests/ForumAdminTestCase.php`
 - `tests/ForumTestCase.php`
 - `tests/MobileTestCase.php`

@@ -7,6 +7,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Laravel\Scout\Searchable;
 
+/**
+ * @property int $id
+ * @property string $slug
+ * @property string $title
+ * @property string|null $category
+ * @property string|null $excerpt
+ * @property string|null $body
+ * @property string $status
+ * @property int $sort
+ * @property array<string, mixed>|null $i18n
+ */
 class CmsArticle extends Model
 {
     use HasFrontI18n;

@@ -3,9 +3,9 @@
 namespace Jalen\FilamentTheme\Ai\Drivers;
 
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Facades\Http;
 use Jalen\FilamentTheme\Ai\Contracts\AiChatDriver;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
+use Jalen\FilamentTheme\Ai\Support\ExternalHttpClient;
 use RuntimeException;
 
 final class OpenAiCompatibleDriver implements AiChatDriver
@@ -16,15 +16,18 @@ final class OpenAiCompatibleDriver implements AiChatDriver
         $timeout = max(5, (int) $settings->timeout);
 
         try {
-            $response = Http::withToken((string) $settings->apiKeyPlain())
-                ->acceptJson()
-                ->withoutRedirecting()
-                ->timeout($timeout)
-                ->post($url, [
+            $response = ExternalHttpClient::postJson(
+                service: 'ai.chat.openai',
+                url: $url,
+                payload: [
                     'model' => $settings->model,
                     'messages' => $messages,
                     'temperature' => $temperature,
-                ]);
+                ],
+                bearerToken: (string) $settings->apiKeyPlain(),
+                timeoutSeconds: $timeout,
+                maxTimeoutSeconds: 30,
+            );
         } catch (ConnectionException $e) {
             throw new RuntimeException(__('jalen-filament-theme::foundation.ai.errors.connection', [
                 'message' => $e->getMessage(),

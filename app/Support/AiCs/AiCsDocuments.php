@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Support\AiCs;
 
+use App\Exceptions\AiCsDocumentException;
 use App\Models\AiCs\AiCsChunk;
 use App\Models\AiCs\AiCsDocument;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 
 final class AiCsDocuments
 {
@@ -21,7 +21,7 @@ final class AiCsDocuments
         $name = bin2hex(random_bytes(16)).'.'.strtolower($file->getClientOriginalExtension());
         $path = $file->storeAs($dir, $name, $disk);
         if (! is_string($path) || $path === '') {
-            throw new RuntimeException('store');
+            throw new AiCsDocumentException('store', 500);
         }
 
         $doc = AiCsDocument::query()->create([
@@ -50,7 +50,7 @@ final class AiCsDocuments
         $name = bin2hex(random_bytes(16)).'.'.strtolower($file->getClientOriginalExtension());
         $path = $file->storeAs($dir, $name, $disk);
         if (! is_string($path) || $path === '') {
-            throw new RuntimeException('store');
+            throw new AiCsDocumentException('store', 500);
         }
 
         $doc->fill([
@@ -110,7 +110,7 @@ final class AiCsDocuments
             $text = AiCsTextExtract::extract($full, $kind);
             $chunks = AiCsChunker::split($text, $doc->title);
             if ($chunks === []) {
-                throw new RuntimeException('empty');
+                throw new AiCsDocumentException('empty', 422);
             }
 
             DB::transaction(function () use ($doc, $chunks, $text): void {
@@ -177,15 +177,15 @@ final class AiCsDocuments
     {
         $maxKb = (int) config('ai-cs.max_upload_kb', 5120);
         if (! $file->isValid() || $file->getSize() > $maxKb * 1024) {
-            throw new RuntimeException('size');
+            throw new AiCsDocumentException('size', 422);
         }
         $ext = strtolower($file->getClientOriginalExtension());
         if (! in_array($ext, AiCsTextExtract::EXTENSIONS, true)) {
-            throw new RuntimeException('unsupported');
+            throw new AiCsDocumentException('unsupported', 422);
         }
         $real = $file->getRealPath();
         if (! is_string($real) || $real === '') {
-            throw new RuntimeException('unreadable');
+            throw new AiCsDocumentException('unreadable', 422);
         }
         AiCsTextExtract::detectKind($real, $file->getClientOriginalName());
     }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Shop;
 
+use App\Exceptions\SocialAuthException;
 use App\Models\Shop\Customer;
 use App\Models\Shop\CustomerSocialAccount;
 use App\Support\Forum\ForumProfiles;
@@ -14,7 +15,6 @@ use Illuminate\Support\Str;
 use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Contracts\User as SocialiteUser;
 use Laravel\Socialite\Facades\Socialite;
-use RuntimeException;
 
 /**
  * 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。
@@ -81,7 +81,7 @@ final class SocialAuthService
     {
         $meta = self::findProvider($provider);
         if ($meta === null) {
-            throw new RuntimeException('Social auth provider is disabled: '.$provider);
+            throw new SocialAuthException('social_provider_disabled', 404, 'front.shop.social_error_failed');
         }
 
         $driver = Socialite::driver($meta['driver']);
@@ -102,7 +102,7 @@ final class SocialAuthService
     {
         $meta = self::findProvider($provider);
         if ($meta === null) {
-            throw new RuntimeException('Social auth provider is disabled: '.$provider);
+            throw new SocialAuthException('social_provider_disabled', 404, 'front.shop.social_error_failed');
         }
 
         $driver = self::makeDriver($provider);
@@ -124,7 +124,7 @@ final class SocialAuthService
         $provider = strtolower(trim($provider));
         $providerId = trim((string) $socialUser->getId());
         if ($providerId === '') {
-            throw new RuntimeException('Missing OAuth provider user id.');
+            throw new SocialAuthException('social_provider_user_id_missing', 422, 'front.shop.social_error_failed');
         }
 
         $meta = self::findProvider($provider);
@@ -145,7 +145,7 @@ final class SocialAuthService
 
             if ($actingMember instanceof Customer) {
                 if ($existing !== null && (int) $existing->customer_id !== (int) $actingMember->id) {
-                    throw new RuntimeException('social_already_linked');
+                    throw new SocialAuthException('social_already_linked', 409, 'front.shop.social_error_already_linked');
                 }
                 self::upsertLink($actingMember, $provider, $providerId, $email, $name, $avatar, $existing !== null && is_array($existing->meta) ? $existing->meta : []);
 
@@ -155,10 +155,10 @@ final class SocialAuthService
             if ($existing !== null) {
                 $customer = Customer::withTrashed()->find($existing->customer_id);
                 if (! $customer instanceof Customer) {
-                    throw new RuntimeException('social_account_orphaned');
+                    throw new SocialAuthException('social_account_orphaned', 409, 'front.shop.social_error_failed');
                 }
                 if ($customer->trashed()) {
-                    throw new RuntimeException('social_account_deleted');
+                    throw new SocialAuthException('social_account_deleted', 403, 'front.shop.social_error_account_deleted');
                 }
                 self::upsertLink($customer, $provider, $providerId, $email, $name, $avatar, $existing->meta ?? []);
 
@@ -170,7 +170,7 @@ final class SocialAuthService
                 : null;
 
             if ($matchedByEmail instanceof Customer && $matchedByEmail->trashed()) {
-                throw new RuntimeException('social_account_deleted');
+                throw new SocialAuthException('social_account_deleted', 403, 'front.shop.social_error_account_deleted');
             }
 
             if ($matchedByEmail instanceof Customer && $emailVerified && (bool) config('social-auth.link_verified_email', true)) {
@@ -183,15 +183,15 @@ final class SocialAuthService
             }
 
             if (! (bool) config('social-auth.auto_register', true)) {
-                throw new RuntimeException('social_registration_disabled');
+                throw new SocialAuthException('social_registration_disabled', 403, 'front.shop.social_error_register_disabled');
             }
 
             if ($email === null) {
-                throw new RuntimeException('social_email_required');
+                throw new SocialAuthException('social_email_required', 422, 'front.shop.social_error_email_required');
             }
 
             if ($matchedByEmail instanceof Customer) {
-                throw new RuntimeException('social_email_unverified');
+                throw new SocialAuthException('social_email_unverified', 422, 'front.shop.social_error_email_unverified');
             }
 
             $customer = ShopRegistration::create([

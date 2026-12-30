@@ -18,15 +18,8 @@ final class JalenMiddleware
 {
   public static function register(Middleware $middleware): void
   {
-    // 此处不可用 config()：withMiddleware 回调早于配置容器就绪
-    $proxies = env('TRUSTED_PROXIES');
-
-    if ($proxies === '*') {
-      $middleware->trustProxies(at: '*');
-    } elseif (filled($proxies)) {
-      $middleware->trustProxies(at: array_values(array_filter(array_map('trim', explode(',', (string) $proxies)))));
-    }
-
+    // TRUSTED_PROXIES 在 AppServiceProvider::boot() 中读取 config('security.trusted_proxies') 后调用 TrustProxies::at()，
+    // 确保 config:cache 后依然生效且包内不越界调用 env()。
     $middleware->append(SecurityHeaders::class);
     $middleware->append(GuardAdminAccess::class);
     $middleware->prependToGroup('web', ThrottleCaptchaRequests::class);

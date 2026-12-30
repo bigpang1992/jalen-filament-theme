@@ -2,7 +2,7 @@
 
 # 主题与 Foundation 包（通用能力）
 
-共 164 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 165 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (32)
 
@@ -39,19 +39,20 @@
 - `TableToolbar.php` (431) | Jalen Style 列表工具栏（JL-TABLE-TOOLBAR）：对齐 Dcat 
 - `TagsField.php` (44) | Jalen Style 标签输入（JL-FIELD-TAGS）：对齐 Dcat `$fo
 
-## Ai (11)
+## Ai (12)
 
 - `Ai/AiChatClient.php` (60) | 按厂商驱动分发：OpenAI 兼容 / Anthropic Messages。
 - `Ai/AiContentService.php` (132)
 - `Ai/Contracts/AiChatDriver.php` (14)
-- `Ai/Drivers/AnthropicMessagesDriver.php` (100) | Anthropic 原生 Messages API（与 OpenAI /chat/com
-- `Ai/Drivers/OpenAiCompatibleDriver.php` (50)
+- `Ai/Drivers/AnthropicMessagesDriver.php` (103) | Anthropic 原生 Messages API（与 OpenAI /chat/com
+- `Ai/Drivers/OpenAiCompatibleDriver.php` (53)
 - `Ai/Models/AiSetting.php` (123) | AI 文案 BYOK 单例（foundation_ai_settings）。
 - `Ai/OpenAiCompatibleClient.php` (38)
 - `Ai/Prompts/ContentPrompts.php` (144)
 - `Ai/Providers/AiProviderCatalog.php` (181) | 多厂商预设：后台选厂商后自动填 Base URL / 默认模型 / 协议驱动。
 - `Ai/Support/AiEndpointGuard.php` (99) | Base URL 由后台管理员填写，服务端会带着 API Key 去请求： 生产默认只允
 - `Ai/Support/AiTextActions.php` (370)
+- `Ai/Support/ExternalHttpClient.php` (130) | 外部 HTTP 调用守门器：连接超时、总超时上限、轻量熔断与结构化耗时日志。
 
 ## Auth (1)
 
@@ -147,7 +148,7 @@
 ## Http (10)
 
 - `Http/Controllers/SwitchAdminLocaleController.php` (24)
-- `Http/JalenMiddleware.php` (37) | bootstrap/app.php 一行接入包内全局中间件： ->withMiddlew
+- `Http/JalenMiddleware.php` (30) | bootstrap/app.php 一行接入包内全局中间件： ->withMiddlew
 - `Http/Middleware/BlockSuspiciousRequests.php` (120) | 拦截明显的扫描器请求（返回 404）。 路径按「整段」匹配而非子串，避免 /files/
 - `Http/Middleware/ClarifyLivewireUploadErrors.php` (111) | Livewire 临时上传：把 PHP UPLOAD_ERR_* / post_max_
 - `Http/Middleware/GuardAdminAccess.php` (95)
