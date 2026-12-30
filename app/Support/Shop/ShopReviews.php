@@ -4,17 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support\Shop;
 
+use App\Contracts\ForumIdentityStatusPort;
+use App\Contracts\TextModerationPort;
 use App\Enums\OrderStatus;
 use App\Models\Comment;
-use App\Models\Forum\ForumProfile;
 use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use App\Support\AppModules;
-use App\Support\Forum\ForumAccess;
-use App\Support\Forum\ForumFilter;
-use App\Support\Forum\ForumProfiles;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 final class ShopReviews
 {
@@ -22,22 +21,16 @@ final class ShopReviews
     public static function submit(Order $order, array $data): Comment
     {
         $order->loadMissing('customer');
-        if ($order->customer?->isMember()) {
-            $profile = ForumProfiles::for($order->customer);
-            if ($profile->isBanned()) {
-                ForumAccess::deny('banned');
-            }
-            if ($profile->isMuted()) {
-                ForumAccess::deny('muted');
-            }
+        if ($order->customer?->isMember() && AppModules::hasForum()) {
+            app(ForumIdentityStatusPort::class)->assertCanReview($order->customer);
         }
-        $filtered = ForumFilter::apply($data['content']);
+        $filtered = app(TextModerationPort::class)->apply($data['content']);
         $productId = (int) $data['product_id'];
 
         return DB::transaction(function () use ($order, $data, $filtered, $productId): Comment {
             $locked = Order::query()->lockForUpdate()->find($order->id);
             if (! $locked || $locked->status !== OrderStatus::Delivered) {
-                ForumAccess::fail('forum_commerce.error_state_changed');
+                throw ValidationException::withMessages(['forum' => (string) __('forum_commerce.error_state_changed')]);
             }
             $exists = Comment::query()
                 ->where('order_id', $order->id)
@@ -46,7 +39,7 @@ final class ShopReviews
                 ->lockForUpdate()
                 ->exists();
             if ($exists) {
-                ForumAccess::fail('forum_commerce.error_reviewed');
+                throw ValidationException::withMessages(['forum' => (string) __('forum_commerce.error_reviewed')]);
             }
 
             return Comment::query()->create([
@@ -72,9 +65,8 @@ final class ShopReviews
             return [];
         }
 
-        return ForumProfile::query()
-            ->whereIn('customer_id', $reviews->pluck('customer_id')->filter()->unique()->all())
-            ->pluck('username', 'customer_id')
-            ->all();
+        $ids = $reviews->pluck('customer_id')->filter()->unique()->map(static fn (mixed $id): int => (int) $id)->values()->all();
+
+        return app(ForumIdentityStatusPort::class)->usernamesByCustomerIds($ids);
     }
 }

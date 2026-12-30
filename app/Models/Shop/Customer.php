@@ -61,8 +61,6 @@ class Customer extends Model implements AuthenticatableContract, MustVerifyEmail
         'password' => 'hashed',
         'points' => 'integer',
         'balance' => 'float',
-        'forum_income_debt' => 'float',
-        'wallet_debt' => 'float',
         'trial_ends_at' => 'datetime',
     ];
 
@@ -75,6 +73,21 @@ class Customer extends Model implements AuthenticatableContract, MustVerifyEmail
     public function forumProfile(): HasOne
     {
         return $this->hasOne(ForumProfile::class, 'customer_id');
+    }
+
+    /** @return HasOne<ShopWalletAccount, $this> */
+    public function walletAccount(): HasOne
+    {
+        return $this->hasOne(ShopWalletAccount::class, 'customer_id');
+    }
+
+    public function walletDebt(): float
+    {
+        if ($this->relationLoaded('walletAccount')) {
+            return round((float) ($this->walletAccount->wallet_debt ?? 0), 2);
+        }
+
+        return round((float) ($this->walletAccount()->value('wallet_debt') ?? 0), 2);
     }
 
     /** @return HasMany<ShopWalletLog, $this> */

@@ -3,9 +3,6 @@
 namespace App\Support;
 
 use Illuminate\Support\Facades\Config;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Schema;
-use Jalen\FilamentTheme\Foundation\Models\AdminPermission;
 
 /**
  * 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约束。
@@ -150,10 +147,6 @@ final class AppModules
      */
     public static function mirrorInboxRolePermissions(): void
     {
-        if (! Schema::hasTable('admin_permissions') || ! Schema::hasTable('admin_role_permissions')) {
-            return;
-        }
-
         $map = [
             'cms' => 'cms_inquiries',
             'landing' => 'landing_leads',
@@ -164,18 +157,10 @@ final class AppModules
                 continue;
             }
             foreach (['view', 'create', 'update', 'delete'] as $action) {
-                $from = AdminPermission::query()->where('slug', $parent.'.'.$action)->value('id');
-                $to = AdminPermission::query()->where('slug', $child.'.'.$action)->value('id');
-                if (! $from || ! $to) {
-                    continue;
-                }
-                $rows = [];
-                foreach (DB::table('admin_role_permissions')->where('permission_id', $from)->pluck('role_id') as $roleId) {
-                    $rows[] = ['role_id' => (int) $roleId, 'permission_id' => (int) $to];
-                }
-                if ($rows !== []) {
-                    DB::table('admin_role_permissions')->insertOrIgnore($rows);
-                }
+                \Jalen\FilamentTheme\Foundation\Support\RbacAssignmentService::copyPermissionToRoles(
+                    $parent.'.'.$action,
+                    $child.'.'.$action,
+                );
             }
         }
     }

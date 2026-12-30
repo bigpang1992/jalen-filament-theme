@@ -336,50 +336,29 @@ final class SiteRoles
             );
 
             $roleId = (int) $role->id;
-            $now = now();
 
-            if (! DB::table('admin_role_permissions')->where('role_id', $roleId)->exists()) {
-                $permRows = [];
-                foreach (array_unique($spec['permissions']) as $permSlug) {
-                    $permId = $permissionIdsBySlug[$permSlug] ?? null;
-                    if ($permId !== null) {
-                        $permRows[] = [
-                            'role_id' => $roleId,
-                            'permission_id' => (int) $permId,
-                        ];
-                    }
-                }
-                if ($permRows !== []) {
-                    DB::table('admin_role_permissions')->insert($permRows);
+            $permIds = [];
+            foreach (array_unique($spec['permissions']) as $permSlug) {
+                $permId = $permissionIdsBySlug[$permSlug] ?? null;
+                if ($permId !== null) {
+                    $permIds[] = (int) $permId;
                 }
             }
+            \Jalen\FilamentTheme\Foundation\Support\RbacAssignmentService::assignPermissionsIfEmpty($roleId, $permIds);
 
-            if (! DB::table('admin_role_menu')->where('role_id', $roleId)->exists()) {
-                $menuIds = [];
-                foreach (array_unique($spec['menus']) as $uri) {
-                    $menuId = $menuIdsByUri[trim($uri, '/')] ?? null;
-                    if ($menuId === null) {
-                        continue;
-                    }
-                    $menuIds[$menuId] = true;
-                    $parentId = $parentByMenuId[$menuId] ?? 0;
-                    if ($parentId > 0) {
-                        $menuIds[$parentId] = true;
-                    }
+            $menuIds = [];
+            foreach (array_unique($spec['menus']) as $uri) {
+                $menuId = $menuIdsByUri[trim($uri, '/')] ?? null;
+                if ($menuId === null) {
+                    continue;
                 }
-
-                if ($menuIds !== []) {
-                    DB::table('admin_role_menu')->insert(array_map(
-                        fn (int $menuId): array => [
-                            'role_id' => $roleId,
-                            'menu_id' => $menuId,
-                            'created_at' => $now,
-                            'updated_at' => $now,
-                        ],
-                        array_keys($menuIds),
-                    ));
+                $menuIds[$menuId] = true;
+                $parentId = $parentByMenuId[$menuId] ?? 0;
+                if ($parentId > 0) {
+                    $menuIds[$parentId] = true;
                 }
             }
+            \Jalen\FilamentTheme\Foundation\Support\RbacAssignmentService::assignMenusIfEmpty($roleId, array_keys($menuIds));
         });
     }
 }

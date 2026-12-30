@@ -4,22 +4,21 @@ declare(strict_types=1);
 
 namespace App\Support\Shop\Payment;
 
+use App\Contracts\AdminAlertPort;
+use App\Contracts\AdminUrlResolver;
 use App\Enums\Forum\ForumNoticeType;
 use App\Enums\PaymentMethod;
 use App\Enums\Shop\PaymentIntentStatus;
-use App\Filament\Resources\Forum\LatePayments\LatePaymentsResource;
 use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPaymentIntent;
 use App\Support\Forum\ForumNotifier;
-use App\Support\FrontNotify;
 use App\Support\ShopCheckout;
 use App\Support\ShopMoney;
 use App\Support\ShopNotifier;
 use App\Support\ShopWallet;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 use Throwable;
 
 /** 订单取消或已由其它通道支付后才到账的款项处理。 */
@@ -58,7 +57,7 @@ final class LatePayments
 
         $number = (string) $order->number;
         $amount = ShopMoney::format((float) $intent->amount);
-        DB::afterCommit(fn () => FrontNotify::notifyAdmins(
+        DB::afterCommit(fn () => app(AdminAlertPort::class)->notifyAdmins(
             'forum.view',
             (string) __('forum_common.late_payment_admin_title'),
             (string) __('forum_common.late_payment_admin_body', ['number' => $number, 'amount' => $amount, 'status' => $status->getLabel()]),
@@ -101,10 +100,8 @@ final class LatePayments
         }
 
         $shortfall = round(max(0, $amount - max(0, (float) $locked->balance)), 2);
-        if ($shortfall > 0 && Schema::hasColumn('customers', 'wallet_debt')) {
-            $locked->forceFill([
-                'wallet_debt' => round((float) $locked->wallet_debt + $shortfall, 2),
-            ])->save();
+        if ($shortfall > 0) {
+            ShopWallet::addDebt((int) $locked->id, $shortfall);
         }
         ShopWallet::add($locked, -$amount, self::REFUND_REASON, $orderId, false);
         if ($shortfall > 0) {
@@ -177,12 +174,6 @@ final class LatePayments
 
     private static function adminUrl(): ?string
     {
-        try {
-            return LatePaymentsResource::getUrl('index', panel: 'admin');
-        } catch (Throwable $e) {
-            report($e);
-
-            return null;
-        }
+        return app(AdminUrlResolver::class)->indexUrl('forum.late_payments');
     }
 }

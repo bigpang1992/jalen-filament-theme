@@ -4,25 +4,20 @@ declare(strict_types=1);
 
 namespace App\Support\Forum;
 
-use App\Enums\OrderStatus;
-use App\Enums\ProductKind;
+use App\Contracts\Shop\DigitalCatalogPort;
 use App\Models\Forum\ForumProfile;
 use App\Models\Forum\ForumThread;
 use App\Models\Forum\ForumThreadPurchase;
 use App\Models\Shop\Customer;
 use App\Models\Shop\OrderItem;
 use App\Models\Shop\Product;
-use App\Support\Shop\Payment\ShopPayments;
-use App\Support\ShopCart;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
-/** 付费帖挂一个不在商城列表展示的商品，复用结算、支付与退款流程。 */
+/** 付费帖挂一个不在商城列表展示的商品，经 DigitalCatalogPort 复用结算、支付与退款流程。 */
 final class ForumPaidThreads
 {
-    private const STOCK = 1000000;
-
     public const PRICE_CEILING = 100000;
 
     public static function canSell(ForumProfile $profile): bool
@@ -44,25 +39,16 @@ final class ForumPaidThreads
             return;
         }
 
-        $product = $thread->paid_product_id ? Product::query()->find($thread->paid_product_id) : null;
-        $product ??= new Product([
-            'slug' => 'forum-thread-'.$thread->id,
-            'sku' => 'FORUMTHREAD'.$thread->id,
-            'qty' => self::STOCK,
-            'is_visible' => false,
-            'type' => 'downloadable',
-            'requires_shipping' => false,
-            'published_at' => today(),
-            'product_kind' => ProductKind::PaidThread->value,
-        ]);
-        $product->fill([
-            'name' => $thread->title,
-            'price' => $thread->price,
-            'description' => e((string) $thread->excerpt),
-        ])->save();
+        $productId = app(DigitalCatalogPort::class)->syncPaidThreadProduct(
+            (int) $thread->id,
+            $thread->paid_product_id ? (int) $thread->paid_product_id : null,
+            (string) $thread->title,
+            (float) $thread->price,
+            (string) $thread->excerpt,
+        );
 
-        if ((int) $thread->paid_product_id !== (int) $product->id) {
-            $thread->forceFill(['paid_product_id' => $product->id])->save();
+        if ((int) $thread->paid_product_id !== $productId) {
+            $thread->forceFill(['paid_product_id' => $productId])->save();
         }
     }
 
@@ -73,11 +59,7 @@ final class ForumPaidThreads
         }
         self::assertBuyable($profile, $thread);
         self::syncProduct($thread);
-        $product = Product::query()->findOrFail($thread->paid_product_id);
-        $key = ShopCart::lineKey((int) $product->id, null, null, null);
-        ShopCart::update($key, 0);
-        ShopCart::add($product);
-        ShopCart::selectOnly($key);
+        app(DigitalCatalogPort::class)->startSingleProductCheckout((int) $thread->paid_product_id);
     }
 
     /**
@@ -113,15 +95,7 @@ final class ForumPaidThreads
     /** 同一买家对同一付费帖只允许存在一笔未支付订单。 */
     public static function assertNoPendingOrder(int $customerId, int $productId, int $exceptOrderId): void
     {
-        $pending = OrderItem::query()
-            ->where('product_id', $productId)
-            ->where('order_id', '!=', $exceptOrderId)
-            ->whereHas('order', fn (Builder $order) => $order
-                ->where('customer_id', $customerId)
-                ->whereNull('paid_at')
-                ->where('status', '!=', OrderStatus::Cancelled->value))
-            ->exists();
-        if ($pending) {
+        if (app(DigitalCatalogPort::class)->hasPendingOrder($customerId, $productId, $exceptOrderId)) {
             ForumAccess::fail('forum_commerce.error_pending_order');
         }
     }
@@ -149,7 +123,7 @@ final class ForumPaidThreads
             ForumAccess::deny('already_unlocked');
         }
 
-        $share = ShopPayments::isUnbackedDemo($item->order) ? 0.0 : round($paidAmount * ForumSettings::int('paid_thread_author_percent') / 100, 2);
+        $share = app(DigitalCatalogPort::class)->isUnbackedDemoOrder($item->order) ? 0.0 : round($paidAmount * ForumSettings::int('paid_thread_author_percent') / 100, 2);
         $purchase = ForumThreadPurchase::query()->create([
             'thread_id' => $thread->id,
             'customer_id' => $buyer->id,

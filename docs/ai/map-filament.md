@@ -2,7 +2,7 @@
 
 # Filament 后台（资源 / 页面 / 组件）
 
-共 312 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
+共 315 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
 
 ## (root) (1)
 
@@ -57,7 +57,7 @@
 - `Pages/SiteKindSettings.php` (179)
 - `Pages/Welcome.php` (22) | 兼容旧收藏夹 /welcome：直接 302 到首页「仪表盘」，不再维护第二份欢迎页。
 
-## Support (10)
+## Support (13)
 
 - `Support/ForumAdmin.php` (213) | 论坛后台共用的字段、列与管理动作。
 - `Support/ForumCommerceAdmin.php` (142)
@@ -67,7 +67,10 @@
 - `Support/ForumSettingsSections/ContentSettings.php` (42)
 - `Support/ForumSettingsSections/PlaySettings.php` (29)
 - `Support/ForumSettingsSections/SocialSettings.php` (34)
-- `Support/FrontI18nForm.php` (809)
+- `Support/FrontI18nForm.php` (287) | 后台多语言表单门面：委托至 I18nSpecs / I18nPayloadCodec /
+- `Support/I18n/I18nPayloadCodec.php` (209) | 多语言 JSON 载荷与统计行编解码器。
+- `Support/I18n/I18nSpecs.php` (136) | 后台多语言表单字段定义（单一真源）。
+- `Support/I18n/LandingI18nAdapter.php` (271) | 落地页 blocks 结构的多语言表单 Schema 与打包/解包适配器。
 - `Support/ManageForumRecords.php` (23)
 
 ## Widgets (17)

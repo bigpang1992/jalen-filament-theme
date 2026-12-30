@@ -63,7 +63,7 @@ class LatePaymentsResource extends ForumExtensionResource
     {
         return parent::getEloquentQuery()
             ->whereIn('status', PaymentIntentStatus::late())
-            ->with(['order:id,number,customer_id', 'order.customer:id,email,wallet_debt']);
+            ->with(['order:id,number,customer_id', 'order.customer:id,email', 'order.customer.walletAccount:customer_id,wallet_debt']);
     }
 
     public static function table(Table $table): Table
@@ -77,7 +77,7 @@ class LatePaymentsResource extends ForumExtensionResource
             ->columns([
                 ForumCommerceAdmin::column('order.number', 'order')->searchable(),
                 TextColumn::make('order.customer.email')->label(__('forum_common.late_payment_buyer'))->searchable()->wrap(),
-                TextColumn::make('order.customer.wallet_debt')
+                TextColumn::make('order.customer.walletAccount.wallet_debt')
                     ->label(__('forum_common.late_payment_debt'))
                     ->formatStateUsing(fn (mixed $state): string => number_format((float) $state, 2))
                     ->placeholder('0.00'),

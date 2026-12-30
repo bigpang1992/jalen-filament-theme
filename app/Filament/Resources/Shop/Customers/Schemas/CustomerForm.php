@@ -59,6 +59,7 @@ class CustomerForm
                         TextInput::make('wallet_debt')
                             ->label(__('admin.fields.wallet_debt'))
                             ->numeric()
+                            ->formatStateUsing(fn (?Customer $record): string => number_format($record?->walletDebt() ?? 0.0, 2, '.', ''))
                             ->disabled()
                             ->dehydrated(false)
                             ->visible(fn (?Customer $record): bool => $record !== null),

@@ -4,14 +4,14 @@ declare(strict_types=1);
 
 namespace App\Support\Feedback;
 
-use App\Support\Forum\ForumRegistration;
-
 /** 前台表单字段的展示名称与输入类型，文案在 lang/{locale}/front_feedback.php。 */
 final class FrontFields
 {
+    public const HONEYPOT = 'website';
+
     public const INTERNAL = [
         'idempotency_key', 'token', 'key', 'seckill_id', 'group_id', 'start_group', 'buy_now',
-        'quote_id', 'draft_id', 'listed', 'after_sale_id', 'source', 'choice', ForumRegistration::HONEYPOT,
+        'quote_id', 'draft_id', 'listed', 'after_sale_id', 'source', 'choice', self::HONEYPOT,
     ];
 
     public const SENSITIVE = ['password', 'password_confirmation', 'current_password', 'token', '_token', 'idempotency_key'];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\Forum;
 
 use App\Models\Shop\Customer;
+use App\Support\Feedback\FrontFields;
 use App\Support\Shop\ShopRegistration;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
@@ -16,7 +17,7 @@ final class ForumRegistration
 {
     private const MAX_PER_HOUR = 5;
 
-    public const HONEYPOT = 'website';
+    public const HONEYPOT = FrontFields::HONEYPOT;
 
     /** 返回 null 表示该邮箱是游客记录，已发送认领邮件。 */
     public static function register(Request $request): ?Customer

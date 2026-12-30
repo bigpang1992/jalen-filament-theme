@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Forum\Play;
 
-use App\Enums\ProductKind;
+use App\Contracts\Shop\DigitalCatalogPort;
 use App\Models\Forum\ForumAttachment;
 use App\Models\Forum\ForumAttachmentDownload;
 use App\Models\Forum\ForumBoard;
@@ -13,8 +13,6 @@ use App\Models\Forum\ForumPost;
 use App\Models\Forum\ForumProfile;
 use App\Models\Forum\ForumThread;
 use App\Models\Forum\ForumThreadPurchase;
-use App\Models\Shop\OrderItem;
-use App\Models\Shop\Product;
 use App\Support\Forum\Content\ForumContentHooks;
 use App\Support\Forum\ForumAccess;
 use App\Support\Forum\ForumActor;
@@ -102,7 +100,7 @@ final class ForumTrash
                 $productId = (int) $thread->paid_product_id;
                 $thread->delete();
                 if ($productId > 0) {
-                    Product::query()->whereKey($productId)->where('product_kind', ProductKind::PaidThread->value)->delete();
+                    app(DigitalCatalogPort::class)->deletePaidThreadProduct($productId);
                 }
 
                 return;
@@ -157,7 +155,7 @@ final class ForumTrash
     {
         if ($post->is_first) {
             $sold = ForumThreadPurchase::query()->where('thread_id', $thread->id)->exists()
-                || ($thread->paid_product_id && OrderItem::query()->where('product_id', $thread->paid_product_id)->exists());
+                || ($thread->paid_product_id && app(DigitalCatalogPort::class)->hasOrdersForProduct((int) $thread->paid_product_id));
             if ($sold) {
                 ForumAccess::fail('forum_play.error_purge_paid');
             }

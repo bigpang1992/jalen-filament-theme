@@ -153,7 +153,7 @@ final class AdminMenuNavigation
                 continue;
             }
 
-            if (! str_starts_with($clusterClass, 'App\\Filament\\')) {
+            if (! FoundationConfig::isDiscoverableClass($clusterClass)) {
                 continue;
             }
 
@@ -183,7 +183,7 @@ final class AdminMenuNavigation
                 continue;
             }
 
-            if (! str_starts_with($resourceClass, 'App\\Filament\\')) {
+            if (! FoundationConfig::isDiscoverableClass($resourceClass)) {
                 continue;
             }
 
@@ -217,11 +217,11 @@ final class AdminMenuNavigation
                 continue;
             }
 
-            if (! str_starts_with($pageClass, 'App\\Filament\\')) {
+            if (! FoundationConfig::isDiscoverableClass($pageClass)) {
                 continue;
             }
 
-            if (str_starts_with($pageClass, 'App\\Filament\\Pages\\Auth\\')) {
+            if (FoundationConfig::isExcludedPage($pageClass)) {
                 continue;
             }
 

@@ -65,8 +65,11 @@ class ForumTradeAdminTest extends ForumAdminTestCase
         $this->get($this->adminUrl('forum/deliveries'))->assertOk()->assertSee($order->number, false)->assertDontSee('forum_commerce.', false);
         $this->get($this->adminUrl('shop/orders/'.$order->id.'/edit'))->assertOk();
 
+        $maxAttempts = max(1, (int) config('shop-payments.delivery.max_attempts', 5));
+        $this->assertSame($maxAttempts, $delivery->fresh()->attempts);
+
         Livewire::test(ManageDeliveries::class)->callAction(TestAction::make('retry_delivery')->table($delivery));
-        $this->assertSame(2, $delivery->fresh()->attempts);
+        $this->assertSame($maxAttempts + 1, $delivery->fresh()->attempts);
 
         $vip->membershipPlan->forceFill(['is_active' => true])->save();
         Livewire::test(DeliveriesRelationManager::class, ['ownerRecord' => $order->fresh(), 'pageClass' => EditOrder::class])

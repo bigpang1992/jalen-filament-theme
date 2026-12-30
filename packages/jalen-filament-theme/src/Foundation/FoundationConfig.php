@@ -18,6 +18,34 @@ final class FoundationConfig
   /** 前台会员模型兜底；为空时取 config('auth.providers.users.model') */
   public static string $frontUserModel = '';
 
+  /** @var list<string> 自动发现导航项时允许的宿主命名空间前缀 */
+  public static array $discoverNamespacePrefixes = ['App\\Filament\\'];
+
+  /** @var list<string> 自动发现导航项时排除的页面命名空间前缀 */
+  public static array $excludedPagePrefixes = ['App\\Filament\\Pages\\Auth\\'];
+
+  public static function isDiscoverableClass(string $class): bool
+  {
+    foreach (static::$discoverNamespacePrefixes as $prefix) {
+      if ($prefix !== '' && str_starts_with($class, $prefix)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  public static function isExcludedPage(string $class): bool
+  {
+    foreach (static::$excludedPagePrefixes as $prefix) {
+      if ($prefix !== '' && str_starts_with($class, $prefix)) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
   public static function panelPath(): string
   {
     return trim((string) config(self::$panelPathConfigKey, 'admin'), '/');

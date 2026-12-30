@@ -2,7 +2,7 @@
 
 # 主题与 Foundation 包（通用能力）
 
-共 163 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 164 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (32)
 
@@ -76,7 +76,7 @@
 - `Forms/Components/PasteHtmlEditor.php` (38) | 粘贴友好的 HTML 编辑器（非 TipTap）。 直接写入剪贴板 text/html，
 - `Forms/Components/TreeSelect.php` (14) | 父级菜单等树选：用本仓 Blade（teleport + fixed），避开 vendo
 
-## Foundation (64)
+## Foundation (65)
 
 - `Foundation/Commands/CheckPublicAssetsCommand.php` (33)
 - `Foundation/Commands/DoctorCommand.php` (382) | 上线前自检：演示密钥 / 调试开关 / 默认后台路径 / 初始口令 / 运行环境。 pr
@@ -90,7 +90,7 @@
 - `Foundation/Concerns/HasResourcePermissions.php` (155) | Filament 资源级 RBAC：按 {permissionPrefix}.view/
 - `Foundation/Concerns/TranslatesAdminLabels.php` (53)
 - `Foundation/Concerns/TranslatesAdminPageLabels.php` (27)
-- `Foundation/FoundationConfig.php` (52) | 后台 Foundation 模块运行时配置（接入方在 Panel 注册前可改静态属性）。
+- `Foundation/FoundationConfig.php` (80) | 后台 Foundation 模块运行时配置（接入方在 Panel 注册前可改静态属性）。
 - `Foundation/FoundationPlugin.php` (46) | Foundation 后台基础模块插件（RBAC、菜单、系统页）。
 - `Foundation/FoundationRegistrar.php` (73)
 - `Foundation/Livewire/CatalogActionsDemo.php` (141) | 组件库：真实 Filament Action / Notification / Moda
@@ -137,6 +137,7 @@
 - `Foundation/Support/AdminPermissions.php` (443) | Foundation 权限点：包内基线（RBAC + 系统页）+ 接入方业务模块。 业务
 - `Foundation/Support/FilamentDocsCatalog.php` (307) | Filament 5.x 离线文档目录真源：docs/filament/5.x。 索引来
 - `Foundation/Support/ProductionGuard.php` (35) | 仓库刻意跟踪演示 .env：APP_ENV=production 时若仍是演示 APP_
+- `Foundation/Support/RbacAssignmentService.php` (108) | Foundation RBAC 关联表读写入口（单一真源），避免宿主应用直接 DB::t
 - `Foundation/Support/ResourceActionAuthorization.php` (69) | 自定义 Action（如表格里的「切换可见」「审批」）默认不鉴权； 挂在使用 HasRe
 - `Foundation/Support/ResourceAuditTrail.php` (70) | 后台管理员在 Web 请求里对任意 Eloquent 模型的增删改写一条审计日志（sec
 - `Foundation/Support/SecurityAuditTail.php` (79) | 读取 security 日志文件尾部，供安全概览页展示。不接受外部路径。

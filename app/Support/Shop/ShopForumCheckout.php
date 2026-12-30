@@ -17,7 +17,9 @@ use App\Support\Forum\ForumSettings;
 use App\Support\Shop\Payment\PaymentSettlement;
 use App\Support\Shop\Payment\ShopPayments;
 use App\Support\ShopCart;
+use App\Support\TableExists;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -158,6 +160,23 @@ final class ShopForumCheckout
                 'forum_credits_used' => $used,
                 'forum_credit_discount' => $quote['forum_credits'],
             ])->save();
+            if (TableExists::has('order_adjustments')) {
+                $now = now();
+                DB::table('order_adjustments')->upsert(
+                    [[
+                        'order_id' => (int) $order->id,
+                        'order_item_id' => 0,
+                        'provider' => 'forum_credits',
+                        'units' => $used,
+                        'amount' => round((float) $quote['forum_credits'], 2),
+                        'meta' => null,
+                        'created_at' => $now,
+                        'updated_at' => $now,
+                    ]],
+                    ['order_id', 'order_item_id', 'provider'],
+                    ['units', 'amount', 'meta', 'updated_at'],
+                );
+            }
             ForumRewards::changeCredit((int) $member->id, -$used, ForumRewards::REDEEM, 'redeem:'.$order->id, (int) $order->id);
         }
 

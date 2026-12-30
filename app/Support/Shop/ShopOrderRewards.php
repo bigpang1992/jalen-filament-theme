@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace App\Support\Shop;
 
-use App\Models\Forum\ForumCreditLog;
-use App\Models\Forum\ForumExpLog;
-use App\Models\Forum\ForumProfile;
+use App\Contracts\ForumOrderRewardPort;
 use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\Shop\OrderItem;
 use App\Models\Shop\ShopPointLog;
 use App\Support\AppModules;
-use App\Support\Forum\ForumProfiles;
-use App\Support\Forum\ForumRewards;
-use App\Support\Forum\ForumSettings;
 use App\Support\ShopPoints;
+use App\Support\TableExists;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 /** 按行退款时的积分退回与奖励回收。调用方须已锁定订单。 */
 final class ShopOrderRewards
@@ -40,7 +37,7 @@ final class ShopOrderRewards
 
     public static function orderExp(Order $order): int
     {
-        return (int) floor(self::rewardBase($order)) * ForumSettings::int('exp_order_per_yuan');
+        return (int) floor(self::rewardBase($order)) * self::forumRewards()->expPerYuan();
     }
 
     /** 订单行已标记退款后调用。 */
@@ -56,9 +53,26 @@ final class ShopOrderRewards
             ShopPoints::add($order->customer, $points, self::ITEM_REFUND, (int) $order->id);
         }
         if ($credits > 0) {
-            ForumRewards::changeCredit((int) $order->customer_id, $credits, ForumRewards::REFUND, 'refund:'.$order->id.':'.$item->id, (int) $order->id);
+            self::forumRewards()->refundCredits((int) $order->customer_id, $credits, (int) $order->id, (int) $item->id);
         }
         $item->forceFill(['refund_points' => $points, 'refund_credits' => $credits])->save();
+        if ($credits > 0 && TableExists::has('order_adjustments')) {
+            $now = now();
+            DB::table('order_adjustments')->upsert(
+                [[
+                    'order_id' => (int) $order->id,
+                    'order_item_id' => (int) $item->id,
+                    'provider' => 'forum_credits_refund',
+                    'units' => $credits,
+                    'amount' => 0.0,
+                    'meta' => null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]],
+                ['order_id', 'order_item_id', 'provider'],
+                ['units', 'amount', 'meta', 'updated_at'],
+            );
+        }
 
         self::clawbackPoints($order, self::rewardBase($order), self::ITEM_CLAWBACK);
         self::clawbackExp($order, self::orderExp($order), self::expKey($order).':'.$item->id);
@@ -73,6 +87,22 @@ final class ShopOrderRewards
     {
         if (! self::hasRedeemedCredits($order)) {
             return 0;
+        }
+        if (TableExists::has('order_adjustments')) {
+            $used = DB::table('order_adjustments')
+                ->where('order_id', (int) $order->id)
+                ->where('order_item_id', 0)
+                ->where('provider', 'forum_credits')
+                ->value('units');
+            if ($used !== null) {
+                $refunded = (int) DB::table('order_adjustments')
+                    ->where('order_id', (int) $order->id)
+                    ->where('order_item_id', '>', 0)
+                    ->where('provider', 'forum_credits_refund')
+                    ->sum('units');
+
+                return max(0, (int) $used - $refunded);
+            }
         }
         $order->loadMissing('orderItems');
 
@@ -98,7 +128,7 @@ final class ShopOrderRewards
     {
         return (int) $order->forum_credits_used > 0
             && $order->customer_id
-            && ForumCreditLog::query()->where('source_key', 'redeem:'.$order->id)->exists();
+            && self::forumRewards()->hasRedeemedCredits((int) $order->id, (int) $order->customer_id);
     }
 
     private static function clawbackPoints(Order $order, float $base, ?string $prefix): void
@@ -130,36 +160,16 @@ final class ShopOrderRewards
 
     private static function clawbackExp(Order $order, int $desired, string $key): void
     {
-        $award = ForumExpLog::query()->where('source_key', ForumRewards::ORDER.':'.$order->id)->first();
-        if (! $award || $award->delta <= 0) {
-            return;
-        }
-        $profile = ForumProfile::query()->where('customer_id', $award->customer_id)->lockForUpdate()->first();
-        if (! $profile || ForumExpLog::query()->where('source_key', $key)->exists()) {
-            return;
-        }
-
-        $taken = (int) ForumExpLog::query()
-            ->where('customer_id', $award->customer_id)
-            ->where(fn ($query) => $query->where('source_key', self::expKey($order))->orWhere('source_key', 'like', self::expKey($order).':%'))
-            ->sum('delta');
-        $delta = $award->delta + $taken - min($award->delta, max(0, $desired));
-        if ($delta <= 0) {
-            return;
-        }
-
-        $profile->forceFill(['exp' => max(0, (int) $profile->exp - $delta)])->save();
-        ForumExpLog::query()->create([
-            'customer_id' => $profile->customer_id,
-            'delta' => -$delta,
-            'reason' => ForumRewards::CLAWBACK,
-            'source_key' => $key,
-        ]);
-        ForumProfiles::syncLevel($profile);
+        self::forumRewards()->clawbackOrderExp((int) $order->id, $desired, $key);
     }
 
     private static function expKey(Order $order): string
     {
-        return ForumRewards::CLAWBACK.':'.ForumRewards::ORDER.':'.$order->id;
+        return 'clawback:order:'.$order->id;
+    }
+
+    private static function forumRewards(): ForumOrderRewardPort
+    {
+        return app(ForumOrderRewardPort::class);
     }
 }

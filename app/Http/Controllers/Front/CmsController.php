@@ -6,14 +6,12 @@ use App\Http\Controllers\Controller;
 use App\Models\Cms\CmsArticle;
 use App\Models\Cms\CmsCase;
 use App\Models\Cms\CmsChannel;
-use App\Models\Cms\CmsInquiry;
 use App\Models\Cms\CmsLink;
 use App\Models\Cms\CmsPage;
 use App\Models\Cms\CmsProduct;
 use App\Models\Cms\CmsProductCategory;
 use App\Models\Cms\CmsProfile;
 use App\Support\AppModules;
-use App\Support\FrontNotify;
 use App\Support\FrontSearch;
 use App\Support\Mobile\FrontView;
 use App\Support\OfficialCatalog;
@@ -250,27 +248,9 @@ class CmsController extends Controller
             'source' => ['nullable', 'string', 'max:40'],
         ]);
 
-        $source = in_array($data['source'] ?? '', ['contact', 'careers'], true) ? $data['source'] : 'contact';
-        unset($data['source']);
+        $inquiry = \App\Support\Cms\CmsInquiryService::submit($data, $request->ip());
 
-        $inquiry = CmsInquiry::query()->create([
-            ...$data,
-            'status' => 'new',
-            'source' => $source,
-            'ip' => $request->ip(),
-        ]);
-
-        FrontNotify::inquiry(
-            $data['name'],
-            $data['email'] ?? null,
-            $data['phone'] ?? null,
-            $data['subject'] ?? null,
-            $data['message'],
-            $source,
-            $inquiry,
-        );
-
-        return back()->with('cms_ok', $source === 'careers' ? __('front.cms.careers_ok') : __('front.cms.contact_ok'));
+        return back()->with('cms_ok', $inquiry->source === 'careers' ? __('front.cms.careers_ok') : __('front.cms.contact_ok'));
     }
 
     private function pageView(CmsPage $page): View

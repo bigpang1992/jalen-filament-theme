@@ -162,7 +162,8 @@ class ForumTradeFixTest extends ForumAdminTestCase
     {
         $this->login($this->member('replay'));
         $this->add($this->product('forum-ebook'));
-        $payload = ['payment_method' => 'demo_online', 'idempotency_key' => 'replay-key-1'];
+        $key = \App\Support\ShopCheckoutIdempotency::issueForCheckout();
+        $payload = ['payment_method' => 'demo_online', 'idempotency_key' => $key];
         $this->post('/checkout', $payload)->assertSessionHas('shop_ok');
         $order = Order::query()->latest('id')->firstOrFail();
 

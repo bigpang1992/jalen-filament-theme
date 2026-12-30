@@ -25,22 +25,21 @@ final class EloquentFeaturesTest extends TestCase
 
     public function test_customer_fillable_blocks_internal_billing_and_debt_fields(): void
     {
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('customers', 'wallet_debt'));
+        $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('customers', 'forum_income_debt'));
+
         $customer = Customer::factory()->create([
-            'wallet_debt' => 0,
             'stripe_id' => null,
         ]);
 
         $customer->fill([
             'name' => 'Updated Name',
-            'wallet_debt' => 999.99,
-            'forum_income_debt' => 888.88,
             'stripe_id' => 'cus_spoofed',
         ])->save();
 
         $fresh = $customer->fresh();
         $this->assertSame('Updated Name', $fresh->name);
-        $this->assertSame(0.0, (float) $fresh->wallet_debt);
-        $this->assertSame(0.0, (float) $fresh->forum_income_debt);
+        $this->assertSame(0.0, $fresh->walletDebt());
         $this->assertNull($fresh->stripe_id);
     }
 

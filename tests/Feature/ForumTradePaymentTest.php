@@ -203,14 +203,14 @@ class ForumTradePaymentTest extends ForumTestCase
         $this->assertEquals(0, (float) $buyer->fresh()->balance);
         $this->assertTrue(LatePayments::markRefunded($intent->fresh()));
         $this->assertEquals(0, (float) $buyer->fresh()->balance);
-        $this->assertEquals((float) $intent->amount, (float) $buyer->fresh()->wallet_debt);
+        $this->assertEquals((float) $intent->amount, ShopWallet::debtOf((int) $buyer->id));
 
         ShopWallet::add($buyer->fresh(), (float) $intent->amount, 'recharge');
-        $this->assertEquals(0, (float) $buyer->fresh()->wallet_debt);
+        $this->assertEquals(0, ShopWallet::debtOf((int) $buyer->id));
         $this->assertEquals(0, (float) $buyer->fresh()->balance);
 
         ShopWallet::add($buyer->fresh(), 12.5, 'recharge');
-        $this->assertEquals(0, (float) $buyer->fresh()->wallet_debt);
+        $this->assertEquals(0, ShopWallet::debtOf((int) $buyer->id));
         $this->assertEquals(12.5, (float) $buyer->fresh()->balance);
     }
 

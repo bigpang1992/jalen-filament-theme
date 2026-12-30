@@ -6,10 +6,9 @@ namespace App\Support\Shop\Payment;
 
 use App\Enums\OrderStatus;
 use App\Enums\Shop\PaymentIntentStatus;
-use App\Events\OrderPaid;
+use App\Events\Domain\OrderPaidDomainEvent;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPaymentIntent;
-use App\Support\MarketRegion;
 use App\Support\Shop\ShopFulfillment;
 use App\Support\ShopCheckout;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -110,12 +109,23 @@ final class PaymentSettlement
             report($e);
         }
 
-        if (MarketRegion::isRealtimeEnabled()) {
-            try {
-                event(OrderPaid::fromOrder($order, (string) $intent->channel));
-            } catch (Throwable $e) {
-                report($e);
-            }
+        $paidAt = $order->paid_at;
+        $paidAtIso = $paidAt instanceof \DateTimeInterface
+            ? $paidAt->format(\DateTimeInterface::ATOM)
+            : now()->toIso8601String();
+
+        try {
+            event(new OrderPaidDomainEvent(
+                orderId: (int) $order->id,
+                customerId: (int) $order->customer_id,
+                orderNumber: (string) $order->number,
+                channel: (string) $intent->channel,
+                currency: strtoupper((string) ($order->currency ?: 'USD')),
+                amount: round((float) $order->total_price, 2),
+                paidAt: $paidAtIso,
+            ));
+        } catch (Throwable $e) {
+            report($e);
         }
     }
 

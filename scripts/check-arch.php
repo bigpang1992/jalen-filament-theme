@@ -118,6 +118,26 @@ foreach ($targets as $rel) {
             if (preg_match('#[\'"]/admin(/|\'|")#', $line) && str_contains($rel, 'app/') && ! str_contains($rel, 'config/')) {
                 $warnings[] = "{$rel}:{$ln} hardcode-admin 疑似写死 /admin（用 config('jalen-foundation.admin_path')）";
             }
+
+            // 5f. 领域边界与防腐层守门
+            if (str_starts_with($rel, 'app/Support/') && ! str_starts_with($rel, 'app/Support/Shared/') && preg_match('/^\s*use\s+App\\\\Filament\\\\/', $line)) {
+                $errors[] = "{$rel}:{$ln} domain-ui-leak 领域服务禁止直接依赖 App\\Filament\\*（请走 App\\Contracts\\AdminUrlResolver）";
+            }
+            if (str_starts_with($rel, 'packages/jalen-filament-theme/src/') && $rel !== 'packages/jalen-filament-theme/src/Foundation/FoundationConfig.php' && (preg_match('/^\s*use\s+App\\\\/', $line) || str_contains($line, "'App\\\\Filament\\\\'"))) {
+                $errors[] = "{$rel}:{$ln} pkg-app-leak 通用包禁止依赖或硬编码 App\\*（走 FoundationConfig）";
+            }
+            if (str_starts_with($rel, 'app/Support/') && preg_match('/DB::table\(\s*[\'"]admin_role_(permissions|menu|users)[\'"]/', $line)) {
+                $errors[] = "{$rel}:{$ln} cross-table-write 禁止应用层直写 admin_role_* 表（走 RbacAssignmentService）";
+            }
+            if (str_starts_with($rel, 'app/Support/AiCs/') && preg_match('/^\s*use\s+App\\\\Models\\\\(Cms|Landing|Shop|Forum)\\\\/', $line)) {
+                $errors[] = "{$rel}:{$ln} aics-cross-model AI 客服禁止直引其他业务域 Model（走 KnowledgeSourceProvider / PrivateFactProvider）";
+            }
+            if (preg_match('#^app/Support/Shop/(ShopOrderRewards|ShopReviews)\.php$#', $rel) && preg_match('/^\s*use\s+App\\\\(Models|Support)\\\\Forum\\\\/', $line)) {
+                $errors[] = "{$rel}:{$ln} shop-forum-leak 请通过 App\\Contracts\\* 防腐端口访问论坛域";
+            }
+            if (preg_match('#^app/Support/Forum/(ForumAuthorIncome)\.php$#', $rel) && preg_match('/^\s*use\s+App\\\\(Models\\\\Shop\\\\|Support\\\\ShopWallet)/', $line)) {
+                $errors[] = "{$rel}:{$ln} forum-shop-leak 请通过 WalletLedgerPort 访问电商钱包";
+            }
         }
 
         // 5c. 跨行空 catch

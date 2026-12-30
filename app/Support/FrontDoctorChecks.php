@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Models\Shop\Customer;
 use App\Support\Shop\SocialAuthService;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
@@ -25,7 +25,7 @@ final class FrontDoctorChecks
             return;
         }
 
-        $hash = DB::table('customers')->where('email', ShopDemoAccount::EMAIL)->value('password');
+        $hash = Customer::query()->where('email', ShopDemoAccount::EMAIL)->value('password');
         $still = is_string($hash) && $hash !== '' && Hash::check(ShopDemoAccount::PASSWORD, $hash);
 
         $doctor->report(

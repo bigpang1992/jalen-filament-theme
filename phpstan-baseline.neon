@@ -154,31 +154,31 @@ parameters:
 			message: '#^Access to an undefined property App\\Models\\Cms\\CmsArticle\:\:\$i18n\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Support/TemplateApplier.php
+			path: app/Support/Cms/CmsTemplateApplier.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Cms\\CmsCase\:\:\$i18n\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Support/TemplateApplier.php
+			path: app/Support/Cms/CmsTemplateApplier.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Cms\\CmsChannel\:\:\$i18n\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Support/TemplateApplier.php
+			path: app/Support/Cms/CmsTemplateApplier.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Cms\\CmsPage\:\:\$i18n\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Support/TemplateApplier.php
+			path: app/Support/Cms/CmsTemplateApplier.php
 
 		-
 			message: '#^Access to an undefined property App\\Models\\Landing\\LandingPage\:\:\$i18n\.$#'
 			identifier: property.notFound
 			count: 1
-			path: app/Support/TemplateApplier.php
+			path: app/Support/Landing/LandingTemplateApplier.php
 
 		-
 			message: '#^PHPDoc tag @param references unknown parameter\: \$overrides$#'

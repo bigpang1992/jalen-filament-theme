@@ -45,6 +45,7 @@
 - `tests/Feature/AdminLoginPageTest.php`
 - `tests/Feature/AdminUserBulkDeleteTest.php`
 - `tests/Feature/AiCustomerServiceTest.php`
+- `tests/Feature/ArchitectureBoundariesTest.php`
 - `tests/Feature/CustomerEmailVerificationTest.php`
 - `tests/Feature/Demo/DemoResourcePermissionsTest.php`
 - `tests/Feature/EloquentFeaturesTest.php`
@@ -86,6 +87,7 @@
 - `tests/Feature/Mobile/ShopMobileTest.php`
 - `tests/Feature/OfficialCmsTest.php`
 - `tests/Feature/OverseasFeaturesTest.php`
+- `tests/Feature/Phase3LedgerBackfillTest.php`
 - `tests/Feature/SecurityHardeningTest.php`
 - `tests/Feature/SeoEnhancementsTest.php`
 - `tests/Feature/ShopCheckoutIdempotencyTest.php`

@@ -5,7 +5,6 @@ namespace App\Support;
 use Filament\Clusters\Cluster;
 use Filament\Pages\Page;
 use Filament\Resources\Resource;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 use Jalen\FilamentTheme\Foundation\Models\AdminMenu;
@@ -395,31 +394,11 @@ final class SiteAdminMenus
     {
         $roleId = AdminRole::query()->where('slug', 'administrator')->value('id');
 
-        if (! $roleId || $menuIds === [] || ! Schema::hasTable('admin_role_menu')) {
+        if (! $roleId || $menuIds === []) {
             return;
         }
 
-        $now = now();
-        $existing = DB::table('admin_role_menu')
-            ->where('role_id', $roleId)
-            ->whereIn('menu_id', $menuIds)
-            ->pluck('menu_id')
-            ->all();
-        $missing = array_values(array_diff($menuIds, array_map('intval', $existing)));
-
-        if ($missing === []) {
-            return;
-        }
-
-        DB::table('admin_role_menu')->insert(array_map(
-            fn (int $menuId): array => [
-                'role_id' => $roleId,
-                'menu_id' => $menuId,
-                'created_at' => $now,
-                'updated_at' => $now,
-            ],
-            $missing,
-        ));
+        \Jalen\FilamentTheme\Foundation\Support\RbacAssignmentService::ensureRoleHasMenus((int) $roleId, $menuIds);
     }
 
     private static function groupTitle(string $module, string $locale): string

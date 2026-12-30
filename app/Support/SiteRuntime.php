@@ -13,6 +13,8 @@ use Jalen\FilamentTheme\Foundation\Support\AdminPermissions;
  */
 final class SiteRuntime
 {
+    private static bool $syncingPermissions = false;
+
     public static function setKind(string $kind, bool $seed = true): void
     {
         $kind = strtolower(trim($kind));
@@ -125,15 +127,24 @@ final class SiteRuntime
 
     public static function syncPermissions(): void
     {
-        AppModules::applyRuntimeConfig();
-
-        if (Schema::hasTable('admin_permissions')) {
-            AdminPermissions::sync();
-            AppModules::mirrorInboxRolePermissions();
+        if (self::$syncingPermissions) {
+            return;
         }
 
-        SiteAdminMenus::sync();
-        SiteRoles::sync();
+        self::$syncingPermissions = true;
+        try {
+            AppModules::applyRuntimeConfig();
+
+            if (Schema::hasTable('admin_permissions')) {
+                AdminPermissions::sync();
+                AppModules::mirrorInboxRolePermissions();
+            }
+
+            SiteAdminMenus::sync();
+            SiteRoles::sync();
+        } finally {
+            self::$syncingPermissions = false;
+        }
     }
 
     private static function ensureRow(): SiteRuntimeModel

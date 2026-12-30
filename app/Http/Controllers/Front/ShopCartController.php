@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Front\Concerns\HasShopCatalogQueries;
-use App\Models\Shop\ShopFavorite;
 use App\Models\Shop\ShopGroup;
 use App\Models\Shop\ShopSeckill;
 use App\Support\Feedback\FrontFeedback;
@@ -15,7 +14,6 @@ use App\Support\ShopCheckout;
 use App\Support\ShopMember;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class ShopCartController extends Controller
@@ -75,16 +73,7 @@ class ShopCartController extends Controller
             if (! $product->group_enabled) {
                 return back()->with('shop_error', __('front.shop.group_closed'));
             }
-            $group = ShopGroup::query()->create([
-                'number' => 'GP'.now()->format('ymdHis').Str::upper(Str::random(3)),
-                'product_id' => $product->id,
-                'sku_id' => $sku?->id,
-                'leader_id' => ShopMember::id(),
-                'need_size' => max(2, (int) $product->group_size),
-                'price' => $product->group_price ?: $product->price,
-                'status' => 'open',
-                'expires_at' => now()->addDay(),
-            ]);
+            $group = \App\Support\Shop\ShopCartActions::startGroup($product, $sku, (int) ShopMember::id());
             $groupId = $group->id;
         } elseif ($groupId) {
             if (! ShopMember::check()) {
@@ -142,15 +131,7 @@ class ShopCartController extends Controller
             return redirect()->guest(route('front.shop.login'));
         }
         $product = $this->visibleProducts()->whereKey((int) $request->input('product_id'))->firstOrFail();
-        $existing = ShopFavorite::query()->where('customer_id', ShopMember::id())->where('product_id', $product->id)->first();
-        if ($existing) {
-            $existing->delete();
-        } else {
-            ShopFavorite::query()->create([
-                'customer_id' => ShopMember::id(),
-                'product_id' => $product->id,
-            ]);
-        }
+        \App\Support\Shop\ShopCartActions::toggleFavorite((int) ShopMember::id(), (int) $product->id);
 
         return back();
     }

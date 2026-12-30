@@ -29,7 +29,6 @@ use App\Support\ShopMember;
 use App\Support\TableExists;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -206,9 +205,7 @@ class ShopOrderController extends Controller
         if (AppModules::hasForum()) {
             return ShopForumOrderActions::run('confirm', fn () => ShopOrderTransitions::confirm($order), __('front.shop.order_confirmed'));
         }
-        $order->update(['status' => OrderStatus::Delivered]);
-        ShopCheckout::addTrace($order, 'delivered', '已确认收货');
-        ShopCheckout::rewardOnDelivered($order);
+        \App\Support\Shop\ShopOrderDirectActions::confirmOrder($order);
 
         return back()->with('shop_ok', __('front.shop.order_confirmed'));
     }
@@ -246,16 +243,7 @@ class ShopOrderController extends Controller
             return ShopForumOrderActions::run('after_sale', fn () => ShopAfterSales::apply($order, $data), __('front.shop.after_sale_ok'));
         }
 
-        ShopAfterSale::query()->create([
-            'number' => 'AS'.now()->format('ymdHis').Str::upper(Str::random(3)),
-            'order_id' => $order->id,
-            'customer_id' => $order->customer_id,
-            'type' => $data['type'],
-            'status' => 'pending',
-            'reason' => $data['reason'],
-            'detail' => $data['detail'] ?? null,
-            'amount' => $order->total_price,
-        ]);
+        \App\Support\Shop\ShopOrderDirectActions::createAfterSale($order, $data);
 
         return back()->with('shop_ok', __('front.shop.after_sale_ok'));
     }
@@ -280,12 +268,7 @@ class ShopOrderController extends Controller
         if ($forum) {
             return ShopForumOrderActions::run('return', fn () => ShopOrderTransitions::submitReturn($sale, $data), __('front.shop.return_sent'));
         }
-        $sale->forceFill([
-            'return_express_company' => $data['return_express_company'],
-            'return_express_no' => $data['return_express_no'],
-            'returned_at' => now(),
-            'status' => 'returning',
-        ])->save();
+        \App\Support\Shop\ShopOrderDirectActions::submitReturn($sale, $data);
 
         return back()->with('shop_ok', __('front.shop.return_sent'));
     }
@@ -298,7 +281,7 @@ class ShopOrderController extends Controller
         if (AppModules::hasForum()) {
             return ShopForumOrderActions::run('after_sale_cancel', fn () => ShopOrderTransitions::cancelAfterSale($sale), __('front.shop.after_sale_cancelled'));
         }
-        $sale->forceFill(['status' => 'cancelled'])->save();
+        \App\Support\Shop\ShopOrderDirectActions::cancelAfterSale($sale);
 
         return back()->with('shop_ok', __('front.shop.after_sale_cancelled'));
     }
@@ -318,16 +301,7 @@ class ShopOrderController extends Controller
         }
         abort_if(Comment::query()->where('order_id', $order->id)->where('commentable_id', $data['product_id'])->where('commentable_type', Product::class)->exists(), 422);
 
-        Comment::query()->create([
-            'customer_id' => $order->customer_id,
-            'commentable_type' => Product::class,
-            'commentable_id' => $data['product_id'],
-            'order_id' => $order->id,
-            'rating' => $data['rating'],
-            'title' => '评价',
-            'content' => $data['content'],
-            'is_visible' => true,
-        ]);
+        \App\Support\Shop\ShopOrderDirectActions::createReview($order, $data);
 
         return back()->with('shop_ok', __('front.shop.review_ok'));
     }

@@ -2,35 +2,64 @@
 
 namespace App\Providers;
 
+use App\Contracts\AdminAlertPort;
+use App\Contracts\AdminUrlResolver;
+use App\Contracts\ForumIdentityStatusPort;
+use App\Contracts\ForumOrderRewardPort;
+use App\Contracts\Shop\DigitalCatalogPort;
+use App\Contracts\Shop\WalletLedgerPort;
+use App\Contracts\TextModerationPort;
 use App\Enums\OrderStatus;
+use App\Events\Domain\OrderPaidDomainEvent;
+use App\Listeners\BroadcastOrderPaidListener;
 use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\UrlRedirect;
 use App\Policies\OrderPolicy;
 use App\Policies\UrlRedirectPolicy;
+use App\Support\AiCs\AiCsLiveIndex;
+use App\Support\AiCs\AiCsPrivateFacts;
 use App\Support\AppModules;
+use App\Support\Cms\CmsKnowledgeProvider;
+use App\Support\Cms\CmsTemplateApplier;
 use App\Support\Feedback\FrontValidator;
 use App\Support\Forum\ForumCatalog;
+use App\Support\Forum\ForumIdentityStatusService;
+use App\Support\Forum\ForumKnowledgeProvider;
+use App\Support\Forum\ForumOrderRewardService;
+use App\Support\Forum\ForumPrivateFactProvider;
 use App\Support\Forum\ForumSettings;
+use App\Support\Forum\ForumTextModerationService;
 use App\Support\FrontBrand;
 use App\Support\FrontDoctorChecks;
 use App\Support\FrontLocale;
 use App\Support\FrontPage\FrontPageComposers;
+use App\Support\Landing\LandingKnowledgeProvider;
+use App\Support\Landing\LandingTemplateApplier;
 use App\Support\MarketRegion;
 use App\Support\OfficialCatalog;
+use App\Support\Shared\FilamentAdminAlertService;
+use App\Support\Shared\FilamentAdminUrlResolver;
+use App\Support\Shared\NullTextModerationService;
 use App\Support\Shop\Payment\StripeChannel;
+use App\Support\Shop\ShopDigitalCatalogService;
+use App\Support\Shop\ShopKnowledgeProvider;
+use App\Support\Shop\ShopPrivateFactProvider;
+use App\Support\Shop\ShopWalletLedgerService;
 use App\Support\Shop\SocialAuthService;
 use App\Support\ShopCart;
 use App\Support\ShopCatalog;
 use App\Support\ShopNotifier;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
+use App\Support\TemplateApplier;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -50,6 +79,35 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
+        $this->app->singleton(AdminUrlResolver::class, FilamentAdminUrlResolver::class);
+        $this->app->singleton(AdminAlertPort::class, FilamentAdminAlertService::class);
+        $this->app->singleton(ForumOrderRewardPort::class, ForumOrderRewardService::class);
+        $this->app->singleton(ForumIdentityStatusPort::class, ForumIdentityStatusService::class);
+        $this->app->singleton(WalletLedgerPort::class, ShopWalletLedgerService::class);
+        $this->app->singleton(DigitalCatalogPort::class, ShopDigitalCatalogService::class);
+        $this->app->bind(TextModerationPort::class, static function (): TextModerationPort {
+            return AppModules::hasForum()
+                ? new ForumTextModerationService
+                : new NullTextModerationService;
+        });
+
+        $this->app->tag([
+            CmsKnowledgeProvider::class,
+            LandingKnowledgeProvider::class,
+            ShopKnowledgeProvider::class,
+            ForumKnowledgeProvider::class,
+        ], AiCsLiveIndex::PROVIDER_TAG);
+
+        $this->app->tag([
+            ShopPrivateFactProvider::class,
+            ForumPrivateFactProvider::class,
+        ], AiCsPrivateFacts::PROVIDER_TAG);
+
+        $this->app->tag([
+            CmsTemplateApplier::class,
+            LandingTemplateApplier::class,
+        ], TemplateApplier::PROVIDER_TAG);
+
         if ($this->app->environment('local') && class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)) {
             $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
             $this->app->register(TelescopeServiceProvider::class);
@@ -76,6 +134,8 @@ class AppServiceProvider extends ServiceProvider
             },
             'jalen-ai.locale_options' => FrontLocale::OPTIONS,
         ]);
+        Event::listen(OrderPaidDomainEvent::class, BroadcastOrderPaidListener::class);
+
         AdminRole::saved(static function (): void {
             try {
                 SiteRuntime::syncPermissions();

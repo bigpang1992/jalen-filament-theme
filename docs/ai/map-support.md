@@ -2,12 +2,12 @@
 
 # Support 业务服务（按子目录）
 
-共 239 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 264 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (50)
 
 - `AiWorkflow.php` (70)
-- `AppModules.php` (199) | 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约
+- `AppModules.php` (184) | 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约
 - `CmsMedia.php` (42)
 - `DemoModules.php` (19) | 演示模块（商店 / 人力资源 / 项目 / 博客）总开关。 兼容旧入口：JALEN_DE
 - `FrontBrand.php` (18)
@@ -15,7 +15,7 @@
 - `FrontJsonLd.php` (337) | 内容页与全站结构化数据（JSON-LD）构建器。 子页把返回值赋给布局的 $jsonLd
 - `FrontLocale.php` (517) | 前台独立 locale（与后台 AdminLocale / jalen_admin_lo
 - `FrontNav.php` (155)
-- `FrontNotify.php` (132) | 官网留言 / 落地页线索。 发信读站点设置：notify_enabled、notify_
+- `FrontNotify.php` (89) | 官网留言 / 落地页线索。 发信读站点设置：notify_enabled、notify_
 - `FrontSearch.php` (68)
 - `FrontSeo.php` (215) | 前台 SEO 辅助：canonical / robots / Open Graph 语言
 - `FrontSkin.php` (101) | 把模板中心的预览样例提升为可应用到真实站点的皮肤。
@@ -34,7 +34,7 @@
 - `ShopArticleCopy.php` (484) | 商城 / 论坛商城基础文章与帮助中心文案真源（7 语）。 仅使用标准富文本语义 HTML
 - `ShopCart.php` (280)
 - `ShopCatalog.php` (584) | 电商演示目录。品牌与商品均为虚构，不复用官网 CMS 产品。
-- `ShopCheckout.php` (557)
+- `ShopCheckout.php` (91) | 结算门面：将计价、下单、取消/售后、签收返奖委托给 Checkout 子域服务。
 - `ShopCheckoutIdempotency.php` (145) | 结算幂等：会话内复用已签发键，缓存原子占位，订单表唯一哈希兜底。
 - `ShopCouponBook.php` (156)
 - `ShopDemoAccount.php` (12) | 商城演示会员。生产环境若仍使用该口令，jalen:doctor 会告警。
@@ -47,14 +47,14 @@
 - `ShopPoints.php` (69)
 - `ShopPolicyCopy.php` (396) | 商城 / 论坛商城基础页面与法务文案（关于我们、配送说明、隐私政策、使用条款，7 语）。
 - `ShopRecent.php` (37)
-- `ShopWallet.php` (91)
-- `SiteAdminMenus.php` (439) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（
+- `ShopWallet.php` (123)
+- `SiteAdminMenus.php` (418) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（
 - `SiteKind.php` (105)
-- `SiteRoles.php` (386) | 按当前站点类型幂等补齐默认角色及其默认权限与菜单。 已有角色且已配置过权限/菜单时不会覆
-- `SiteRuntime.php` (152) | 切换站点类型 / 皮肤 / 落地页首页，并同步权限点。
+- `SiteRoles.php` (365) | 按当前站点类型幂等补齐默认角色及其默认权限与菜单。 已有角色且已配置过权限/菜单时不会覆
+- `SiteRuntime.php` (163) | 切换站点类型 / 皮肤 / 落地页首页，并同步权限点。
 - `SiteSeeder.php` (49)
 - `TableExists.php` (39) | 同请求内记住 Schema::hasTable，避免反复打 information_sc
-- `TemplateApplier.php` (563) | 把当前站点类型的模板写入真实 CMS / 落地页内容，后台仍可继续改。
+- `TemplateApplier.php` (37) | 模板应用门面：通过 TemplateTargetApplier 契约分发至各业务域。
 - `ZhTw.php` (110) | 简体源文案转台湾繁体（字形 + 常用词），避免 zh_TW 直接回退简体。
 
 ## AiCs (16)
@@ -65,9 +65,9 @@
 - `AiCs/AiCsEmbedder.php` (125)
 - `AiCs/AiCsGate.php` (43)
 - `AiCs/AiCsHandoff.php` (68)
-- `AiCs/AiCsLiveIndex.php` (332)
+- `AiCs/AiCsLiveIndex.php` (184)
 - `AiCs/AiCsPlainText.php` (33)
-- `AiCs/AiCsPrivateFacts.php` (72)
+- `AiCs/AiCsPrivateFacts.php` (44)
 - `AiCs/AiCsRateLimit.php` (40)
 - `AiCs/AiCsRetriever.php` (202)
 - `AiCs/AiCsSessions.php` (132)
@@ -75,6 +75,12 @@
 - `AiCs/AiCsTextExtract.php` (243)
 - `AiCs/AiCsVectorStore.php` (89)
 - `AiCs/AiCsWidget.php` (29)
+
+## Cms (3)
+
+- `Cms/CmsInquiryService.php` (40)
+- `Cms/CmsKnowledgeProvider.php` (75)
+- `Cms/CmsTemplateApplier.php` (376)
 
 ## Feedback (7)
 
@@ -86,7 +92,7 @@
 - `Feedback/FrontValidator.php` (97) | 只在前台路由生效，保证提示里不出现原始字段名。
 - `Feedback/HtmlTag.php` (80) | 只改写单个开始标签的属性，不重排其余 HTML。
 
-## Forum (84)
+## Forum (89)
 
 - `Forum/Content/ForumAttachmentDownloads.php` (130)
 - `Forum/Content/ForumAttachmentFile.php` (84)
@@ -108,7 +114,7 @@
 - `Forum/Content/ForumThreadContent.php` (105) | 主题级内容设置：阅读权限、预览、标签、草稿与回复图片加固。
 - `Forum/ForumAccess.php` (305)
 - `Forum/ForumActor.php` (14)
-- `Forum/ForumAuthorIncome.php` (62) | 作者分成。退款时余额不足的部分记为欠款，从后续分成中抵扣。
+- `Forum/ForumAuthorIncome.php` (42) | 作者分成：通过 WalletLedgerPort 与电商钱包及欠款账本交互，禁止直接锁改
 - `Forum/ForumBoards.php` (95) | 版块树规模有限，同请求内一次读入后在内存中组装。
 - `Forum/ForumCatalog.php` (109) | 论坛商城演示品牌与数字商品的多语言文案。
 - `Forum/ForumComposeExtras.php` (28) | 发帖、回复与编辑时的扩展字段。null 表示本次提交未携带该字段，保持原值。
@@ -118,22 +124,27 @@
 - `Forum/ForumEngagement.php` (164)
 - `Forum/ForumFeed.php` (144) | 前台列表查询。列表只读取摘要列，不加载正文。
 - `Forum/ForumFilter.php` (54)
+- `Forum/ForumIdentityStatusService.php` (44)
 - `Forum/ForumImageJanitor.php` (108) | 清理没有被帖子、草稿或编辑记录引用的论坛图片。
 - `Forum/ForumImages.php` (294) | 论坛上传图片统一放在私有磁盘，经 /forum/img/ 按引用位置鉴权输出。 只有上传
+- `Forum/ForumKnowledgeProvider.php` (38)
 - `Forum/ForumLayout.php` (24)
 - `Forum/ForumMemberships.php` (211)
 - `Forum/ForumModeration.php` (285)
 - `Forum/ForumNav.php` (68) | 论坛扩展入口。路由名是各扩展模块的固定契约。
 - `Forum/ForumNotifier.php` (115) | 通知只记录类型与关联对象，不复制正文，避免付费内容外泄。
-- `Forum/ForumPaidThreads.php` (337) | 付费帖挂一个不在商城列表展示的商品，复用结算、支付与退款流程。
+- `Forum/ForumOrderRewardService.php` (68) | 论坛积分/经验账本的订单侧防腐实现：外部域禁止直接读写 forum_profiles /
+- `Forum/ForumPaidThreads.php` (311) | 付费帖挂一个不在商城列表展示的商品，经 DigitalCatalogPort 复用结算、
 - `Forum/ForumPosting.php` (387)
+- `Forum/ForumPrivateFactProvider.php` (33)
 - `Forum/ForumProfiles.php` (159)
-- `Forum/ForumRegistration.php` (70)
+- `Forum/ForumRegistration.php` (71)
 - `Forum/ForumRewardCycle.php` (62) | 同一奖励来源的扣回与补回交替进行。每轮使用独立的 source_key， 补回只返还上一
 - `Forum/ForumRewards.php` (246) | 论坛积分与经验的独立账本。source_key 唯一，同一业务来源只记一次。
 - `Forum/ForumSettings.php` (180)
 - `Forum/ForumShopDemo.php` (108) | 论坛商城演示数据（全部虚构）。
 - `Forum/ForumSitemap.php` (48)
+- `Forum/ForumTextModerationService.php` (17)
 - `Forum/ForumThreadInput.php` (21)
 - `Forum/ForumThreadPage.php` (132) | 主题页数据。未解锁的付费帖不读取任何帖子正文。
 - `Forum/Play/ForumBounties.php` (133) | 悬赏积分在发帖时从作者扣除托管，结算时以 bounty_closed_at 为唯一闸门。
@@ -144,7 +155,7 @@
 - `Forum/Play/ForumProps.php` (235)
 - `Forum/Play/ForumRatings.php` (185)
 - `Forum/Play/ForumSearchFilters.php` (111)
-- `Forum/Play/ForumTrash.php` (187)
+- `Forum/Play/ForumTrash.php` (185)
 - `Forum/Play/Medals/DigestCountCondition.php` (21)
 - `Forum/Play/Medals/MedalCondition.php` (14)
 - `Forum/Play/Medals/MedalConditions.php` (49)
@@ -188,6 +199,12 @@
 - `FrontPage/ShopPages.php` (148)
 - `FrontPage/ShopProductPage.php` (111) | 商品详情的标题、规格、价格与结构化数据。
 
+## Landing (3)
+
+- `Landing/LandingKnowledgeProvider.php` (42)
+- `Landing/LandingLeadService.php` (37)
+- `Landing/LandingTemplateApplier.php` (128)
+
 ## Mobile (4)
 
 - `Mobile/FrontDevice.php` (117) | 只决定前台用哪套模板，不参与鉴权或业务判断。
@@ -195,8 +212,18 @@
 - `Mobile/MobileAssets.php` (95) | 按页面挑选移动端资源。新增页面目录时在 AREAS 登记。
 - `Mobile/MobileNav.php` (225) | 移动端底部导航、抽屉与页脚入口，与电脑版页头页脚保持同一批链接。
 
-## Shop (42)
+## Shared (3)
 
+- `Shared/FilamentAdminAlertService.php` (53)
+- `Shared/FilamentAdminUrlResolver.php` (53)
+- `Shared/NullTextModerationService.php` (17)
+
+## Shop (52)
+
+- `Shop/Checkout/ShopCheckoutQuote.php` (72)
+- `Shop/Checkout/ShopOrderCanceller.php` (96)
+- `Shop/Checkout/ShopOrderCreator.php` (346)
+- `Shop/Checkout/ShopOrderRewarder.php` (67)
 - `Shop/CustomerEmailVerification.php` (71) | 商城/论坛会员邮箱认证服务（签名链接 + 队列发信 + 重发冷却）。
 - `Shop/Fulfillment/FulfillmentRegistry.php` (51)
 - `Shop/Fulfillment/FulfillmentStrategy.php` (27) | 数字商品履约策略。所有方法都在调用方事务内执行。
@@ -208,39 +235,45 @@
 - `Shop/Payment/AbstractChannel.php` (29)
 - `Shop/Payment/DemoChannel.php` (43)
 - `Shop/Payment/HmacChannel.php` (122) | 通用 HMAC-SHA256 签名通道示例，默认关闭，不对应任何真实支付机构。回调必须带
-- `Shop/Payment/LatePayments.php` (189) | 订单取消或已由其它通道支付后才到账的款项处理。
+- `Shop/Payment/LatePayments.php` (180) | 订单取消或已由其它通道支付后才到账的款项处理。
 - `Shop/Payment/PaymentChannel.php` (35)
 - `Shop/Payment/PaymentException.php` (24)
 - `Shop/Payment/PaymentInitiation.php` (14)
 - `Shop/Payment/PaymentReceipt.php` (55)
 - `Shop/Payment/PaymentRegistry.php` (67)
-- `Shop/Payment/PaymentSettlement.php` (142) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
+- `Shop/Payment/PaymentSettlement.php` (152) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
 - `Shop/Payment/ShopPayments.php` (133)
 - `Shop/Payment/StripeChannel.php` (178) | Stripe Checkout 一次性支付通道（海外市场主力网关）。 复用统一 Paym
 - `Shop/Payment/WalletChannel.php` (48)
 - `Shop/ShopAfterSales.php` (133)
+- `Shop/ShopCartActions.php` (49)
 - `Shop/ShopCheckoutInput.php` (114) | 结算表单校验与收货信息回填。
 - `Shop/ShopCsv.php` (31)
 - `Shop/ShopDigital.php` (126) | 商品类型判定。非论坛商城类型一律按实物处理，保持纯电商行为不变。
 - `Shop/ShopDigitalAfterSale.php` (82) | 数字商品售后规则。交付失败的行未产生内容，不受策略限制。
+- `Shop/ShopDigitalCatalogService.php` (102)
 - `Shop/ShopForumAccount.php` (39)
-- `Shop/ShopForumCheckout.php` (193) | 论坛商城对结算的扩展。论坛积分在商城积分之后、只抵扣剩余金额，两套账本互不混用。
+- `Shop/ShopForumCheckout.php` (202) | 论坛商城对结算的扩展。论坛积分在商城积分之后、只抵扣剩余金额，两套账本互不混用。
 - `Shop/ShopForumOrderActions.php` (89) | 论坛商城订单操作的响应封装与限流。
 - `Shop/ShopFulfillment.php` (293) | 数字商品履约：以 orders.fulfilled_at 与 order_item_id
 - `Shop/ShopGroupJoin.php` (56)
+- `Shop/ShopKnowledgeProvider.php` (63)
 - `Shop/ShopLink.php` (27)
 - `Shop/ShopOrderAllocation.php` (74) | 按订单行原价占比分摊实付金额，运费不参与分摊。
+- `Shop/ShopOrderDirectActions.php` (73) | 纯电商模式下的订单状态变更与售后/评价写入服务（收口控制器直写）。
 - `Shop/ShopOrderRewards.php` (166) | 按行退款时的积分退回与奖励回收。调用方须已锁定订单。
 - `Shop/ShopOrderStock.php` (86)
 - `Shop/ShopOrderTimeout.php` (68)
 - `Shop/ShopOrderTransitions.php` (67) | 条件更新保证并发请求只有一个生效。
+- `Shop/ShopPrivateFactProvider.php` (41)
 - `Shop/ShopRefunds.php` (84)
 - `Shop/ShopRegistration.php` (82) | 商城与论坛商城共用的会员注册和游客认领。
-- `Shop/ShopReviews.php` (81)
+- `Shop/ShopReviews.php` (73)
+- `Shop/ShopWalletLedgerService.php` (86)
 - `Shop/SocialAuthService.php` (334) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
 - `Shop/StripeBillingService.php` (85) | 基于 Laravel Cashier 的海外周期订阅与账单门户服务。 与一次性订单支付通
 
-## Templates (24)
+## Templates (25)
 
 - `Templates/ForumTemplates.php` (67) | 论坛商城皮肤。文案取自各语言 front.php 的 forum 段。
 - `Templates/LandingTemplateLocales.php` (254) | [DATA] 落地页模板非中文译文。
@@ -266,4 +299,5 @@
 - `Templates/Starter/stay.php` (66)
 - `Templates/Starter/tech.php` (195)
 - `Templates/StarterTemplates.php` (51) | Starter 行业模板数据加载器：数据按行业拆分在 Starter/*.php，新增行
+- `Templates/TemplateLocaleMap.php` (51)
 
