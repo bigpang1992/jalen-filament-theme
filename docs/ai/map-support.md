@@ -2,7 +2,7 @@
 
 # Support 业务服务（按子目录）
 
-共 264 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 265 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (50)
 
@@ -59,13 +59,13 @@
 
 ## AiCs (16)
 
-- `AiCs/AiCsAsk.php` (122)
+- `AiCs/AiCsAsk.php` (129)
 - `AiCs/AiCsChunker.php` (72)
 - `AiCs/AiCsDocuments.php` (204)
 - `AiCs/AiCsEmbedder.php` (129)
 - `AiCs/AiCsGate.php` (43)
 - `AiCs/AiCsHandoff.php` (68)
-- `AiCs/AiCsLiveIndex.php` (184)
+- `AiCs/AiCsLiveIndex.php` (188)
 - `AiCs/AiCsPlainText.php` (33)
 - `AiCs/AiCsPrivateFacts.php` (44)
 - `AiCs/AiCsRateLimit.php` (40)
@@ -78,7 +78,7 @@
 
 ## Cms (3)
 
-- `Cms/CmsInquiryService.php` (40)
+- `Cms/CmsInquiryService.php` (46)
 - `Cms/CmsKnowledgeProvider.php` (75)
 - `Cms/CmsTemplateApplier.php` (376)
 
@@ -202,7 +202,7 @@
 ## Landing (3)
 
 - `Landing/LandingKnowledgeProvider.php` (42)
-- `Landing/LandingLeadService.php` (37)
+- `Landing/LandingLeadService.php` (44)
 - `Landing/LandingTemplateApplier.php` (128)
 
 ## Mobile (4)
@@ -212,8 +212,9 @@
 - `Mobile/MobileAssets.php` (95) | 按页面挑选移动端资源。新增页面目录时在 AREAS 登记。
 - `Mobile/MobileNav.php` (225) | 移动端底部导航、抽屉与页脚入口，与电脑版页头页脚保持同一批链接。
 
-## Shared (3)
+## Shared (4)
 
+- `Shared/BusinessEventLogger.php` (32) | 核心业务漏斗结构化埋点记录器（自动继承 AttachRequestContext 注入的
 - `Shared/FilamentAdminAlertService.php` (53)
 - `Shared/FilamentAdminUrlResolver.php` (53)
 - `Shared/NullTextModerationService.php` (17)
@@ -221,8 +222,8 @@
 ## Shop (52)
 
 - `Shop/Checkout/ShopCheckoutQuote.php` (72)
-- `Shop/Checkout/ShopOrderCanceller.php` (96)
-- `Shop/Checkout/ShopOrderCreator.php` (346)
+- `Shop/Checkout/ShopOrderCanceller.php` (100)
+- `Shop/Checkout/ShopOrderCreator.php` (354)
 - `Shop/Checkout/ShopOrderRewarder.php` (67)
 - `Shop/CustomerEmailVerification.php` (71) | 商城/论坛会员邮箱认证服务（签名链接 + 队列发信 + 重发冷却）。
 - `Shop/Fulfillment/FulfillmentRegistry.php` (51)
@@ -241,7 +242,7 @@
 - `Shop/Payment/PaymentInitiation.php` (14)
 - `Shop/Payment/PaymentReceipt.php` (55)
 - `Shop/Payment/PaymentRegistry.php` (67)
-- `Shop/Payment/PaymentSettlement.php` (152) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
+- `Shop/Payment/PaymentSettlement.php` (164) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
 - `Shop/Payment/ShopPayments.php` (133)
 - `Shop/Payment/StripeChannel.php` (178) | Stripe Checkout 一次性支付通道（海外市场主力网关）。 复用统一 Paym
 - `Shop/Payment/WalletChannel.php` (48)

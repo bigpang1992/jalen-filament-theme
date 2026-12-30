@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Support\Forum\Content;
 
+use App\Exceptions\ForumMediaException;
 use App\Models\Forum\ForumAttachment;
 use App\Models\Forum\ForumAttachmentDownload;
 use App\Models\Forum\ForumPost;
@@ -15,7 +16,6 @@ use App\Support\Forum\ForumSettings;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
-use RuntimeException;
 use Throwable;
 
 final class ForumAttachments
@@ -139,7 +139,7 @@ final class ForumAttachments
                 $path = ForumAttachmentFile::randomPath();
                 $stream = fopen($file->source, 'rb');
                 if ($stream === false) {
-                    throw new RuntimeException('forum attachment unreadable');
+                    throw new ForumMediaException('forum_attachment_unreadable', 422, 'forum attachment unreadable');
                 }
                 $ok = $disk->writeStream($path, $stream);
                 if (is_resource($stream)) {
@@ -147,7 +147,7 @@ final class ForumAttachments
                 }
                 $written[] = $path;
                 if (! $ok) {
-                    throw new RuntimeException('forum attachment write failed');
+                    throw new ForumMediaException('forum_attachment_write_failed', 500, 'forum attachment write failed');
                 }
                 $rows[] = [
                     'thread_id' => $post->thread_id,

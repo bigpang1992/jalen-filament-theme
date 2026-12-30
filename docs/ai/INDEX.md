@@ -4,7 +4,7 @@
 
 | 地图 | 大小 | 涵盖 |
 |---|---|---|
-| [`map-support.md`](map-support.md) | 18.4 KB | `app/Support/` 全部服务、子域（AiCs / Forum / Shop / FrontPage / Mobile / Templates） |
+| [`map-support.md`](map-support.md) | 18.5 KB | `app/Support/` 全部服务、子域（AiCs / Forum / Shop / FrontPage / Mobile / Templates） |
 | [`map-filament.md`](map-filament.md) | 11.0 KB | `app/Filament/` 后台 Resource / Page / Widget / Support |
 | [`map-http-models.md`](map-http-models.md) | 3.4 KB | 控制器、中间件、Eloquent 模型、Artisan 命令 |
 | [`map-package.md`](map-package.md) | 16.2 KB | `packages/jalen-filament-theme/src/` 通用主题与 Foundation 包 |

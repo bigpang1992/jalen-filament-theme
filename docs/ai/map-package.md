@@ -46,13 +46,13 @@
 - `Ai/Contracts/AiChatDriver.php` (14)
 - `Ai/Drivers/AnthropicMessagesDriver.php` (103) | Anthropic 原生 Messages API（与 OpenAI /chat/com
 - `Ai/Drivers/OpenAiCompatibleDriver.php` (53)
-- `Ai/Models/AiSetting.php` (123) | AI 文案 BYOK 单例（foundation_ai_settings）。
+- `Ai/Models/AiSetting.php` (133) | AI 文案 BYOK 单例（foundation_ai_settings）。
 - `Ai/OpenAiCompatibleClient.php` (38)
 - `Ai/Prompts/ContentPrompts.php` (144)
 - `Ai/Providers/AiProviderCatalog.php` (181) | 多厂商预设：后台选厂商后自动填 Base URL / 默认模型 / 协议驱动。
 - `Ai/Support/AiEndpointGuard.php` (99) | Base URL 由后台管理员填写，服务端会带着 API Key 去请求： 生产默认只允
 - `Ai/Support/AiTextActions.php` (370)
-- `Ai/Support/ExternalHttpClient.php` (130) | 外部 HTTP 调用守门器：连接超时、总超时上限、轻量熔断与结构化耗时日志。
+- `Ai/Support/ExternalHttpClient.php` (135) | 外部 HTTP 调用守门器：连接超时、总超时上限、轻量熔断与结构化耗时日志。
 
 ## Auth (1)
 
@@ -98,9 +98,9 @@
 - `Foundation/Livewire/CatalogSchemaDemo.php` (203) | 组件库：用真实 Filament Schema 展示 Soft+Compact 下的表单
 - `Foundation/Livewire/UploadFieldDemo.php` (86) | 组件库 JL-FIELD-UPLOAD / GALLERY 的可交互演示。 字段构造与正
 - `Foundation/Models/AdminMenu.php` (112)
-- `Foundation/Models/AdminPermission.php` (31)
-- `Foundation/Models/AdminRole.php` (40)
-- `Foundation/Models/AdminUser.php` (185) | 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
+- `Foundation/Models/AdminPermission.php` (40)
+- `Foundation/Models/AdminRole.php` (45)
+- `Foundation/Models/AdminUser.php` (192) | 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
 - `Foundation/Models/AiUsageLog.php` (46) | 后台 AI 调用元数据（不含提示词 / 正文）。
 - `Foundation/Models/SiteSetting.php` (120) | 通用站点设置单例（foundation_site_settings 表）。 表名由 Fo
 - `Foundation/Pages/AiSettings.php` (288)

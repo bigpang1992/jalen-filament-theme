@@ -46,6 +46,7 @@
 - `tests/Feature/AdminUserBulkDeleteTest.php`
 - `tests/Feature/AiCustomerServiceTest.php`
 - `tests/Feature/ArchitectureBoundariesTest.php`
+- `tests/Feature/BusinessEventLoggerTest.php`
 - `tests/Feature/CustomerEmailVerificationTest.php`
 - `tests/Feature/Demo/DemoResourcePermissionsTest.php`
 - `tests/Feature/EloquentFeaturesTest.php`

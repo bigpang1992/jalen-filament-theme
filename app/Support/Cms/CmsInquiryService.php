@@ -6,6 +6,7 @@ namespace App\Support\Cms;
 
 use App\Models\Cms\CmsInquiry;
 use App\Support\FrontNotify;
+use App\Support\Shared\BusinessEventLogger;
 
 final class CmsInquiryService
 {
@@ -33,6 +34,11 @@ final class CmsInquiryService
             $source,
             $inquiry,
         );
+
+        BusinessEventLogger::record('cms', 'inquiry.submitted', [
+            'inquiry_id' => (int) $inquiry->id,
+            'source' => $source,
+        ]);
 
         return $inquiry;
     }

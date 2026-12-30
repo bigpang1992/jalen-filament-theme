@@ -9,6 +9,7 @@ use App\Enums\Shop\PaymentIntentStatus;
 use App\Events\Domain\OrderPaidDomainEvent;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPaymentIntent;
+use App\Support\Shared\BusinessEventLogger;
 use App\Support\Shop\ShopFulfillment;
 use App\Support\ShopCheckout;
 use Illuminate\Database\UniqueConstraintViolationException;
@@ -71,6 +72,11 @@ final class PaymentSettlement
 
         if (! $applicable) {
             LatePayments::handle($order, $intent, $channel);
+            BusinessEventLogger::record('shop', 'payment.unapplied', [
+                'order_id' => (int) $order->id,
+                'intent_id' => (int) $intent->id,
+                'channel' => $channel->name(),
+            ], 'warning');
 
             return $intent;
         }
@@ -83,6 +89,12 @@ final class PaymentSettlement
             'reference' => $intent->reference,
         ]);
         ShopCheckout::addTrace($order, 'paid', '支付已完成');
+        BusinessEventLogger::record('shop', 'payment.settled', [
+            'order_id' => (int) $order->id,
+            'intent_id' => (int) $intent->id,
+            'channel' => $channel->name(),
+            'amount' => round((float) $order->total_price, 2),
+        ]);
 
         return $intent;
     }

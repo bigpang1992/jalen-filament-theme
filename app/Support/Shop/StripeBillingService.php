@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support\Shop;
 
+use App\Exceptions\BillingException;
 use App\Models\Shop\Customer;
 use App\Support\FrontLocale;
-use RuntimeException;
 
 /**
  * 基于 Laravel Cashier 的海外周期订阅与账单门户服务。
@@ -37,7 +37,7 @@ final class StripeBillingService
         ?int $trialDays = null,
     ): string {
         if (! self::isConfigured()) {
-            throw new RuntimeException('Stripe Cashier is not configured.');
+            throw new BillingException('stripe_cashier_not_configured', 503, 'Stripe Cashier is not configured.');
         }
 
         $builder = $customer->newSubscription($type, $priceId);
@@ -60,7 +60,7 @@ final class StripeBillingService
     public static function billingPortalUrl(Customer $customer, ?string $returnUrl = null): string
     {
         if (! self::isConfigured()) {
-            throw new RuntimeException('Stripe Cashier is not configured.');
+            throw new BillingException('stripe_cashier_not_configured', 503, 'Stripe Cashier is not configured.');
         }
 
         return $customer->billingPortalUrl($returnUrl ?? route('front.shop.account', ['locale' => FrontLocale::normalize(app()->getLocale())]));

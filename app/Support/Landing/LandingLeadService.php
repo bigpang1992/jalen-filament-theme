@@ -7,6 +7,7 @@ namespace App\Support\Landing;
 use App\Models\Landing\LandingLead;
 use App\Models\Landing\LandingPage;
 use App\Support\FrontNotify;
+use App\Support\Shared\BusinessEventLogger;
 
 final class LandingLeadService
 {
@@ -30,6 +31,12 @@ final class LandingLeadService
             $pageEmail,
             $lead,
         );
+
+        BusinessEventLogger::record('landing', 'lead.submitted', [
+            'lead_id' => (int) $lead->id,
+            'page_id' => (int) $page->id,
+            'slug' => $page->slug,
+        ]);
 
         return $lead;
     }

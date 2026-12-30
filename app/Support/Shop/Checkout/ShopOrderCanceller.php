@@ -13,6 +13,7 @@ use App\Models\Shop\ShopCoupon;
 use App\Models\Shop\ShopCouponUsage;
 use App\Models\Shop\ShopGroupMember;
 use App\Models\Shop\ShopWalletLog;
+use App\Support\Shared\BusinessEventLogger;
 use App\Support\Shop\Payment\ShopPayments;
 use App\Support\Shop\ShopForumCheckout;
 use App\Support\Shop\ShopOrderAllocation;
@@ -70,6 +71,9 @@ final class ShopOrderCanceller
 
             $order->update(['status' => OrderStatus::Cancelled]);
             ShopCheckout::addTrace($order, 'cancelled', $trace);
+            BusinessEventLogger::record('shop', 'order.cancelled', [
+                'order_id' => (int) $order->id,
+            ]);
         });
     }
 

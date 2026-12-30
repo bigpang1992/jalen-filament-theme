@@ -16,6 +16,7 @@ use App\Models\Shop\ProductSku;
 use App\Models\Shop\ShopOrderTrace;
 use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopSeckill;
+use App\Support\Shared\BusinessEventLogger;
 use App\Support\Shop\Payment\ShopPayments;
 use App\Support\Shop\ShopDigital;
 use App\Support\Shop\ShopForumCheckout;
@@ -277,9 +278,16 @@ final class ShopOrderCreator
         ShopForumCheckout::afterPlaced($order, $member, $quote);
 
         $fresh = $order->fresh(['orderItems.product', 'customer', 'address', 'traces']);
-        DB::afterCommit(function () use ($fresh): void {
+        DB::afterCommit(function () use ($fresh, $method, $deliveryType): void {
             if ($fresh) {
                 ShopNotifier::placed($fresh);
+                BusinessEventLogger::record('shop', 'order.placed', [
+                    'order_id' => (int) $fresh->id,
+                    'currency' => (string) $fresh->currency,
+                    'amount' => round((float) $fresh->total_price, 2),
+                    'payment_method' => $method->value,
+                    'delivery_type' => $deliveryType,
+                ]);
             }
         });
 

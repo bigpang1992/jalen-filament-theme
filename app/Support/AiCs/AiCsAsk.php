@@ -7,6 +7,7 @@ namespace App\Support\AiCs;
 use App\Models\AiCs\AiCsMessage;
 use App\Models\AiCs\AiCsSession;
 use App\Support\FrontLocale;
+use App\Support\Shared\BusinessEventLogger;
 use Illuminate\Support\Facades\Log;
 use Jalen\FilamentTheme\Ai\AiChatClient;
 use Jalen\FilamentTheme\Ai\Models\AiSetting;
@@ -39,6 +40,7 @@ final class AiCsAsk
             $raw = AiChatClient::fromCurrent()->chat(self::messages($session, $question, $hits, $facts, $locale), 0.3);
         } catch (\Throwable $e) {
             Log::warning('ai-cs chat failed', ['message' => $e->getMessage()]);
+            BusinessEventLogger::record('aics', 'ask.failed', ['error_class' => $e::class], 'warning');
             $answer = (string) __('front_ai_cs.ai_failed');
             self::store($session, $question, $answer, true, $hits);
 
@@ -53,6 +55,11 @@ final class AiCsAsk
             $answer .= "\n".__('front_ai_cs.handoff_hint');
         }
         self::store($session, $question, $answer, $handoff, $hits);
+        BusinessEventLogger::record('aics', $handoff ? 'ask.handoff' : 'ask.completed', [
+            'session_id' => (int) $session->id,
+            'hits' => count($hits),
+            'has_private_facts' => $facts !== '',
+        ]);
 
         return ['answer' => $answer, 'handoff' => $handoff, 'links' => $links, 'unavailable' => false];
     }
