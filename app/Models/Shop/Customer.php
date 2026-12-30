@@ -5,9 +5,12 @@ namespace App\Models\Shop;
 use App\Models\Address;
 use App\Models\Comment;
 use App\Models\Forum\ForumProfile;
+use App\Support\Shop\CustomerEmailVerification;
 use Database\Factories\Shop\CustomerFactory;
 use Illuminate\Auth\Authenticatable;
+use Illuminate\Auth\MustVerifyEmail as MustVerifyEmailTrait;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
+use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -20,7 +23,7 @@ use Illuminate\Support\Str;
 use Laravel\Cashier\Billable;
 use Laravel\Sanctum\HasApiTokens;
 
-class Customer extends Model implements AuthenticatableContract
+class Customer extends Model implements AuthenticatableContract, MustVerifyEmail
 {
     /** @use HasFactory<CustomerFactory> */
     use Authenticatable;
@@ -28,6 +31,7 @@ class Customer extends Model implements AuthenticatableContract
     use Billable;
     use HasApiTokens;
     use HasFactory;
+    use MustVerifyEmailTrait;
     use SoftDeletes;
 
     protected $table = 'customers';
@@ -53,6 +57,7 @@ class Customer extends Model implements AuthenticatableContract
 
     protected $casts = [
         'birthday' => 'date',
+        'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'points' => 'integer',
         'balance' => 'float',
@@ -60,6 +65,11 @@ class Customer extends Model implements AuthenticatableContract
         'wallet_debt' => 'float',
         'trial_ends_at' => 'datetime',
     ];
+
+    public function sendEmailVerificationNotification(): void
+    {
+        CustomerEmailVerification::send($this);
+    }
 
     /** @return HasOne<ForumProfile, $this> */
     public function forumProfile(): HasOne

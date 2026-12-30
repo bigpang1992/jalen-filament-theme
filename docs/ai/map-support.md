@@ -2,7 +2,7 @@
 
 # Support 业务服务（按子目录）
 
-共 238 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 239 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (50)
 
@@ -42,7 +42,7 @@
 - `ShopMember.php` (41)
 - `ShopMoney.php` (50)
 - `ShopNotifier.php` (43) | 下单成功与发货状态变更时通知会员邮箱。不接短信、不接真实支付。
-- `ShopPasswordReset.php` (99) | 正式路径：一次性邮件重置链接。 演示路径：local（或 SHOP_PASSWORD_R
+- `ShopPasswordReset.php` (102) | 正式路径：一次性邮件重置链接。 演示路径：local（或 SHOP_PASSWORD_R
 - `ShopPlaceholder.php` (193)
 - `ShopPoints.php` (69)
 - `ShopPolicyCopy.php` (396) | 商城 / 论坛商城基础页面与法务文案（关于我们、配送说明、隐私政策、使用条款，7 语）。
@@ -195,8 +195,9 @@
 - `Mobile/MobileAssets.php` (95) | 按页面挑选移动端资源。新增页面目录时在 AREAS 登记。
 - `Mobile/MobileNav.php` (225) | 移动端底部导航、抽屉与页脚入口，与电脑版页头页脚保持同一批链接。
 
-## Shop (41)
+## Shop (42)
 
+- `Shop/CustomerEmailVerification.php` (71) | 商城/论坛会员邮箱认证服务（签名链接 + 队列发信 + 重发冷却）。
 - `Shop/Fulfillment/FulfillmentRegistry.php` (51)
 - `Shop/Fulfillment/FulfillmentStrategy.php` (27) | 数字商品履约策略。所有方法都在调用方事务内执行。
 - `Shop/Fulfillment/MembershipFulfillment.php` (51)
@@ -236,7 +237,7 @@
 - `Shop/ShopRefunds.php` (84)
 - `Shop/ShopRegistration.php` (82) | 商城与论坛商城共用的会员注册和游客认领。
 - `Shop/ShopReviews.php` (81)
-- `Shop/SocialAuthService.php` (328) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
+- `Shop/SocialAuthService.php` (334) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优
 - `Shop/StripeBillingService.php` (85) | 基于 Laravel Cashier 的海外周期订阅与账单门户服务。 与一次性订单支付通
 
 ## Templates (24)

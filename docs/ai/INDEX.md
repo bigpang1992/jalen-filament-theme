@@ -4,13 +4,13 @@
 
 | 地图 | 大小 | 涵盖 |
 |---|---|---|
-| [`map-support.md`](map-support.md) | 16.9 KB | `app/Support/` 全部服务、子域（AiCs / Forum / Shop / FrontPage / Mobile / Templates） |
+| [`map-support.md`](map-support.md) | 17.0 KB | `app/Support/` 全部服务、子域（AiCs / Forum / Shop / FrontPage / Mobile / Templates） |
 | [`map-filament.md`](map-filament.md) | 10.6 KB | `app/Filament/` 后台 Resource / Page / Widget / Support |
 | [`map-http-models.md`](map-http-models.md) | 3.3 KB | 控制器、中间件、Eloquent 模型、Artisan 命令 |
 | [`map-package.md`](map-package.md) | 15.9 KB | `packages/jalen-filament-theme/src/` 通用主题与 Foundation 包 |
 | [`map-routes.md`](map-routes.md) | 1.2 KB | `routes/*.php` 路由文件与数量 |
 | [`map-front-views.md`](map-front-views.md) | 2.8 KB | `resources/views/front/` 电脑版与移动端对应清单 |
-| [`map-config-lang.md`](map-config-lang.md) | 4.2 KB | `config/` 配置键、`lang/` 多语言文件、`tests/` 测试入口 |
+| [`map-config-lang.md`](map-config-lang.md) | 4.3 KB | `config/` 配置键、`lang/` 多语言文件、`tests/` 测试入口 |
 
 ## 其它入口
 

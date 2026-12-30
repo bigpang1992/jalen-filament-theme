@@ -45,6 +45,7 @@
 - `tests/Feature/AdminLoginPageTest.php`
 - `tests/Feature/AdminUserBulkDeleteTest.php`
 - `tests/Feature/AiCustomerServiceTest.php`
+- `tests/Feature/CustomerEmailVerificationTest.php`
 - `tests/Feature/Demo/DemoResourcePermissionsTest.php`
 - `tests/Feature/EloquentFeaturesTest.php`
 - `tests/Feature/ForumAdminTest.php`

@@ -81,7 +81,10 @@ final class ShopPasswordReset
                 return false;
             }
             $claiming = ! $customer->isMember();
-            $customer->forceFill(['password' => $password])->save();
+            $customer->forceFill([
+                'password' => $password,
+                'email_verified_at' => $customer->email_verified_at ?? now(),
+            ])->save();
             if ($claiming) {
                 ShopRegistration::completeGuestClaim($customer);
             }

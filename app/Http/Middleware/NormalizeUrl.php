@@ -25,6 +25,7 @@ class NormalizeUrl
     /** @var list<string> 语言前缀之后的敏感/区分大小写路由模式 */
     private const CASE_SENSITIVE_PATTERNS = [
         '#^/(orders|groups|checkout/success|reset)/[^/]+#i',
+        '#^/account/email/verify/#i',
         '#^/forum/img/[^/]+#i',
     ];
 

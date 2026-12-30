@@ -9,6 +9,15 @@
             <h1>{{ __('front.shop.account') }}</h1>
         </div>
         <p>{{ __('front.shop.welcome_member') }}{{ $member->name }}</p>
+        @if (! $member->hasVerifiedEmail())
+            <div class="jf-mall-flash jf-mall-flash--err" role="status">
+                <span>{{ __('front.shop.email_verify_hint') }}</span>
+                <form method="post" action="{{ route('front.shop.email.resend') }}">
+                    @csrf
+                    <button class="jf-mall-btn--text" type="submit">{{ __('front.shop.email_verify_resend') }}</button>
+                </form>
+            </div>
+        @endif
         <div class="jf-mall-statgrid">
             <article>
                 <p>{{ __('front.shop.points') }}</p>

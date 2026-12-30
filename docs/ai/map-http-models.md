@@ -2,10 +2,10 @@
 
 # 控制器、中间件与模型
 
-## 控制器 `app/Http/Controllers/` (47)
+## 控制器 `app/Http/Controllers/` (48)
 
 - ****Controller, PaymentCallbackController
-- **Front: **AiCsController, AiWorkflowController, CatalogController, CmsController, HasShopCatalogQueries, ForumDeliveryController, ForumPaidThreadController, ForumAttachmentController, ForumDraftController, ForumRevisionController, ForumTagController, ForumAccountController, ForumComposeController, ForumController, ForumEngageController, ForumHomeController, ForumImageController, ForumModerationController, ForumSearchController, ForumThreadController, ForumBountyController, ForumGuideController, ForumMedalController, ForumPropController, ForumRatingController, ForumTrashController, ForumMemberDirectoryController, ForumMessageController, ForumRelationController, ForumSocialSettingsController, HomeController, LandingController, PrivacyConsentController, RobotsController, SaveLandingHeroCopy, SaveOfficialHomeCopy, ShopAccountController, ShopCartController, ShopCatalogController, ShopContentController, ShopOrderController, SitemapController, SocialAuthController, TemplateController, ViewModeController
+- **Front: **AiCsController, AiWorkflowController, CatalogController, CmsController, HasShopCatalogQueries, CustomerEmailVerificationController, ForumDeliveryController, ForumPaidThreadController, ForumAttachmentController, ForumDraftController, ForumRevisionController, ForumTagController, ForumAccountController, ForumComposeController, ForumController, ForumEngageController, ForumHomeController, ForumImageController, ForumModerationController, ForumSearchController, ForumThreadController, ForumBountyController, ForumGuideController, ForumMedalController, ForumPropController, ForumRatingController, ForumTrashController, ForumMemberDirectoryController, ForumMessageController, ForumRelationController, ForumSocialSettingsController, HomeController, LandingController, PrivacyConsentController, RobotsController, SaveLandingHeroCopy, SaveOfficialHomeCopy, ShopAccountController, ShopCartController, ShopCatalogController, ShopContentController, ShopOrderController, SitemapController, SocialAuthController, TemplateController, ViewModeController
 
 ## 中间件 `app/Http/Middleware/` (12)
 

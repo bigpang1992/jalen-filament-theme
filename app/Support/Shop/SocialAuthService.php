@@ -174,6 +174,9 @@ final class SocialAuthService
             }
 
             if ($matchedByEmail instanceof Customer && $emailVerified && (bool) config('social-auth.link_verified_email', true)) {
+                if (! $matchedByEmail->hasVerifiedEmail()) {
+                    $matchedByEmail->markEmailAsVerified();
+                }
                 self::upsertLink($matchedByEmail, $provider, $providerId, $email, $name, $avatar, ['auto_linked_verified_email' => true]);
 
                 return ['customer' => $matchedByEmail, 'created' => false, 'linked' => true, 'gifted' => 0];
@@ -197,6 +200,9 @@ final class SocialAuthService
                 'phone' => null,
                 'password' => Str::random(48),
             ]);
+            if ($emailVerified) {
+                $customer->markEmailAsVerified();
+            }
             if (TableExists::has('forum_profiles')) {
                 ForumProfiles::for($customer);
             }

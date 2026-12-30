@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Front\CustomerEmailVerificationController;
 use App\Http\Controllers\Front\ShopAccountController;
 use App\Http\Controllers\Front\ShopCartController;
 use App\Http\Controllers\Front\ShopCatalogController;
@@ -114,6 +115,11 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
         ->where('provider', '[a-z0-9\-]+')
         ->middleware('throttle:20,1,shop-social-callback')
         ->name('front.shop.social.callback');
+    Route::get('/account/email/verify/{id}/{hash}', [CustomerEmailVerificationController::class, 'verify'])
+        ->whereNumber('id')
+        ->where('hash', '[A-Fa-f0-9]{40}')
+        ->middleware(['signed', 'throttle:12,1,shop-email-verify'])
+        ->name('front.shop.email.verify');
 
     Route::middleware(EnsureShopMember::class)->group(function (): void {
         Route::get('/account', [ShopAccountController::class, 'account'])->name('front.shop.account');
@@ -124,6 +130,9 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
             ->where('provider', '[a-z0-9\-]+')
             ->middleware('throttle:10,1,shop-social-unlink')
             ->name('front.shop.social.unlink');
+        Route::post('/account/email/verify/resend', [CustomerEmailVerificationController::class, 'resend'])
+            ->middleware('throttle:3,1,shop-email-resend')
+            ->name('front.shop.email.resend');
         Route::get('/account/addresses', [ShopAccountController::class, 'addresses'])->name('front.shop.addresses');
         Route::post('/account/addresses', [ShopAccountController::class, 'saveAddress'])->middleware('throttle:10,1,shop-address-save')->name('front.shop.addresses.save');
         Route::post('/account/addresses/{id}', [ShopAccountController::class, 'updateAddress'])

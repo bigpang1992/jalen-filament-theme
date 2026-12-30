@@ -15,6 +15,7 @@ use App\Support\Feedback\FrontFeedback;
 use App\Support\Forum\ForumProfiles;
 use App\Support\Forum\ForumRegistration;
 use App\Support\Mobile\FrontView;
+use App\Support\Shop\CustomerEmailVerification;
 use App\Support\Shop\ShopForumAccount;
 use App\Support\Shop\ShopRegistration;
 use App\Support\Shop\SocialAuthService;
@@ -94,6 +95,7 @@ class ShopAccountController extends Controller
     {
         Auth::guard('shop')->login($customer, true);
         $request->session()->regenerate();
+        CustomerEmailVerification::send($customer);
         $gifted = ShopCouponBook::giftOnRegister($customer);
         $ok = $gifted > 0 ? __('front.shop.register_ok_gift') : __('front.shop.register_ok');
 

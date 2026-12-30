@@ -25,6 +25,16 @@
         </a>
     </div>
 
+    @if (! $member->hasVerifiedEmail())
+        <x-m::card as="section" class="jf-m-account-verify">
+            <p class="jf-m-muted">{{ __('front.shop.email_verify_hint') }}</p>
+            <form method="post" action="{{ route('front.shop.email.resend') }}">
+                @csrf
+                <x-m::button type="submit" variant="soft" size="sm">{{ __('front.shop.email_verify_resend') }}</x-m::button>
+            </form>
+        </x-m::card>
+    @endif
+
     @include('front.mobile.shop.partials-account-nav')
 
     <x-m::card as="section" class="jf-m-account-invite">

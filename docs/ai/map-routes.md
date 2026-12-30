@@ -14,6 +14,6 @@
 | `routes/front/forum/play.php` | 31 | 13 | guide, medals, props, my.props, props.buy, props.use |
 | `routes/front/forum/social.php` | 39 | 12 | online, ranking, my.messages, my.relations, social., my.settings |
 | `routes/front/landing.php` | 16 | 2 | front.landing |
-| `routes/front/shop.php` | 150 | 54 | front.shop |
+| `routes/front/shop.php` | 159 | 56 | front.shop |
 | `routes/payments.php` | 10 | 1 | payments.callback |
 | `routes/web.php` | 120 | 23 | front.home, front.about, front.view-mode, front.privacy, front.ai-cs, front.docs |
