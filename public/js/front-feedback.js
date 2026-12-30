@@ -87,12 +87,30 @@
     var error = document.getElementById(errorId);
     if (error) error.remove();
     document.querySelectorAll('[aria-describedby~="' + errorId + '"]').forEach(function (el) {
-      if (el.id) dropSummaryItem(el.id);
+      if (el.id) {
+        dropSummaryItem(el.id);
+        dropLiveError(el.id);
+      }
       var rest = el.getAttribute('aria-describedby').split(/\s+/).filter(function (id) { return id && id !== errorId; });
       rest.length ? el.setAttribute('aria-describedby', rest.join(' ')) : el.removeAttribute('aria-describedby');
       el.removeAttribute('aria-invalid');
       el.classList.remove('jf-invalid');
     });
+  }
+
+  function clearSummary() {
+    var old = document.querySelector('[data-jf-summary]');
+    if (old) remove(old);
+  }
+
+  function clearLiveError() {
+    var live = document.querySelector('[data-jf-live-error]');
+    if (live) live.remove();
+  }
+
+  function dropLiveError(id) {
+    var live = document.querySelector('[data-jf-live-error]');
+    if (live && live.getAttribute('data-jf-live-error') === id) live.remove();
   }
 
   function dropSummaryItem(id) {
@@ -207,8 +225,13 @@
       window.setTimeout(function () {
         var items = pending;
         pending = null;
-        showSummary(items);
-        focusField(items[0].control, true);
+        clearLiveError();
+        if (items.length > 1) {
+          showSummary(items);
+        } else {
+          clearSummary();
+        }
+        focusField(items[0].control, items.length > 1);
       }, 0);
     }
     var name = fieldName(control);

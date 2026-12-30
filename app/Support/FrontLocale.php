@@ -5,6 +5,8 @@ namespace App\Support;
 use App\Models\SiteRuntime as SiteRuntimeModel;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
@@ -343,6 +345,8 @@ final class FrontLocale
     {
         $locale = self::resolveActive($locale);
         app()->setLocale($locale);
+        Carbon::setLocale($locale);
+        Context::add('locale', $locale);
         URL::defaults(['locale' => $locale]);
         URL::formatPathUsing(static fn (string $path): string => self::withoutDefaultPrefix($path));
 

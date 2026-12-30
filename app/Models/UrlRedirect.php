@@ -76,7 +76,7 @@ class UrlRedirect extends Model
     public static function cachedMap(): array
     {
         /** @var array<string, array{id: int, to_path: string}> $map */
-        $map = Cache::remember(self::CACHE_KEY, 300, static function (): array {
+        $map = Cache::flexible(self::CACHE_KEY, [300, 900], static function (): array {
             if (! TableExists::has('url_redirects')) {
                 return [];
             }

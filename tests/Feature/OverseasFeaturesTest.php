@@ -7,10 +7,16 @@ namespace Tests\Feature;
 use App\Events\ForumMessageSent;
 use App\Events\OrderPaid;
 use App\Models\Shop\Customer;
+use App\Models\UrlRedirect;
+use App\Support\FrontLocale;
 use App\Support\MarketRegion;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\StrayRequestException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Context;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Once;
 use Laravel\Pennant\Feature;
 use Tests\TestCase;
@@ -70,5 +76,25 @@ final class OverseasFeaturesTest extends TestCase
         $orderEvent = new OrderPaid((int) $customer->id, 'ORD100', 'stripe', 'USD', 19.99, now()->toIso8601String());
         $this->assertSame('private-shop.customer.'.$customer->id, $orderEvent->broadcastOn()[0]->name);
         $this->assertSame('shop.order.paid', $orderEvent->broadcastAs());
+    }
+
+    public function test_request_context_carbon_locale_flexible_cache_and_stray_http_guard(): void
+    {
+        $response = $this->withHeader('X-Request-Id', 'req-test-123456')
+            ->get('/');
+        $response->assertOk()->assertHeader('X-Request-Id', 'req-test-123456');
+        $this->assertSame('req-test-123456', Context::get('request_id'));
+
+        FrontLocale::apply('ja');
+        $this->assertSame('ja', Carbon::getLocale());
+        $this->assertSame('ja', Context::get('locale'));
+
+        UrlRedirect::forgetCache();
+        UrlRedirect::register('/flex-old', '/flex-new');
+        $map = UrlRedirect::cachedMap();
+        $this->assertSame('/flex-new', $map['/flex-old']['to_path'] ?? null);
+
+        $this->expectException(StrayRequestException::class);
+        Http::get('https://unmocked.example.com/ping');
     }
 }

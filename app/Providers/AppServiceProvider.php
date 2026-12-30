@@ -25,11 +25,14 @@ use App\Support\ShopCatalog;
 use App\Support\ShopNotifier;
 use App\Support\SiteKind;
 use App\Support\SiteRuntime;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -94,6 +97,16 @@ class AppServiceProvider extends ServiceProvider
         Model::preventSilentlyDiscardingAttributes($this->app->environment('local'));
         Model::preventLazyLoading($this->app->environment('local'));
         Model::preventAccessingMissingAttributes($this->app->environment('local'));
+
+        if (! $this->app->environment('testing')) {
+            DB::whenQueryingForLongerThan(500, static function (Connection $connection, QueryExecuted $event): void {
+                Log::warning('db.slow_query', [
+                    'connection' => $connection->getName(),
+                    'time_ms' => $event->time,
+                    'sql' => mb_substr($event->sql, 0, 500),
+                ]);
+            });
+        }
 
         Feature::define('shop-storefront', static fn (): bool => AppModules::hasStorefront());
         Feature::define('forum-community', static fn (): bool => AppModules::hasForum());

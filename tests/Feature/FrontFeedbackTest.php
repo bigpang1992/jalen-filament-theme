@@ -149,7 +149,14 @@ class FrontFeedbackTest extends ForumTestCase
         $this->from('/login')->post('/login', ['email' => 'nobody@example.com', 'password' => 'Secret123'])
             ->assertSessionHas('shop_error');
         $this->assertArrayNotHasKey('password', session()->getOldInput());
-        $this->get('/login')->assertOk()->assertSee('nobody@example.com')->assertSee('id="jf-error-password"', false)->assertDontSee('Secret123');
+        $this->get('/login')->assertOk()
+            ->assertSee('nobody@example.com')
+            ->assertSee('id="jf-error-password"', false)
+            ->assertSee('data-jf-live-error="jf-field-password"', false)
+            ->assertDontSee('data-jf-summary', false)
+            ->assertDontSee('jf-alert--summary', false)
+            ->assertDontSee('class="jf-feedback', false)
+            ->assertDontSee('Secret123');
 
         $member = $this->member('keep');
         $this->login($member);
@@ -174,6 +181,52 @@ class FrontFeedbackTest extends ForumTestCase
 
         $this->get('/'.trim((string) config('jalen-foundation.admin_path'), '/').'/login')->assertOk();
         $this->assertNotInstanceOf(FrontValidator::class, Validator::make([], ['foo_bar' => 'required']));
+    }
+
+    public function test_summary_banner_shows_only_when_needed(): void
+    {
+        $unanchored = view('front.partials.feedback', [
+            'flashes' => [],
+            'items' => [['message' => '全局错误', 'anchor' => null]],
+            'hint' => null,
+            'wide' => true,
+        ])->render();
+        $this->assertStringContainsString('jf-alert--error', $unanchored);
+        $this->assertStringContainsString('全局错误', $unanchored);
+        $this->assertStringNotContainsString('data-jf-summary', $unanchored);
+
+        $flashAndSingle = view('front.partials.feedback', [
+            'flashes' => [['type' => 'success', 'message' => '已保存']],
+            'items' => [['message' => '请填写密码。', 'anchor' => 'jf-field-password']],
+            'hint' => null,
+            'wide' => true,
+        ])->render();
+        $this->assertStringContainsString('jf-alert--success', $flashAndSingle);
+        $this->assertStringContainsString('data-jf-live-error="jf-field-password"', $flashAndSingle);
+        $this->assertStringNotContainsString('data-jf-summary', $flashAndSingle);
+
+        $hintedSingle = view('front.partials.feedback', [
+            'flashes' => [],
+            'items' => [['message' => '请填写城市。', 'anchor' => 'jf-field-city']],
+            'hint' => '请选择收货地址或填写配送信息。',
+            'wide' => true,
+        ])->render();
+        $this->assertStringContainsString('data-jf-summary', $hintedSingle);
+        $this->assertStringContainsString('请选择收货地址或填写配送信息。', $hintedSingle);
+        $this->assertStringNotContainsString('data-jf-live-error', $hintedSingle);
+
+        $mixed = view('front.partials.feedback', [
+            'flashes' => [],
+            'items' => [
+                ['message' => '全局错误', 'anchor' => null],
+                ['message' => '请填写密码。', 'anchor' => 'jf-field-password'],
+            ],
+            'hint' => null,
+            'wide' => true,
+        ])->render();
+        $this->assertStringContainsString('data-jf-summary', $mixed);
+        $this->assertStringContainsString('href="#jf-field-password"', $mixed);
+        $this->assertStringNotContainsString('data-jf-live-error', $mixed);
     }
 
     /** @param  array<string, mixed>  $payload */

@@ -7,9 +7,9 @@
 - ****Controller, PaymentCallbackController
 - **Front: **AiCsController, AiWorkflowController, CatalogController, CmsController, HasShopCatalogQueries, CustomerEmailVerificationController, ForumDeliveryController, ForumPaidThreadController, ForumAttachmentController, ForumDraftController, ForumRevisionController, ForumTagController, ForumAccountController, ForumComposeController, ForumController, ForumEngageController, ForumHomeController, ForumImageController, ForumModerationController, ForumSearchController, ForumThreadController, ForumBountyController, ForumGuideController, ForumMedalController, ForumPropController, ForumRatingController, ForumTrashController, ForumMemberDirectoryController, ForumMessageController, ForumRelationController, ForumSocialSettingsController, HomeController, LandingController, PrivacyConsentController, RobotsController, SaveLandingHeroCopy, SaveOfficialHomeCopy, ShopAccountController, ShopCartController, ShopCatalogController, ShopContentController, ShopOrderController, SitemapController, SocialAuthController, TemplateController, ViewModeController
 
-## 中间件 `app/Http/Middleware/` (12)
+## 中间件 `app/Http/Middleware/` (13)
 
-- ****ApplyUrlRedirect, DetectFrontDevice, EnsureForumFront, EnsureForumMessages, EnsureFrontModule, EnsureShopFront, EnsureShopMember, EnsureStarterGuide, FrontMaintenance, NormalizeUrl, SetFrontLocale, TrackFrontFormFeedback
+- ****ApplyUrlRedirect, AttachRequestContext, DetectFrontDevice, EnsureForumFront, EnsureForumMessages, EnsureFrontModule, EnsureShopFront, EnsureShopMember, EnsureStarterGuide, FrontMaintenance, NormalizeUrl, SetFrontLocale, TrackFrontFormFeedback
 
 ## Eloquent 模型 `app/Models/` (106)
 

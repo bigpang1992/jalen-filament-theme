@@ -4,6 +4,7 @@ namespace Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Env;
+use Illuminate\Support\Facades\Http;
 use ReflectionProperty;
 use RuntimeException;
 
@@ -24,6 +25,9 @@ abstract class TestCase extends BaseTestCase
         $this->resetProcessEnvRepository();
 
         parent::setUp();
+
+        // 防止自动化测试意外向真实外部接口发起 HTTP 请求。
+        Http::preventStrayRequests();
     }
 
     public function createApplication()

@@ -105,6 +105,7 @@
             "@php artisan config:cache --ansi",
             "@php artisan route:cache --ansi",
             "@php artisan view:cache --ansi",
+            "@php artisan event:cache --ansi",
             "@php artisan filament:optimize --ansi"
         ],
         "optimize-clear": [

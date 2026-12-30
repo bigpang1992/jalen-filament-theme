@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\ApplyUrlRedirect;
+use App\Http\Middleware\AttachRequestContext;
 use App\Http\Middleware\NormalizeUrl;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -20,6 +21,7 @@ return Application::configure(basePath: dirname(__DIR__))
         JalenMiddleware::register($middleware);
         // SEO：全局前置中间件，在路由匹配前统一大小写/尾斜杠/重复斜杠，再查失效路径 301。
         $middleware->prepend([
+            AttachRequestContext::class,
             NormalizeUrl::class,
             ApplyUrlRedirect::class,
         ]);

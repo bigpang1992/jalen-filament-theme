@@ -1,16 +1,21 @@
 @php
     $anchored = array_filter($items, static fn (array $item): bool => $item['anchor'] !== null);
+    $unanchored = array_filter($items, static fn (array $item): bool => $item['anchor'] === null);
     $count = count($items);
+    $showUnanchoredAlerts = $items !== [] && $anchored === [];
+    $showSummary = $anchored !== [] && ($count >= 2 || $unanchored !== [] || $hint !== null);
+    $singleAnchored = $count === 1 && $anchored !== [] && ! $showSummary ? $items[0] : null;
 @endphp
+@if ($flashes !== [] || $showUnanchoredAlerts || $showSummary)
 <div class="jf-feedback{{ $wide ? ' jf-feedback--wide' : '' }}" data-jf-feedback>
     @foreach ($flashes as $flash)
         @include('front.partials.alert', ['type' => $flash['type'], 'message' => $flash['message']])
     @endforeach
-    @if ($items !== [] && $anchored === [])
+    @if ($showUnanchoredAlerts)
         @foreach ($items as $item)
             @include('front.partials.alert', ['type' => 'error', 'message' => $item['message']])
         @endforeach
-    @elseif ($items !== [])
+    @elseif ($showSummary)
         <div class="jf-alert jf-alert--error jf-alert--summary" role="alert" data-jf-alert="error" data-jf-summary tabindex="-1">
             @include('front.partials.feedback-icon', ['type' => 'error'])
             <div class="jf-alert__body">
@@ -36,3 +41,7 @@
         </div>
     @endif
 </div>
+@endif
+@if ($singleAnchored)
+<p class="jf-skip" role="alert" data-jf-live-error="{{ $singleAnchored['anchor'] }}">{{ $singleAnchored['message'] }}</p>
+@endif

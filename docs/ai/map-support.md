@@ -13,7 +13,7 @@
 - `FrontBrand.php` (18)
 - `FrontDoctorChecks.php` (121) | 宿主侧上线检查：演示会员口令与海外/双市场生产基线。由 AppServiceProvid
 - `FrontJsonLd.php` (337) | 内容页与全站结构化数据（JSON-LD）构建器。 子页把返回值赋给布局的 $jsonLd
-- `FrontLocale.php` (513) | 前台独立 locale（与后台 AdminLocale / jalen_admin_lo
+- `FrontLocale.php` (517) | 前台独立 locale（与后台 AdminLocale / jalen_admin_lo
 - `FrontNav.php` (155)
 - `FrontNotify.php` (132) | 官网留言 / 落地页线索。 发信读站点设置：notify_enabled、notify_
 - `FrontSearch.php` (68)
