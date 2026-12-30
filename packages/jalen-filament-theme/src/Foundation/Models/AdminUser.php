@@ -19,6 +19,13 @@ use Jalen\FilamentTheme\Security\InitialPasswordGate;
 
 /**
  * 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
+ *
+ * @property int $id
+ * @property string $username
+ * @property string $password
+ * @property string|null $name
+ * @property string|null $avatar
+ * @property string|null $locale
  */
 class AdminUser extends Authenticatable implements FilamentUser, HasAppAuthentication, HasAppAuthenticationRecovery, HasAvatar, HasName
 {

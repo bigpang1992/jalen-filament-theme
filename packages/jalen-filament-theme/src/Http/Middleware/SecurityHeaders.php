@@ -62,7 +62,7 @@ class SecurityHeaders
 
     private function isAdminRequest(Request $request): bool
     {
-        $prefix = trim((string) config('jalen-foundation.admin_path', ''), '/');
+        $prefix = \Jalen\FilamentTheme\Foundation\FoundationConfig::panelPath();
 
         if ($prefix !== '' && ($request->is($prefix) || $request->is($prefix.'/*'))) {
             return true;

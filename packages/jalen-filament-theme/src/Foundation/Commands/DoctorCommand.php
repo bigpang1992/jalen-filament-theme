@@ -87,7 +87,7 @@ class DoctorCommand extends Command
             'production 下必须 APP_DEBUG=false',
         );
 
-        $adminPath = trim((string) config('jalen-foundation.admin_path'), '/');
+        $adminPath = \Jalen\FilamentTheme\Foundation\FoundationConfig::panelPath();
         $this->check(
             'ADMIN_PATH',
             ! in_array($adminPath, ['', 'admin', 'j7p3w8'], true),

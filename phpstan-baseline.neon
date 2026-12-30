@@ -295,18 +295,6 @@ parameters:
 			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
 
 		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser\:\:\$avatar\.$#'
-			identifier: property.notFound
-			count: 1
-			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser\:\:\$username\.$#'
-			identifier: property.notFound
-			count: 2
-			path: packages/jalen-filament-theme/src/Foundation/Models/AdminUser.php
-
-		-
 			message: '#^Unsafe usage of new static\(\)\.$#'
 			identifier: new.static
 			count: 3
@@ -557,12 +545,6 @@ parameters:
 			identifier: property.onlyWritten
 			count: 1
 			path: packages/jalen-filament-theme/src/Foundation/Rules/StrongPassword.php
-
-		-
-			message: '#^Access to an undefined property Jalen\\FilamentTheme\\Foundation\\Models\\AdminUser\:\:\$locale\.$#'
-			identifier: property.notFound
-			count: 3
-			path: packages/jalen-filament-theme/src/Foundation/Support/AdminLocale.php
 
 		-
 			message: '#^Offset ''/'' on array\{''/''\: ''dashboard'', system\: ''system_overview'', users\: ''users'', admin\-users\: ''admins'', admin\-roles\: ''roles'', admin\-permissions\: ''permissions'', admin\-menus\: ''menus'', settings\: ''settings'', \.\.\.\} on left side of \?\? always exists and is not nullable\.$#'

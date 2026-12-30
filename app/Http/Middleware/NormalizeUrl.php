@@ -7,6 +7,7 @@ namespace App\Http\Middleware;
 use App\Support\FrontLocale;
 use Closure;
 use Illuminate\Http\Request;
+use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -54,7 +55,7 @@ class NormalizeUrl
 
     public static function shouldSkip(string $path): bool
     {
-        $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
+        $adminPath = FoundationConfig::panelPath();
         $skipPrefixes = $adminPath !== '' ? [...self::SKIP_PREFIXES, $adminPath] : self::SKIP_PREFIXES;
 
         foreach ($skipPrefixes as $prefix) {

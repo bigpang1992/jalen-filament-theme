@@ -124,6 +124,6 @@ class Security
 
     public static function adminPathPrefix(): string
     {
-        return trim((string) config('jalen-foundation.admin_path', 'j7p3w8'), '/');
+        return \Jalen\FilamentTheme\Foundation\FoundationConfig::panelPath();
     }
 }

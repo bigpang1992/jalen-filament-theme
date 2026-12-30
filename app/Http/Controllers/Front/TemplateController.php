@@ -15,11 +15,9 @@ class TemplateController extends Controller
 {
     public function index(): View
     {
-        $adminPath = trim((string) config('jalen-foundation.admin_path', 'admin'), '/');
         $templates = FrontTemplates::all();
 
         return FrontView::page('front.templates.index', [
-            'adminPath' => $adminPath,
             'templates' => $templates,
             'groups' => FrontTemplates::groupedByIndustry(),
             'currentSkin' => FrontSkin::currentSlug(),
