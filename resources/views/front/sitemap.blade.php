@@ -3,6 +3,15 @@
 @foreach ($entries as $entry)
     <url>
         <loc>{{ $entry['loc'] }}</loc>
+@if (! empty($entry['lastmod']))
+        <lastmod>{{ $entry['lastmod'] }}</lastmod>
+@endif
+@if (! empty($entry['changefreq']))
+        <changefreq>{{ $entry['changefreq'] }}</changefreq>
+@endif
+@if (! empty($entry['priority']))
+        <priority>{{ $entry['priority'] }}</priority>
+@endif
 @foreach ($entry['alternates'] as $hreflang => $href)
         <xhtml:link rel="alternate" hreflang="{{ $hreflang }}" href="{{ $href }}"/>
 @endforeach

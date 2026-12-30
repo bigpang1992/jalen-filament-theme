@@ -21,6 +21,7 @@ use App\Support\SiteKind;
 use App\Support\TableExists;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Response;
+use Illuminate\Support\Carbon;
 
 /**
  * /sitemap.xml：每个前台页面 × 每种语言一条，附 xhtml:link hreflang 互指。
@@ -51,23 +52,23 @@ class SitemapController extends Controller
                 $pages[] = ['front.cms.products', [], null];
             }
 
-            foreach (CmsPage::query()->published()->get(['slug', 'kind', 'title', 'i18n']) as $page) {
+            foreach (CmsPage::query()->published()->get(['slug', 'kind', 'title', 'i18n', 'updated_at']) as $page) {
                 if (in_array($page->kind, ['home', 'about'], true) || in_array($page->slug, ['home', 'about'], true)) {
                     continue;
                 }
                 $pages[] = ['front.cms.page', ['slug' => $page->slug], $page];
             }
 
-            foreach (CmsArticle::query()->published()->get(['slug', 'title', 'i18n']) as $article) {
+            foreach (CmsArticle::query()->published()->get(['slug', 'title', 'i18n', 'updated_at']) as $article) {
                 $pages[] = ['front.cms.news.show', ['slug' => $article->slug], $article];
             }
 
-            foreach (CmsCase::query()->published()->get(['slug', 'title', 'i18n']) as $case) {
+            foreach (CmsCase::query()->published()->get(['slug', 'title', 'i18n', 'updated_at']) as $case) {
                 $pages[] = ['front.cms.cases.show', ['slug' => $case->slug], $case];
             }
 
             if (TableExists::has('cms_products')) {
-                foreach (CmsProduct::query()->published()->get(['slug', 'title', 'i18n']) as $product) {
+                foreach (CmsProduct::query()->published()->get(['slug', 'title', 'i18n', 'updated_at']) as $product) {
                     $pages[] = ['front.cms.products.show', ['slug' => $product->slug], $product];
                 }
             }
@@ -82,28 +83,28 @@ class SitemapController extends Controller
             $pages[] = ['front.shop.groups', [], null];
             $pages[] = ['front.shop.brands', [], null];
             if (TableExists::has('brands')) {
-                foreach (Brand::query()->where('is_visible', true)->get(['slug']) as $brand) {
-                    $pages[] = ['front.shop.brand', ['slug' => $brand->slug], null];
+                foreach (Brand::query()->where('is_visible', true)->get(['slug', 'updated_at']) as $brand) {
+                    $pages[] = ['front.shop.brand', ['slug' => $brand->slug], $brand];
                 }
             }
             if (TableExists::has('shop_articles')) {
-                foreach (ShopArticle::query()->visible()->get(['slug', 'kind']) as $article) {
+                foreach (ShopArticle::query()->visible()->get(['slug', 'kind', 'updated_at']) as $article) {
                     $pages[] = match ($article->kind) {
-                        'help' => ['front.shop.help.show', ['slug' => $article->slug], null],
-                        'page' => ['front.cms.page', ['slug' => $article->slug], null],
-                        default => ['front.cms.news.show', ['slug' => $article->slug], null],
+                        'help' => ['front.shop.help.show', ['slug' => $article->slug], $article],
+                        'page' => ['front.cms.page', ['slug' => $article->slug], $article],
+                        default => ['front.cms.news.show', ['slug' => $article->slug], $article],
                     };
                 }
             }
-            foreach (ShopDigital::scopeCatalog(Product::query()->where('is_visible', true))->get(['slug']) as $product) {
-                $pages[] = ['front.cms.products.show', ['slug' => $product->slug], null];
+            foreach (ShopDigital::scopeCatalog(Product::query()->where('is_visible', true))->get(['slug', 'updated_at']) as $product) {
+                $pages[] = ['front.cms.products.show', ['slug' => $product->slug], $product];
             }
         }
 
         $pages = [...$pages, ...ForumSitemap::pages()];
 
         if (AppModules::enabled('landing') && TableExists::has('landing_pages')) {
-            foreach (LandingPage::query()->published()->get(['slug', 'title', 'i18n']) as $landing) {
+            foreach (LandingPage::query()->published()->get(['slug', 'title', 'i18n', 'updated_at']) as $landing) {
                 $pages[] = ['front.landing.show', ['slug' => $landing->slug], $landing];
             }
         }
@@ -126,12 +127,26 @@ class SitemapController extends Controller
             }
 
             $alternates = FrontSeo::withXDefault($alternates);
+            $section = $this->sectionFor($name);
+            $lastmod = null;
+            if ($model instanceof Model && $model->getAttribute('updated_at') !== null) {
+                $lastmod = Carbon::parse($model->getAttribute('updated_at'))->toAtomString();
+            }
+            $changefreq = FrontSeo::sitemapChangefreq($section);
 
             foreach ($alternates as $hreflang => $url) {
                 if ($hreflang === 'x-default') {
                     continue;
                 }
-                $entries[] = ['loc' => $url, 'alternates' => $alternates];
+                $entry = [
+                    'loc' => $url,
+                    'alternates' => $alternates,
+                    'changefreq' => $changefreq,
+                ];
+                if ($lastmod !== null) {
+                    $entry['lastmod'] = $lastmod;
+                }
+                $entries[] = $entry;
             }
         }
 
@@ -140,13 +155,27 @@ class SitemapController extends Controller
             ->header('Content-Type', 'application/xml; charset=UTF-8');
     }
 
+    private function sectionFor(string $routeName): string
+    {
+        return match ($routeName) {
+            'front.home' => 'home',
+            'front.about' => 'legal',
+            'front.cms.news', 'front.shop.brands', 'front.cms.products', 'front.cms.cases' => 'listing',
+            'front.shop.brand' => 'brand',
+            'front.cms.products.show' => 'product',
+            'front.cms.news.show' => 'article',
+            'front.shop.help', 'front.shop.help.show' => 'faq',
+            default => 'page',
+        };
+    }
+
     private function cmsPageBySlug(string $slug): ?CmsPage
     {
         if (! AppModules::enabled('cms') || ! TableExists::has('cms_pages')) {
             return null;
         }
 
-        return CmsPage::query()->published()->where('slug', $slug)->first(['slug', 'kind', 'title', 'i18n']);
+        return CmsPage::query()->published()->where('slug', $slug)->first(['slug', 'kind', 'title', 'i18n', 'updated_at']);
     }
 
     /**

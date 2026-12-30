@@ -68,6 +68,18 @@ final class FrontSeo
         return $parts['scheme'].'://'.$parts['host'].$port.$path;
     }
 
+    /**
+     * 自指分页 canonical：第 1 页去掉 page 参数，第 N 页保留 ?page=N。
+     * 传入 $resolvedPage 时以钳制后的真实页码为准，避免越界 ?page=999 污染 canonical。
+     */
+    public static function canonicalWithPage(?int $resolvedPage = null, ?string $url = null): string
+    {
+        $base = self::canonical($url);
+        $page = $resolvedPage ?? (int) request()->query('page', 1);
+
+        return $page > 1 ? $base.'?page='.$page : $base;
+    }
+
     public static function currentRouteName(): ?string
     {
         $name = request()->route()?->getName();
@@ -85,18 +97,67 @@ final class FrontSeo
         return ! in_array($routeName, self::NOINDEX_ROUTES, true);
     }
 
+    /**
+     * 判断当前请求是否携带排序/筛选等重复副本查询参数。
+     */
+    public static function queryIsNoIndex(): bool
+    {
+        /** @var list<string> $keys */
+        $keys = config('seo.noindex_query_keys', [
+            'sort', 'sort_by', 'order', 'order_by', 'filter',
+            'price_min', 'price_max', 'q', 'topic', 'keyword',
+        ]);
+
+        foreach ($keys as $key) {
+            $value = request()->query($key);
+            if ($value !== null && $value !== '') {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     public static function robots(?string $override = null, ?string $routeName = null): string
     {
         if (is_string($override) && $override !== '') {
             return $override;
         }
 
-        if (! self::shouldIndex($routeName)) {
-            return 'noindex, nofollow';
+        if (! self::shouldIndex($routeName) || self::queryIsNoIndex()) {
+            return (string) config('seo.robots_noindex', 'noindex, nofollow');
         }
 
         // 列表第 2 页起不收录，canonical 仍由布局去掉 query，指向第 1 页。
         return self::isPaged() ? 'noindex, follow' : 'index, follow';
+    }
+
+    /**
+     * 解析 Twitter 站点 handle（支持传入 URL 或 @handle）。
+     */
+    public static function twitterHandle(?string $value): ?string
+    {
+        $value = trim((string) $value);
+        if ($value === '') {
+            return null;
+        }
+
+        if (str_starts_with($value, '@')) {
+            return $value;
+        }
+
+        $path = parse_url($value, PHP_URL_PATH);
+        $handle = is_string($path) ? trim($path, '/') : '';
+
+        return $handle !== '' ? '@'.$handle : null;
+    }
+
+    /**
+     * 获取 sitemap 指定栏目的默认 changefreq。
+     */
+    public static function sitemapChangefreq(string $section, string $default = 'weekly'): string
+    {
+        return (string) config("seo.sitemap.changefreq.{$section}", $default);
     }
 
     public static function isPaged(): bool

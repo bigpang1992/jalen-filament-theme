@@ -160,16 +160,37 @@ final class ContentCmsPages
         $article = $data['article'];
         $out = self::detail($article);
         $image = OfficialPlaceholder::articleCover($article->cover, $article->slug);
+        $site = $data['site'] ?? null;
+        $siteName = $site instanceof SiteSetting && filled($site->site_name)
+            ? (string) $site->site_name
+            : (string) config('app.name', 'Site');
+        $locale = app()->getLocale();
+        $publishedAt = $article->published_at?->toAtomString();
+        $modifiedAt = $article->updated_at?->toAtomString();
+        $author = FrontJsonLd::author(
+            null,
+            $siteName,
+            route('front.home', ['locale' => $locale]),
+            route('front.about', ['locale' => $locale]),
+        );
 
         return $out + [
             'ogImage' => $image,
             'ogType' => 'article',
+            'articleMeta' => array_filter([
+                'published_time' => $publishedAt,
+                'modified_time' => $modifiedAt,
+                'author' => $siteName,
+            ]),
             'jsonLd' => FrontJsonLd::article(
                 (string) $article->t('title'),
                 (string) $out['description'],
                 url()->current(),
                 $image,
-                $article->published_at?->toAtomString(),
+                $publishedAt,
+                $modifiedAt,
+                $author,
+                FrontLocale::htmlLang($locale),
             ),
         ];
     }

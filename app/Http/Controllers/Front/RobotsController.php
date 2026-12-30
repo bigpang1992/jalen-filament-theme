@@ -52,6 +52,7 @@ class RobotsController extends Controller
             }
         }
 
+        $lines[] = 'Disallow: /api/';
         $lines[] = '';
         $lines[] = 'Sitemap: '.$sitemap;
         $lines[] = '';

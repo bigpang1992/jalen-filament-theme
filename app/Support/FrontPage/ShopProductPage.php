@@ -45,6 +45,10 @@ final class ShopProductPage
         $displayStock = $seckill->qty ?? ($skus->isNotEmpty() ? $skus->sum('qty') : $product->qty);
         $mainImage = ($gallery[0] ?? null) ?: ShopPlaceholder::product($product);
 
+        $brandName = $product->relationLoaded('brand') && $product->brand !== null
+            ? (string) $product->brand->name
+            : null;
+
         return [
             'name' => $name,
             'excerpt' => $excerpt,
@@ -70,6 +74,7 @@ final class ShopProductPage
                 ShopMoney::code(),
                 $product->sku ? (string) $product->sku : null,
                 (int) $displayStock > 0,
+                $brandName,
             ),
             'attrs' => ($product->productAttributes ?? collect())->filter(fn ($row) => $row->attribute && $row->attribute->is_visible),
             'forumNames' => self::reviewNames($data['reviews']),
