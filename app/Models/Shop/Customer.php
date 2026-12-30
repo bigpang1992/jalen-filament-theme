@@ -17,12 +17,14 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\HasApiTokens;
 
 class Customer extends Model implements AuthenticatableContract
 {
     /** @use HasFactory<CustomerFactory> */
     use Authenticatable;
 
+    use HasApiTokens;
     use HasFactory;
     use SoftDeletes;
 

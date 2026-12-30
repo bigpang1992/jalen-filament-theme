@@ -3,6 +3,7 @@
 namespace Jalen\FilamentTheme\Foundation\Pages;
 
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Artisan;
@@ -32,6 +33,29 @@ class OpsStatus extends Page
     protected static bool $shouldRegisterNavigation = false;
 
     protected string $view = 'jalen-filament-theme::foundation.pages.ops-status';
+
+    /** @return array<Action> */
+    protected function getHeaderActions(): array
+    {
+        $actions = [];
+
+        if (class_exists(\Laravel\Pulse\PulseServiceProvider::class) && (bool) config('pulse.enabled', false)) {
+            $actions[] = Action::make('open_pulse')
+                ->label('Pulse 性能监控')
+                ->icon(Heroicon::OutlinedChartBarSquare)
+                ->url(url('/'.ltrim((string) config('pulse.path', 'pulse'), '/')), shouldOpenInNewTab: true);
+        }
+
+        if (app()->environment('local') && class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)) {
+            $actions[] = Action::make('open_telescope')
+                ->label('Telescope 调试面板')
+                ->icon(Heroicon::OutlinedBugAnt)
+                ->color('gray')
+                ->url(url('/'.ltrim((string) config('telescope.path', 'telescope'), '/')), shouldOpenInNewTab: true);
+        }
+
+        return $actions;
+    }
 
     public static function canAccess(): bool
     {

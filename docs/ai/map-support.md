@@ -2,9 +2,9 @@
 
 # Support 业务服务（按子目录）
 
-共 231 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 233 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
-## (root) (46)
+## (root) (48)
 
 - `AiWorkflow.php` (70)
 - `AppModules.php` (199) | 业务模块开关：由站点类型推导，演示模块仍受 JALEN_DEMO_MODULES 总闸约
@@ -22,6 +22,7 @@
 - `FrontSlug.php` (21)
 - `FrontTemplates.php` (372)
 - `FrontVisualEdit.php` (26) | 前台可视化编辑埋点。未开启时不输出属性。
+- `GlobalSearch.php` (79) | 基于 Laravel Scout（默认 database 驱动）的跨模块统一检索服务。
 - `LandingDemo.php` (991) | [DATA] 落地页演示区块与配图。后台仍可改文案和路径。
 - `LandingMedia.php` (31)
 - `OfficialCatalog.php` (551) | 官网默认演示目录：制造型化工企业结构。品牌、地址与联系方式均为虚构演示信息。
@@ -47,7 +48,8 @@
 - `ShopWallet.php` (91)
 - `SiteAdminMenus.php` (439) | 把当前站点模块的后台入口写入 admin_menu，并按启用状态切换显示。 自定义菜单（
 - `SiteKind.php` (105)
-- `SiteRuntime.php` (151) | 切换站点类型 / 皮肤 / 落地页首页，并同步权限点。
+- `SiteRoles.php` (386) | 按当前站点类型幂等补齐默认角色及其默认权限与菜单。 已有角色且已配置过权限/菜单时不会覆
+- `SiteRuntime.php` (152) | 切换站点类型 / 皮肤 / 落地页首页，并同步权限点。
 - `SiteSeeder.php` (49)
 - `TableExists.php` (39) | 同请求内记住 Schema::hasTable，避免反复打 information_sc
 - `TemplateApplier.php` (563) | 把当前站点类型的模板写入真实 CMS / 落地页内容，后台仍可继续改。

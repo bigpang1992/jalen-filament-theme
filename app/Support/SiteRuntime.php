@@ -133,6 +133,7 @@ final class SiteRuntime
         }
 
         SiteAdminMenus::sync();
+        SiteRoles::sync();
     }
 
     private static function ensureRow(): SiteRuntimeModel

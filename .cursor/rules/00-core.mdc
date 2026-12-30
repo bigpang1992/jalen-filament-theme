@@ -40,7 +40,7 @@ alwaysApply: true
 
 - 新 PHP 类：`declare(strict_types=1)`、全类型、优先 `final`；嵌套 ≤ 3 层、早返回；Enum/常量取代魔法值。
 - Controller 只做校验、鉴权、调服务；事务与业务规则下沉。
-- 杜绝 N+1（列表必 `with()`）；禁止循环内查库/写库；大表分页，批量 `chunkById()`；多表写入 `DB::transaction()`；迁移只向前，不改旧迁移。
+- 杜绝 N+1（列表必 `with()`）；禁止循环内查库/写库；大表分页，批量 `chunkById()`；多表写入 `DB::transaction()`；迁移只向前，不改旧迁移；涉及修改数据库存量或默认数据（默认角色、权限、菜单、配置等）必须同步写成幂等数据迁移，且迁移内必须使用标准 `DB::table()` / `Schema` 自包含写法，禁止直接调用业务类/Helper（如 `*::sync()`），保证新老环境 `php artisan migrate` 一致且长期可复现。
 - 写库只用 `validated()` 或显式白名单；服务端鉴权与归属校验；Raw SQL 不拼用户输入；`{!! !!}` 前必经 `HtmlSanitizer::clean()`；禁止空 `catch`。
 - 单一真源；相同逻辑 ≥ 2 处就抽取；不为假想需求过度设计；先查根因再改。
 - 前台新增/改页面：用 `FrontView::page()`，同步维护 `front/mobile/` 同名页，`lang/*` 各语言键一致。

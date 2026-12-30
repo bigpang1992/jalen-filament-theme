@@ -10,9 +10,12 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Laravel\Scout\Searchable;
 
 class ForumThread extends Model
 {
+    use Searchable;
+
     public const PENDING = 'pending';
 
     public const PUBLISHED = 'published';
@@ -55,6 +58,22 @@ class ForumThread extends Model
     public function attachments(): HasMany
     {
         return $this->hasMany(ForumAttachment::class, 'thread_id');
+    }
+
+    public function shouldBeSearchable(): bool
+    {
+        return $this->status === self::PUBLISHED;
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'title' => (string) $this->title,
+        ];
     }
 
     public function isPinned(): bool

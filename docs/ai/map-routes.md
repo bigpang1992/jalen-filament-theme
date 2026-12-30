@@ -4,6 +4,7 @@
 
 | 文件 | 行数 | 路由数(约) | 命名空间前缀 |
 |---|---|---|---|
+| `routes/api.php` | 46 | 2 |  |
 | `routes/console.php` | 16 | 0 |  |
 | `routes/front/cms.php` | 20 | 5 | front.cms |
 | `routes/front/forum.php` | 63 | 30 | front.forum, index, board, thread, user, membership |

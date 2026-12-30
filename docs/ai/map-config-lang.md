@@ -17,11 +17,16 @@
 - `config/livewire.php` | 283
 - `config/logging.php` | 141
 - `config/mail.php` | 117
+- `config/pennant.php` | 45
+- `config/pulse.php` | 237
 - `config/queue.php` | 113
+- `config/sanctum.php` | 88
+- `config/scout.php` | 266
 - `config/security.php` | 189
 - `config/services.php` | 39
 - `config/session.php` | 218
 - `config/shop-payments.php` | 35
+- `config/telescope.php` | 213
 
 ## lang/（7 语结构相同，改键须全语言同步；检查：`php scripts/check-arch.php --lang`）
 
@@ -65,6 +70,7 @@
 - `tests/Feature/FrontPagesTest.php`
 - `tests/Feature/FrontSeoKindTest.php`
 - `tests/Feature/InventoryHardeningTest.php`
+- `tests/Feature/LaravelPackagesIntegrationTest.php`
 - `tests/Feature/Mobile/AccountMobileTest.php`
 - `tests/Feature/Mobile/ContentMobileTest.php`
 - `tests/Feature/Mobile/ForumMobileTest.php`
@@ -77,6 +83,7 @@
 - `tests/Feature/SiteKindTemplatesTest.php`
 - `tests/Feature/SiteModuleRbacSyncTest.php`
 - `tests/Feature/SiteModulesTest.php`
+- `tests/Feature/SiteRolesSyncTest.php`
 - `tests/Feature/SuperAdminResourceEditTest.php`
 - `tests/ForumAdminTestCase.php`
 - `tests/ForumTestCase.php`

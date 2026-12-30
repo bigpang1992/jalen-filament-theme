@@ -106,7 +106,7 @@
 - `Foundation/Pages/ComponentLibrary.php` (140)
 - `Foundation/Pages/Dashboard.php` (181) | Foundation 系统概览：环境、存储、队列与健康检查。首页「仪表盘」由 App\F
 - `Foundation/Pages/FilamentDocs.php` (171)
-- `Foundation/Pages/OpsStatus.php` (162) | 只读运维状态：运行环境、队列积压 / 失败任务、计划任务清单。权限 ops.view。
+- `Foundation/Pages/OpsStatus.php` (186) | 只读运维状态：运行环境、队列积压 / 失败任务、计划任务清单。权限 ops.view。
 - `Foundation/Pages/SecurityOverview.php` (258) | 只读安全概览：限流、白名单、验证码与审计日志尾部。权限沿用 settings.manag
 - `Foundation/Pages/SiteSettings.php` (222)
 - `Foundation/Resources/AdminMenus/AdminMenuResource.php` (207)

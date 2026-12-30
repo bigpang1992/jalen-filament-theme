@@ -5,10 +5,29 @@ namespace App\Models\Cms;
 use App\Models\Concerns\HasFrontI18n;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Laravel\Scout\Searchable;
 
 class CmsArticle extends Model
 {
     use HasFrontI18n;
+    use Searchable;
+
+    public function shouldBeSearchable(): bool
+    {
+        return $this->status === 'published';
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function toSearchableArray(): array
+    {
+        return [
+            'id' => (int) $this->id,
+            'title' => (string) $this->title,
+            'summary' => (string) ($this->summary ?? ''),
+        ];
+    }
 
     protected $table = 'cms_articles';
 

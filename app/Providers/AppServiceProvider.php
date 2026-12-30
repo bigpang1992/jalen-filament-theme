@@ -7,6 +7,7 @@ use App\Models\Shop\Order;
 use App\Support\AppModules;
 use App\Support\Feedback\FrontValidator;
 use App\Support\Forum\ForumCatalog;
+use App\Support\Forum\ForumSettings;
 use App\Support\FrontBrand;
 use App\Support\FrontDoctorChecks;
 use App\Support\FrontLocale;
@@ -20,12 +21,15 @@ use App\Support\SiteRuntime;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Jalen\FilamentTheme\Foundation\Commands\DoctorCommand;
 use Jalen\FilamentTheme\Foundation\Models\AdminRole;
+use Jalen\FilamentTheme\Foundation\Models\AdminUser;
 use Jalen\FilamentTheme\Foundation\Models\SiteSetting;
+use Laravel\Pennant\Feature;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,7 +38,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        if ($this->app->environment('local') && class_exists(\Laravel\Telescope\TelescopeServiceProvider::class)) {
+            $this->app->register(\Laravel\Telescope\TelescopeServiceProvider::class);
+            $this->app->register(TelescopeServiceProvider::class);
+        }
     }
 
     /**
@@ -64,6 +71,18 @@ class AppServiceProvider extends ServiceProvider
                 report($e);
             }
         });
+        Gate::define('viewPulse', static function (mixed $user = null): bool {
+            $admin = $user instanceof AdminUser ? $user : auth('admin')->user();
+
+            return $admin instanceof AdminUser
+                && ($admin->isSuperAdmin() || $admin->hasPermission('ops.view'));
+        });
+
+        Feature::define('shop-storefront', static fn (): bool => AppModules::hasStorefront());
+        Feature::define('forum-community', static fn (): bool => AppModules::hasForum());
+        Feature::define('ai-customer-service', static fn (): bool => AppModules::hasCustomerService());
+        Feature::define('forum-credit-redeem', static fn (): bool => AppModules::hasForum() && ForumSettings::bool('credit_redeem_enabled'));
+
         FrontValidator::register();
         Paginator::defaultView('front.pagination');
         Paginator::defaultSimpleView('front.pagination');
