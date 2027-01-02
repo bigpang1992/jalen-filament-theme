@@ -6,6 +6,7 @@ namespace App\Support\Shop;
 
 use App\Models\Shop\Customer;
 use App\Models\Shop\ShopCustomerGroup;
+use App\Support\Distribution\DistributionHooks;
 use App\Support\ShopCouponBook;
 use App\Support\ShopPasswordReset;
 use App\Support\TableExists;
@@ -45,11 +46,11 @@ final class ShopRegistration
             'email' => $data['email'],
             'phone' => $data['phone'] ?? null,
             'password' => $data['password'],
-            'parent_id' => $parentId,
         ]);
         self::assignDefaultGroup($customer);
+        DistributionHooks::afterCustomerRegistered($customer, $parentId ? (int) $parentId : null);
 
-        return $customer;
+        return $customer->fresh() ?? $customer;
     }
 
     /** @param  array<string, mixed>  $data */

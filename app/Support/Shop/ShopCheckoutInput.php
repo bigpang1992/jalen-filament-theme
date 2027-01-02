@@ -30,6 +30,10 @@ final class ShopCheckoutInput
             'phone' => [$contact, 'nullable', 'string', 'max:40'],
             'email' => [$member || $digital ? 'nullable' : 'required', 'nullable', 'email', 'max:120'],
             'city' => [$address, 'nullable', 'string', 'max:80'],
+            'state' => ['nullable', 'string', 'max:32'],
+            'county' => ['nullable', 'string', 'max:80'],
+            'zip' => ['nullable', 'string', 'max:20'],
+            'country' => ['nullable', 'string', 'max:8'],
             'street' => [$address, 'nullable', 'string', 'max:160'],
             'forum_credits' => ['nullable', 'integer', 'min:0'],
             'notes' => ['nullable', 'string', 'max:400'],
@@ -101,7 +105,11 @@ final class ShopCheckoutInput
         if ($address) {
             $data['name'] = $address->name;
             $data['phone'] = $address->phone;
+            $data['country'] = $address->country ?? 'us';
+            $data['state'] = $address->state;
+            $data['county'] = $address->county;
             $data['city'] = $address->city;
+            $data['zip'] = $address->zip;
             $data['street'] = $address->street;
         }
         $data['email'] = $member->email;

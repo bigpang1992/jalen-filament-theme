@@ -463,6 +463,7 @@ return [
         'confirm_order' => 'Confirm delivery',
         'order_cancelled' => 'Order cancelled.',
         'order_confirmed' => 'Delivery confirmed.',
+        'order_cannot_confirm' => 'This order cannot be confirmed in its current status.',
         'after_sale' => 'After-sales',
         'after_sale_ok' => 'After-sales request submitted.',
         'after_sale_reason' => 'Reason',

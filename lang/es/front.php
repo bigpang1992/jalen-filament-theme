@@ -455,6 +455,7 @@ return [
         'confirm_order' => 'Confirmar recepción',
         'order_cancelled' => 'Pedido cancelado.',
         'order_confirmed' => 'Recepción confirmada.',
+        'order_cannot_confirm' => 'Este pedido no se puede confirmar en su estado actual.',
         'after_sale' => 'Posventa',
         'after_sale_ok' => 'Solicitud enviada.',
         'after_sale_reason' => 'Motivo',

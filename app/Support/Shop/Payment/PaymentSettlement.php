@@ -9,6 +9,7 @@ use App\Enums\Shop\PaymentIntentStatus;
 use App\Events\Domain\OrderPaidDomainEvent;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPaymentIntent;
+use App\Support\Distribution\DistributionHooks;
 use App\Support\Shared\BusinessEventLogger;
 use App\Support\Shop\ShopFulfillment;
 use App\Support\ShopCheckout;
@@ -125,6 +126,12 @@ final class PaymentSettlement
         $paidAtIso = $paidAt instanceof \DateTimeInterface
             ? $paidAt->format(\DateTimeInterface::ATOM)
             : now()->toIso8601String();
+
+        try {
+            DistributionHooks::afterOrderPaid($order);
+        } catch (Throwable $e) {
+            report($e);
+        }
 
         try {
             event(new OrderPaidDomainEvent(

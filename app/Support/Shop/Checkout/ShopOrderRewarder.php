@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Models\Shop\Customer;
 use App\Models\Shop\Order;
 use App\Models\Shop\ShopPointLog;
+use App\Support\Distribution\DistributionHooks;
 use App\Support\Shop\ShopForumCheckout;
 use App\Support\Shop\ShopOrderRewards;
 use App\Support\ShopPoints;
@@ -29,6 +30,7 @@ final class ShopOrderRewarder
             }
 
             ShopForumCheckout::onDelivered($locked);
+            DistributionHooks::afterOrderDelivered($locked);
 
             $already = ShopPointLog::query()
                 ->where('order_id', $locked->id)

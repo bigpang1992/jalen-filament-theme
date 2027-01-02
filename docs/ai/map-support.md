@@ -2,7 +2,7 @@
 
 # Support 业务服务（按子目录）
 
-共 265 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 278 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (50)
 
@@ -81,6 +81,22 @@
 - `Cms/CmsInquiryService.php` (46)
 - `Cms/CmsKnowledgeProvider.php` (75)
 - `Cms/CmsTemplateApplier.php` (376)
+
+## Distribution (13)
+
+- `Distribution/AgentLevelService.php` (78) | 代理等级自动晋升判定（与普通会员等级解耦）。
+- `Distribution/DistributionAttribution.php` (78) | 推广链接归因（?ref=CODE）：支持首推/末推策略与 Cookie 归因窗口。
+- `Distribution/DistributionCommissionService.php` (372) | 纯商城分销佣金核心引擎： - 极差制（Differential）无限极封顶分佣，避免多层
+- `Distribution/DistributionDividendService.php` (133) | 代理等级分红池（两段式：试算预览 -> 审核确认发放，杜绝无审核自动超发）。
+- `Distribution/DistributionHooks.php` (83) | 分销域对纯商城主流程的轻量钩子门面： 未启用或未迁移时立即早返回；失败仅记录异常不阻断主
+- `Distribution/DistributionLedgerService.php` (301) | 独立分销佣金账本（严格与 customers.balance 分离）： 支持待结算 / 
+- `Distribution/DistributionRegionCommission.php` (111) | 美国区域代理（State / County / 5 位 ZIP）逐级归因与封顶计算。
+- `Distribution/DistributionSettings.php` (55)
+- `Distribution/DistributionTaxService.php` (83) | 美国分销税务合规服务：W-9 / W-8BEN 加密采集、掩码展示与年度 1099-NE
+- `Distribution/DistributionTreeService.php` (291) | 无限极分销闭合表（Closure Table）维护：节点绑定、防环检测、原子换线、审计日
+- `Distribution/DistributionWithdrawalService.php` (158) | 佣金提现与转商城消费余额服务（冻结 -> 审核 -> 打款凭证 / 驳回解冻）。
+- `Distribution/MemberLevelService.php` (129) | 普通会员等级服务：基于 shop_customer_groups 扩展实现消费额/成长值
+- `Distribution/UsRegionNormalizer.php` (86) | 美国地址规范化工具：把州全名/变体收敛为 2 位 ISO 码，把 ZIP+4 截断为 5
 
 ## Feedback (7)
 
@@ -187,7 +203,7 @@
 ## FrontPage (12)
 
 - `FrontPage/AccountForum.php` (134)
-- `FrontPage/AccountNav.php` (70)
+- `FrontPage/AccountNav.php` (78)
 - `FrontPage/AccountOrder.php` (40)
 - `FrontPage/AccountPages.php` (99)
 - `FrontPage/ContentCmsPages.php` (261)
@@ -222,9 +238,9 @@
 ## Shop (52)
 
 - `Shop/Checkout/ShopCheckoutQuote.php` (72)
-- `Shop/Checkout/ShopOrderCanceller.php` (104)
-- `Shop/Checkout/ShopOrderCreator.php` (354)
-- `Shop/Checkout/ShopOrderRewarder.php` (67)
+- `Shop/Checkout/ShopOrderCanceller.php` (106)
+- `Shop/Checkout/ShopOrderCreator.php` (370)
+- `Shop/Checkout/ShopOrderRewarder.php` (69)
 - `Shop/CustomerEmailVerification.php` (71) | 商城/论坛会员邮箱认证服务（签名链接 + 队列发信 + 重发冷却）。
 - `Shop/Fulfillment/FulfillmentRegistry.php` (51)
 - `Shop/Fulfillment/FulfillmentStrategy.php` (27) | 数字商品履约策略。所有方法都在调用方事务内执行。
@@ -242,13 +258,13 @@
 - `Shop/Payment/PaymentInitiation.php` (14)
 - `Shop/Payment/PaymentReceipt.php` (55)
 - `Shop/Payment/PaymentRegistry.php` (67)
-- `Shop/Payment/PaymentSettlement.php` (164) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
+- `Shop/Payment/PaymentSettlement.php` (171) | 统一入账：先锁订单再锁支付单，(channel, transaction_id) 唯一约
 - `Shop/Payment/ShopPayments.php` (133)
 - `Shop/Payment/StripeChannel.php` (178) | Stripe Checkout 一次性支付通道（海外市场主力网关）。 复用统一 Paym
 - `Shop/Payment/WalletChannel.php` (48)
 - `Shop/ShopAfterSales.php` (142)
 - `Shop/ShopCartActions.php` (49)
-- `Shop/ShopCheckoutInput.php` (114) | 结算表单校验与收货信息回填。
+- `Shop/ShopCheckoutInput.php` (122) | 结算表单校验与收货信息回填。
 - `Shop/ShopCsv.php` (31)
 - `Shop/ShopDigital.php` (126) | 商品类型判定。非论坛商城类型一律按实物处理，保持纯电商行为不变。
 - `Shop/ShopDigitalAfterSale.php` (82) | 数字商品售后规则。交付失败的行未产生内容，不受策略限制。
@@ -261,14 +277,14 @@
 - `Shop/ShopKnowledgeProvider.php` (63)
 - `Shop/ShopLink.php` (27)
 - `Shop/ShopOrderAllocation.php` (74) | 按订单行原价占比分摊实付金额，运费不参与分摊。
-- `Shop/ShopOrderDirectActions.php` (73) | 纯电商模式下的订单状态变更与售后/评价写入服务（收口控制器直写）。
+- `Shop/ShopOrderDirectActions.php` (89) | 纯电商模式下的订单状态变更与售后/评价写入服务（收口控制器直写）。
 - `Shop/ShopOrderRewards.php` (176) | 按行退款时的积分退回与奖励回收。调用方须已锁定订单。
 - `Shop/ShopOrderStock.php` (86)
 - `Shop/ShopOrderTimeout.php` (68)
 - `Shop/ShopOrderTransitions.php` (67) | 条件更新保证并发请求只有一个生效。
 - `Shop/ShopPrivateFactProvider.php` (41)
-- `Shop/ShopRefunds.php` (84)
-- `Shop/ShopRegistration.php` (82) | 商城与论坛商城共用的会员注册和游客认领。
+- `Shop/ShopRefunds.php` (86)
+- `Shop/ShopRegistration.php` (83) | 商城与论坛商城共用的会员注册和游客认领。
 - `Shop/ShopReviews.php` (73)
 - `Shop/ShopWalletLedgerService.php` (92)
 - `Shop/SocialAuthService.php` (334) | 第三方 OAuth 登录与账号绑定服务（基于 Laravel Socialite）。 优

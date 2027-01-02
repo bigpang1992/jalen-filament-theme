@@ -2,13 +2,13 @@
 
 # Filament 后台（资源 / 页面 / 组件）
 
-共 315 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
+共 333 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
 
 ## (root) (1)
 
 - `DemoIconAlias.php` (337)
 
-## Clusters (12)
+## Clusters (13)
 
 - `Clusters/AppCluster.php` (59) | 业务模块聚合入口（Cluster）： - 侧栏只展示聚合入口，下属 Resource /
 - `Clusters/Forum/ForumCommerceCluster.php` (23)
@@ -19,6 +19,7 @@
 - `Clusters/Forum/ForumStructureCluster.php` (23)
 - `Clusters/Shop/ShopCatalogCluster.php` (23)
 - `Clusters/Shop/ShopCustomersCluster.php` (25)
+- `Clusters/Shop/ShopDistributionCluster.php` (28)
 - `Clusters/Shop/ShopFulfillmentCluster.php` (23)
 - `Clusters/Shop/ShopMarketingCluster.php` (23)
 - `Clusters/Shop/ShopOrdersCluster.php` (23)
@@ -42,13 +43,14 @@
 - `Imports/Blog/CategoryImporter.php` (62)
 - `Imports/Shop/CategoryImporter.php` (70)
 
-## Pages (12)
+## Pages (13)
 
 - `Pages/AiCsSettingsPage.php` (116)
 - `Pages/Auth/EditProfile.php` (186) | 当前管理员资料页：username 登录 + 头像；密码走 StrongPassword
 - `Pages/Auth/Login.php` (32)
 - `Pages/CmsProfileSettings.php` (129)
 - `Pages/Dashboard.php` (57) | 默认首页：对齐 filamentphp/demo 5.x Dashboard（Accou
+- `Pages/DistSettingsPage.php` (153) | 纯商城分销总设置页。
 - `Pages/ForumSettingsPage.php` (153)
 - `Pages/FrontLocaleSettings.php` (159)
 - `Pages/HrDashboard.php` (54)
@@ -93,7 +95,7 @@
 - `Widgets/UtilizationRateChart.php` (68)
 - `Widgets/WorkforceInsightsStats.php` (64)
 
-## Resources (64 个资源模块)
+## Resources (65 个资源模块)
 
 - `Resources/AiCs/Documents/AiCsDocumentResource.php` (138) → CreateAiCsDocument, ListAiCsDocuments, ViewAiCsDocument
 - `Resources/AiCs/Faqs/AiCsFaqResource.php` (111) → CreateAiCsFaq, EditAiCsFaq, ListAiCsFaqs
@@ -148,8 +150,9 @@
 - `Resources/Shop/Brands/BrandResource.php` (80) → CreateBrand, EditBrand, ListBrands, AddressesRelationManager, ProductsRelationManager, BrandForm, BrandsTable
 - `Resources/Shop/Categories/CategoryResource.php` (78) → CreateCategory, EditCategory, ListCategories, ProductsRelationManager, CategoryForm, CategoriesTable
 - `Resources/Shop/Coupons/ShopCouponResource.php` (92) → CreateShopCoupon, EditShopCoupon, ListShopCoupons
-- `Resources/Shop/CustomerGroups/ShopCustomerGroupResource.php` (86) → CreateShopCustomerGroup, EditShopCustomerGroup, ListShopCustomerGroups
+- `Resources/Shop/CustomerGroups/ShopCustomerGroupResource.php` (101) → CreateShopCustomerGroup, EditShopCustomerGroup, ListShopCustomerGroups
 - `Resources/Shop/Customers/CustomerResource.php` (96) → CreateCustomer, EditCustomer, ListCustomers, AddressesRelationManager, PaymentsRelationManager, CustomerForm, CustomersTable
+- `Resources/Shop/Distribution/DistWithdrawalResource.php` (115) → ManageDistAgentLevels, ManageDistCommissions, ManageDistDividendPools, ManageDistMembers, ManageDistRegionAgents, ManageDistRegions, ManageDistTaxProfiles, ManageDistWithdrawals
 - `Resources/Shop/Freight/ShopFreightResource.php` (79) → CreateShopFreight, EditShopFreight, ListShopFreight
 - `Resources/Shop/Groups/ShopGroupResource.php` (85) → EditShopGroup, ListShopGroups
 - `Resources/Shop/Orders/OrderResource.php` (129) → CreateOrder, EditOrder, ListOrders, DeliveriesRelationManager, PaymentsRelationManager, OrderEditGuard, OrderForm, OrdersTable, OrderStats

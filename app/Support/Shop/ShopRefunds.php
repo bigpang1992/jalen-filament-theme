@@ -9,6 +9,7 @@ use App\Models\Shop\Order;
 use App\Models\Shop\OrderItem;
 use App\Models\Shop\ShopAfterSale;
 use App\Support\AppModules;
+use App\Support\Distribution\DistributionHooks;
 use App\Support\Shop\Payment\ShopPayments;
 use App\Support\ShopCheckout;
 use App\Support\ShopWallet;
@@ -48,6 +49,7 @@ final class ShopRefunds
             ShopFulfillment::revokeItems([$item]);
             $item->forceFill(['refunded_at' => now(), 'refund_amount' => $amount])->save();
             ShopOrderRewards::onItemRefunded($order, $item);
+            DistributionHooks::afterItemRefunded($order, $item);
             ShopCheckout::addTrace($order, 'item_refunded', mb_substr('商品已退款：'.$item->product_name, 0, 200));
 
             if ($order->orderItems->every(fn (OrderItem $line): bool => $line->isRefunded())) {

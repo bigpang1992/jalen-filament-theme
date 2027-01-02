@@ -28,6 +28,7 @@ class Order extends Model
      */
     protected $fillable = [
         'customer_id',
+        'dist_referrer_id',
         'number',
         'total_price',
         'status',
@@ -41,6 +42,7 @@ class Order extends Model
         'points_discount',
         'payment_method',
         'paid_at',
+        'delivered_at',
         'express_company',
         'express_no',
         'invoice_type',
@@ -73,6 +75,7 @@ class Order extends Model
         'forum_credits_used' => 'integer',
         'forum_credit_discount' => 'float',
         'paid_at' => 'datetime',
+        'delivered_at' => 'datetime',
         'fulfilled_at' => 'datetime',
     ];
 

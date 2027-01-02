@@ -463,6 +463,7 @@ return [
         'confirm_order' => '确认收货',
         'order_cancelled' => '订单已取消。',
         'order_confirmed' => '已确认收货。',
+        'order_cannot_confirm' => '当前订单状态不可确认收货。',
         'after_sale' => '申请售后',
         'after_sale_ok' => '售后申请已提交。',
         'after_sale_reason' => '原因',

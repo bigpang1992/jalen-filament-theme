@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Support\FrontPage;
 
 use App\Support\AppModules;
+use App\Support\Distribution\DistributionSettings;
 use App\Support\Forum\ForumNav;
 
 final class AccountNav
@@ -42,6 +43,13 @@ final class AccountNav
         }
         if (AppModules::hasForum()) {
             array_splice($items, 1, 0, self::forumItems());
+        }
+        if (DistributionSettings::isEnabled()) {
+            $items[] = [
+                'route' => 'front.shop.distribution',
+                'label' => (string) __('distribution.front.nav'),
+                'match' => ['front.shop.distribution', 'front.shop.distribution.withdraw', 'front.shop.distribution.tax'],
+            ];
         }
 
         return $items;

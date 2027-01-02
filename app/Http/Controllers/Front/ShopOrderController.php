@@ -11,6 +11,7 @@ use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopRmaReason;
 use App\Support\AppModules;
+use App\Support\Distribution\DistributionHooks;
 use App\Support\Feedback\FrontFeedback;
 use App\Support\Forum\ForumRewards;
 use App\Support\Mobile\FrontView;
@@ -221,6 +222,7 @@ class ShopOrderController extends Controller
         }
         ShopCheckout::markPaidDemo($order);
         ShopCheckout::addTrace($order, 'paid', '演示支付已完成');
+        DistributionHooks::afterOrderPaid($order->fresh() ?? $order);
 
         return back()->with('shop_ok', __('front.shop.pay_ok'));
     }

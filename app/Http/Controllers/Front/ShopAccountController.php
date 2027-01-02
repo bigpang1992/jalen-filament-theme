@@ -11,6 +11,7 @@ use App\Models\Shop\ShopAfterSale;
 use App\Models\Shop\ShopCoupon;
 use App\Support\AiCs\AiCsSessions;
 use App\Support\AppModules;
+use App\Support\Distribution\UsRegionNormalizer;
 use App\Support\Feedback\FrontFeedback;
 use App\Support\Forum\ForumProfiles;
 use App\Support\Forum\ForumRegistration;
@@ -137,10 +138,15 @@ class ShopAccountController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'max:40'],
+            'country' => ['nullable', 'string', 'max:8'],
+            'state' => ['nullable', 'string', 'max:32'],
+            'county' => ['nullable', 'string', 'max:80'],
             'city' => ['required', 'string', 'max:80'],
+            'zip' => ['nullable', 'string', 'max:20'],
             'street' => ['required', 'string', 'max:160'],
             'is_default' => ['nullable', 'boolean'],
         ]);
+        $data = self::normalizeUsAddress($data);
         $member = ShopMember::user();
         if (AppModules::hasForum()) {
             return ShopForumAccount::addAddress($member, $data)
@@ -322,10 +328,15 @@ class ShopAccountController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'phone' => ['required', 'string', 'max:40'],
+            'country' => ['nullable', 'string', 'max:8'],
+            'state' => ['nullable', 'string', 'max:32'],
+            'county' => ['nullable', 'string', 'max:80'],
             'city' => ['required', 'string', 'max:80'],
+            'zip' => ['nullable', 'string', 'max:20'],
             'street' => ['required', 'string', 'max:160'],
             'is_default' => ['nullable', 'boolean'],
         ]);
+        $data = self::normalizeUsAddress($data);
         if (! empty($data['is_default'])) {
             ShopMember::user()->shopAddresses()->update(['is_default' => false]);
         }
@@ -396,5 +407,24 @@ class ShopAccountController extends Controller
         ShopWallet::add(ShopMember::user(), (float) $data['amount'], 'recharge');
 
         return back()->with('shop_ok', __('front.shop.wallet_recharged'));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
+     */
+    private static function normalizeUsAddress(array $data): array
+    {
+        if (array_key_exists('country', $data) && filled($data['country'])) {
+            $data['country'] = UsRegionNormalizer::normalizeCountry((string) $data['country']);
+        }
+        if (array_key_exists('state', $data) && filled($data['state'])) {
+            $data['state'] = UsRegionNormalizer::normalizeState((string) $data['state']) ?? (string) $data['state'];
+        }
+        if (array_key_exists('zip', $data) && filled($data['zip'])) {
+            $data['zip'] = UsRegionNormalizer::normalizeZip((string) $data['zip']) ?? (string) $data['zip'];
+        }
+
+        return $data;
     }
 }

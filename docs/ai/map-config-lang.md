@@ -36,7 +36,7 @@
 
 ## lang/（7 语结构相同，改键须全语言同步；检查：`php scripts/check-arch.php --lang`）
 
-文件：admin, auth, forum_commerce, forum_common, forum_content, forum_play, forum_social, front, front_ai_cs, front_feedback, front_mobile, front_mobile_account, front_mobile_content, front_mobile_forum, front_mobile_shop, pagination, passwords, validation
+文件：admin, auth, distribution, forum_commerce, forum_common, forum_content, forum_play, forum_social, front, front_ai_cs, front_feedback, front_mobile, front_mobile_account, front_mobile_content, front_mobile_forum, front_mobile_shop, pagination, passwords, validation
 语言：ar, de, en, es, fr, ja, zh_CN, zh_TW
 
 ## tests/
@@ -93,6 +93,7 @@
 - `tests/Feature/SecurityHardeningTest.php`
 - `tests/Feature/SeoEnhancementsTest.php`
 - `tests/Feature/ShopCheckoutIdempotencyTest.php`
+- `tests/Feature/ShopDistributionTest.php`
 - `tests/Feature/ShopStoreTest.php`
 - `tests/Feature/SiteKindTemplatesTest.php`
 - `tests/Feature/SiteModuleRbacSyncTest.php`

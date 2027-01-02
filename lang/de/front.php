@@ -455,6 +455,7 @@ return [
         'confirm_order' => 'Empfang bestätigen',
         'order_cancelled' => 'Bestellung storniert.',
         'order_confirmed' => 'Empfang bestätigt.',
+        'order_cannot_confirm' => 'Diese Bestellung kann im aktuellen Status nicht bestätigt werden.',
         'after_sale' => 'Kundendienst',
         'after_sale_ok' => 'Anfrage gesendet.',
         'after_sale_reason' => 'Grund',

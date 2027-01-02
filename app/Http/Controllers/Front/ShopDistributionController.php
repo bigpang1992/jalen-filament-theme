@@ -1,0 +1,101 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Front;
+
+use App\Http\Controllers\Controller;
+use App\Models\Distribution\DistOrderCommission;
+use App\Models\Distribution\DistTaxProfile;
+use App\Models\Distribution\DistWithdrawal;
+use App\Support\Distribution\DistributionLedgerService;
+use App\Support\Distribution\DistributionSettings;
+use App\Support\Distribution\DistributionTaxService;
+use App\Support\Distribution\DistributionWithdrawalService;
+use App\Support\Feedback\FrontFeedback;
+use App\Support\Mobile\FrontView;
+use App\Support\ShopMember;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
+
+final class ShopDistributionController extends Controller
+{
+    public function index(): View
+    {
+        abort_unless(DistributionSettings::isEnabled(), 404);
+
+        $member = ShopMember::user();
+        $member->load(['agentLevel', 'customerGroup', 'distStat']);
+        $account = DistributionLedgerService::accountFor((int) $member->id);
+        $settings = DistributionSettings::current();
+        $taxProfile = DistTaxProfile::query()->find($member->id);
+
+        $inviteLink = route('front.shop.register', ['ref' => $member->invite_code]);
+
+        return FrontView::page('front.shop.distribution', [
+            'member' => $member,
+            'account' => $account,
+            'settings' => $settings,
+            'taxProfile' => $taxProfile,
+            'inviteLink' => $inviteLink,
+            'commissions' => DistOrderCommission::query()
+                ->with(['order', 'region'])
+                ->where('beneficiary_id', $member->id)
+                ->latest()
+                ->limit(20)
+                ->get(),
+            'withdrawals' => DistWithdrawal::query()
+                ->where('customer_id', $member->id)
+                ->latest()
+                ->limit(20)
+                ->get(),
+        ]);
+    }
+
+    public function withdraw(Request $request): RedirectResponse
+    {
+        abort_unless(DistributionSettings::isEnabled(), 404);
+
+        $data = $request->validate([
+            'amount' => ['required', 'numeric', 'min:0.01', 'max:100000'],
+            'method' => ['required', 'in:bank,paypal,stripe_connect,wallet'],
+            'payout_account' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        try {
+            $withdrawal = DistributionWithdrawalService::apply(
+                ShopMember::user(),
+                (float) $data['amount'],
+                (string) $data['method'],
+                isset($data['payout_account']) ? (string) $data['payout_account'] : null,
+            );
+        } catch (ValidationException $e) {
+            return FrontFeedback::fromException(back()->withInput(), $e);
+        }
+
+        $key = $withdrawal->method === 'wallet'
+            ? 'distribution.front.withdraw_wallet_ok'
+            : 'distribution.front.withdraw_ok';
+
+        return back()->with('shop_ok', __($key));
+    }
+
+    public function saveTax(Request $request): RedirectResponse
+    {
+        abort_unless(DistributionSettings::isEnabled(), 404);
+
+        $data = $request->validate([
+            'tax_form_type' => ['required', 'in:w9,w8ben'],
+            'legal_name' => ['required', 'string', 'max:120'],
+            'tax_id' => ['required', 'string', 'min:4', 'max:40'],
+            'country' => ['nullable', 'string', 'max:8'],
+            'address' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DistributionTaxService::saveProfile(ShopMember::user(), $data);
+
+        return back()->with('shop_ok', __('distribution.front.tax_saved'));
+    }
+}

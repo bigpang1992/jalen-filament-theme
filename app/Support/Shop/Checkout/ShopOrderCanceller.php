@@ -13,6 +13,7 @@ use App\Models\Shop\ShopCoupon;
 use App\Models\Shop\ShopCouponUsage;
 use App\Models\Shop\ShopGroupMember;
 use App\Models\Shop\ShopWalletLog;
+use App\Support\Distribution\DistributionHooks;
 use App\Support\Shared\BusinessEventLogger;
 use App\Support\Shop\Payment\ShopPayments;
 use App\Support\Shop\ShopForumCheckout;
@@ -68,6 +69,7 @@ final class ShopOrderCanceller
 
             ShopGroupMember::query()->where('order_id', $order->id)->delete();
             ShopForumCheckout::onCancelled($order);
+            DistributionHooks::afterOrderCancelled($order, $trace);
 
             $order->update(['status' => OrderStatus::Cancelled]);
             ShopCheckout::addTrace($order, 'cancelled', $trace);

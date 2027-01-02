@@ -5,6 +5,7 @@ use App\Http\Controllers\Front\ShopAccountController;
 use App\Http\Controllers\Front\ShopCartController;
 use App\Http\Controllers\Front\ShopCatalogController;
 use App\Http\Controllers\Front\ShopContentController;
+use App\Http\Controllers\Front\ShopDistributionController;
 use App\Http\Controllers\Front\ShopOrderController;
 use App\Http\Controllers\Front\SocialAuthController;
 use App\Http\Middleware\EnsureShopFront;
@@ -154,5 +155,12 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
         Route::get('/account/history', [ShopAccountController::class, 'history'])->name('front.shop.history');
         Route::get('/account/coupons', [ShopAccountController::class, 'coupons'])->name('front.shop.coupons');
         Route::post('/account/coupons', [ShopAccountController::class, 'claimCoupon'])->middleware('throttle:10,1,shop-coupon-claim')->name('front.shop.coupons.claim');
+        Route::get('/account/distribution', [ShopDistributionController::class, 'index'])->name('front.shop.distribution');
+        Route::post('/account/distribution/withdraw', [ShopDistributionController::class, 'withdraw'])
+            ->middleware('throttle:10,1,dist-withdraw')
+            ->name('front.shop.distribution.withdraw');
+        Route::post('/account/distribution/tax', [ShopDistributionController::class, 'saveTax'])
+            ->middleware('throttle:10,1,dist-tax')
+            ->name('front.shop.distribution.tax');
     });
 });

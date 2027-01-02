@@ -455,6 +455,7 @@ return [
         'confirm_order' => 'تأكيد الاستلام',
         'order_cancelled' => 'أُلغي الطلب.',
         'order_confirmed' => 'تم تأكيد الاستلام.',
+        'order_cannot_confirm' => 'لا يمكن تأكيد استلام هذا الطلب في حالته الحالية.',
         'after_sale' => 'ما بعد البيع',
         'after_sale_ok' => 'تم إرسال الطلب.',
         'after_sale_reason' => 'السبب',

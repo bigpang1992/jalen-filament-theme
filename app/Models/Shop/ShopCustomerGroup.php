@@ -13,6 +13,12 @@ class ShopCustomerGroup extends Model
 
     protected $casts = [
         'discount_percent' => 'integer',
+        'level_rank' => 'integer',
+        'min_spend' => 'float',
+        'min_growth' => 'integer',
+        'maintain_spend' => 'float',
+        'validity_days' => 'integer',
+        'points_rate' => 'float',
         'is_default' => 'boolean',
         'is_active' => 'boolean',
         'sort' => 'integer',

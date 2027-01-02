@@ -463,6 +463,7 @@ return [
         'confirm_order' => '受取確認',
         'order_cancelled' => '注文を取り消しました。',
         'order_confirmed' => '受取を確認しました。',
+        'order_cannot_confirm' => '現在の注文ステータスでは受取確認できません。',
         'after_sale' => 'アフターサービス',
         'after_sale_ok' => '申請を受け付けました。',
         'after_sale_reason' => '理由',

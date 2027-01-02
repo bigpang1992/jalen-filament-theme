@@ -461,6 +461,7 @@ return [
     'confirm_order' => '確認收貨',
     'order_cancelled' => '訂單已取消。',
     'order_confirmed' => '已確認收貨。',
+    'order_cannot_confirm' => '目前訂單狀態不可確認收貨。',
     'after_sale' => '申請售後',
     'after_sale_ok' => '售後申請已提交。',
     'after_sale_reason' => '原因',

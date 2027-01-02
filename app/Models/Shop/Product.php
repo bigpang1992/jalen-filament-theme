@@ -65,6 +65,9 @@ class Product extends Model implements HasMedia
         'group_size' => 'integer',
         'group_price' => 'float',
         'member_price' => 'float',
+        'cost_price' => 'float',
+        'dist_enabled' => 'boolean',
+        'dist_rate_override' => 'float',
         'sales_count' => 'integer',
         'view_count' => 'integer',
     ];

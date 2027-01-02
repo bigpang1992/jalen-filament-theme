@@ -14,3 +14,5 @@ Schedule::command('forum:remind-memberships')->dailyAt('09:00')->withoutOverlapp
 Schedule::command('forum:prune-images')->dailyAt('03:30')->withoutOverlapping();
 Schedule::command('model:prune')->dailyAt('04:00')->withoutOverlapping();
 Schedule::command('ai-cs:reindex')->everyMinute()->withoutOverlapping();
+Schedule::command('distribution:settle')->hourly()->withoutOverlapping();
+Schedule::command('distribution:reconcile-levels')->dailyAt('02:30')->withoutOverlapping();

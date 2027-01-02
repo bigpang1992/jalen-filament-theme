@@ -10,7 +10,9 @@ use App\Models\Shop\Order;
 use App\Models\Shop\Product;
 use App\Models\Shop\ShopAfterSale;
 use App\Support\ShopCheckout;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 /**
  * 纯电商模式下的订单状态变更与售后/评价写入服务（收口控制器直写）。
@@ -19,9 +21,23 @@ final class ShopOrderDirectActions
 {
     public static function confirmOrder(Order $order): void
     {
-        $order->update(['status' => OrderStatus::Delivered]);
-        ShopCheckout::addTrace($order, 'delivered', '已确认收货');
-        ShopCheckout::rewardOnDelivered($order);
+        $confirmed = DB::transaction(function () use ($order): Order {
+            $locked = Order::query()->lockForUpdate()->find($order->id);
+            if (! $locked || $locked->status !== OrderStatus::Shipped) {
+                throw ValidationException::withMessages(['order' => __('front.shop.order_cannot_confirm')]);
+            }
+
+            $locked->forceFill([
+                'status' => OrderStatus::Delivered,
+                'delivered_at' => $locked->delivered_at ?? now(),
+            ])->save();
+            ShopCheckout::addTrace($locked, 'delivered', '已确认收货');
+
+            return $locked;
+        });
+
+        $order->setRawAttributes($confirmed->getAttributes(), true);
+        ShopCheckout::rewardOnDelivered($confirmed);
     }
 
     /** @param  array<string, mixed>  $data */

@@ -44,10 +44,15 @@ class Customer extends Model implements AuthenticatableContract, MustVerifyEmail
         'phone',
         'birthday',
         'points',
+        'growth_points',
+        'total_spent',
         'invite_code',
         'parent_id',
+        'is_distributor',
+        'dist_agent_level_id',
         'balance',
         'customer_group_id',
+        'level_expires_at',
     ];
 
     protected $hidden = [
@@ -60,7 +65,12 @@ class Customer extends Model implements AuthenticatableContract, MustVerifyEmail
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'points' => 'integer',
+        'growth_points' => 'integer',
+        'total_spent' => 'float',
         'balance' => 'float',
+        'is_distributor' => 'boolean',
+        'dist_agent_level_id' => 'integer',
+        'level_expires_at' => 'datetime',
         'trial_ends_at' => 'datetime',
     ];
 
@@ -183,5 +193,23 @@ class Customer extends Model implements AuthenticatableContract, MustVerifyEmail
     public function invitees(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    /** @return BelongsTo<\App\Models\Distribution\DistAgentLevel, $this> */
+    public function agentLevel(): BelongsTo
+    {
+        return $this->belongsTo(\App\Models\Distribution\DistAgentLevel::class, 'dist_agent_level_id');
+    }
+
+    /** @return HasOne<\App\Models\Distribution\DistAccount, $this> */
+    public function distAccount(): HasOne
+    {
+        return $this->hasOne(\App\Models\Distribution\DistAccount::class, 'customer_id');
+    }
+
+    /** @return HasOne<\App\Models\Distribution\DistMemberStat, $this> */
+    public function distStat(): HasOne
+    {
+        return $this->hasOne(\App\Models\Distribution\DistMemberStat::class, 'customer_id');
     }
 }

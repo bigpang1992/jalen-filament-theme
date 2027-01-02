@@ -16,6 +16,9 @@ use App\Models\Shop\ProductSku;
 use App\Models\Shop\ShopOrderTrace;
 use App\Models\Shop\ShopPickupStore;
 use App\Models\Shop\ShopSeckill;
+use App\Support\Distribution\DistributionAttribution;
+use App\Support\Distribution\DistributionHooks;
+use App\Support\Distribution\UsRegionNormalizer;
 use App\Support\Shared\BusinessEventLogger;
 use App\Support\Shop\Payment\ShopPayments;
 use App\Support\Shop\ShopDigital;
@@ -200,8 +203,14 @@ final class ShopOrderCreator
         $seckillId = $lines->first()['seckill']?->id;
         $channel = ShopPayments::checkoutChannel($data['payment_method'] ?? null);
 
+        $referrerId = DistributionAttribution::resolveReferrerId();
+        if ($referrerId !== null && $referrerId === (int) $customer->id) {
+            $referrerId = null;
+        }
+
         $order = Order::query()->create([
             'customer_id' => $customer->id,
+            'dist_referrer_id' => $referrerId,
             'number' => self::nextNumber(),
             'idempotency_key' => $idempotencyHash !== '' ? $idempotencyHash : null,
             'total_price' => $quote['payable'],
@@ -236,12 +245,16 @@ final class ShopOrderCreator
         }
 
         if ($deliveryType !== ShopDigital::DELIVERY) {
+            $rawCountry = UsRegionNormalizer::normalizeCountry($data['country'] ?? null);
+            $countryEnum = CountryCode::tryFrom($rawCountry) ?? CountryCode::Us;
+            $normalizedState = UsRegionNormalizer::normalizeState($data['state'] ?? null);
+            $normalizedZip = UsRegionNormalizer::normalizeZip($data['zip'] ?? null);
             $order->address()->create([
-                'country' => CountryCode::Cn,
+                'country' => $countryEnum,
                 'street' => $data['street'],
                 'city' => $data['city'],
-                'state' => $data['name'].' / '.$data['phone'],
-                'zip' => '',
+                'state' => $normalizedState ?? (string) ($data['state'] ?? ($data['name'].' / '.$data['phone'])),
+                'zip' => $normalizedZip ?? (string) ($data['zip'] ?? ''),
             ]);
         }
 
@@ -281,6 +294,9 @@ final class ShopOrderCreator
         DB::afterCommit(function () use ($fresh, $method, $deliveryType): void {
             if ($fresh) {
                 ShopNotifier::placed($fresh);
+                if ($fresh->paid_at !== null) {
+                    DistributionHooks::afterOrderPaid($fresh);
+                }
                 BusinessEventLogger::record('shop', 'order.placed', [
                     'order_id' => (int) $fresh->id,
                     'currency' => (string) $fresh->currency,
