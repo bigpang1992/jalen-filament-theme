@@ -176,6 +176,22 @@ class ProductForm
                             ])
                             ->columns(3),
 
+                        Section::make('分销设置')
+                            ->schema([
+                                Toggle::make('dist_enabled')
+                                    ->label('参与分销分佣')
+                                    ->default(true),
+                                TextInput::make('dist_rate_override')
+                                    ->label('单品分佣封顶 (%)')
+                                    ->helperText('留空按系统封顶比例；毛利模式优先读取上方成本价')
+                                    ->numeric()
+                                    ->minValue(0)
+                                    ->maxValue(80)
+                                    ->nullable(),
+                            ])
+                            ->columns(2)
+                            ->collapsed(),
+
                         Section::make(__('admin.sections.shipping'))
                             ->schema([
                                 Checkbox::make('backorder')

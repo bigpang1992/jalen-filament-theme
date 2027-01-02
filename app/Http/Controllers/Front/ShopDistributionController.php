@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Front;
 
 use App\Http\Controllers\Controller;
+use App\Models\Distribution\DistApplication;
 use App\Models\Distribution\DistOrderCommission;
+use App\Models\Distribution\DistRegion;
+use App\Models\Distribution\DistRegionAgent;
 use App\Models\Distribution\DistTaxProfile;
 use App\Models\Distribution\DistWithdrawal;
+use App\Support\Distribution\DistributionAgreementService;
 use App\Support\Distribution\DistributionLedgerService;
+use App\Support\Distribution\DistributionProgressService;
 use App\Support\Distribution\DistributionSettings;
 use App\Support\Distribution\DistributionTaxService;
 use App\Support\Distribution\DistributionWithdrawalService;
@@ -51,6 +56,12 @@ final class ShopDistributionController extends Controller
                 ->latest()
                 ->limit(20)
                 ->get(),
+            'agreed' => DistributionAgreementService::hasAgreed($member),
+            'agreementVersion' => DistributionAgreementService::CURRENT_VERSION,
+            'progress' => DistributionProgressService::nextLevelProgress($member),
+            'referrals' => DistributionProgressService::maskedDirectReferrals($member),
+            'regions' => DistRegion::query()->where('level', 'state')->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']),
+            'myRegions' => DistRegionAgent::query()->with('region')->where('customer_id', $member->id)->latest('id')->get(),
         ]);
     }
 
@@ -97,5 +108,38 @@ final class ShopDistributionController extends Controller
         DistributionTaxService::saveProfile(ShopMember::user(), $data);
 
         return back()->with('shop_ok', __('distribution.front.tax_saved'));
+    }
+
+    public function agree(Request $request): RedirectResponse
+    {
+        abort_unless(DistributionSettings::isEnabled(), 404);
+        $request->validate(['accept' => ['accepted']]);
+
+        DistributionAgreementService::record(ShopMember::user(), $request->ip());
+
+        return back()->with('shop_ok', __('distribution.front.agreement_ok'));
+    }
+
+    public function apply(Request $request): RedirectResponse
+    {
+        abort_unless(DistributionSettings::isEnabled(), 404);
+
+        $data = $request->validate([
+            'type' => ['required', 'in:distributor,region_agent'],
+            'region_id' => ['required_if:type,region_agent', 'nullable', 'integer', 'exists:dist_regions,id'],
+            'social_channel' => ['nullable', 'string', 'max:160'],
+            'note' => ['nullable', 'string', 'max:255'],
+        ]);
+
+        DistApplication::query()->create([
+            'customer_id' => ShopMember::id(),
+            'type' => (string) $data['type'],
+            'region_id' => filled($data['region_id'] ?? null) ? (int) $data['region_id'] : null,
+            'social_channel' => isset($data['social_channel']) ? (string) $data['social_channel'] : null,
+            'note' => isset($data['note']) ? (string) $data['note'] : null,
+            'status' => 'pending',
+        ]);
+
+        return back()->with('shop_ok', __('distribution.front.apply_ok'));
     }
 }

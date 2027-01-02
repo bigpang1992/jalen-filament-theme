@@ -48,7 +48,7 @@ final class AccountNav
             $items[] = [
                 'route' => 'front.shop.distribution',
                 'label' => (string) __('distribution.front.nav'),
-                'match' => ['front.shop.distribution', 'front.shop.distribution.withdraw', 'front.shop.distribution.tax'],
+                'match' => ['front.shop.distribution', 'front.shop.distribution.withdraw', 'front.shop.distribution.tax', 'front.shop.distribution.agree', 'front.shop.distribution.apply'],
             ];
         }
 

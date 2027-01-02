@@ -2,7 +2,7 @@
 
 # Filament 后台（资源 / 页面 / 组件）
 
-共 333 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
+共 339 个 PHP 文件（Resource 子文件已按模块折叠，省 token）。
 
 ## (root) (1)
 
@@ -43,14 +43,15 @@
 - `Imports/Blog/CategoryImporter.php` (62)
 - `Imports/Shop/CategoryImporter.php` (70)
 
-## Pages (13)
+## Pages (14)
 
 - `Pages/AiCsSettingsPage.php` (116)
 - `Pages/Auth/EditProfile.php` (186) | 当前管理员资料页：username 登录 + 头像；密码走 StrongPassword
 - `Pages/Auth/Login.php` (32)
 - `Pages/CmsProfileSettings.php` (129)
 - `Pages/Dashboard.php` (57) | 默认首页：对齐 filamentphp/demo 5.x Dashboard（Accou
-- `Pages/DistSettingsPage.php` (153) | 纯商城分销总设置页。
+- `Pages/DistDashboardPage.php` (52)
+- `Pages/DistSettingsPage.php` (156) | 纯商城分销总设置页。
 - `Pages/ForumSettingsPage.php` (153)
 - `Pages/FrontLocaleSettings.php` (159)
 - `Pages/HrDashboard.php` (54)
@@ -75,12 +76,13 @@
 - `Support/I18n/LandingI18nAdapter.php` (271) | 落地页 blocks 结构的多语言表单 Schema 与打包/解包适配器。
 - `Support/ManageForumRecords.php` (23)
 
-## Widgets (17)
+## Widgets (18)
 
 - `Widgets/BudgetBurnRateChart.php` (74)
 - `Widgets/CustomerGrowthChart.php` (70)
 - `Widgets/CustomerSegmentsChart.php` (83)
 - `Widgets/DepartmentLeaveLoadChart.php` (49)
+- `Widgets/DistributionStatsWidget.php` (53)
 - `Widgets/FeaturesOverview.php` (240)
 - `Widgets/FlaggedOrders.php` (69)
 - `Widgets/ForumStats.php` (41)
@@ -152,7 +154,7 @@
 - `Resources/Shop/Coupons/ShopCouponResource.php` (92) → CreateShopCoupon, EditShopCoupon, ListShopCoupons
 - `Resources/Shop/CustomerGroups/ShopCustomerGroupResource.php` (101) → CreateShopCustomerGroup, EditShopCustomerGroup, ListShopCustomerGroups
 - `Resources/Shop/Customers/CustomerResource.php` (96) → CreateCustomer, EditCustomer, ListCustomers, AddressesRelationManager, PaymentsRelationManager, CustomerForm, CustomersTable
-- `Resources/Shop/Distribution/DistWithdrawalResource.php` (115) → ManageDistAgentLevels, ManageDistCommissions, ManageDistDividendPools, ManageDistMembers, ManageDistRegionAgents, ManageDistRegions, ManageDistTaxProfiles, ManageDistWithdrawals
+- `Resources/Shop/Distribution/DistWithdrawalResource.php` (115) → ManageDistAgentLevels, ManageDistApplications, ManageDistCommissions, ManageDistDividendPools, ManageDistMembers, ManageDistRegionAgents, ManageDistRegions, ManageDistRiskFlags, ManageDistTaxProfiles, ManageDistWithdrawals
 - `Resources/Shop/Freight/ShopFreightResource.php` (79) → CreateShopFreight, EditShopFreight, ListShopFreight
 - `Resources/Shop/Groups/ShopGroupResource.php` (85) → EditShopGroup, ListShopGroups
 - `Resources/Shop/Orders/OrderResource.php` (129) → CreateOrder, EditOrder, ListOrders, DeliveriesRelationManager, PaymentsRelationManager, OrderEditGuard, OrderForm, OrdersTable, OrderStats

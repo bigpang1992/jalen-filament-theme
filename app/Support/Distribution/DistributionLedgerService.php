@@ -107,6 +107,9 @@ final class DistributionLedgerService
                 'total_earned' => $nextEarned,
             ])->save();
 
+            if ($fromPending > 0) {
+                self::writeLog($sourceKey.':pending', $customerId, $orderId, 'commission_settle_out', 'pending', -$fromPending, $nextPending, $memo !== '' ? $memo : '转入可提现');
+            }
             self::writeLog($sourceKey, $customerId, $orderId, 'commission_settle', 'available', $credit, $nextAvailable, $memo !== '' ? $memo : ($offset > 0 ? "抵扣欠款 {$offset}" : '佣金结算'));
 
             return true;
@@ -198,6 +201,7 @@ final class DistributionLedgerService
                 'frozen_amount' => $nextFrozen,
             ])->save();
 
+            self::writeLog($sourceKey.':avail', $customerId, null, 'withdraw_freeze_out', 'available', -$amount, $nextAvailable, $memo);
             self::writeLog($sourceKey, $customerId, null, 'withdraw_freeze', 'frozen', $amount, $nextFrozen, $memo);
         });
     }
@@ -223,6 +227,7 @@ final class DistributionLedgerService
                 'available_amount' => $nextAvailable,
             ])->save();
 
+            self::writeLog($sourceKey.':frozen', $customerId, null, 'withdraw_unfreeze_out', 'frozen', -$release, $nextFrozen, $memo);
             self::writeLog($sourceKey, $customerId, null, 'withdraw_unfreeze', 'available', $release, $nextAvailable, $memo);
         });
     }

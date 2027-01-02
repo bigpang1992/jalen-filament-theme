@@ -11,6 +11,8 @@ use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Shop\Distribution\Commissions\Pages\ManageDistCommissions;
 use App\Models\Distribution\DistOrderCommission;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
@@ -77,6 +79,25 @@ final class DistCommissionResource extends Resource
                 TextColumn::make('clawed_amount')->label('已冲正')->money('USD'),
                 TextColumn::make('status')->label('状态')->formatStateUsing(fn ($state): string => $state instanceof CommissionStatus ? $state->label() : (string) $state),
                 TextColumn::make('settle_after_at')->label('可结算时间')->dateTime('Y-m-d H:i')->placeholder('待签收'),
+            ])
+            ->recordActions([
+                Action::make('freeze')
+                    ->label('风控冻结')
+                    ->color('warning')
+                    ->requiresConfirmation()
+                    ->visible(fn (DistOrderCommission $record): bool => static::adminHasPermission('update') && $record->status === CommissionStatus::Pending)
+                    ->action(function (DistOrderCommission $record): void {
+                        $record->forceFill(['status' => CommissionStatus::Frozen])->save();
+                        Notification::make()->title('该笔佣金已风控冻结，到期不会自动结算')->success()->send();
+                    }),
+                Action::make('unfreeze')
+                    ->label('解除冻结')
+                    ->color('success')
+                    ->visible(fn (DistOrderCommission $record): bool => static::adminHasPermission('update') && $record->status === CommissionStatus::Frozen)
+                    ->action(function (DistOrderCommission $record): void {
+                        $record->forceFill(['status' => CommissionStatus::Pending])->save();
+                        Notification::make()->title('已解除冻结，恢复正常结算')->success()->send();
+                    }),
             ]);
     }
 

@@ -38,6 +38,23 @@ final class MemberLevelService
         }
     }
 
+    /** 退单/售后取消时回滚累计消费额与成长值，防止刷单冲级。 */
+    public static function reverseOrderSpend(Customer $customer, float $netAmount): void
+    {
+        $netAmount = round(max(0.0, $netAmount), 2);
+        if ($netAmount <= 0 || ! TableExists::has('shop_customer_groups') || ! Schema::hasColumn('customers', 'total_spent')) {
+            return;
+        }
+
+        $nextSpent = max(0.0, round((float) $customer->total_spent - $netAmount, 2));
+        $nextGrowth = max(0, (int) $customer->growth_points - (int) floor($netAmount));
+
+        $customer->forceFill([
+            'total_spent' => $nextSpent,
+            'growth_points' => $nextGrowth,
+        ])->save();
+    }
+
     public static function evaluateUpgrade(Customer $customer): ?ShopCustomerGroup
     {
         if (! TableExists::has('shop_customer_groups') || ! Schema::hasColumn('shop_customer_groups', 'level_rank')) {

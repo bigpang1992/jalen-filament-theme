@@ -27,6 +27,9 @@ final class DistSetting extends Model
         'tax_threshold',
         'auto_become_distributor',
         'allow_transfer_to_wallet',
+        'allow_group_buy',
+        'allow_seckill',
+        'require_tax_over_threshold',
     ];
 
     protected $casts = [
@@ -43,5 +46,8 @@ final class DistSetting extends Model
         'tax_threshold' => 'float',
         'auto_become_distributor' => 'boolean',
         'allow_transfer_to_wallet' => 'boolean',
+        'allow_group_buy' => 'boolean',
+        'allow_seckill' => 'boolean',
+        'require_tax_over_threshold' => 'boolean',
     ];
 }

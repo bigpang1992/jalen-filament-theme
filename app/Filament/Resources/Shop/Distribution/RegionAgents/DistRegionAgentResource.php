@@ -7,10 +7,12 @@ namespace App\Filament\Resources\Shop\Distribution\RegionAgents;
 use App\Filament\Clusters\Shop\ShopDistributionCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Shop\Distribution\RegionAgents\Pages\ManageDistRegionAgents;
+use App\Models\Distribution\DistAgentLevel;
 use App\Models\Distribution\DistRegion;
 use App\Models\Distribution\DistRegionAgent;
 use App\Models\Shop\Customer;
 use BackedEnum;
+use Closure;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\Select;
@@ -58,7 +60,23 @@ final class DistRegionAgentResource extends Resource
                 ->label('美国代理区域')
                 ->options(fn (): array => DistRegion::query()->where('level', '!=', 'country')->orderBy('code')->get()->mapWithKeys(fn (DistRegion $r): array => [$r->id => "{$r->code} - {$r->name}"])->all())
                 ->searchable()
-                ->required(),
+                ->required()
+                ->rule(static function (\Filament\Schemas\Components\Utilities\Get $get, ?DistRegionAgent $record): Closure {
+                    return static function (string $attribute, mixed $value, Closure $fail) use ($get, $record): void {
+                        if ($get('status') !== 'active' || ! is_numeric($value)) {
+                            return;
+                        }
+                        $query = DistRegionAgent::query()
+                            ->where('region_id', (int) $value)
+                            ->where('status', 'active');
+                        if ($record) {
+                            $query->whereKeyNot($record->id);
+                        }
+                        if ($query->exists()) {
+                            $fail('该区域已存在生效中的区域代理，请先暂停旧代理或调整状态');
+                        }
+                    };
+                }),
             Select::make('customer_id')
                 ->label('代理会员')
                 ->searchable()
@@ -78,6 +96,23 @@ final class DistRegionAgentResource extends Resource
                     $c = Customer::query()->find((int) $value, ['id', 'name', 'email']);
 
                     return $c ? "#{$c->id} {$c->name} ({$c->email})" : null;
+                })
+                ->rule(static function (): Closure {
+                    return static function (string $attribute, mixed $value, Closure $fail): void {
+                        if (! is_numeric($value)) {
+                            return;
+                        }
+                        $customer = Customer::query()->find((int) $value);
+                        if (! $customer || ! $customer->is_distributor || ! $customer->dist_agent_level_id) {
+                            $fail('该会员尚未开通分销商或未分配代理等级');
+
+                            return;
+                        }
+                        $level = DistAgentLevel::query()->find($customer->dist_agent_level_id);
+                        if (! $level || ! $level->allow_region_agent) {
+                            $fail('当前代理等级未开启「允许申请美国区域代理」权限');
+                        }
+                    };
                 }),
             TextInput::make('rate')->label('区域佣金比例 (%)')->numeric()->minValue(0)->maxValue(30)->required(),
             Select::make('status')->label('状态')->options(['active' => '生效中', 'paused' => '已暂停', 'expired' => '已过期'])->default('active')->required(),

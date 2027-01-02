@@ -45,6 +45,9 @@ final class DistributionCommissionService
         }
 
         DB::transaction(function () use ($order, $buyer, $settings, $baseAmount): void {
+            if (! self::allowsOrderPromo($order, $settings)) {
+                return;
+            }
             self::distributeTeamCommissions($order, $buyer, $settings, $baseAmount);
             DistributionRegionCommission::distribute(
                 $order,
@@ -130,10 +133,13 @@ final class DistributionCommissionService
             return;
         }
 
-        DB::transaction(function () use ($order, $reason): void {
+        $order->loadMissing(['orderItems.product', 'customer']);
+        $settings = DistributionSettings::current();
+
+        DB::transaction(function () use ($order, $reason, $settings): void {
             $commissions = DistOrderCommission::query()
                 ->where('order_id', $order->id)
-                ->whereIn('status', [CommissionStatus::Pending->value, CommissionStatus::Settled->value])
+                ->whereIn('status', [CommissionStatus::Pending->value, CommissionStatus::Frozen->value, CommissionStatus::Settled->value])
                 ->lockForUpdate()
                 ->get();
 
@@ -144,7 +150,7 @@ final class DistributionCommissionService
                 }
 
                 $key = 'rev:order:'.$commission->id.':full';
-                if ($commission->status === CommissionStatus::Pending) {
+                if (in_array($commission->status, [CommissionStatus::Pending, CommissionStatus::Frozen], true)) {
                     DistributionLedgerService::cancelPending((int) $commission->beneficiary_id, $remaining, $key, (int) $order->id, $reason);
                     $commission->forceFill([
                         'clawed_amount' => (float) $commission->amount,
@@ -156,6 +162,30 @@ final class DistributionCommissionService
                         'clawed_amount' => (float) $commission->amount,
                         'status' => CommissionStatus::ClawedBack,
                     ])->save();
+                }
+            }
+
+            // 仅对曾经签收计入业绩的订单回滚消费额、成长值与团队业绩，并防重复回滚
+            if ($order->delivered_at !== null && $order->customer && $order->customer->isMember()) {
+                $revKey = 'rev:sales:order:'.$order->id;
+                $alreadyReversed = \App\Models\Distribution\DistLedgerLog::query()->where('source_key', $revKey)->exists();
+                if (! $alreadyReversed) {
+                    $netBase = self::calculateBase($order, $settings);
+                    if ($netBase > 0) {
+                        MemberLevelService::reverseOrderSpend($order->customer, $netBase);
+                        DistributionTreeService::addSales((int) $order->customer_id, -$netBase);
+                        \App\Models\Distribution\DistLedgerLog::query()->create([
+                            'source_key' => $revKey,
+                            'customer_id' => (int) $order->customer_id,
+                            'order_id' => (int) $order->id,
+                            'type' => 'sales_reversal',
+                            'bucket' => 'pending',
+                            'delta' => 0.00,
+                            'balance_after' => 0.00,
+                            'memo' => mb_substr($reason.'（回滚业绩 '.$netBase.'）', 0, 255),
+                            'created_at' => now(),
+                        ]);
+                    }
                 }
             }
         });
@@ -222,8 +252,10 @@ final class DistributionCommissionService
                 continue;
             }
             $lineNet = $allocation->netOf($item);
-            if ($settings->base_mode === 'profit' && $product && $product->cost_price !== null) {
-                $cost = (float) $product->cost_price * (int) $item->qty;
+            if ($settings->base_mode === 'profit' && $product) {
+                // 统一成本价口径：优先 cost_price，未填时回退商城既有 cost 字段
+                $unitCost = $product->cost_price ?? $product->getAttribute('cost');
+                $cost = $unitCost !== null ? (float) $unitCost * (int) $item->qty : 0.0;
                 $base += max(0.0, $lineNet - $cost);
             } else {
                 $base += $lineNet;
@@ -233,8 +265,48 @@ final class DistributionCommissionService
         return round(max(0.0, $base), 2);
     }
 
+    /** 若订单内商品配置了单品分佣比例覆盖，则按净额加权计算本单封顶比例。 */
+    private static function effectiveMaxCap(Order $order, DistSetting $settings): float
+    {
+        $defaultCap = max(0.0, (float) $settings->max_payout_rate);
+        $order->loadMissing('orderItems.product');
+        $allocation = ShopOrderAllocation::for($order);
+
+        $weighted = 0.0;
+        $totalNet = 0.0;
+        $hasOverride = false;
+
+        foreach ($order->orderItems as $item) {
+            $product = $item->product;
+            if ($product && array_key_exists('dist_enabled', $product->getAttributes()) && ! $product->dist_enabled) {
+                continue;
+            }
+            $lineNet = $allocation->netOf($item);
+            if ($lineNet <= 0) {
+                continue;
+            }
+            $override = ($product && $product->dist_rate_override !== null) ? (float) $product->dist_rate_override : null;
+            if ($override !== null) {
+                $hasOverride = true;
+            }
+            $weighted += $lineNet * ($override ?? $defaultCap);
+            $totalNet += $lineNet;
+        }
+
+        if (! $hasOverride) {
+            return $defaultCap;
+        }
+
+        return min($defaultCap, round($weighted / $totalNet, 2));
+    }
+
     private static function distributeTeamCommissions(Order $order, Customer $buyer, DistSetting $settings, float $baseAmount): void
     {
+        // 秒杀/拼团活动订单排除检查（由 P1 开关控制）
+        if (! self::allowsOrderPromo($order, $settings)) {
+            return;
+        }
+
         DistributionTreeService::ensureNode((int) $buyer->id);
         $ancestors = DistributionTreeService::ancestorIds((int) $buyer->id, (bool) $settings->self_buy_enabled);
         if ($ancestors === []) {
@@ -244,7 +316,7 @@ final class DistributionCommissionService
         $levels = DistAgentLevel::query()->where('is_active', true)->get()->keyBy('id');
         $customers = Customer::query()->whereIn('id', $ancestors)->get()->keyBy('id');
 
-        $maxCap = max(0.0, (float) $settings->max_payout_rate);
+        $maxCap = self::effectiveMaxCap($order, $settings);
         $allocatedRate = 0.0;
         $highestRank = 0;
         $peerCount = 0;
@@ -329,6 +401,20 @@ final class DistributionCommissionService
             (int) $order->id,
             $type->value.' 佣金 (订单 '.$order->number.')',
         );
+    }
+
+    private static function allowsOrderPromo(Order $order, DistSetting $settings): bool
+    {
+        $allowGroup = (bool) ($settings->getAttribute('allow_group_buy') ?? true);
+        $allowSeckill = (bool) ($settings->getAttribute('allow_seckill') ?? true);
+        if (! $allowGroup && $order->group_id !== null) {
+            return false;
+        }
+        if (! $allowSeckill && $order->seckill_id !== null) {
+            return false;
+        }
+
+        return true;
     }
 
     private static function settleSingle(int $commissionId): bool

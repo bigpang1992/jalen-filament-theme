@@ -48,6 +48,7 @@ final class DistributionHooks
                 }
             }
             DistributionCommissionService::onOrderPaid($order);
+            DistributionRiskService::inspectOrder($order);
         } catch (Throwable $e) {
             report($e);
         }

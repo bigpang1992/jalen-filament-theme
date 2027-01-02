@@ -93,6 +93,8 @@
 - `tests/Feature/SecurityHardeningTest.php`
 - `tests/Feature/SeoEnhancementsTest.php`
 - `tests/Feature/ShopCheckoutIdempotencyTest.php`
+- `tests/Feature/ShopDistributionEnhancementsTest.php`
+- `tests/Feature/ShopDistributionP2Test.php`
 - `tests/Feature/ShopDistributionTest.php`
 - `tests/Feature/ShopStoreTest.php`
 - `tests/Feature/SiteKindTemplatesTest.php`

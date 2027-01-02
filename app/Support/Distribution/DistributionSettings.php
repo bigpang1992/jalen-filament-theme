@@ -49,6 +49,9 @@ final class DistributionSettings
             'tax_threshold' => 600.00,
             'auto_become_distributor' => true,
             'allow_transfer_to_wallet' => true,
+            'allow_group_buy' => true,
+            'allow_seckill' => true,
+            'require_tax_over_threshold' => false,
         ]);
     }
 }

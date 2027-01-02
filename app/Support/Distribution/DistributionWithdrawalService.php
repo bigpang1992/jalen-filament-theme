@@ -38,6 +38,25 @@ final class DistributionWithdrawalService
             throw ValidationException::withMessages(['payout_account' => '请填写收款账户信息']);
         }
 
+        // 美国 IRS 1099-NEC 合规：开启拦截后，年度已结算 + 本次提现超过阈值且未通过税务核验则拦截外部提现
+        if ($method !== 'wallet' && (bool) ($settings->getAttribute('require_tax_over_threshold') ?? false)) {
+            if (! DistributionAgreementService::hasAgreed($customer)) {
+                throw ValidationException::withMessages(['agreement' => (string) __('distribution.front.agreement_required')]);
+            }
+            $threshold = (float) $settings->tax_threshold;
+            $annual = DistributionTaxService::annual1099Report((int) now()->year)->firstWhere('customer_id', (int) $customer->id);
+            $ytd = (float) ($annual['total_settled'] ?? 0.0);
+            if ($ytd >= $threshold || ($ytd + $amount) >= $threshold) {
+                $verified = \App\Models\Distribution\DistTaxProfile::query()
+                    ->where('customer_id', $customer->id)
+                    ->where('status', 'verified')
+                    ->exists();
+                if (! $verified) {
+                    throw ValidationException::withMessages(['tax' => '年度累计收益已达报税阈值，请先完成并审核通过 W-9/W-8BEN 税务资料后再提现']);
+                }
+            }
+        }
+
         return DB::transaction(function () use ($customer, $amount, $method, $payoutAccount, $settings): DistWithdrawal {
             $feeRate = $method === 'wallet' ? 0.0 : max(0.0, (float) $settings->withdraw_fee_rate);
             $fee = round($amount * $feeRate / 100, 2);

@@ -8,11 +8,13 @@ use App\Enums\Distribution\DividendPoolStatus;
 use App\Filament\Clusters\Shop\ShopDistributionCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Shop\Distribution\DividendPools\Pages\ManageDistDividendPools;
+use App\Models\Distribution\DistDividendAllocation;
 use App\Models\Distribution\DistDividendPool;
 use App\Support\Distribution\DistributionDividendService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -21,6 +23,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
+use Illuminate\Support\HtmlString;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 
@@ -74,6 +77,7 @@ final class DistDividendPoolResource extends Resource
                 TextColumn::make('period_type')->label('类型'),
                 TextColumn::make('pool_amount')->label('应发池金额')->money('USD'),
                 TextColumn::make('total_weight')->label('总权重'),
+                TextColumn::make('allocations_count')->counts('allocations')->label('受益人数'),
                 TextColumn::make('distributed_amount')->label('已发放')->money('USD'),
                 TextColumn::make('status')->label('状态')->formatStateUsing(fn ($state): string => $state instanceof DividendPoolStatus ? $state->label() : (string) $state),
             ])
@@ -86,6 +90,26 @@ final class DistDividendPoolResource extends Resource
                     ->action(function (DistDividendPool $record): void {
                         $pool = DistributionDividendService::calculatePool($record);
                         Notification::make()->title("试算完成：池金额 \${$pool->pool_amount}，总权重 {$pool->total_weight}")->success()->send();
+                    }),
+                Action::make('allocations')
+                    ->label('明细')
+                    ->icon(Heroicon::OutlinedListBullet)
+                    ->modalHeading('分红池分配明细')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('关闭')
+                    ->schema(static function (DistDividendPool $record): array {
+                        $rows = $record->allocations()->with(['customer', 'agentLevel'])->orderByDesc('amount')->get();
+                        if ($rows->isEmpty()) {
+                            return [Placeholder::make('empty')->hiddenLabel()->content('暂无明细，请先点击「试算预览」')];
+                        }
+                        $lines = $rows->map(static function (DistDividendAllocation $a): string {
+                            $name = e((string) ($a->customer->name ?? ('#'.$a->customer_id)));
+                            $level = e((string) ($a->agentLevel->name ?? '—'));
+
+                            return "<li>#{$a->customer_id} {$name} · {$level} · 权重 {$a->weight} · <strong>\${$a->amount}</strong> ({$a->status})</li>";
+                        })->implode('');
+
+                        return [Placeholder::make('list')->hiddenLabel()->content(new HtmlString('<ul>'.$lines.'</ul>'))];
                     }),
                 Action::make('distribute')
                     ->label('审核并发放')

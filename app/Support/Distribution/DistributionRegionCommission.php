@@ -35,13 +35,29 @@ final class DistributionRegionCommission
         $regions = DistRegion::query()
             ->whereIn('code', $regionCodes)
             ->where('is_active', true)
-            ->get()
-            ->sortBy(static fn (DistRegion $r): int => match ($r->level->value) {
-                'zip' => 1,
-                'county' => 2,
-                'state' => 3,
-                default => 9,
-            });
+            ->get();
+
+        // 若匹配到 ZIP 节点且其父级是 County，自动把 County 一并纳入逐级归因
+        $countyParentIds = $regions
+            ->filter(static fn (DistRegion $r): bool => $r->level->value === 'zip' && $r->parent_id !== null)
+            ->pluck('parent_id')
+            ->unique()
+            ->all();
+        if ($countyParentIds !== []) {
+            $counties = DistRegion::query()
+                ->whereIn('id', $countyParentIds)
+                ->where('level', 'county')
+                ->where('is_active', true)
+                ->get();
+            $regions = $regions->merge($counties)->unique('id');
+        }
+
+        $regions = $regions->sortBy(static fn (DistRegion $r): int => match ($r->level->value) {
+            'zip' => 1,
+            'county' => 2,
+            'state' => 3,
+            default => 9,
+        });
 
         $allocated = 0.0;
         $now = now();

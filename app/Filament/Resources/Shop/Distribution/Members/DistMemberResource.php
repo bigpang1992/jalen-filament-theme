@@ -8,10 +8,13 @@ use App\Filament\Clusters\Shop\ShopDistributionCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Shop\Distribution\Members\Pages\ManageDistMembers;
 use App\Models\Distribution\DistAgentLevel;
+use App\Models\Distribution\DistLedgerLog;
+use App\Models\Distribution\DistRelationLog;
 use App\Models\Shop\Customer;
 use App\Support\Distribution\DistributionTreeService;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\Placeholder;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -23,6 +26,7 @@ use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 use Illuminate\Validation\ValidationException;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
@@ -94,6 +98,28 @@ final class DistMemberResource extends Resource
                 TextColumn::make('distAccount.available_amount')->label('可提现')->money('USD')->default(0),
             ])
             ->recordActions([
+                Action::make('history')
+                    ->label('审计/流水')
+                    ->icon(Heroicon::OutlinedClock)
+                    ->modalHeading('关系变更与账本流水')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('关闭')
+                    ->schema(static function (Customer $record): array {
+                        $rels = DistRelationLog::query()->where('customer_id', $record->id)->latest('id')->limit(15)->get();
+                        $logs = DistLedgerLog::query()->where('customer_id', $record->id)->latest('id')->limit(15)->get();
+
+                        $relHtml = $rels->isEmpty()
+                            ? '<li>暂无关系变更记录</li>'
+                            : $rels->map(static fn (DistRelationLog $r): string => '<li>'.e((string) $r->created_at).' · '.e($r->action).' · '.($r->from_parent_id ?? '顶级').' → '.($r->to_parent_id ?? '顶级').' (影响 '.$r->affected_count.' 人) · '.e((string) $r->reason).'</li>')->implode('');
+                        $logHtml = $logs->isEmpty()
+                            ? '<li>暂无佣金账本流水</li>'
+                            : $logs->map(static fn (DistLedgerLog $l): string => '<li>'.e((string) $l->created_at).' · '.e($l->type).' ['.$l->bucket.'] '.$l->delta.' (余额 '.$l->balance_after.') · '.e((string) $l->memo).'</li>')->implode('');
+
+                        return [
+                            Placeholder::make('rel')->label('换线与绑定审计')->content(new HtmlString('<ul>'.$relHtml.'</ul>')),
+                            Placeholder::make('log')->label('佣金账本流水（近 15 条）')->content(new HtmlString('<ul>'.$logHtml.'</ul>')),
+                        ];
+                    }),
                 Action::make('reassign')
                     ->label('换线')
                     ->icon(Heroicon::OutlinedArrowsRightLeft)

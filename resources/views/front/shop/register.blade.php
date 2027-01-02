@@ -28,7 +28,7 @@
                     <label>{{ __('front.cms.phone') }}<input type="text" name="phone" value="{{ old('phone') }}" required maxlength="40"></label>
                     @endif
                     <label>{{ __('front.shop.password') }}<input type="password" name="password" required minlength="6"></label>
-                    <label>{{ __('front.shop.invite_code') }}<input type="text" name="invite_code" value="{{ old('invite_code', request('invite')) }}" maxlength="16"></label>
+                    <label>{{ __('front.shop.invite_code') }}<input type="text" name="invite_code" value="{{ old('invite_code', request('invite', request('ref', \App\Support\Distribution\DistributionAttribution::currentCode()))) }}" maxlength="16"></label>
                     <button class="jf-mall-btn" type="submit">{{ __('front.shop.register') }}</button>
                 </form>
                 @include('front.shop.partials-social-login')

@@ -49,9 +49,68 @@
                 <input type="text" readonly value="{{ $member->invite_code }}">
             </label>
             <label>{{ __('distribution.front.invite_link') }}
-                <input type="text" readonly value="{{ $inviteLink }}">
+                <input type="text" readonly value="{{ $inviteLink }}" id="jf-dist-link">
             </label>
+            <button type="button" class="jf-mall-btn" onclick="const el=document.getElementById('jf-dist-link');if(el&&navigator.clipboard){navigator.clipboard.writeText(el.value);this.textContent='{{ __('distribution.front.copied') }}';}">{{ __('distribution.front.copy_link') }}</button>
         </div>
+
+        @if (! empty($progress['next_level']))
+            <h2>{{ __('distribution.front.next_level') }}: {{ $progress['next_level']->name }}</h2>
+            <ul class="jf-mall-news">
+                @foreach ($progress['metrics'] as $m)
+                    <li>{{ $m['label'] }}: {{ $m['current'] }} / {{ $m['target'] }} ({{ $m['percent'] }}%)</li>
+                @endforeach
+            </ul>
+        @endif
+
+        @if (! $agreed)
+            <h2>{{ __('distribution.front.agreement_title') }} (v{{ $agreementVersion }})</h2>
+            <form method="post" action="{{ route('front.shop.distribution.agree') }}" class="jf-mall-form">
+                @csrf
+                <label><input type="checkbox" name="accept" value="1" required> {{ __('distribution.front.agreement_label') }}</label>
+                <button class="jf-mall-btn" type="submit">{{ __('distribution.front.agreement_submit') }}</button>
+            </form>
+        @endif
+
+        @if ($myRegions->isNotEmpty())
+            <h2>{{ __('distribution.front.my_regions_title') }}</h2>
+            <ul class="jf-mall-news">
+                @foreach ($myRegions as $ra)
+                    <li>{{ $ra->region?->code }} · {{ $ra->region?->name }} · {{ $ra->rate }}% · {{ $ra->status }}</li>
+                @endforeach
+            </ul>
+        @endif
+
+        <h2>{{ __('distribution.front.apply_title') }}</h2>
+        <form method="post" action="{{ route('front.shop.distribution.apply') }}" class="jf-mall-form">
+            @csrf
+            <label>{{ __('distribution.front.apply_type') }}
+                <select name="type" required>
+                    <option value="distributor">{{ __('distribution.front.apply_type_distributor') }}</option>
+                    <option value="region_agent">{{ __('distribution.front.apply_type_region') }}</option>
+                </select>
+            </label>
+            <label>{{ __('distribution.front.apply_region') }}
+                <select name="region_id">
+                    <option value="">—</option>
+                    @foreach ($regions as $r)
+                        <option value="{{ $r->id }}">{{ $r->code }} - {{ $r->name }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label>{{ __('distribution.front.apply_channel') }}<input type="text" name="social_channel" maxlength="160"></label>
+            <label>{{ __('distribution.front.apply_note') }}<input type="text" name="note" maxlength="255"></label>
+            <button class="jf-mall-btn" type="submit">{{ __('distribution.front.apply_submit') }}</button>
+        </form>
+
+        <h2>{{ __('distribution.front.referrals_title') }}</h2>
+        <ul class="jf-mall-news">
+            @forelse ($referrals as $ref)
+                <li>{{ $ref['name'] }} · {{ $ref['contact'] }} · {{ $ref['joined_at'] }}</li>
+            @empty
+                <li>{{ __('distribution.front.empty') }}</li>
+            @endforelse
+        </ul>
 
         <h2>{{ __('distribution.front.withdraw_heading') }}</h2>
         <form method="post" action="{{ route('front.shop.distribution.withdraw') }}" class="jf-mall-form">

@@ -162,5 +162,11 @@ Route::middleware(EnsureShopFront::class)->group(function (): void {
         Route::post('/account/distribution/tax', [ShopDistributionController::class, 'saveTax'])
             ->middleware('throttle:10,1,dist-tax')
             ->name('front.shop.distribution.tax');
+        Route::post('/account/distribution/agree', [ShopDistributionController::class, 'agree'])
+            ->middleware('throttle:10,1,dist-agree')
+            ->name('front.shop.distribution.agree');
+        Route::post('/account/distribution/apply', [ShopDistributionController::class, 'apply'])
+            ->middleware('throttle:10,1,dist-apply')
+            ->name('front.shop.distribution.apply');
     });
 });

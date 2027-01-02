@@ -9,6 +9,7 @@ use App\Filament\Clusters\Shop\ShopDistributionCluster;
 use App\Filament\Concerns\GatesAppModule;
 use App\Filament\Resources\Shop\Distribution\TaxProfiles\Pages\ManageDistTaxProfiles;
 use App\Models\Distribution\DistTaxProfile;
+use App\Support\Distribution\DistributionTaxService;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -20,6 +21,7 @@ use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class DistTaxProfileResource extends Resource
 {
@@ -72,6 +74,38 @@ final class DistTaxProfileResource extends Resource
                 TextColumn::make('country')->label('国家'),
                 TextColumn::make('status')->label('状态'),
                 TextColumn::make('verified_at')->label('审核时间')->dateTime('Y-m-d H:i')->placeholder('待审核'),
+            ])
+            ->headerActions([
+                Action::make('export1099')
+                    ->label('导出 1099-NEC 报表')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->form([
+                        TextInput::make('year')->label('公历年度')->numeric()->default((int) now()->year)->minValue(2020)->maxValue(2100)->required(),
+                    ])
+                    ->action(function (array $data): StreamedResponse {
+                        $year = (int) $data['year'];
+                        $rows = DistributionTaxService::annual1099Report($year);
+
+                        return response()->streamDownload(static function () use ($rows, $year): void {
+                            $out = fopen('php://output', 'w');
+                            if ($out === false) {
+                                return;
+                            }
+                            fputcsv($out, ['year', 'customer_id', 'total_settled_usd', 'tax_form', 'legal_name', 'masked_tax_id', 'threshold_reached']);
+                            foreach ($rows as $row) {
+                                fputcsv($out, [
+                                    $year,
+                                    $row['customer_id'],
+                                    number_format((float) $row['total_settled'], 2, '.', ''),
+                                    $row['tax_form'] ?? '',
+                                    $row['legal_name'] ?? '',
+                                    $row['masked_tax_id'],
+                                    $row['threshold_reached'] ? 'YES' : 'NO',
+                                ]);
+                            }
+                            fclose($out);
+                        }, "1099-nec-{$year}.csv", ['Content-Type' => 'text/csv; charset=UTF-8']);
+                    }),
             ])
             ->recordActions([
                 Action::make('verify')

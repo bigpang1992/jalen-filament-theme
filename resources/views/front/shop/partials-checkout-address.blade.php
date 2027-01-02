@@ -31,8 +31,18 @@
             <label class="is-full">{{ __('front.cms.email') }}<input type="email" name="email" value="{{ old('email') }}" required maxlength="120" autocomplete="email"></label>
         @endunless
         @unless ($isPickup)
-            <label data-jf-address-new>{{ __('front.shop.city') }}<input type="text" name="city" value="{{ old('city') }}" maxlength="80" autocomplete="address-level2"></label>
-            <label data-jf-address-new>{{ __('front_feedback.fields.street') }}<input type="text" name="street" value="{{ old('street') }}" maxlength="160" autocomplete="street-address"></label>
+            <label data-jf-address-new>{{ __('distribution.front.us_state') }}
+                <select name="state" autocomplete="address-level1">
+                    <option value="">—</option>
+                    @foreach (\App\Support\Distribution\UsRegionNormalizer::stateOptions() as $abbr => $label)
+                        <option value="{{ $abbr }}" @selected(old('state', $prefill?->state) === $abbr)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </label>
+            <label data-jf-address-new>{{ __('front.shop.city') }}<input type="text" name="city" value="{{ old('city', $prefill?->city) }}" maxlength="80" autocomplete="address-level2"></label>
+            <label data-jf-address-new>{{ __('distribution.front.us_zip') }}<input type="text" name="zip" value="{{ old('zip', $prefill?->zip) }}" maxlength="20" autocomplete="postal-code"></label>
+            <label data-jf-address-new>{{ __('front_feedback.fields.street') }}<input type="text" name="street" value="{{ old('street', $prefill?->street) }}" maxlength="160" autocomplete="street-address"></label>
+            <input type="hidden" name="country" value="{{ old('country', $prefill?->country ?? 'us') }}">
         @endunless
         <label class="is-full">{{ __('front.shop.notes') }}<textarea name="notes" rows="3" maxlength="400">{{ old('notes') }}</textarea></label>
     </div>

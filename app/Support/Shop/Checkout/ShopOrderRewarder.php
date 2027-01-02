@@ -41,7 +41,9 @@ final class ShopOrderRewarder
             }
 
             $base = ShopOrderRewards::rewardBase($locked);
-            $earn = (int) floor($base);
+            $rate = (float) ($customer->customerGroup->points_rate ?? 1.0);
+            $pointsRate = ($rate >= 0 && $rate <= 20) ? $rate : 1.0;
+            $earn = (int) floor($base * $pointsRate);
             if ($earn > 0) {
                 ShopPoints::add($customer, $earn, 'order', $locked->id);
             } else {

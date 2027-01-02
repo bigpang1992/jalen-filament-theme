@@ -32,7 +32,7 @@
                 <input type="password" name="password" required minlength="6" autocomplete="new-password" enterkeyhint="next">
             </x-m::field>
             <x-m::field :label="__('front.shop.invite_code')">
-                <input type="text" name="invite_code" value="{{ old('invite_code', request('invite')) }}" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" dir="ltr">
+                <input type="text" name="invite_code" value="{{ old('invite_code', request('invite', request('ref', \App\Support\Distribution\DistributionAttribution::currentCode()))) }}" maxlength="16" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" dir="ltr">
             </x-m::field>
             <x-m::button variant="primary" block>{{ __('front.shop.register') }}</x-m::button>
         </form>

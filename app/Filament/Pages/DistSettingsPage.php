@@ -114,6 +114,9 @@ final class DistSettingsPage extends Page implements HasForms
                         TextInput::make('withdraw_fee_rate')->label('提现手续费 (%)')->numeric()->minValue(0)->maxValue(20)->required(),
                         TextInput::make('tax_threshold')->label('1099-NEC 年度阈值 ($)')->numeric()->minValue(0)->required(),
                         Toggle::make('allow_transfer_to_wallet')->label('允许佣金转入商城消费余额'),
+                        Toggle::make('require_tax_over_threshold')->label('超阈值未验税拦截外部提现'),
+                        Toggle::make('allow_group_buy')->label('拼团订单参与分销分佣'),
+                        Toggle::make('allow_seckill')->label('秒杀订单参与分销分佣'),
                     ]),
             ]);
     }
