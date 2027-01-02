@@ -27,7 +27,7 @@
 
 - `Concerns/GatesAiCs.php` (25)
 - `Concerns/GatesAppModule.php` (56) | 业务模块 Resource：按 AppModules 决定是否被 Panel 发现，RB
-- `Concerns/GatesDemoDashboard.php` (36) | 演示模块仪表盘：归入对应侧栏分组（避免与首页「仪表盘」并列），按 {$demoGroup
+- `Concerns/GatesDemoDashboard.php` (39) | 演示模块仪表盘：归入对应侧栏分组（避免与首页「仪表盘」并列），按 {$demoGroup
 - `Concerns/HasDemoResourceLabels.php` (59) | 演示 Resource 公共能力： - 导航 / 模型标签走 lang/admin.ph
 - `Concerns/HasTranslatedRelationTitle.php` (34) | RelationManager 标签页标题与 Create/空状态等用的 modelLa
 - `Concerns/SyncsFrontI18n.php` (46)
@@ -49,7 +49,7 @@
 - `Pages/Auth/Login.php` (32)
 - `Pages/CmsProfileSettings.php` (129)
 - `Pages/Dashboard.php` (57) | 默认首页：对齐 filamentphp/demo 5.x Dashboard（Accou
-- `Pages/ForumSettingsPage.php` (149)
+- `Pages/ForumSettingsPage.php` (153)
 - `Pages/FrontLocaleSettings.php` (159)
 - `Pages/HrDashboard.php` (54)
 - `Pages/ShopDashboard.php` (96)

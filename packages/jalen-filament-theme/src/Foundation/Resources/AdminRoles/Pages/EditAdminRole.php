@@ -44,33 +44,36 @@ class EditAdminRole extends EditRecord
      */
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $grouped = [];
-
         if ($this->record->slug === 'administrator') {
-            foreach (AdminPermissions::groupedOptionsFromDatabase() as $key => $group) {
-                $grouped[$key] = array_map('intval', array_keys($group['options']));
-            }
+            $data['permission_ids'] = AdminPermissions::constrainActiveQuery(
+                AdminPermission::query()->where('slug', 'not like', 'mod.%')
+            )->pluck('id')->map(fn ($id): int => (int) $id)->values()->all();
             $data['menu_ids'] = array_map('intval', array_keys(AdminRoleResource::menuOptions()));
         } else {
-            foreach ($this->record->permissions as $permission) {
-                $key = AdminPermissions::groupKey((string) $permission->slug);
-                $grouped[$key][] = (int) $permission->id;
-            }
-            $data['menu_ids'] = $this->record->menus()->pluck('admin_menu.id')->all();
+            $data['permission_ids'] = $this->record->permissions
+                ->pluck('id')
+                ->map(fn ($id): int => (int) $id)
+                ->values()
+                ->all();
+            $data['menu_ids'] = $this->record->menus()
+                ->pluck('admin_menu.id')
+                ->map(fn ($id): int => (int) $id)
+                ->values()
+                ->all();
         }
-
-        $data['permission_groups'] = $grouped;
 
         return $data;
     }
 
     protected function mutateFormDataBeforeSave(array $data): array
     {
-        $this->permissionIds = CreateAdminRole::flattenPermissionGroups($data['permission_groups'] ?? []);
-        $this->menuIds = array_map('intval', $data['menu_ids'] ?? []);
+        $this->permissionIds = isset($data['permission_ids']) && is_array($data['permission_ids'])
+            ? array_values(array_unique(array_map('intval', $data['permission_ids'])))
+            : CreateAdminRole::flattenPermissionGroups($data['permission_groups'] ?? []);
+        $this->menuIds = array_values(array_unique(array_map('intval', $data['menu_ids'] ?? [])));
         $this->preserveInactiveAssignments();
 
-        unset($data['permission_groups'], $data['menu_ids']);
+        unset($data['permission_ids'], $data['permission_groups'], $data['menu_ids']);
 
         return $data;
     }

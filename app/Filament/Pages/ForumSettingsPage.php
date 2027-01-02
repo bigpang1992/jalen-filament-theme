@@ -20,6 +20,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Support\ClusterSubMenuAccess;
 use UnitEnum;
 
 /**
@@ -51,7 +52,10 @@ class ForumSettingsPage extends Page
     {
         $user = FoundationConfig::authUser();
 
-        return AppModules::hasForum() && $user instanceof AdminUser && $user->hasPermission('forum.view');
+        return AppModules::hasForum()
+            && $user instanceof AdminUser
+            && $user->hasPermission('forum.view')
+            && ClusterSubMenuAccess::allows($user, static::class);
     }
 
     public static function getNavigationLabel(): string

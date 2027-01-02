@@ -5,6 +5,7 @@ namespace App\Filament\Concerns;
 use App\Support\AppModules;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
 use Jalen\FilamentTheme\Foundation\Models\AdminUser;
+use Jalen\FilamentTheme\Foundation\Support\ClusterSubMenuAccess;
 use UnitEnum;
 
 /**
@@ -21,7 +22,9 @@ trait GatesDemoDashboard
     {
         $user = FoundationConfig::authUser();
 
-        return $user instanceof AdminUser && $user->hasPermission(static::$demoGroupKey.'.view');
+        return $user instanceof AdminUser
+            && $user->hasPermission(static::$demoGroupKey.'.view')
+            && ClusterSubMenuAccess::allows($user, static::class);
     }
 
     public static function getNavigationGroup(): string|UnitEnum|null

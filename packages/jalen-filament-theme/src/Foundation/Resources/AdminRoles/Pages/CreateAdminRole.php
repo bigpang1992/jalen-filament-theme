@@ -26,10 +26,12 @@ class CreateAdminRole extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
-        $this->permissionIds = self::flattenPermissionGroups($data['permission_groups'] ?? []);
-        $this->menuIds = array_map('intval', $data['menu_ids'] ?? []);
+        $this->permissionIds = isset($data['permission_ids']) && is_array($data['permission_ids'])
+            ? array_values(array_unique(array_map('intval', $data['permission_ids'])))
+            : self::flattenPermissionGroups($data['permission_groups'] ?? []);
+        $this->menuIds = array_values(array_unique(array_map('intval', $data['menu_ids'] ?? [])));
 
-        unset($data['permission_groups'], $data['menu_ids']);
+        unset($data['permission_ids'], $data['permission_groups'], $data['menu_ids']);
 
         return $data;
     }

@@ -89,6 +89,7 @@
 - `tests/Feature/OfficialCmsTest.php`
 - `tests/Feature/OverseasFeaturesTest.php`
 - `tests/Feature/Phase3LedgerBackfillTest.php`
+- `tests/Feature/RoleClusterSubMenuTest.php`
 - `tests/Feature/SecurityHardeningTest.php`
 - `tests/Feature/SeoEnhancementsTest.php`
 - `tests/Feature/ShopCheckoutIdempotencyTest.php`

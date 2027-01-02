@@ -381,6 +381,75 @@ final class AdminPermissions
     return $grouped;
   }
 
+  /**
+   * 角色表单树形权限数据：模块父节点优先取语言包，其次回退库内 mod.* 名称，避免出现 raw 英文 key。
+   * 子项只展示简洁动作名，slug 放在 meta 供搜索与核对。
+   *
+   * @return list<array<string, mixed>>
+   */
+  public static function groupedTreeFromDatabase(): array
+  {
+    $groups = self::groups();
+    $dbGroupLabels = [];
+
+    self::constrainActiveQuery(
+      AdminPermission::query()->where('slug', 'like', 'mod.%')
+    )->get(['slug', 'name'])->each(function (AdminPermission $row) use (&$dbGroupLabels): void {
+      $key = substr((string) $row->slug, 4);
+      if ($key !== '' && filled($row->name)) {
+        $dbGroupLabels[$key] = (string) $row->name;
+      }
+    });
+
+    $tree = [];
+    $permissions = self::constrainActiveQuery(
+      AdminPermission::query()
+        ->where('slug', 'not like', 'mod.%')
+        ->orderBy('order')
+        ->orderBy('id')
+    )->get(['id', 'name', 'slug', 'parent_id']);
+
+    foreach ($permissions as $permission) {
+      $slug = (string) $permission->slug;
+      $key = self::groupKey($slug);
+      if (! self::isActiveGroup($key)) {
+        continue;
+      }
+
+      if (! isset($tree[$key])) {
+        $tree[$key] = [
+          'key' => 'perm-group:'.$key,
+          'id' => null,
+          'label' => $groups[$key] ?? $dbGroupLabels[$key] ?? $key,
+          'meta' => $key,
+          'selectable' => false,
+          'children' => [],
+        ];
+      }
+
+      $actionLabel = self::listName($permission);
+      $tree[$key]['children'][] = [
+        'key' => 'perm:'.$permission->id,
+        'id' => (int) $permission->id,
+        'label' => $actionLabel,
+        'meta' => $slug,
+        'selectable' => true,
+      ];
+    }
+
+    $order = array_keys($groups);
+    uksort($tree, function (string $a, string $b) use ($order): int {
+      $ia = array_search($a, $order, true);
+      $ib = array_search($b, $order, true);
+      $ia = $ia === false ? 999 : $ia;
+      $ib = $ib === false ? 999 : $ib;
+
+      return $ia <=> $ib ?: strcmp($a, $b);
+    });
+
+    return array_values($tree);
+  }
+
   public static function sync(): void
   {
     $groupIds = [];

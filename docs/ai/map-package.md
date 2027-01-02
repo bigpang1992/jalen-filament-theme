@@ -2,7 +2,7 @@
 
 # 主题与 Foundation 包（通用能力）
 
-共 166 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 168 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (32)
 
@@ -70,15 +70,16 @@
 - `Concerns/RegistersMetricsAssets.php` (79) | 注入 Jalen Metrics（ApexCharts + Alpine 工厂）脚本。 
 - `Concerns/RegistersThemeStyles.php` (196)
 
-## Forms (5)
+## Forms (6)
 
 - `Forms/Components/IconPicker.php` (83) | 可视化图标选择器：对齐 Dcat Admin `$form->icon()`（fonta
 - `Forms/Components/JalenRichEditor.php` (61) | 富文本编辑器增强：回填 HTML 时把已存的本站 <video> 还原为 Filamen
 - `Forms/Components/JalenSelect.php` (280) | 后台下拉：关系/动态搜索与超一页的静态选项可筛选；短枚举保持普通下拉。
 - `Forms/Components/PasteHtmlEditor.php` (38) | 粘贴友好的 HTML 编辑器（非 TipTap）。 直接写入剪贴板 text/html，
+- `Forms/Components/TreeCheckbox.php` (304) | 树形多选组件：卡片分组网格 + 三态父子联动 + 搜索/折叠/隐藏项开关。 适用于角色权
 - `Forms/Components/TreeSelect.php` (14) | 父级菜单等树选：用本仓 Blade（teleport + fixed），避开 vendo
 
-## Foundation (65)
+## Foundation (66)
 
 - `Foundation/Commands/CheckPublicAssetsCommand.php` (33)
 - `Foundation/Commands/DoctorCommand.php` (382) | 上线前自检：演示密钥 / 调试开关 / 默认后台路径 / 初始口令 / 运行环境。 pr
@@ -89,7 +90,7 @@
 - `Foundation/Concerns/HasFullWidthForm.php` (14)
 - `Foundation/Concerns/HasJalenCreateFormActions.php` (35) | 新建页底栏对齐菜单新建：取消 / 保存。
 - `Foundation/Concerns/HasJalenEditFormActions.php` (39) | 编辑页底栏对齐菜单编辑：删除 / 取消 / 保存，页头不再放删除。
-- `Foundation/Concerns/HasResourcePermissions.php` (155) | Filament 资源级 RBAC：按 {permissionPrefix}.view/
+- `Foundation/Concerns/HasResourcePermissions.php` (159) | Filament 资源级 RBAC：按 {permissionPrefix}.view/
 - `Foundation/Concerns/TranslatesAdminLabels.php` (53)
 - `Foundation/Concerns/TranslatesAdminPageLabels.php` (27)
 - `Foundation/FoundationConfig.php` (80) | 后台 Foundation 模块运行时配置（接入方在 Panel 注册前可改静态属性）。
@@ -101,7 +102,7 @@
 - `Foundation/Models/AdminMenu.php` (112)
 - `Foundation/Models/AdminPermission.php` (40)
 - `Foundation/Models/AdminRole.php` (45)
-- `Foundation/Models/AdminUser.php` (192) | 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
+- `Foundation/Models/AdminUser.php` (249) | 后台管理员（admin_users），Dcat 遗留 RBAC 表结构。
 - `Foundation/Models/AiUsageLog.php` (46) | 后台 AI 调用元数据（不含提示词 / 正文）。
 - `Foundation/Models/SiteSetting.php` (120) | 通用站点设置单例（foundation_site_settings 表）。 表名由 Fo
 - `Foundation/Pages/AiSettings.php` (288)
@@ -119,9 +120,9 @@
 - `Foundation/Resources/AdminPermissions/Pages/CreateAdminPermission.php` (17)
 - `Foundation/Resources/AdminPermissions/Pages/EditAdminPermission.php` (17)
 - `Foundation/Resources/AdminPermissions/Pages/ListAdminPermissions.php` (67)
-- `Foundation/Resources/AdminRoles/AdminRoleResource.php` (186) | 角色管理：角色 CRUD + 按模块分组权限勾选 + 菜单绑定。 administrat
-- `Foundation/Resources/AdminRoles/Pages/CreateAdminRole.php` (64)
-- `Foundation/Resources/AdminRoles/Pages/EditAdminRole.php` (119)
+- `Foundation/Resources/AdminRoles/AdminRoleResource.php` (313)
+- `Foundation/Resources/AdminRoles/Pages/CreateAdminRole.php` (66)
+- `Foundation/Resources/AdminRoles/Pages/EditAdminRole.php` (122)
 - `Foundation/Resources/AdminRoles/Pages/ListAdminRoles.php` (12)
 - `Foundation/Resources/AdminUsers/AdminUserResource.php` (260)
 - `Foundation/Resources/AdminUsers/Pages/CreateAdminUser.php` (33)
@@ -136,7 +137,8 @@
 - `Foundation/Support/AdminLocale.php` (131)
 - `Foundation/Support/AdminMenuNavigation.php` (610) | [BIG] 
 - `Foundation/Support/AdminMenus.php` (178) | Foundation 侧栏菜单基线（会员 / RBAC / 系统）。 首页「仪表盘」由 
-- `Foundation/Support/AdminPermissions.php` (443) | Foundation 权限点：包内基线（RBAC + 系统页）+ 接入方业务模块。 业务
+- `Foundation/Support/AdminPermissions.php` (512) | Foundation 权限点：包内基线（RBAC + 系统页）+ 接入方业务模块。 业务
+- `Foundation/Support/ClusterSubMenuAccess.php` (110) | Cluster 顶部子导航菜单映射与运行时授权判定（单一真源）。 供角色菜单树（Admi
 - `Foundation/Support/FilamentDocsCatalog.php` (307) | Filament 5.x 离线文档目录真源：docs/filament/5.x。 索引来
 - `Foundation/Support/ProductionGuard.php` (35) | 仓库刻意跟踪演示 .env：APP_ENV=production 时若仍是演示 APP_
 - `Foundation/Support/RbacAssignmentService.php` (108) | Foundation RBAC 关联表读写入口（单一真源），避免宿主应用直接 DB::t
