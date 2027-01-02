@@ -26,6 +26,8 @@ final class DistributionWithdrawalService
             throw ValidationException::withMessages(['amount' => '低于最低提现金额 '.number_format((float) $settings->min_withdraw, 2)]);
         }
 
+        $dailyLimit = (float) ($settings->getAttribute('daily_withdraw_limit') ?? 0.0);
+
         $allowed = ['bank', 'paypal', 'stripe_connect'];
         if ($settings->allow_transfer_to_wallet) {
             $allowed[] = 'wallet';
@@ -57,13 +59,25 @@ final class DistributionWithdrawalService
             }
         }
 
-        return DB::transaction(function () use ($customer, $amount, $method, $payoutAccount, $settings): DistWithdrawal {
+        return DB::transaction(function () use ($customer, $amount, $method, $payoutAccount, $settings, $dailyLimit): DistWithdrawal {
+            // 在事务内先冻结余额（锁定 dist_accounts 行）再核查当日累计提现额，防止并发双发绕过限额
+            $number = self::nextNumber();
+            DistributionLedgerService::freezeForWithdrawal((int) $customer->id, $amount, 'wd:freeze:'.$number, '申请提现 '.$number);
+
+            if ($dailyLimit > 0) {
+                $todaySum = (float) DistWithdrawal::query()
+                    ->where('customer_id', $customer->id)
+                    ->where('created_at', '>=', now()->startOfDay())
+                    ->whereNotIn('status', [WithdrawalStatus::Rejected->value, WithdrawalStatus::Cancelled->value])
+                    ->sum('amount');
+                if (($todaySum + $amount) > $dailyLimit + 0.001) {
+                    throw ValidationException::withMessages(['amount' => '超出单日提现上限 '.number_format($dailyLimit, 2)]);
+                }
+            }
+
             $feeRate = $method === 'wallet' ? 0.0 : max(0.0, (float) $settings->withdraw_fee_rate);
             $fee = round($amount * $feeRate / 100, 2);
             $net = round(max(0.0, $amount - $fee), 2);
-            $number = self::nextNumber();
-
-            DistributionLedgerService::freezeForWithdrawal((int) $customer->id, $amount, 'wd:freeze:'.$number, '申请提现 '.$number);
 
             $withdrawal = DistWithdrawal::query()->create([
                 'number' => $number,
@@ -135,6 +149,8 @@ final class DistributionWithdrawalService
                 'paid_at' => now(),
             ])->save();
 
+            DB::afterCommit(static fn () => DistributionNotifier::withdrawalPaid($locked));
+
             return $locked;
         });
     }
@@ -160,6 +176,8 @@ final class DistributionWithdrawalService
                 'admin_user_id' => $adminUserId,
                 'reviewed_at' => now(),
             ])->save();
+
+            DB::afterCommit(static fn () => DistributionNotifier::withdrawalRejected($locked));
 
             return $locked;
         });

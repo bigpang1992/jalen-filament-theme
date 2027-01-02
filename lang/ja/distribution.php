@@ -58,6 +58,9 @@ return [
         'member_level' => 'Member Tier',
         'direct_count' => 'Direct Referrals',
         'team_count' => 'Team Size',
+        'link_clicks' => 'Link Clicks',
+        'conversion_rate' => 'Conversion Rate',
+        'personal_sales' => 'Personal Sales',
         'team_sales' => 'Team Sales',
         'pending_amount' => 'Pending',
         'available_amount' => 'Available',
@@ -107,5 +110,7 @@ return [
         'apply_note' => 'Notes',
         'apply_submit' => 'Submit Application',
         'apply_ok' => 'Application submitted for review.',
+        'apply_already_distributor' => 'You are already an affiliate promoter.',
+        'apply_duplicate' => 'An application of this type is already pending review.',
     ],
 ];

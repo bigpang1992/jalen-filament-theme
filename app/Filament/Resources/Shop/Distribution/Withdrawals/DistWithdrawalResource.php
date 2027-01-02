@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources\Shop\Distribution\Withdrawals;
 
+use App\Contracts\Distribution\PayoutGatewayPort;
 use App\Enums\Distribution\WithdrawalStatus;
 use App\Filament\Clusters\Shop\ShopDistributionCluster;
 use App\Filament\Concerns\GatesAppModule;
@@ -17,10 +18,12 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
 use Jalen\FilamentTheme\Foundation\FoundationConfig;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class DistWithdrawalResource extends Resource
 {
@@ -75,6 +78,49 @@ final class DistWithdrawalResource extends Resource
                 TextColumn::make('status')->label('状态')->formatStateUsing(fn ($state): string => $state instanceof WithdrawalStatus ? $state->label() : (string) $state),
                 TextColumn::make('payout_account')->label('收款账号')->limit(32),
             ])
+            ->filters([
+                SelectFilter::make('status')->label('状态')->options(
+                    collect(WithdrawalStatus::cases())->mapWithKeys(fn (WithdrawalStatus $s): array => [$s->value => $s->label()])->all()
+                ),
+                SelectFilter::make('method')->label('方式')->options([
+                    'bank' => 'Bank',
+                    'paypal' => 'PayPal',
+                    'stripe_connect' => 'Stripe Connect',
+                    'wallet' => 'Wallet',
+                ]),
+            ])
+            ->headerActions([
+                Action::make('exportPending')
+                    ->label('导出待打款 CSV')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->action(function (): StreamedResponse {
+                        return response()->streamDownload(static function (): void {
+                            $out = fopen('php://output', 'w');
+                            if ($out === false) {
+                                return;
+                            }
+                            fputcsv($out, ['number', 'customer_id', 'method', 'amount', 'fee', 'net_amount', 'payout_account', 'status']);
+                            DistWithdrawal::query()
+                                ->whereIn('status', [WithdrawalStatus::Pending->value, WithdrawalStatus::Approved->value])
+                                ->orderBy('id')
+                                ->chunkById(200, static function ($rows) use ($out): void {
+                                    foreach ($rows as $row) {
+                                        fputcsv($out, [
+                                            $row->number,
+                                            $row->customer_id,
+                                            $row->method,
+                                            $row->amount,
+                                            $row->fee,
+                                            $row->net_amount,
+                                            $row->payout_account,
+                                            $row->status->value,
+                                        ]);
+                                    }
+                                });
+                            fclose($out);
+                        }, 'distribution-withdrawals-pending.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+                    }),
+            ])
             ->recordActions([
                 Action::make('approve')
                     ->label('通过')
@@ -91,7 +137,9 @@ final class DistWithdrawalResource extends Resource
                     ->form([TextInput::make('voucher_note')->label('打款凭证/流水号')->required()->maxLength(255)])
                     ->action(function (DistWithdrawal $record, array $data): void {
                         $adminId = FoundationConfig::authUser()?->getAuthIdentifier();
-                        DistributionWithdrawalService::markPaid($record, $adminId ? (int) $adminId : null, (string) $data['voucher_note']);
+                        $gatewayRef = app(PayoutGatewayPort::class)->payout($record);
+                        $note = $gatewayRef !== null && $gatewayRef !== '' ? $gatewayRef : (string) $data['voucher_note'];
+                        DistributionWithdrawalService::markPaid($record, $adminId ? (int) $adminId : null, $note);
                         Notification::make()->title('已标记打款完成')->success()->send();
                     }),
                 Action::make('reject')

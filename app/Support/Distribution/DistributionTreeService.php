@@ -120,9 +120,7 @@ final class DistributionTreeService
                     $oldAncestors,
                     $newParentId !== null ? self::ancestorIds($newParentId, true) : [],
                 )));
-                foreach ($dirtyAncestors as $ancestorId) {
-                    self::recomputeCounts($ancestorId);
-                }
+                self::recomputeCountsMany($dirtyAncestors);
 
                 return $affectedCount;
             });
@@ -173,22 +171,60 @@ final class DistributionTreeService
 
     public static function recomputeCounts(int $customerId): DistMemberStat
     {
-        $directCount = (int) DB::table('dist_tree_paths')
-            ->where('ancestor_id', $customerId)
+        self::recomputeCountsMany([$customerId]);
+
+        return DistMemberStat::query()->firstOrCreate(['customer_id' => $customerId]);
+    }
+
+    /**
+     * 单次 GROUP BY 聚合批量重算多个祖先节点的直推数与团队人数。
+     *
+     * @param  list<int>  $customerIds
+     */
+    public static function recomputeCountsMany(array $customerIds): void
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $customerIds), static fn (int $id): bool => $id > 0)));
+        if ($ids === [] || ! TableExists::has('dist_member_stats')) {
+            return;
+        }
+
+        $now = now();
+        $initRows = array_map(static fn (int $id): array => [
+            'customer_id' => $id,
+            'direct_count' => 0,
+            'team_count' => 0,
+            'personal_sales' => 0.00,
+            'team_sales' => 0.00,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $ids);
+        foreach (array_chunk($initRows, 200) as $chunk) {
+            DB::table('dist_member_stats')->insertOrIgnore($chunk);
+        }
+
+        $directMap = DB::table('dist_tree_paths')
+            ->selectRaw('ancestor_id, COUNT(*) as cnt')
+            ->whereIn('ancestor_id', $ids)
             ->where('depth', 1)
-            ->count();
-        $teamCount = (int) DB::table('dist_tree_paths')
-            ->where('ancestor_id', $customerId)
+            ->groupBy('ancestor_id')
+            ->pluck('cnt', 'ancestor_id');
+
+        $teamMap = DB::table('dist_tree_paths')
+            ->selectRaw('ancestor_id, COUNT(*) as cnt')
+            ->whereIn('ancestor_id', $ids)
             ->where('depth', '>', 0)
-            ->count();
+            ->groupBy('ancestor_id')
+            ->pluck('cnt', 'ancestor_id');
 
-        $stat = DistMemberStat::query()->firstOrCreate(['customer_id' => $customerId]);
-        $stat->forceFill([
-            'direct_count' => $directCount,
-            'team_count' => $teamCount,
-        ])->save();
-
-        return $stat;
+        foreach ($ids as $id) {
+            DB::table('dist_member_stats')
+                ->where('customer_id', $id)
+                ->update([
+                    'direct_count' => (int) ($directMap[$id] ?? 0),
+                    'team_count' => (int) ($teamMap[$id] ?? 0),
+                    'updated_at' => $now,
+                ]);
+        }
     }
 
     public static function addSales(int $buyerId, float $amount): void
@@ -199,16 +235,57 @@ final class DistributionTreeService
         }
 
         self::ensureNode($buyerId);
-        $buyerStat = DistMemberStat::query()->firstOrCreate(['customer_id' => $buyerId]);
-        $buyerStat->forceFill([
-            'personal_sales' => max(0.0, round((float) $buyerStat->personal_sales + $amount, 2)),
-        ])->save();
+        $ancestors = self::ancestorIds($buyerId, false);
+        $allIds = array_values(array_unique([$buyerId, ...$ancestors]));
+        $now = now();
 
-        foreach (self::ancestorIds($buyerId, false) as $ancestorId) {
-            $stat = DistMemberStat::query()->firstOrCreate(['customer_id' => $ancestorId]);
-            $stat->forceFill([
-                'team_sales' => max(0.0, round((float) $stat->team_sales + $amount, 2)),
-            ])->save();
+        $initRows = array_map(static fn (int $id): array => [
+            'customer_id' => $id,
+            'direct_count' => 0,
+            'team_count' => 0,
+            'personal_sales' => 0.00,
+            'team_sales' => 0.00,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ], $allIds);
+        foreach (array_chunk($initRows, 200) as $chunk) {
+            DB::table('dist_member_stats')->insertOrIgnore($chunk);
+        }
+
+        $formatted = number_format($amount, 2, '.', '');
+        if ($amount > 0) {
+            DB::table('dist_member_stats')
+                ->where('customer_id', $buyerId)
+                ->update([
+                    'personal_sales' => DB::raw('personal_sales + '.$formatted),
+                    'updated_at' => $now,
+                ]);
+            if ($ancestors !== []) {
+                DB::table('dist_member_stats')
+                    ->whereIn('customer_id', $ancestors)
+                    ->update([
+                        'team_sales' => DB::raw('team_sales + '.$formatted),
+                        'updated_at' => $now,
+                    ]);
+            }
+
+            return;
+        }
+
+        $deduct = number_format(abs($amount), 2, '.', '');
+        DB::table('dist_member_stats')
+            ->where('customer_id', $buyerId)
+            ->update([
+                'personal_sales' => DB::raw('CASE WHEN personal_sales > '.$deduct.' THEN personal_sales - '.$deduct.' ELSE 0 END'),
+                'updated_at' => $now,
+            ]);
+        if ($ancestors !== []) {
+            DB::table('dist_member_stats')
+                ->whereIn('customer_id', $ancestors)
+                ->update([
+                    'team_sales' => DB::raw('CASE WHEN team_sales > '.$deduct.' THEN team_sales - '.$deduct.' ELSE 0 END'),
+                    'updated_at' => $now,
+                ]);
         }
     }
 
@@ -241,9 +318,7 @@ final class DistributionTreeService
 
     private static function refreshAncestorCounts(int $parentId): void
     {
-        foreach (self::ancestorIds($parentId, true) as $ancestorId) {
-            self::recomputeCounts($ancestorId);
-        }
+        self::recomputeCountsMany(self::ancestorIds($parentId, true));
     }
 
     private static function logRelation(

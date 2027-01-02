@@ -58,6 +58,9 @@ return [
         'member_level' => '会员等级',
         'direct_count' => '直推人数',
         'team_count' => '团队人数',
+        'link_clicks' => '链接点击',
+        'conversion_rate' => '注册转化率',
+        'personal_sales' => '个人业绩',
         'team_sales' => '团队业绩',
         'pending_amount' => '待结算佣金',
         'available_amount' => '可提现佣金',
@@ -107,5 +110,7 @@ return [
         'apply_note' => '补充说明',
         'apply_submit' => '提交申请',
         'apply_ok' => '资格申请已提交，请等待后台审核',
+        'apply_already_distributor' => '您已是推广员，无需重复申请',
+        'apply_duplicate' => '该类型申请正在审核中，请勿重复提交',
     ],
 ];

@@ -12,6 +12,7 @@ use App\Models\Distribution\DistRegionAgent;
 use App\Models\Distribution\DistTaxProfile;
 use App\Models\Distribution\DistWithdrawal;
 use App\Support\Distribution\DistributionAgreementService;
+use App\Support\Distribution\DistributionClickTracker;
 use App\Support\Distribution\DistributionLedgerService;
 use App\Support\Distribution\DistributionProgressService;
 use App\Support\Distribution\DistributionSettings;
@@ -62,6 +63,8 @@ final class ShopDistributionController extends Controller
             'referrals' => DistributionProgressService::maskedDirectReferrals($member),
             'regions' => DistRegion::query()->where('level', 'state')->where('is_active', true)->orderBy('code')->get(['id', 'code', 'name']),
             'myRegions' => DistRegionAgent::query()->with('region')->where('customer_id', $member->id)->latest('id')->get(),
+            'pendingApplications' => DistApplication::query()->where('customer_id', $member->id)->where('status', 'pending')->pluck('type')->all(),
+            'funnel' => DistributionClickTracker::summaryFor((int) $member->id),
         ]);
     }
 
@@ -124,6 +127,7 @@ final class ShopDistributionController extends Controller
     {
         abort_unless(DistributionSettings::isEnabled(), 404);
 
+        $member = ShopMember::user();
         $data = $request->validate([
             'type' => ['required', 'in:distributor,region_agent'],
             'region_id' => ['required_if:type,region_agent', 'nullable', 'integer', 'exists:dist_regions,id'],
@@ -131,8 +135,21 @@ final class ShopDistributionController extends Controller
             'note' => ['nullable', 'string', 'max:255'],
         ]);
 
+        if ($data['type'] === 'distributor' && $member->is_distributor) {
+            return back()->with('shop_error', __('distribution.front.apply_already_distributor'));
+        }
+
+        $hasPending = DistApplication::query()
+            ->where('customer_id', $member->id)
+            ->where('type', (string) $data['type'])
+            ->where('status', 'pending')
+            ->exists();
+        if ($hasPending) {
+            return back()->with('shop_error', __('distribution.front.apply_duplicate'));
+        }
+
         DistApplication::query()->create([
-            'customer_id' => ShopMember::id(),
+            'customer_id' => $member->id,
             'type' => (string) $data['type'],
             'region_id' => filled($data['region_id'] ?? null) ? (int) $data['region_id'] : null,
             'social_channel' => isset($data['social_channel']) ? (string) $data['social_channel'] : null,

@@ -20,6 +20,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
 
@@ -88,6 +90,15 @@ final class DistRegionResource extends Resource
                 TextColumn::make('state_code')->label('州'),
                 TextColumn::make('zip_code')->label('ZIP')->placeholder('—'),
                 IconColumn::make('is_active')->label('启用')->boolean(),
+            ])
+            ->filters([
+                SelectFilter::make('level')->label('层级')->options([
+                    RegionLevel::State->value => RegionLevel::State->label(),
+                    RegionLevel::County->value => RegionLevel::County->label(),
+                    RegionLevel::Zip->value => RegionLevel::Zip->label(),
+                ]),
+                SelectFilter::make('state_code')->label('美国州')->options(UsRegionNormalizer::stateOptions()),
+                TernaryFilter::make('is_active')->label('启用状态'),
             ])
             ->recordActions([EditAction::make()]);
     }

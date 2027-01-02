@@ -8,6 +8,7 @@ use App\Models\Distribution\DistAgentLevel;
 use App\Models\Distribution\DistMemberStat;
 use App\Models\Shop\Customer;
 use App\Support\TableExists;
+use Illuminate\Support\Facades\DB;
 
 /**
  * 代理等级自动晋升判定（与普通会员等级解耦）。
@@ -49,6 +50,7 @@ final class AgentLevelService
                 && $teamSales >= (float) $level->min_team_sales
             ) {
                 $customer->forceFill(['dist_agent_level_id' => $level->id])->save();
+                DB::afterCommit(static fn () => DistributionNotifier::agentPromoted($customer, $level));
 
                 return $level;
             }

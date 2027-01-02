@@ -10,15 +10,26 @@ use App\Support\TableExists;
 
 final class DistributionSettings
 {
+    private static ?DistSetting $cached = null;
+
     public static function current(): DistSetting
     {
         if (! TableExists::has('dist_settings')) {
             return self::defaults();
         }
 
+        if (self::$cached !== null) {
+            return self::$cached;
+        }
+
         $row = DistSetting::query()->orderBy('id')->first();
 
-        return $row ?? self::defaults();
+        return self::$cached = ($row ?? self::defaults());
+    }
+
+    public static function clearCache(): void
+    {
+        self::$cached = null;
     }
 
     public static function isEnabled(): bool
@@ -45,6 +56,7 @@ final class DistributionSettings
             'bind_mode' => 'register',
             'self_buy_enabled' => false,
             'min_withdraw' => 50.00,
+            'daily_withdraw_limit' => 0.00,
             'withdraw_fee_rate' => 0.00,
             'tax_threshold' => 600.00,
             'auto_become_distributor' => true,

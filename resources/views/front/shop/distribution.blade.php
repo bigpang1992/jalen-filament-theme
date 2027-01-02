@@ -42,6 +42,10 @@
                 <p>{{ __('distribution.front.total_earned') }}</p>
                 <strong>@money($account->total_earned)</strong>
             </article>
+            <article>
+                <p>{{ __('distribution.front.link_clicks') }} / {{ __('distribution.front.conversion_rate') }}</p>
+                <strong>{{ $funnel['clicks'] ?? 0 }} / {{ $funnel['conversion_rate'] ?? 0 }}%</strong>
+            </article>
         </div>
 
         <div class="jf-mall-form">
@@ -86,7 +90,9 @@
             @csrf
             <label>{{ __('distribution.front.apply_type') }}
                 <select name="type" required>
-                    <option value="distributor">{{ __('distribution.front.apply_type_distributor') }}</option>
+                    @unless ($member->is_distributor)
+                        <option value="distributor">{{ __('distribution.front.apply_type_distributor') }}</option>
+                    @endunless
                     <option value="region_agent">{{ __('distribution.front.apply_type_region') }}</option>
                 </select>
             </label>

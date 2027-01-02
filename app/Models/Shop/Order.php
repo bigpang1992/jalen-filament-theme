@@ -139,6 +139,12 @@ class Order extends Model
         return $this->hasMany(ShopPaymentIntent::class, 'order_id');
     }
 
+    /** @return HasMany<\App\Models\Distribution\DistOrderCommission, $this> */
+    public function commissions(): HasMany
+    {
+        return $this->hasMany(\App\Models\Distribution\DistOrderCommission::class, 'order_id');
+    }
+
     public function isPickup(): bool
     {
         return $this->delivery_type === 'pickup';

@@ -24,7 +24,7 @@
 - **Landing: **LandingLead, LandingPage
 - **Shop: **Brand, Customer, CustomerSocialAccount, Order, OrderAddress, OrderItem, Payment, Product, ProductCategory, ProductSku, ShopAddress, ShopAfterSale, ShopArticle, ShopAttribute, ShopBanner, ShopCoupon, ShopCouponUsage, ShopCustomerGroup, ShopDigitalDelivery, ShopFavorite, ShopFreightTemplate, ShopGroup, ShopGroupMember, ShopOrderTrace, ShopPaymentIntent, ShopPickupStore, ShopPointLog, ShopProductAttribute, ShopRmaReason, ShopSeckill, ShopVirtualCode, ShopWalletAccount, ShopWalletLog
 
-## Artisan 命令 `app/Console/` (14)
+## Artisan 命令 `app/Console/` (15)
 
-- **Commands: **AiCsReindexCommand, BackfillPhase3LedgersCommand, DemoStripCommand, DistributionImportRegionsCommand, DistributionReconcileCommand, DistributionReconcileLevelsCommand, DistributionSettleCommand, ForumCancelExpiredOrders, ForumProtectImages, ForumPruneImages, ForumRemindMemberships, ForumRetryDeliveries, SiteKindCommand, SiteSkinCommand
+- **Commands: **AiCsReindexCommand, BackfillPhase3LedgersCommand, DemoStripCommand, DistributionImportRegionsCommand, DistributionRebuildStatsCommand, DistributionReconcileCommand, DistributionReconcileLevelsCommand, DistributionSettleCommand, ForumCancelExpiredOrders, ForumProtectImages, ForumPruneImages, ForumRemindMemberships, ForumRetryDeliveries, SiteKindCommand, SiteSkinCommand
 

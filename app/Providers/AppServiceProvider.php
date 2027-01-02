@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Contracts\AdminAlertPort;
 use App\Contracts\AdminUrlResolver;
+use App\Contracts\Distribution\PayoutGatewayPort;
 use App\Contracts\ForumIdentityStatusPort;
 use App\Contracts\ForumOrderRewardPort;
 use App\Contracts\Shop\DigitalCatalogPort;
@@ -22,6 +23,7 @@ use App\Support\AiCs\AiCsPrivateFacts;
 use App\Support\AppModules;
 use App\Support\Cms\CmsKnowledgeProvider;
 use App\Support\Cms\CmsTemplateApplier;
+use App\Support\Distribution\Payout\ManualPayoutGateway;
 use App\Support\Feedback\FrontValidator;
 use App\Support\Forum\ForumCatalog;
 use App\Support\Forum\ForumIdentityStatusService;
@@ -87,6 +89,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(ForumIdentityStatusPort::class, ForumIdentityStatusService::class);
         $this->app->singleton(WalletLedgerPort::class, ShopWalletLedgerService::class);
         $this->app->singleton(DigitalCatalogPort::class, ShopDigitalCatalogService::class);
+        $this->app->singleton(PayoutGatewayPort::class, ManualPayoutGateway::class);
         $this->app->bind(TextModerationPort::class, static function (): TextModerationPort {
             return AppModules::hasForum()
                 ? new ForumTextModerationService

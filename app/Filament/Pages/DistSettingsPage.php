@@ -111,6 +111,7 @@ final class DistSettingsPage extends Page implements HasForms
                     ->columns(2)
                     ->schema([
                         TextInput::make('min_withdraw')->label('最低提现金额')->numeric()->minValue(1)->required(),
+                        TextInput::make('daily_withdraw_limit')->label('单日提现上限（0 为不限）')->numeric()->minValue(0)->default(0)->required(),
                         TextInput::make('withdraw_fee_rate')->label('提现手续费 (%)')->numeric()->minValue(0)->maxValue(20)->required(),
                         TextInput::make('tax_threshold')->label('1099-NEC 年度阈值 ($)')->numeric()->minValue(0)->required(),
                         Toggle::make('allow_transfer_to_wallet')->label('允许佣金转入商城消费余额'),

@@ -8,7 +8,7 @@
 @include('front.mobile.shop.member.balance', [
     'balanceLabel' => __('distribution.front.available_amount'),
     'balanceValue' => ShopMoney::format($account->available_amount),
-    'balanceNote' => __('distribution.front.pending_amount').': '.ShopMoney::format($account->pending_amount).' · '.__('distribution.front.team_count').': '.($member->distStat?->team_count ?? 0),
+    'balanceNote' => __('distribution.front.pending_amount').': '.ShopMoney::format($account->pending_amount).' · '.__('distribution.front.team_count').': '.($member->distStat?->team_count ?? 0).' · '.__('distribution.front.link_clicks').': '.($funnel['clicks'] ?? 0).' ('.($funnel['conversion_rate'] ?? 0).'%)',
 ])
 
 <x-m::card as="section">
@@ -65,7 +65,9 @@
             @csrf
             <x-m::field :label="__('distribution.front.apply_type')">
                 <select name="type" required>
-                    <option value="distributor">{{ __('distribution.front.apply_type_distributor') }}</option>
+                    @unless ($member->is_distributor)
+                        <option value="distributor">{{ __('distribution.front.apply_type_distributor') }}</option>
+                    @endunless
                     <option value="region_agent">{{ __('distribution.front.apply_type_region') }}</option>
                 </select>
             </x-m::field>

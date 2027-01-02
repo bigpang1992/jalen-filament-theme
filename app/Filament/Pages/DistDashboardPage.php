@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Pages;
 
 use App\Filament\Clusters\Shop\ShopDistributionCluster;
+use App\Filament\Widgets\DistributionRegionRankingWidget;
 use App\Filament\Widgets\DistributionStatsWidget;
 use App\Support\AppModules;
 use BackedEnum;
@@ -47,5 +48,10 @@ final class DistDashboardPage extends Page
     protected function getHeaderWidgets(): array
     {
         return [DistributionStatsWidget::class];
+    }
+
+    protected function getFooterWidgets(): array
+    {
+        return [DistributionRegionRankingWidget::class];
     }
 }

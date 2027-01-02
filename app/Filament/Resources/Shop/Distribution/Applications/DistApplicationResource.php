@@ -10,6 +10,7 @@ use App\Filament\Resources\Shop\Distribution\Applications\Pages\ManageDistApplic
 use App\Models\Distribution\DistAgentLevel;
 use App\Models\Distribution\DistApplication;
 use App\Models\Distribution\DistRegionAgent;
+use App\Support\Distribution\DistributionNotifier;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DateTimePicker;
@@ -135,6 +136,7 @@ final class DistApplicationResource extends Resource
 
                             return;
                         }
+                        DistributionNotifier::applicationReviewed($record->fresh() ?? $record);
                         Notification::make()->title('申请已通过并生效')->success()->send();
                     }),
                 Action::make('reject')
@@ -149,6 +151,7 @@ final class DistApplicationResource extends Resource
                             'admin_user_id' => FoundationConfig::authUser()?->getAuthIdentifier(),
                             'reviewed_at' => now(),
                         ])->save();
+                        DistributionNotifier::applicationReviewed($record->fresh() ?? $record);
                         Notification::make()->title('申请已驳回')->success()->send();
                     }),
             ]);

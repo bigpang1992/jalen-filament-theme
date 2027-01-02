@@ -58,6 +58,9 @@ return [
         'member_level' => '會員等級',
         'direct_count' => '直推人數',
         'team_count' => '團隊人數',
+        'link_clicks' => '連結點擊',
+        'conversion_rate' => '註冊轉化率',
+        'personal_sales' => '個人業績',
         'team_sales' => '團隊業績',
         'pending_amount' => '待結算佣金',
         'available_amount' => '可提現佣金',
@@ -107,5 +110,7 @@ return [
         'apply_note' => '補充說明',
         'apply_submit' => '提交申請',
         'apply_ok' => '資格申請已提交，請等待後台審核',
+        'apply_already_distributor' => '您已是推廣員，無需重複申請',
+        'apply_duplicate' => '此類型申請正在審核中，請勿重複提交',
     ],
 ];

@@ -111,12 +111,17 @@ final class DistributionCommissionService
 
         $settled = 0;
         DistOrderCommission::query()
+            ->with(['order' => fn ($q) => $q->withExists(['afterSales as has_open_after_sale' => fn ($aq) => $aq->whereIn('status', ['pending', 'approved', 'returning'])])])
             ->where('status', CommissionStatus::Pending->value)
             ->whereNotNull('settle_after_at')
             ->where('settle_after_at', '<=', now())
             ->orderBy('id')
             ->chunkById(100, function ($rows) use (&$settled): void {
                 foreach ($rows as $row) {
+                    $order = $row->order;
+                    if (! $order || $order->status !== OrderStatus::Delivered || ! empty($order->getAttribute('has_open_after_sale'))) {
+                        continue;
+                    }
                     if (self::settleSingle((int) $row->id)) {
                         $settled++;
                     }
@@ -450,6 +455,12 @@ final class DistributionCommissionService
                 'status' => CommissionStatus::Settled,
                 'settled_at' => now(),
             ])->save();
+
+            if ($payable > 0) {
+                $beneficiaryId = (int) $commission->beneficiary_id;
+                $orderNumber = (string) $order->number;
+                DB::afterCommit(static fn () => DistributionNotifier::commissionSettled($beneficiaryId, $orderNumber, $payable));
+            }
 
             return true;
         });

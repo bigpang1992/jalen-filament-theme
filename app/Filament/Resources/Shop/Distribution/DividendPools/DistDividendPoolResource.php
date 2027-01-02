@@ -83,6 +83,19 @@ final class DistDividendPoolResource extends Resource
             ])
             ->recordActions([
                 EditAction::make()->visible(fn (DistDividendPool $record): bool => in_array($record->status, [DividendPoolStatus::Draft, DividendPoolStatus::PendingReview], true)),
+                Action::make('syncBase')
+                    ->label('拉取周期基数')
+                    ->icon(Heroicon::OutlinedArrowPath)
+                    ->visible(fn (DistDividendPool $record): bool => static::adminHasPermission('update') && in_array($record->status, [DividendPoolStatus::Draft, DividendPoolStatus::PendingReview], true))
+                    ->action(function (DistDividendPool $record): void {
+                        try {
+                            $base = DistributionDividendService::periodOrderBase((string) $record->period_key, (string) $record->period_type);
+                            $record->forceFill(['base_amount' => $base])->save();
+                            Notification::make()->title("已汇总周期已签收订单基数：\${$base}")->success()->send();
+                        } catch (\Illuminate\Validation\ValidationException $e) {
+                            Notification::make()->title(collect($e->errors())->flatten()->first() ?? '汇总失败')->danger()->send();
+                        }
+                    }),
                 Action::make('calculate')
                     ->label('试算预览')
                     ->icon(Heroicon::OutlinedCalculator)

@@ -24,6 +24,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\HtmlString;
@@ -97,7 +99,47 @@ final class DistMemberResource extends Resource
                 TextColumn::make('distAccount.pending_amount')->label('待结算')->money('USD')->default(0),
                 TextColumn::make('distAccount.available_amount')->label('可提现')->money('USD')->default(0),
             ])
+            ->filters([
+                TernaryFilter::make('is_distributor')->label('分销商资格'),
+                SelectFilter::make('dist_agent_level_id')
+                    ->label('代理等级')
+                    ->options(fn (): array => DistAgentLevel::query()->orderBy('rank')->pluck('name', 'id')->all()),
+            ])
             ->recordActions([
+                Action::make('network')
+                    ->label('关系树')
+                    ->icon(Heroicon::OutlinedShare)
+                    ->modalHeading('上下级关系链')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('关闭')
+                    ->schema(static function (Customer $record): array {
+                        $ancestorIds = array_slice(DistributionTreeService::ancestorIds((int) $record->id, false), 0, 10);
+                        $ancestors = $ancestorIds === []
+                            ? collect()
+                            : Customer::query()->with('agentLevel')->whereIn('id', $ancestorIds)->get()->keyBy('id');
+                        $upHtml = $ancestorIds === []
+                            ? '<li>当前为顶级会员</li>'
+                            : collect($ancestorIds)->map(static function (int $id, int $idx) use ($ancestors): string {
+                                $c = $ancestors->get($id);
+                                if (! $c) {
+                                    return '';
+                                }
+                                $depth = $idx + 1;
+                                $lvl = e((string) ($c->agentLevel->name ?? '—'));
+
+                                return "<li>L+{$depth} · #{$c->id} ".e((string) $c->name)." ({$lvl})</li>";
+                            })->implode('');
+
+                        $directs = Customer::query()->with(['agentLevel', 'distStat'])->where('parent_id', $record->id)->orderByDesc('id')->limit(30)->get();
+                        $downHtml = $directs->isEmpty()
+                            ? '<li>暂无直推下级</li>'
+                            : $directs->map(static fn (Customer $c): string => '<li>L-1 · #'.$c->id.' '.e((string) $c->name).' ('.e((string) ($c->agentLevel->name ?? '—')).' · 团队 '.($c->distStat->team_count ?? 0).' 人)</li>')->implode('');
+
+                        return [
+                            Placeholder::make('up')->label('上级链（近 10 级）')->content(new HtmlString('<ul>'.$upHtml.'</ul>')),
+                            Placeholder::make('down')->label('直推下级（近 30 人）')->content(new HtmlString('<ul>'.$downHtml.'</ul>')),
+                        ];
+                    }),
                 Action::make('history')
                     ->label('审计/流水')
                     ->icon(Heroicon::OutlinedClock)

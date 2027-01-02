@@ -13,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
@@ -69,6 +70,11 @@ final class DistRiskFlagResource extends Resource
                 TextColumn::make('detail')->label('详情')->wrap(),
                 TextColumn::make('status')->label('状态'),
                 TextColumn::make('created_at')->label('触发时间')->dateTime('Y-m-d H:i'),
+            ])
+            ->filters([
+                SelectFilter::make('status')->label('状态')->options(['open' => '待处理', 'resolved' => '已处理', 'ignored' => '已忽略']),
+                SelectFilter::make('severity')->label('级别')->options(['low' => '低', 'medium' => '中', 'high' => '高']),
+                SelectFilter::make('rule')->label('规则')->options(['same_phone' => '同手机号', 'same_address' => '同收货地址']),
             ])
             ->recordActions([
                 Action::make('resolve')

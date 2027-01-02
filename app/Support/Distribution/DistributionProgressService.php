@@ -36,10 +36,10 @@ final class DistributionProgressService
 
         $stat = DistMemberStat::query()->find($customer->id);
         $metrics = [
-            self::metric('直推人数', (float) ($stat->direct_count ?? 0), (float) $next->min_direct_count),
-            self::metric('团队人数', (float) ($stat->team_count ?? 0), (float) $next->min_team_count),
-            self::metric('个人业绩', (float) ($stat->personal_sales ?? 0), (float) $next->min_personal_sales),
-            self::metric('团队业绩', (float) ($stat->team_sales ?? 0), (float) $next->min_team_sales),
+            self::metric((string) __('distribution.front.direct_count'), (float) ($stat->direct_count ?? 0), (float) $next->min_direct_count),
+            self::metric((string) __('distribution.front.team_count'), (float) ($stat->team_count ?? 0), (float) $next->min_team_count),
+            self::metric((string) __('distribution.front.personal_sales'), (float) ($stat->personal_sales ?? 0), (float) $next->min_personal_sales),
+            self::metric((string) __('distribution.front.team_sales'), (float) ($stat->team_sales ?? 0), (float) $next->min_team_sales),
         ];
 
         return [

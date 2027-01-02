@@ -179,6 +179,109 @@ final class ShopDistributionP2Test extends TestCase
         $this->assertSame(\App\Enums\Distribution\CommissionStatus::Cancelled, $comm->fresh()->status);
     }
 
+    public function test_dividend_period_base_and_rounding_remainder_and_duplicate_apply_guard(): void
+    {
+        $bronze = DistAgentLevel::query()->where('slug', 'bronze')->firstOrFail(); // weight 1
+        $a1 = $this->makeMember('rem_1', '5558001', true, (int) $bronze->id);
+        $a2 = $this->makeMember('rem_2', '5558002', true, (int) $bronze->id);
+        $a3 = $this->makeMember('rem_3', '5558003', true, (int) $bronze->id);
+
+        $order = $this->makeOrder($a1, 100.00, 'CA', '90012', '10 Main St');
+        $order->forceFill(['status' => OrderStatus::Delivered, 'delivered_at' => \Carbon\Carbon::create(2027, 1, 15, 10, 0, 0)])->save();
+
+        $base = \App\Support\Distribution\DistributionDividendService::periodOrderBase('2027-01', 'monthly');
+        $this->assertSame(100.00, $base);
+
+        // 100 * 10% = 10.00 均分 3 人（3.33 * 3 = 9.99，尾差 0.01 补齐后总和严格为 10.00）
+        $pool = \App\Models\Distribution\DistDividendPool::query()->create([
+            'period_key' => '2027-01',
+            'period_type' => 'monthly',
+            'base_amount' => $base,
+            'pool_rate' => 10.00,
+            'adjustment_amount' => 0.00,
+            'status' => \App\Enums\Distribution\DividendPoolStatus::Draft,
+        ]);
+        $pool = \App\Support\Distribution\DistributionDividendService::calculatePool($pool);
+        $this->assertSame(10.00, round((float) $pool->allocations()->sum('amount'), 2));
+        $this->assertCount(3, $pool->allocations);
+
+        // 已是分销商不可再申请普通推广员
+        $this->actingAs($a1, 'shop')
+            ->post('/account/distribution/apply', ['type' => 'distributor'])
+            ->assertSessionHas('shop_error');
+
+        // 同一会员不可重复提交两条 pending 区域代理申请
+        $ca = DistRegion::query()->where('code', 'US-CA')->firstOrFail();
+        $this->actingAs($a2, 'shop')
+            ->post('/account/distribution/apply', ['type' => 'region_agent', 'region_id' => $ca->id])
+            ->assertSessionHas('shop_ok');
+        $this->actingAs($a3, 'shop');
+        $this->actingAs($a2, 'shop')
+            ->post('/account/distribution/apply', ['type' => 'region_agent', 'region_id' => $ca->id])
+            ->assertSessionHas('shop_error');
+        $this->assertSame(1, DistApplication::query()->where('customer_id', $a2->id)->where('status', 'pending')->count());
+    }
+
+    public function test_daily_withdraw_limit_and_order_commissions_relation(): void
+    {
+        DistSetting::query()->orderBy('id')->firstOrFail()->update(['daily_withdraw_limit' => 100.00]);
+        $bronze = DistAgentLevel::query()->where('slug', 'bronze')->firstOrFail();
+        $agent = $this->makeMember('limit_agent', '5559001', true, (int) $bronze->id);
+        $buyer = $this->makeMember('limit_buyer', '5559002');
+        DistributionTreeService::bind((int) $buyer->id, (int) $agent->id);
+
+        $order = $this->makeOrder($buyer, 100.00, 'CA', '90012', '50 Broadway');
+        DistributionCommissionService::onOrderPaid($order);
+        $this->assertCount(1, $order->fresh('commissions')->commissions);
+
+        \App\Support\Distribution\DistributionLedgerService::creditAvailable((int) $agent->id, 300.00, 'lim:init:1', 'dividend', '测试余额');
+        $wd1 = \App\Support\Distribution\DistributionWithdrawalService::apply($agent, 60.00, 'wallet');
+        $this->assertSame(60.00, (float) $wd1->amount);
+
+        try {
+            \App\Support\Distribution\DistributionWithdrawalService::apply($agent, 50.00, 'wallet');
+            $this->fail('Should exceed daily withdraw limit');
+        } catch (\Illuminate\Validation\ValidationException) {
+            $this->assertTrue(true);
+        }
+
+        // 重建统计命令验证（已签收订单会正确汇总至个人与团队业绩）
+        $order->forceFill(['status' => OrderStatus::Delivered, 'delivered_at' => now()])->save();
+        $this->artisan('distribution:rebuild-stats')->assertExitCode(0);
+        $this->assertSame(100.00, (float) \App\Models\Distribution\DistMemberStat::query()->find($agent->id)?->team_sales);
+
+        // 推广链接点击统计与转化率计算
+        \App\Support\Distribution\DistributionClickTracker::record((int) $agent->id);
+        \App\Support\Distribution\DistributionClickTracker::record((int) $agent->id);
+        $funnel = \App\Support\Distribution\DistributionClickTracker::summaryFor((int) $agent->id);
+        $this->assertSame(2, $funnel['clicks']);
+        $this->assertSame(1, $funnel['direct_signups']);
+        $this->assertSame(50.0, $funnel['conversion_rate']);
+    }
+
+    public function test_http_ref_capture_payout_port_and_after_commit_mail(): void
+    {
+        config(['mail.default' => 'array']);
+        app('mail.manager')->purge('array');
+
+        $gateway = app(\App\Contracts\Distribution\PayoutGatewayPort::class);
+        $this->assertSame('manual', $gateway->name());
+
+        $referrer = $this->makeMember('http_ref', '5550099', true);
+        $this->get('/cart?ref='.$referrer->invite_code)
+            ->assertOk()
+            ->assertCookie(\App\Support\Distribution\DistributionAttribution::COOKIE_NAME, (string) $referrer->invite_code);
+        $this->assertSame(1, \App\Support\Distribution\DistributionClickTracker::summaryFor((int) $referrer->id)['clicks']);
+
+        \App\Support\Distribution\DistributionLedgerService::creditAvailable((int) $referrer->id, 100.00, 'mail:test:1', 'dividend', 'test');
+        $wd = \App\Support\Distribution\DistributionWithdrawalService::apply($referrer, 50.00, 'bank', 'ACH ****8888');
+        \App\Support\Distribution\DistributionWithdrawalService::markPaid($wd, 1, 'TX-999');
+
+        /** @var \Illuminate\Mail\Transport\ArrayTransport $transport */
+        $transport = app('mailer')->getSymfonyTransport();
+        $this->assertCount(1, $transport->messages());
+    }
+
     private function makeMember(string $name, string $phone, bool $isDistributor = false, ?int $levelId = null): Customer
     {
         $customer = Customer::query()->create([

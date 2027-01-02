@@ -9,6 +9,7 @@ use App\Filament\DemoIconAlias;
 use App\Filament\Resources\Shop\Orders\Pages\CreateOrder;
 use App\Filament\Resources\Shop\Orders\Pages\EditOrder;
 use App\Filament\Resources\Shop\Orders\Pages\ListOrders;
+use App\Filament\Resources\Shop\Orders\RelationManagers\CommissionsRelationManager;
 use App\Filament\Resources\Shop\Orders\RelationManagers\DeliveriesRelationManager;
 use App\Filament\Resources\Shop\Orders\RelationManagers\PaymentsRelationManager;
 use App\Filament\Resources\Shop\Orders\Schemas\OrderForm;
@@ -69,6 +70,7 @@ class OrderResource extends Resource
         return [
             PaymentsRelationManager::class,
             DeliveriesRelationManager::class,
+            CommissionsRelationManager::class,
         ];
     }
 

@@ -16,9 +16,11 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Model;
 use Jalen\FilamentTheme\Foundation\Concerns\HasResourcePermissions;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 final class DistCommissionResource extends Resource
 {
@@ -79,6 +81,45 @@ final class DistCommissionResource extends Resource
                 TextColumn::make('clawed_amount')->label('已冲正')->money('USD'),
                 TextColumn::make('status')->label('状态')->formatStateUsing(fn ($state): string => $state instanceof CommissionStatus ? $state->label() : (string) $state),
                 TextColumn::make('settle_after_at')->label('可结算时间')->dateTime('Y-m-d H:i')->placeholder('待签收'),
+            ])
+            ->filters([
+                SelectFilter::make('status')->label('状态')->options(
+                    collect(CommissionStatus::cases())->mapWithKeys(fn (CommissionStatus $s): array => [$s->value => $s->label()])->all()
+                ),
+                SelectFilter::make('source_type')->label('类型')->options(
+                    collect(CommissionSourceType::cases())->mapWithKeys(fn (CommissionSourceType $s): array => [$s->value => $s->label()])->all()
+                ),
+            ])
+            ->headerActions([
+                Action::make('export')
+                    ->label('导出 CSV')
+                    ->icon(Heroicon::OutlinedArrowDownTray)
+                    ->action(function (): StreamedResponse {
+                        return response()->streamDownload(static function (): void {
+                            $out = fopen('php://output', 'w');
+                            if ($out === false) {
+                                return;
+                            }
+                            fputcsv($out, ['id', 'order_id', 'beneficiary_id', 'source_type', 'rate', 'base_amount', 'amount', 'clawed_amount', 'status', 'settle_after_at']);
+                            DistOrderCommission::query()->orderByDesc('id')->chunkById(200, static function ($rows) use ($out): void {
+                                foreach ($rows as $row) {
+                                    fputcsv($out, [
+                                        $row->id,
+                                        $row->order_id,
+                                        $row->beneficiary_id,
+                                        $row->source_type->value,
+                                        $row->rate,
+                                        $row->base_amount,
+                                        $row->amount,
+                                        $row->clawed_amount,
+                                        $row->status->value,
+                                        $row->settle_after_at?->format('Y-m-d H:i:s'),
+                                    ]);
+                                }
+                            });
+                            fclose($out);
+                        }, 'distribution-commissions.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
+                    }),
             ])
             ->recordActions([
                 Action::make('freeze')

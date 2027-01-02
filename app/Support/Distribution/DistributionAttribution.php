@@ -34,13 +34,15 @@ final class DistributionAttribution
             return;
         }
 
-        if (! Customer::query()->where('invite_code', $raw)->exists()) {
+        $referrerId = Customer::query()->where('invite_code', $raw)->value('id');
+        if ($referrerId === null) {
             return;
         }
 
         if ($request->hasSession()) {
             $request->session()->put(self::SESSION_KEY, $raw);
         }
+        DistributionClickTracker::record((int) $referrerId);
         Cookie::queue(
             self::COOKIE_NAME,
             $raw,

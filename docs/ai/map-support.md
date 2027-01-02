@@ -2,7 +2,7 @@
 
 # Support 业务服务（按子目录）
 
-共 281 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
+共 284 个 PHP 文件。格式：`相对路径 | 行数 | 简注`（`DATA` 表示大文件勿整读）。
 
 ## (root) (50)
 
@@ -82,23 +82,26 @@
 - `Cms/CmsKnowledgeProvider.php` (75)
 - `Cms/CmsTemplateApplier.php` (376)
 
-## Distribution (16)
+## Distribution (19)
 
-- `Distribution/AgentLevelService.php` (78) | 代理等级自动晋升判定（与普通会员等级解耦）。
+- `Distribution/AgentLevelService.php` (79) | 代理等级自动晋升判定（与普通会员等级解耦）。
 - `Distribution/DistributionAgreementService.php` (42) | 美国 FTC 分销协议与披露声明签署留痕。
-- `Distribution/DistributionAttribution.php` (78) | 推广链接归因（?ref=CODE）：支持首推/末推策略与 Cookie 归因窗口。
-- `Distribution/DistributionCommissionService.php` (458) | 纯商城分销佣金核心引擎： - 极差制（Differential）无限极封顶分佣，避免多层
-- `Distribution/DistributionDividendService.php` (133) | 代理等级分红池（两段式：试算预览 -> 审核确认发放，杜绝无审核自动超发）。
+- `Distribution/DistributionAttribution.php` (80) | 推广链接归因（?ref=CODE）：支持首推/末推策略与 Cookie 归因窗口。
+- `Distribution/DistributionClickTracker.php` (55) | 推广链接日维度点击与转化统计服务。
+- `Distribution/DistributionCommissionService.php` (469) | 纯商城分销佣金核心引擎： - 极差制（Differential）无限极封顶分佣，避免多层
+- `Distribution/DistributionDividendService.php` (204) | 代理等级分红池（两段式：试算预览 -> 审核确认发放，杜绝无审核自动超发）。
 - `Distribution/DistributionHooks.php` (84) | 分销域对纯商城主流程的轻量钩子门面： 未启用或未迁移时立即早返回；失败仅记录异常不阻断主
 - `Distribution/DistributionLedgerService.php` (306) | 独立分销佣金账本（严格与 customers.balance 分离）： 支持待结算 / 
+- `Distribution/DistributionNotifier.php` (126) | 分销状态变更邮件通知（异常兜底，不阻断资金与审核主流程）。
 - `Distribution/DistributionProgressService.php` (105) | 前台推广中心辅助：脱敏直推列表与下一代理等级升级进度计算。
 - `Distribution/DistributionRegionCommission.php` (127) | 美国区域代理（State / County / 5 位 ZIP）逐级归因与封顶计算。
 - `Distribution/DistributionRiskService.php` (99) | 分销风控预警检测（不阻断正常成交，异常写入 dist_risk_flags 供后台人工核
-- `Distribution/DistributionSettings.php` (58)
+- `Distribution/DistributionSettings.php` (70)
 - `Distribution/DistributionTaxService.php` (83) | 美国分销税务合规服务：W-9 / W-8BEN 加密采集、掩码展示与年度 1099-NE
-- `Distribution/DistributionTreeService.php` (291) | 无限极分销闭合表（Closure Table）维护：节点绑定、防环检测、原子换线、审计日
-- `Distribution/DistributionWithdrawalService.php` (177) | 佣金提现与转商城消费余额服务（冻结 -> 审核 -> 打款凭证 / 驳回解冻）。
+- `Distribution/DistributionTreeService.php` (365) | 无限极分销闭合表（Closure Table）维护：节点绑定、防环检测、原子换线、审计日
+- `Distribution/DistributionWithdrawalService.php` (193) | 佣金提现与转商城消费余额服务（冻结 -> 审核 -> 打款凭证 / 驳回解冻）。
 - `Distribution/MemberLevelService.php` (146) | 普通会员等级服务：基于 shop_customer_groups 扩展实现消费额/成长值
+- `Distribution/Payout/ManualPayoutGateway.php` (25) | 默认人工打款适配器：通过后台审核并录入银行 ACH / PayPal 转账凭证完成打款。
 - `Distribution/UsRegionNormalizer.php` (86) | 美国地址规范化工具：把州全名/变体收敛为 2 位 ISO 码，把 ZIP+4 截断为 5
 
 ## Feedback (7)
